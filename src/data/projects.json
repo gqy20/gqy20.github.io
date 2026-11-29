@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-29T04:10:23.006Z",
+  "lastUpdated": "2026-11-29T14:39:00.883Z",
   "totalRepositories": 58,
   "totalProjects": 54,
   "totalRepositoryStars": 135,
@@ -553,7 +553,7 @@
           "windows"
         ],
         "isArchived": false,
-        "size": 146865,
+        "size": 145003,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -2273,7 +2273,7 @@
         "windows"
       ],
       "isArchived": false,
-      "size": 146865,
+      "size": 145003,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
