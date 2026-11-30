@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-30T04:45:12.368Z",
+  "lastUpdated": "2026-11-30T17:34:07.403Z",
   "totalRepositories": 58,
   "totalProjects": 54,
-  "totalRepositoryStars": 135,
-  "totalStars": 133,
-  "followers": 21,
+  "totalRepositoryStars": 136,
+  "totalStars": 134,
+  "followers": 22,
   "categories": [
     "MCP工具",
     "AI应用",
@@ -912,6 +912,40 @@
     ],
     "科研工具": [
       {
+        "id": 1111722253,
+        "name": "pdfget",
+        "fullName": "gqy20/pdfget",
+        "description": "PDFGet - 智能文献搜索与批量下载工具，支持高级检索和并发下载。",
+        "url": "https://github.com/gqy20/pdfget",
+        "homepage": "https://pypi.org/project/pdfget/",
+        "language": "Python",
+        "stars": 6,
+        "forks": 1,
+        "issues": 0,
+        "createdAt": "2025-12-07T14:12:28Z",
+        "updatedAt": "2026-11-30T06:07:50Z",
+        "category": "科研工具",
+        "priority": 3,
+        "tags": [
+          "科研",
+          "学术"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 26344,
+        "license": null,
+        "latestRelease": {
+          "tagName": "v0.1.6",
+          "name": "Release 0.1.6",
+          "publishedAt": "2026-06-29T13:52:46Z",
+          "prerelease": false,
+          "draft": false
+        },
+        "latestTag": null,
+        "totalReleases": 5,
+        "totalTags": 5
+      },
+      {
         "id": 958672660,
         "name": "pub2tts",
         "fullName": "gqy20/pub2tts",
@@ -972,40 +1006,6 @@
         "latestTag": null,
         "totalReleases": 0,
         "totalTags": 0
-      },
-      {
-        "id": 1111722253,
-        "name": "pdfget",
-        "fullName": "gqy20/pdfget",
-        "description": "PDFGet - 智能文献搜索与批量下载工具，支持高级检索和并发下载。",
-        "url": "https://github.com/gqy20/pdfget",
-        "homepage": "https://pypi.org/project/pdfget/",
-        "language": "Python",
-        "stars": 5,
-        "forks": 1,
-        "issues": 0,
-        "createdAt": "2025-12-07T14:12:28Z",
-        "updatedAt": "2026-11-12T15:05:48Z",
-        "category": "科研工具",
-        "priority": 3,
-        "tags": [
-          "科研",
-          "学术"
-        ],
-        "topics": [],
-        "isArchived": false,
-        "size": 26344,
-        "license": null,
-        "latestRelease": {
-          "tagName": "v0.1.6",
-          "name": "Release 0.1.6",
-          "publishedAt": "2026-06-29T13:52:46Z",
-          "prerelease": false,
-          "draft": false
-        },
-        "latestTag": null,
-        "totalReleases": 5,
-        "totalTags": 5
       }
     ],
     "Web开发": [
@@ -2630,6 +2630,40 @@
       "totalTags": 0
     },
     {
+      "id": 1111722253,
+      "name": "pdfget",
+      "fullName": "gqy20/pdfget",
+      "description": "PDFGet - 智能文献搜索与批量下载工具，支持高级检索和并发下载。",
+      "url": "https://github.com/gqy20/pdfget",
+      "homepage": "https://pypi.org/project/pdfget/",
+      "language": "Python",
+      "stars": 6,
+      "forks": 1,
+      "issues": 0,
+      "createdAt": "2025-12-07T14:12:28Z",
+      "updatedAt": "2026-11-30T06:07:50Z",
+      "category": "科研工具",
+      "priority": 3,
+      "tags": [
+        "科研",
+        "学术"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 26344,
+      "license": null,
+      "latestRelease": {
+        "tagName": "v0.1.6",
+        "name": "Release 0.1.6",
+        "publishedAt": "2026-06-29T13:52:46Z",
+        "prerelease": false,
+        "draft": false
+      },
+      "latestTag": null,
+      "totalReleases": 5,
+      "totalTags": 5
+    },
+    {
       "id": 958672660,
       "name": "pub2tts",
       "fullName": "gqy20/pub2tts",
@@ -2690,40 +2724,6 @@
       "latestTag": null,
       "totalReleases": 0,
       "totalTags": 0
-    },
-    {
-      "id": 1111722253,
-      "name": "pdfget",
-      "fullName": "gqy20/pdfget",
-      "description": "PDFGet - 智能文献搜索与批量下载工具，支持高级检索和并发下载。",
-      "url": "https://github.com/gqy20/pdfget",
-      "homepage": "https://pypi.org/project/pdfget/",
-      "language": "Python",
-      "stars": 5,
-      "forks": 1,
-      "issues": 0,
-      "createdAt": "2025-12-07T14:12:28Z",
-      "updatedAt": "2026-11-12T15:05:48Z",
-      "category": "科研工具",
-      "priority": 3,
-      "tags": [
-        "科研",
-        "学术"
-      ],
-      "topics": [],
-      "isArchived": false,
-      "size": 26344,
-      "license": null,
-      "latestRelease": {
-        "tagName": "v0.1.6",
-        "name": "Release 0.1.6",
-        "publishedAt": "2026-06-29T13:52:46Z",
-        "prerelease": false,
-        "draft": false
-      },
-      "latestTag": null,
-      "totalReleases": 5,
-      "totalTags": 5
     },
     {
       "id": 1394805707,
