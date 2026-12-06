@@ -1,9 +1,9 @@
 {
-  "lastUpdated": "2026-12-06T04:30:36.615Z",
+  "lastUpdated": "2026-12-06T14:46:43.022Z",
   "totalRepositories": 58,
   "totalProjects": 54,
-  "totalRepositoryStars": 137,
-  "totalStars": 135,
+  "totalRepositoryStars": 138,
+  "totalStars": 136,
   "followers": 22,
   "categories": [
     "MCP工具",
@@ -229,6 +229,39 @@
       }
     ],
     "AI应用": [
+      {
+        "id": 1285578893,
+        "name": "vid-agent",
+        "fullName": "gqy20/vid-agent",
+        "description": "AI 团队的视频工作台：manim (数学/算法) + Remotion (产品/营销) 双引擎，AI Agent 编排视频生产",
+        "url": "https://github.com/gqy20/vid-agent",
+        "homepage": null,
+        "language": "TypeScript",
+        "stars": 4,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2026-07-01T00:28:26Z",
+        "updatedAt": "2026-12-06T06:57:48Z",
+        "category": "AI应用",
+        "priority": 2,
+        "tags": [
+          "AI",
+          "机器学习"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 47621,
+        "license": null,
+        "latestRelease": null,
+        "latestTag": {
+          "name": "git-course-v0.1.0",
+          "commit": "abb3bed2119d79998652e10011823c19d5f684b3",
+          "zipball_url": "https://api.github.com/repos/gqy20/vid-agent/zipball/refs/tags/git-course-v0.1.0",
+          "tarball_url": "https://api.github.com/repos/gqy20/vid-agent/tarball/refs/tags/git-course-v0.1.0"
+        },
+        "totalReleases": 0,
+        "totalTags": 1
+      },
       {
         "id": 1235648882,
         "name": "Aura",
@@ -565,39 +598,6 @@
         "latestTag": null,
         "totalReleases": 5,
         "totalTags": 5
-      },
-      {
-        "id": 1285578893,
-        "name": "vid-agent",
-        "fullName": "gqy20/vid-agent",
-        "description": "AI 团队的视频工作台：manim (数学/算法) + Remotion (产品/营销) 双引擎，AI Agent 编排视频生产",
-        "url": "https://github.com/gqy20/vid-agent",
-        "homepage": null,
-        "language": "TypeScript",
-        "stars": 3,
-        "forks": 0,
-        "issues": 0,
-        "createdAt": "2026-07-01T00:28:26Z",
-        "updatedAt": "2026-09-17T21:48:53Z",
-        "category": "AI应用",
-        "priority": 2,
-        "tags": [
-          "AI",
-          "机器学习"
-        ],
-        "topics": [],
-        "isArchived": false,
-        "size": 47621,
-        "license": null,
-        "latestRelease": null,
-        "latestTag": {
-          "name": "git-course-v0.1.0",
-          "commit": "abb3bed2119d79998652e10011823c19d5f684b3",
-          "zipball_url": "https://api.github.com/repos/gqy20/vid-agent/zipball/refs/tags/git-course-v0.1.0",
-          "tarball_url": "https://api.github.com/repos/gqy20/vid-agent/tarball/refs/tags/git-course-v0.1.0"
-        },
-        "totalReleases": 0,
-        "totalTags": 1
       },
       {
         "id": 1318528333,
@@ -1950,6 +1950,39 @@
       "totalTags": 5
     },
     {
+      "id": 1285578893,
+      "name": "vid-agent",
+      "fullName": "gqy20/vid-agent",
+      "description": "AI 团队的视频工作台：manim (数学/算法) + Remotion (产品/营销) 双引擎，AI Agent 编排视频生产",
+      "url": "https://github.com/gqy20/vid-agent",
+      "homepage": null,
+      "language": "TypeScript",
+      "stars": 4,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2026-07-01T00:28:26Z",
+      "updatedAt": "2026-12-06T06:57:48Z",
+      "category": "AI应用",
+      "priority": 2,
+      "tags": [
+        "AI",
+        "机器学习"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 47621,
+      "license": null,
+      "latestRelease": null,
+      "latestTag": {
+        "name": "git-course-v0.1.0",
+        "commit": "abb3bed2119d79998652e10011823c19d5f684b3",
+        "zipball_url": "https://api.github.com/repos/gqy20/vid-agent/zipball/refs/tags/git-course-v0.1.0",
+        "tarball_url": "https://api.github.com/repos/gqy20/vid-agent/tarball/refs/tags/git-course-v0.1.0"
+      },
+      "totalReleases": 0,
+      "totalTags": 1
+    },
+    {
       "id": 1235648882,
       "name": "Aura",
       "fullName": "gqy20/Aura",
@@ -2285,39 +2318,6 @@
       "latestTag": null,
       "totalReleases": 5,
       "totalTags": 5
-    },
-    {
-      "id": 1285578893,
-      "name": "vid-agent",
-      "fullName": "gqy20/vid-agent",
-      "description": "AI 团队的视频工作台：manim (数学/算法) + Remotion (产品/营销) 双引擎，AI Agent 编排视频生产",
-      "url": "https://github.com/gqy20/vid-agent",
-      "homepage": null,
-      "language": "TypeScript",
-      "stars": 3,
-      "forks": 0,
-      "issues": 0,
-      "createdAt": "2026-07-01T00:28:26Z",
-      "updatedAt": "2026-09-17T21:48:53Z",
-      "category": "AI应用",
-      "priority": 2,
-      "tags": [
-        "AI",
-        "机器学习"
-      ],
-      "topics": [],
-      "isArchived": false,
-      "size": 47621,
-      "license": null,
-      "latestRelease": null,
-      "latestTag": {
-        "name": "git-course-v0.1.0",
-        "commit": "abb3bed2119d79998652e10011823c19d5f684b3",
-        "zipball_url": "https://api.github.com/repos/gqy20/vid-agent/zipball/refs/tags/git-course-v0.1.0",
-        "tarball_url": "https://api.github.com/repos/gqy20/vid-agent/tarball/refs/tags/git-course-v0.1.0"
-      },
-      "totalReleases": 0,
-      "totalTags": 1
     },
     {
       "id": 1318528333,
