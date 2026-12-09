@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-09T02:57:40.135Z",
+  "lastUpdated": "2026-12-09T19:31:18.440Z",
   "totalRepositories": 58,
   "totalProjects": 54,
   "totalRepositoryStars": 138,
@@ -567,7 +567,7 @@
         "language": "Rust",
         "stars": 1,
         "forks": 0,
-        "issues": 5,
+        "issues": 0,
         "createdAt": "2026-05-08T11:52:27Z",
         "updatedAt": "2026-10-02T18:48:29Z",
         "category": "AI应用",
@@ -586,7 +586,7 @@
           "windows"
         ],
         "isArchived": false,
-        "size": 145039,
+        "size": 145605,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -1304,7 +1304,7 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 19380,
+        "size": 19403,
         "license": null,
         "latestRelease": null,
         "latestTag": null,
@@ -2287,7 +2287,7 @@
       "language": "Rust",
       "stars": 1,
       "forks": 0,
-      "issues": 5,
+      "issues": 0,
       "createdAt": "2026-05-08T11:52:27Z",
       "updatedAt": "2026-10-02T18:48:29Z",
       "category": "AI应用",
@@ -2306,7 +2306,7 @@
         "windows"
       ],
       "isArchived": false,
-      "size": 145039,
+      "size": 145605,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
@@ -3016,7 +3016,7 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 19380,
+      "size": 19403,
       "license": null,
       "latestRelease": null,
       "latestTag": null,
