@@ -1,7 +1,7 @@
 {
-  "lastUpdated": "2026-12-10T11:45:07.806Z",
-  "totalRepositories": 58,
-  "totalProjects": 54,
+  "lastUpdated": "2026-12-11T04:52:41.497Z",
+  "totalRepositories": 60,
+  "totalProjects": 56,
   "totalRepositoryStars": 138,
   "totalStars": 136,
   "followers": 22,
@@ -567,7 +567,7 @@
         "language": "Rust",
         "stars": 1,
         "forks": 0,
-        "issues": 0,
+        "issues": 3,
         "createdAt": "2026-05-08T11:52:27Z",
         "updatedAt": "2026-10-02T18:48:29Z",
         "category": "AI应用",
@@ -586,7 +586,7 @@
           "windows"
         ],
         "isArchived": false,
-        "size": 145729,
+        "size": 145927,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -1009,6 +1009,74 @@
       }
     ],
     "Web开发": [
+      {
+        "id": 1492139330,
+        "name": "dsh-figure-workbench",
+        "fullName": "gqy20/dsh-figure-workbench",
+        "description": "DSH 交互改图：点选样本、比较版本、复核证据并导出。",
+        "url": "https://github.com/gqy20/dsh-figure-workbench",
+        "homepage": null,
+        "language": "TypeScript",
+        "stars": 0,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2026-12-11T03:33:25Z",
+        "updatedAt": "2026-12-11T03:33:37Z",
+        "category": "Web开发",
+        "priority": 4,
+        "tags": [
+          "Web",
+          "前端"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 200,
+        "license": null,
+        "latestRelease": {
+          "tagName": "v0.1.7",
+          "name": "v0.1.7",
+          "publishedAt": "2026-12-11T03:35:33Z",
+          "prerelease": false,
+          "draft": false
+        },
+        "latestTag": null,
+        "totalReleases": 1,
+        "totalTags": 2
+      },
+      {
+        "id": 1492139324,
+        "name": "dsh-presentation-coach",
+        "fullName": "gqy20/dsh-presentation-coach",
+        "description": "DSH PPT 演讲搭子：逐页讲稿、实时字幕、现场追问与引用研读。",
+        "url": "https://github.com/gqy20/dsh-presentation-coach",
+        "homepage": null,
+        "language": "TypeScript",
+        "stars": 0,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2026-12-11T03:33:25Z",
+        "updatedAt": "2026-12-11T03:33:36Z",
+        "category": "Web开发",
+        "priority": 4,
+        "tags": [
+          "Web",
+          "前端"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 87,
+        "license": null,
+        "latestRelease": {
+          "tagName": "v0.1.2",
+          "name": "v0.1.2",
+          "publishedAt": "2026-12-11T03:54:37Z",
+          "prerelease": false,
+          "draft": false
+        },
+        "latestTag": null,
+        "totalReleases": 2,
+        "totalTags": 3
+      },
       {
         "id": 1394805707,
         "name": "feed",
@@ -2287,7 +2355,7 @@
       "language": "Rust",
       "stars": 1,
       "forks": 0,
-      "issues": 0,
+      "issues": 3,
       "createdAt": "2026-05-08T11:52:27Z",
       "updatedAt": "2026-10-02T18:48:29Z",
       "category": "AI应用",
@@ -2306,7 +2374,7 @@
         "windows"
       ],
       "isArchived": false,
-      "size": 145729,
+      "size": 145927,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
@@ -2724,6 +2792,74 @@
       "latestTag": null,
       "totalReleases": 0,
       "totalTags": 0
+    },
+    {
+      "id": 1492139330,
+      "name": "dsh-figure-workbench",
+      "fullName": "gqy20/dsh-figure-workbench",
+      "description": "DSH 交互改图：点选样本、比较版本、复核证据并导出。",
+      "url": "https://github.com/gqy20/dsh-figure-workbench",
+      "homepage": null,
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2026-12-11T03:33:25Z",
+      "updatedAt": "2026-12-11T03:33:37Z",
+      "category": "Web开发",
+      "priority": 4,
+      "tags": [
+        "Web",
+        "前端"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 200,
+      "license": null,
+      "latestRelease": {
+        "tagName": "v0.1.7",
+        "name": "v0.1.7",
+        "publishedAt": "2026-12-11T03:35:33Z",
+        "prerelease": false,
+        "draft": false
+      },
+      "latestTag": null,
+      "totalReleases": 1,
+      "totalTags": 2
+    },
+    {
+      "id": 1492139324,
+      "name": "dsh-presentation-coach",
+      "fullName": "gqy20/dsh-presentation-coach",
+      "description": "DSH PPT 演讲搭子：逐页讲稿、实时字幕、现场追问与引用研读。",
+      "url": "https://github.com/gqy20/dsh-presentation-coach",
+      "homepage": null,
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2026-12-11T03:33:25Z",
+      "updatedAt": "2026-12-11T03:33:36Z",
+      "category": "Web开发",
+      "priority": 4,
+      "tags": [
+        "Web",
+        "前端"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 87,
+      "license": null,
+      "latestRelease": {
+        "tagName": "v0.1.2",
+        "name": "v0.1.2",
+        "publishedAt": "2026-12-11T03:54:37Z",
+        "prerelease": false,
+        "draft": false
+      },
+      "latestTag": null,
+      "totalReleases": 2,
+      "totalTags": 3
     },
     {
       "id": 1394805707,
