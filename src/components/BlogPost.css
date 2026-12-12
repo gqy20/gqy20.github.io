@@ -27,32 +27,10 @@
 /* ── Back Nav ── */
 
 .blog-post-nav {
-  padding: clamp(2rem, 5vh, 3.5rem) 0 1rem;
+  padding: clamp(1.75rem, 4.5vh, 2.75rem) 0 1rem;
 }
 
-.back-button {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.85rem;
-  background: transparent;
-  color: var(--dt-dim);
-  font-family: var(--dt-font-sans);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  border: 1px solid var(--dt-line);
-  border-radius: 6px;
-  transition: all 0.22s ease;
-}
 
-.back-button:hover {
-  color: var(--dt-accent);
-  border-color: var(--dt-accent-line);
-  background: var(--dt-accent-soft);
-}
 
 /* ── Loading / Error States ── */
 
@@ -465,25 +443,7 @@
   flex-shrink: 0;
 }
 
-.nav-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.95rem;
-  background: transparent;
-  color: var(--dt-accent);
-  border: 1px solid var(--dt-accent-line);
-  border-radius: 6px;
-  font-family: var(--dt-font-sans);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.22s ease;
-}
 
-.nav-button:hover {
-  background: var(--dt-accent-soft);
-}
 
 /* ══════════════════════════════════════
    Responsive
@@ -506,7 +466,7 @@
 
 @media (max-width: 768px) {
   .blog-post-nav {
-    padding-top: 4rem;
+    padding-top: 12px;
   }
 
   .blog-post-cover {

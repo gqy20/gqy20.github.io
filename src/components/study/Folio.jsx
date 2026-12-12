@@ -4,7 +4,7 @@ import CourseCover from '../CourseCover.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  LuArrowLeft, LuArrowRight, LuArrowUpRight, LuPlay, LuGithub, LuClock,
+  LuArrowRight, LuArrowUpRight, LuPlay, LuGithub, LuClock,
   LuCoffee, LuFilm, LuLayers, LuGitFork, LuLibrary, LuShuffle, LuPin,
   LuBookmark, LuLink2, LuCheck, LuFiles, LuFileSearch, LuClipboardCheck,
   LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter, LuFlaskConical,
@@ -21,6 +21,7 @@ import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { readStudy } from './ambience.js'
 import { featured } from './featured.js'
 import SheetGrip from './SheetGrip.jsx'
+import BackControl from '../ui/BackControl.jsx'
 import { readingNote } from './readingNotes.js'
 import About from './About.jsx'
 import Drawer from './Drawer.jsx'
@@ -80,6 +81,7 @@ function Workbench({ navigation }) {
 
   return <div className="bench">
     <div className="bench-top">
+      {(playing || trial) && <BackControl label="项目" onClick={back} />}
       <nav aria-label="精选项目" className="bench-nav">
         {featured.map(({ name, id: tab, topic, Icon }) => (
           <button key={tab} aria-label={name + ' ' + topic} aria-pressed={id === tab}
@@ -116,16 +118,15 @@ function Workbench({ navigation }) {
         <a href={href} target="_blank" rel="noreferrer">{evidence}<LuArrowUpRight aria-hidden /></a>
         <a href={url} target="_blank" rel="noreferrer" title="源代码" aria-label="源代码"><LuGithub aria-hidden /></a>
       </div>
-      {trial ? <button className="ink-action" onClick={back}><LuArrowLeft aria-hidden />返回项目</button> :
+      {trial ? <button className="ink-action" data-lab onClick={() => navigation.laboratory(id)}>进入实验室<LuArrowRight /></button> :
       <div className="bench-play">
-        {playing && !end && <button onClick={back} title="返回项目" aria-label="返回项目"><LuArrowLeft /></button>}
-        {!playing && <button className="trial-start" title={support === 'secure-context' ? '完整演示需 HTTPS，可在此模拟' : '调整模拟条件'}
-          onClick={() => navigation.put({ ...desk, trial: 0 })}>
-          <LuFlaskConical aria-hidden />试一试
+        {!playing && <button className="trial-start" title={support === 'secure-context' ? '完整演示需 HTTPS，可在此模拟' : '进入实验室'}
+          data-lab onClick={() => navigation.laboratory(id)}>
+          <LuFlaskConical aria-hidden />实验室
         </button>}
         {!playing && !support && <button data-run onClick={() => run(id)}><LuPlay aria-hidden />互动演示</button>}
-        <button className="ink-action" onClick={() => end ? back() : selectStep(playing ? step + 1 : 0)}>
-          {end ? <><LuArrowLeft aria-hidden />返回项目</> : <>{playing ? '下一步' : '分步回放'}<LuArrowRight aria-hidden /></>}
+        <button className="ink-action" onClick={() => selectStep(playing && !end ? step + 1 : 0)}>
+          {end ? '重新回放' : playing ? '下一步' : '分步回放'}<LuArrowRight aria-hidden />
         </button>
       </div>}
     </div>
@@ -261,12 +262,12 @@ function Folio({ navigation, visible, leaving, ambience }) {
 
   useLayoutEffect(() => {
     if (!visible) {
-      returning.current = true
+      returning.current = desk.lab ? 'lab' : 'run'
       return
     }
     const node = dialog.current
     node.showModal()
-    const runButton = returning.current && node.querySelector('[data-run]')
+    const runButton = returning.current && node.querySelector(returning.current === 'lab' ? '[data-lab]' : '[data-run]')
     returning.current = false
     const target = saved.current?.path || (desk.book && '/blog/' + desk.book)
     const savedLink = target && [...node.querySelectorAll('a')].find(a => a.hash === '#' + target)
@@ -286,7 +287,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
     if (panel === 'coffee') return <Coffee navigation={navigation} />
     if (panel === 'course') return <Notebook />
     if (panel === 'about') return <About navigation={navigation} />
-    if (panel === 'drawer') return <Drawer ambience={ambience} close={close} />
+    if (panel === 'drawer') return <Drawer ambience={ambience} close={close} openLab={navigation.laboratory} />
     return <Shelf />
   }
 

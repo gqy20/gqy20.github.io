@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  LuArrowLeft, LuLampDesk, LuVolume2, LuVolumeX, LuChevronRight, LuCat,
+  LuLampDesk, LuVolume2, LuVolumeX, LuChevronRight, LuCat,
   LuCoffee, LuNotebookPen, LuMonitor, LuPin, LuLibrary, LuBookMarked,
   LuEye, LuEyeOff, LuSunrise, LuSunset, LuSun, LuCloudRain, LuClock, LuCheck,
   LuRotateCw, LuCircleAlert, LuMoon, LuDroplets, LuMailOpen,
@@ -12,6 +12,7 @@ import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { CoffeeNote, CoffeePour, useCoffee } from './CoffeePour.jsx'
 import FoldMenu from '../ui/FoldMenu.jsx'
 import { SearchButton } from '../ui/SiteSearch.jsx'
+import BackControl from '../ui/BackControl.jsx'
 import { PanoramaBar, usePanorama } from './Panorama.jsx'
 import { Garden, usePlant, WindowAir } from './Garden.jsx'
 import { BookSpines, BoardPhoto } from './Collection.jsx'
@@ -35,9 +36,9 @@ function RoomBar({ ambience, exit, sound, audioError, toggleSound, labels, toggl
   const playing = sound
   return (
     <header className="room-bar">
-      <a href="#/" aria-label="图纸首页" data-tip="返回图纸" onClick={e => {
+      <BackControl as="a" href="#/" name="图纸首页" label="图纸" onClick={e => {
         if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); exit() }
-      }}><LuArrowLeft aria-hidden /><span>gqy20</span></a>
+      }} />
       <h1 className="sr-only">{scenes[scene]}书房</h1>
       <SearchButton />
       <FoldMenu className="room-time" id="room-times"

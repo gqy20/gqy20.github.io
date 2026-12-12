@@ -196,3 +196,13 @@ it('模拟与回放分开，画布切换只影响当前项目，Esc 先回到暂
   expect(onClose).not.toHaveBeenCalled()
   expect(screen.getByText('消息沿居民之间的关系传播')).toBeDefined()
 })
+
+it('左上角返回与 Escape 一样，先退出模拟，下一次才退出演示', () => {
+  const { onClose } = start({ initialProject:'issuelab', initialStep:2 })
+  press('试一试')
+  press('返回回放')
+  expect(onClose).not.toHaveBeenCalled()
+  expect(screen.getByText('原始记录里，两篇摘要都在')).toBeDefined()
+  press('返回项目')
+  expect(onClose).toHaveBeenCalledOnce()
+})

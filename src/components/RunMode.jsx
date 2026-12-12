@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  LuArrowLeft, LuArrowUpRight, LuBookOpen, LuCheck, LuLink2, LuNetwork,
+  LuArrowUpRight, LuBookOpen, LuCheck, LuLink2, LuNetwork,
   LuPause, LuPlay, LuRotateCcw, LuCircleAlert, LuFlaskConical,
 } from 'react-icons/lu'
 import { featured } from './study/featured.js'
 import SheetGrip from './study/SheetGrip.jsx'
+import BackControl from './ui/BackControl.jsx'
 import { simulate, TrialControls } from './study/Experiment.jsx'
 import { projectSearch } from './study/links.js'
 import { copyText } from '../utils/clipboard.js'
@@ -114,7 +115,7 @@ function Evidence({ project, onClose }) {
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div>
       <SheetGrip onDismiss={onClose} />
-      <header><h3 id="trace-title">{title}</h3></header>
+      <header><BackControl label="回放" onClick={onClose} /><h3 id="trace-title">{title}</h3></header>
       {visual.type === 'image' && (failed
         ? <p role="status">预览未能加载，可查看原图。</p>
         : <img src={visual.src} alt={visual.alt} onError={() => setFailed(true)} />)}
@@ -226,7 +227,7 @@ function usePlayback(frame, meter, initialProject, initialStep) {
   }
 }
 
-function Session({ initialProject, initialStep, onClose, onReplay }) {
+function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, onLab, suspended }) {
   const frame = useRef(null)
   const meter = useRef(null)
   const exit = useRef(null)
@@ -246,6 +247,11 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
     usePlayback(frame, meter, initialProject, initialStep)
   const { project, step, playing, complete } = view
   const trial = mask != null && project !== 'intro' ? simulate(project, mask) : null
+  const previousLevel = useCallback(() => {
+    if (reading) setReading(false)
+    else if (mask != null) setMask(null)
+    else onClose()
+  }, [reading, mask, onClose])
   function toggleBranch(i) {
     setMask(value => value == null ? null : value ^ (1 << i))
   }
@@ -314,14 +320,15 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
 
   useEffect(() => {
     if (!ready) return
-    const sync = () => send({ type: 'gqy:run:visibility', visible: !document.hidden && !reading })
+    const sync = () => send({ type: 'gqy:run:visibility', visible: !document.hidden && !reading && !suspended })
     sync()
     document.addEventListener('visibilitychange', sync)
     return () => document.removeEventListener('visibilitychange', sync)
-  }, [ready, reading, send])
+  }, [ready, reading, send, suspended])
 
   useEffect(() => {
     function handleMessage(event) {
+      if (suspended && ready) return
       if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== window.location.origin) return
       const data = parseRuntimeMessage(event.data)
       if (!data) return
@@ -344,11 +351,10 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
       }
     }
     function keydown(event) {
+      if (suspended) return
       if (event.key === 'Escape') {
         event.preventDefault()
-        if (reading) setReading(false)
-        else if (mask != null) setMask(null)
-        else onClose()
+        previousLevel()
         return
       }
       if (!ready || reading || mask != null || event.target.tagName === 'INPUT' || event.metaKey || event.ctrlKey || event.altKey) return
@@ -361,7 +367,7 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
       window.removeEventListener('message', handleMessage)
       document.removeEventListener('keydown', keydown)
     }
-  }, [begin, keyAction, onClose, ready, reading, receive, mask, project])
+  }, [begin, keyAction, onClose, ready, reading, receive, mask, project, previousLevel, suspended])
 
   useLayoutEffect(() => {
     if (ready) play.current.focus({ preventScroll: true })
@@ -372,11 +378,9 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
   const PlayIcon = complete ? LuRotateCcw : playing ? LuPause : LuPlay
 
   return <dialog ref={root} className="run-mode" aria-label="项目演示"
-    onCancel={event => { event.preventDefault(); onClose() }}>
+    onCancel={event => { event.preventDefault(); previousLevel() }}>
     <header className="trace-head">
-      <button aria-label={initialProject ? '返回项目' : '返回档案'} title="返回 (Esc)" ref={exit} onClick={onClose}>
-        <LuArrowLeft aria-hidden />
-      </button>
+      <BackControl ref={exit} label={trial ? '回放' : returnLabel || (initialProject ? '项目' : '档案')} onClick={previousLevel} />
       <nav aria-label="选择演示">
         {projects.map(({ id, name, Icon }) => <button key={id} aria-label={name} title={name}
           data-visited={visited.includes(id) || undefined} disabled={!ready}
@@ -414,7 +418,7 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
     </div> : trial ? <footer className="trace-trial">
       <output aria-live="polite">{trial.result}</output>
       <TrialControls trial={trial} toggle={toggleBranch} />
-      <button type="button" onClick={() => setMask(null)}><LuArrowLeft aria-hidden />返回回放</button>
+      {onLab && <button type="button" onClick={() => onLab(project)}>进入实验室</button>}
     </footer> : <footer className="trace-controls">
       <button ref={play} className="trace-play" title={playLabel} aria-label={playLabel} onClick={toggle}>
         <PlayIcon aria-hidden />

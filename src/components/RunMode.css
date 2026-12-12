@@ -276,3 +276,5 @@ body.run-mode-open { overflow: hidden; }
   .trace-trial { padding-top:3px; margin-bottom:3px; gap:4px; }
   .trace-trial output { font-size:14px;min-width:0; }
 }
+@media(min-width:761px) { .trace-head { grid-template-columns: 100px 1fr 100px; } }
+.trace-head .trace-share { justify-self:end; }

@@ -15,6 +15,9 @@ const places = [
 ].map(([name, path, keys]) => ({ name, path, keys, type: '导航' }))
 
 const library = [
+  { name:'微型小镇', type:'实验室', path:'/study?project=trumanworld&lab=1', keys:'居民 记忆 干预 平行世界 TrumanWorld' },
+  { name:'复核工作台', type:'实验室', path:'/study?project=issuelab&lab=1', keys:'证据 讨论 IssueLab' },
+  { name:'文献图谱', type:'实验室', path:'/study?project=article-mcp&lab=1', keys:'论文 记忆 article-mcp' },
   ...featured.map(p => ({ name: p.name, path: '/study?project=' + p.id, keys: p.topic + ' ' + p.question, type: '互动' })),
   ...index.posts.map(p => ({ name: readingNote(p)[0], path: '/blog/' + p.slug, keys: [p.title,p.excerpt,...p.tags].join(' '), type: '笔记' })),
   ...GIT_COURSE.episodes.map(e => ({ name: e.title, path: '/courses/git?episode=' + e.number, keys: 'Git 课程 ' + e.topic, type: '课程' })),

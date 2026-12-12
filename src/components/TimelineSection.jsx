@@ -131,6 +131,7 @@ export default function TimelineSection() {
       {/* Vertical dial — sticky, aligned with panel content */}
       <aside className="tl-dial-col" aria-label="阶段导航">
         <nav className="tl-dial">
+          <ReturnLink className="tl-dial__home" label="首页" />
           <h1 className="tl-dial__page-title"><span className="dial-desktop">成长历程</span><span className="dial-mobile">{timelineStages.find(stage => stage.id === activeStage)?.label}</span></h1>
           <div className="tl-dial__track">
             <span className="tl-dial__progress" aria-hidden="true" />
@@ -154,7 +155,6 @@ export default function TimelineSection() {
           <span className="tl-dial__footer">
             {timelineStages.findIndex(s => s.id === activeStage) + 1} / {timelineStages.length}
           </span>
-          <ReturnLink className="tl-dial__home" label="首页" />
         </nav>
       </aside>
 

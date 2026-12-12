@@ -18,3 +18,13 @@ export function savedProgress(slug) {
   } catch { /* Ignore old or incomplete data. */ }
   return null
 }
+
+// Keep a single receipt, without a browsing log or any search terms.
+export function latestExperiment() {
+  try {
+    const entry = JSON.parse(lastVisit('experiment'))
+    if (['trumanworld', 'issuelab', 'article-mcp'].includes(entry?.project) &&
+      typeof entry.text === 'string') return entry
+  } catch { /* Optional storage. */ }
+  return null
+}

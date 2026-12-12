@@ -26,9 +26,9 @@ describe('错误与恢复', () => {
 
   it('无效文章和无效页面都可以返回', () => {
     const view = render(<MemoryRouter><MissingPage article /></MemoryRouter>)
-    expect(screen.getByText('全部文章').getAttribute('href')).toBe('/blog')
+    expect(screen.getByRole('link', { name: '返回全部文章' }).getAttribute('href')).toBe('/blog')
     view.rerender(<MemoryRouter><MissingPage /></MemoryRouter>)
-    expect(screen.getByText('返回首页').getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: '返回首页' }).getAttribute('href')).toBe('/')
   })
 
   it('不将错误页作为 Markdown 缓存，正文可重试', async () => {

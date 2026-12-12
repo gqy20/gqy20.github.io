@@ -18,7 +18,7 @@ const Visit = createContext(null)
 // A paper has one pending destination. Closing it, changing the recommendation,
 // or choosing a different link invalidates the previous request.
 export function PaperLinks({ children, active }) {
-  const { key, state, pathname } = useLocation()
+  const { key, state, pathname, search } = useLocation()
   const navigate = useNavigate()
   const sequence = useRef(0)
   const [pending, setPending] = useState(null)
@@ -63,7 +63,7 @@ export function PaperLinks({ children, active }) {
       remember(key, { path, top })
       const sourcePanel = pathname === '/about' ? 'about' : state?.desk?.panel || 'projects'
       turnPage('out', () => {
-        if (current()) navigate(path, { state: { sourcePanel } })
+        if (current()) navigate(path, { state: { sourcePanel, sourcePath: pathname + search } })
       })
     } catch {
       if (current()) setMessage({ text: '页面未能加载', refresh: true })

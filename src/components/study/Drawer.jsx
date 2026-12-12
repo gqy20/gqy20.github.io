@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { LuSunrise, LuSun, LuSunset, LuCloudRain, LuRotateCw, LuCheck, LuArrowRight } from 'react-icons/lu'
 import { scenes } from './ambience.js'
-import { lastVisit, saveVisit } from './visits.js'
+import { lastVisit, latestExperiment, saveVisit } from './visits.js'
+import { featured } from './featured.js'
 import './Drawer.css'
 
 const cards = {
@@ -25,7 +26,8 @@ function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('.')
 }
 
-export default function Drawer({ ambience, close }) {
+export default function Drawer({ ambience, close, openLab }) {
+  const receipt = latestExperiment()
   const [selected, setSelected] = useState(ambience.scene)
   const [stamps, setStamps] = useState(getStamps)
   const [flipped, flip] = useState(false)
@@ -57,6 +59,10 @@ export default function Drawer({ ambience, close }) {
       </div>
       <small role="status">{localOnly ? '暂存至关闭抽屉' : Object.keys(stamps).length === 4
         ? '四时集齐 · 给你的一天' : '已收藏 ' + Object.keys(stamps).length + ' / 4'}</small>
+      {receipt && openLab && <button className="drawer-ticket" data-lab onClick={()=>openLab(receipt.project)}>
+        <strong>{featured.find(p=>p.id===receipt.project).name} ↗</strong>
+        <span>{receipt.text}</span>
+      </button>}
     </div>
     <div className="drawer-print">
       <button key={selected} type="button" className="postcard" aria-pressed={flipped}

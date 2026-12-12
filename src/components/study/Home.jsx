@@ -15,6 +15,7 @@ import './Home.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
 const RunMode = lazy(() => import('../RunMode.jsx'))
+const Laboratory = lazy(() => import('../lab/Laboratory.jsx'))
 const planImage = document.getElementById('plan-image')
 
 function directProject() {
@@ -184,11 +185,11 @@ export default function Home({ page = 'plan' }) {
 
   return (
     <>
-      <div inert={!!run}>
+      <div inert={!!run || !!desk?.lab}>
         {page === 'archive' ? <Archive onRun={navigation.run} /> :
           <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!run} ambience={ambience} />}
       </div>
-      <FolioLayer navigation={navigation} visible={!run} ambience={ambience} />
+      <FolioLayer navigation={navigation} visible={!run && !desk?.lab} ambience={ambience} />
       {run && <RecoveryBoundary local={<div className="study-loading" role="alert">
         <LuCircleAlert />演示未能加载<button onClick={closeRun}>返回</button>
         <button onClick={() => window.location.reload()}><LuRotateCw />刷新</button>
@@ -197,6 +198,8 @@ export default function Home({ page = 'plan' }) {
           准备运行演示… <button onClick={closeRun}>取消</button>
         </div>}>
           <RunMode open initialStep={direct && desk?.project === direct ? desk.step : null} initialProject={run === 'intro' ? null : run} onClose={closeRun}
+            onLab={navigation.laboratory} suspended={!!desk?.lab}
+            returnLabel={direct && !desk ? (navigation.inside ? '书房' : '首页') : undefined}
             onReplay={() => {
               if (direct) {
                 closeRun()
@@ -204,6 +207,13 @@ export default function Home({ page = 'plan' }) {
               }
               navigation.replayInstead(run)
             }} />
+        </Suspense>
+      </RecoveryBoundary>}
+      {desk?.lab && <RecoveryBoundary local={<div className="study-loading" role="alert">
+        实验室未能打开<button onClick={back}>返回</button>
+      </div>}>
+        <Suspense fallback={<div className="study-loading" role="status">打开实验室…<button onClick={back}>取消</button></div>}>
+          <Laboratory navigation={navigation} fromRun={!!run} />
         </Suspense>
       </RecoveryBoundary>}
     </>

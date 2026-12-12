@@ -8,7 +8,6 @@ import {
   FaClock,
   FaUser,
   FaTag,
-  FaArrowLeft,
   FaArrowRight,
   FaGithub,
   FaShare,
@@ -16,7 +15,6 @@ import {
   FaSync
 } from 'react-icons/fa'
 import Badge from './Badge'
-import Button from './Button'
 import BlogVisual from './BlogVisual'
 import MarkdownRenderer from './MarkdownRenderer'
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js'
@@ -28,6 +26,7 @@ import { loadedText, prepareText } from '../utils/reading.js'
 import { LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
 import { useReadingPlace } from '../hooks/useReadingPlace.js'
 import ReturnLink from './study/ReturnLink.jsx'
+import BackControl from './ui/BackControl.jsx'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 
 const standalone = !!document.getElementById('root')?.dataset.post
@@ -37,8 +36,8 @@ function ArticleLink({ to, ...props }) {
 }
 
 function BackToBlog({ className }) {
-  if (standalone) return <a className={className} href="/#/blog"><FaArrowLeft aria-hidden /> 返回博客</a>
-  return <ReturnLink to="/blog" label="返回博客" className={className} />
+  if (standalone) return <BackControl as="a" href="/#/blog" className={className} label="笔记列表" />
+  return <ReturnLink to="/blog" label="笔记列表" className={className} />
 }
 
 const BlogPost = () => {
@@ -395,11 +394,7 @@ const BlogPost = () => {
               </div>
 
               <div className="article-navigation">
-                <ArticleLink to="/blog">
-                  <Button variant="outline" className="nav-button">
-                    <FaArrowLeft /> 查看更多文章
-                  </Button>
-                </ArticleLink>
+                <BackToBlog className="back-at-end" />
               </div>
             </div>
           </motion.footer>

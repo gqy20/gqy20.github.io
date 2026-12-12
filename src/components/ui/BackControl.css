@@ -1,0 +1,69 @@
+.back-control.back-control {
+  --back-color: var(--dt-muted);
+  --back-active: var(--dt-accent);
+  appearance: none;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--back-color);
+  background: transparent;
+  font: 550 14px/1.25 var(--dt-font-sans);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.back-control.back-control svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.85;
+}
+.back-control.back-control:is(:hover, :focus-visible) {
+  color: var(--back-active);
+  background: color-mix(in srgb, var(--back-active) 9%, transparent);
+}
+.back-control:focus-visible {
+  outline: 2px solid var(--back-active);
+  outline-offset: -2px;
+}
+:is(.room-bar, .trace-head, .lab-header, .lab-detail, .trace-source) .back-control {
+  --back-color: #f6ebd8;
+  --back-active: #ffc076;
+}
+.study-sheet .back-control {
+  --back-color: var(--ink);
+  --back-active: var(--signal);
+}
+@media (max-width: 760px) {
+  :is(.trace-head, .room-bar, .bench-top, .lab-header) .back-control span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back-control {
+    transition:
+      background-color 0.16s,
+      color 0.16s;
+  }
+  .back-control svg {
+    transition: transform 0.2s ease-out;
+  }
+  .back-control:is(:hover, :focus-visible) svg {
+    transform: translateX(-3px);
+  }
+  .back-control:active svg {
+    transform: translateX(-5px) scale(0.92);
+  }
+}
+.back-control.back-control:focus-visible {
+  box-shadow: none;
+}

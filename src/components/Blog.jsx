@@ -93,7 +93,7 @@ const Blog = () => {
               key={post.id}
               to={`/blog/${post.slug}`}
               className="blog-item-link"
-              state={{ sourcePanel: 'blog' }}
+              state={{ sourcePanel: 'blog', sourcePath: '/blog' + (activeType === 'all' ? '' : '?type=' + activeType) }}
               aria-label={post.title}
             >
               <article className="blog-item">

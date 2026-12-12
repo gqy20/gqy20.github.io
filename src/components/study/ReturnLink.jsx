@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { FaArrowLeft } from 'react-icons/fa'
+import BackControl from '../ui/BackControl.jsx'
 import { turnPage } from './turnPage.js'
 
 const names = {
@@ -15,7 +15,6 @@ export default function ReturnLink({ to = '/', label = '返回首页', className
     e.preventDefault()
     turnPage('back', () => navigate(-1))
   }
-  return <Link className={className} to={to} onClick={goBack}>
-    <FaArrowLeft aria-hidden /> {panel ? '返回' + panel : label}
-  </Link>
+  return <BackControl as={Link} className={className} to={state?.sourcePath || to}
+    onClick={goBack} label={panel || label} />
 }

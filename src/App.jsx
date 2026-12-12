@@ -45,7 +45,8 @@ function PageTitle() {
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
       if (preview.step != null) title += ' · 第 ' + (preview.step + 1) + ' 步'
-      if (preview.trial != null) title += ' · 样例模拟'
+      if (preview.lab) title += ' · 实验室'
+      else if (preview.trial != null) title += ' · 样例模拟'
     }
     document.title = !page && !preview ? homepageTitle : title + ' · 葛庆宇'
   }, [pathname, search])

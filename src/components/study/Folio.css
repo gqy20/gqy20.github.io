@@ -413,3 +413,10 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   @keyframes paper-away { to { opacity:0; scale: .96; filter: brightness(.84); } }
   @keyframes paper-forward { from { opacity:0; translate:0 18px; scale: 1.02; } }
 }
+.bench-top .back-control { margin-right:8px; }
+@media(max-width:760px) {
+  .bench-top .back-control { margin-right:0; }
+  .bench-top:has(.back-control) .bench-nav button { min-width:44px; }
+  .bench-top:has(.back-control) .bench-nav button:not([aria-pressed=true]) { font-size:0; }
+  .bench-top:has(.back-control) .bench-nav button:not([aria-pressed=true]) svg { display:block; font-size:21px; }
+}
