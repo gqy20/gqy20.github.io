@@ -320,12 +320,12 @@ body:has(.laboratory[open]) {
   accent-color: var(--gold);
   cursor: ew-resize;
 }
-.sim-time button:first-child {
+.sim-time > button:first-child {
   background: var(--gold);
   color: var(--navy);
   border-radius: 50%;
 }
-.sim-time button:first-child:not(:disabled):hover {
+.sim-time > button:first-child:not(:disabled):hover {
   background: var(--cream);
   color: var(--navy);
 }
@@ -405,61 +405,6 @@ body:has(.laboratory[open]) {
   overflow: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
-}
-.atlas {
-  position: relative;
-}
-.atlas line {
-  stroke: #71a3b7;
-  stroke-width: 1.5;
-  opacity: 0.65;
-}
-.atlas line.linked {
-  stroke: var(--gold);
-  opacity: 1;
-  stroke-width: 2.4;
-}
-.atlas-paper,
-.atlas-empty {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-.atlas .atlas-paper {
-  flex-direction: column;
-  gap: 5px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  white-space: nowrap;
-  font-size: 14px;
-  color: #f4edd9;
-  text-shadow: 0 1px 4px #03172b;
-}
-.atlas-paper i {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  box-shadow:
-    0 0 0 6px #69e4ce10,
-    0 0 26px #69e4ce40;
-  border-radius: 50%;
-  border: 1px solid var(--mint);
-  color: var(--mint);
-  background: #132d42;
-  font: 600 13px var(--dt-font-mono);
-}
-.atlas-paper:nth-child(2n) i {
-  color: #cbadff;
-  border-color: currentColor;
-}
-.atlas-paper[aria-pressed='true'] i,
-.atlas-paper:hover i {
-  color: #122638;
-  background: var(--gold);
-  border-color: var(--gold);
 }
 .review-desk {
   padding: clamp(14px, 2.6vw, 38px);
@@ -618,14 +563,6 @@ body:has(.laboratory[open]) {
     font-size: 12px;
     top: 4px;
     left: 8px;
-  }
-  .atlas .atlas-paper {
-    font-size: 12px;
-  }
-  .atlas-paper i {
-    width: 44px;
-    height: 44px;
-    font-size: 12px;
   }
   .review-desk {
     gap: 8px;

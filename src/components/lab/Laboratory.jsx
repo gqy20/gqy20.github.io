@@ -4,11 +4,12 @@ import BackControl from '../ui/BackControl.jsx'
 import { featured } from '../study/featured.js'
 import { saveVisit } from '../study/visits.js'
 import { readStudy, remember } from '../study/ambience.js'
-import { papers, sample } from './papers.js'
+import { catalog, byId, sample } from './papers.js'
 import Town from './Town.jsx'
 import Library from './Library.jsx'
 import Review from './Review.jsx'
 import './Laboratory.css'
+import './Library.css'
 
 const sections = { trumanworld: '小镇', issuelab: '工作台', 'article-mcp': '图谱' }
 
@@ -30,6 +31,7 @@ export default function Laboratory({ navigation, fromRun }) {
   const [mode, setMode] = useState(() => (readStudy('review-mode') === 'solo' ? 'solo' : 'cross'))
   const [receipt, setReceipt] = useState('')
   const detail = desk.inspect != null
+  const landing = desk.labParent && (!detail || desk.paperLanding)
   const target = detail
     ? sections[project]
     : fromRun
@@ -69,18 +71,29 @@ export default function Laboratory({ navigation, fromRun }) {
     if (detail || !pendingTab.current) return
     const id = pendingTab.current
     pendingTab.current = null
-    put({ ...desk, project: id, inspect: null }, true)
-  }, [detail, desk, put])
-  function change(id, handoff = false) {
+    if (id === desk.labParent) back()
+    else put({ ...desk, project: id, inspect: null, paperId: null, paperLanding: false }, true)
+  }, [detail, desk, put, back])
+  function change(id, handoff = false, paperId = null) {
     if (id === project) return
     previousFocus.current = null
     // Tabs share a history entry. Sending work between projects is a real
     // handoff: Back should reopen the original selection and zoom level.
-    if (handoff) put({ ...desk, project: id, inspect: null, labParent: project })
-    else if (detail) {
+    if (id === desk.labParent && landing) return back()
+    if (handoff) {
+      const paperLanding = id === 'article-mcp' && !!paperId
+      put({
+        ...desk,
+        project: id,
+        inspect: paperLanding ? paperId : null,
+        labParent: project,
+        paperId,
+        paperLanding,
+      })
+    } else if (detail && !desk.paperLanding) {
       pendingTab.current = id
       back()
-    } else put({ ...desk, project: id, inspect: null }, true)
+    } else put({ ...desk, project: id, inspect: null, paperId: null, paperLanding: false }, true)
   }
   function record(text) {
     const entry = { project, text }
@@ -111,11 +124,7 @@ export default function Laboratory({ navigation, fromRun }) {
       }}
     >
       <header className="lab-header">
-        <BackControl
-          label={desk.labParent && !detail ? sections[desk.labParent] : target}
-          ref={control}
-          onClick={back}
-        />
+        <BackControl label={landing ? sections[desk.labParent] : target} ref={control} onClick={back} />
         <nav aria-label="实验室">
           {featured.map(({ id, Icon, name }) => (
             <button
@@ -139,6 +148,8 @@ export default function Laboratory({ navigation, fromRun }) {
           <Town
             {...shared}
             active={project === 'trumanworld'}
+            paper={byId.get(desk.paperId)}
+            readPaper={() => change('article-mcp', true, '2609.32297')}
             inspect={project === 'trumanworld' ? desk.inspect : null}
           />
         )}
@@ -147,7 +158,7 @@ export default function Laboratory({ navigation, fromRun }) {
         {visited('issuelab') && (
           <Review
             {...shared}
-            items={batch.length ? papers.filter((p) => batch.includes(p.id)) : sample}
+            items={batch.length ? catalog.filter((p) => batch.includes(p.id)) : sample}
             mode={mode}
             setMode={setMode}
             decisions={decisions}
@@ -162,6 +173,8 @@ export default function Laboratory({ navigation, fromRun }) {
       <div className="lab-room" hidden={project !== 'article-mcp'}>
         {visited('article-mcp') && (
           <Library
+            active={project === 'article-mcp'}
+            town={(id) => change('trumanworld', true, id)}
             {...shared}
             inspect={project === 'article-mcp' ? desk.inspect : null}
             queue={queue}
@@ -178,5 +191,5 @@ export default function Laboratory({ navigation, fromRun }) {
 
 function restoreIds(key) {
   const saved = readStudy(key)
-  return Array.isArray(saved) ? papers.filter((p) => saved.includes(p.id)).map((p) => p.id) : []
+  return Array.isArray(saved) ? catalog.filter((p) => saved.includes(p.id)).map((p) => p.id) : []
 }

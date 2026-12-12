@@ -67,7 +67,9 @@ export default function Review({
                 <strong>{p.name}</strong>
                 <span>
                   {status.checked
-                    ? sampleCase ? '已找到原始摘要' : p.tags.join(' · ')
+                    ? sampleCase
+                      ? '已找到原始摘要'
+                      : p.tags.join(' · ')
                     : sampleCase
                       ? '摘要显示为空'
                       : p.author + ' 等 · ' + p.year}
@@ -94,7 +96,7 @@ export default function Review({
         </div>
         {chosen ? (
           <>
-            <h2>{chosen.title || chosen.name}</h2>
+            <h2>{sampleCase ? chosen.title : chosen.name}</h2>
             {data.checked ? (
               <p>{chosen.summary}</p>
             ) : (

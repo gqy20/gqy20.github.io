@@ -1,0 +1,2863 @@
+{
+  "updated": "2026-12-12",
+  "core": {
+    "2005.11401": {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "author": "Patrick Lewis",
+      "date": "2020-05-22",
+      "work": "W3098425262",
+      "cited": 31080,
+      "refs": []
+    },
+    "2104.07567": {
+      "title": "Retrieval Augmentation Reduces Hallucination in Conversation",
+      "author": "Kurt Shuster",
+      "date": "2021-04-15",
+      "work": "W3211582110",
+      "cited": 506,
+      "refs": [
+        "2005.11401"
+      ]
+    },
+    "2201.11903": {
+      "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+      "author": "Jason Wei",
+      "date": "2022-01-28",
+      "work": "W7133224126",
+      "cited": 41096,
+      "refs": []
+    },
+    "2210.03629": {
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "author": "Shunyu Yao",
+      "date": "2022-10-06",
+      "work": "W4304195432",
+      "cited": 15493,
+      "refs": [
+        "2005.11401",
+        "2201.11903"
+      ]
+    },
+    "2303.11366": {
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "author": "Noah Shinn",
+      "date": "2023-03-20",
+      "work": "W7133222210",
+      "cited": 10729,
+      "refs": [
+        "2201.11903",
+        "2304.03442"
+      ]
+    },
+    "2303.17760": {
+      "title": "CAMEL: Communicative Agents for \"Mind\" Exploration of Large Language Model Society",
+      "author": "Guohao Li",
+      "date": "2023-03-31",
+      "work": "W7133220405",
+      "cited": 2999,
+      "refs": [
+        "2201.11903",
+        "2210.03629",
+        "2303.11366"
+      ]
+    },
+    "2304.03442": {
+      "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+      "author": "Joon Sung Park",
+      "date": "2023-04-07",
+      "work": "W4387835442",
+      "cited": 9046,
+      "refs": [
+        "2201.11903"
+      ]
+    },
+    "2305.10601": {
+      "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+      "author": "Shunyu Yao",
+      "date": "2023-05-17",
+      "work": "W7133209886",
+      "cited": 8992,
+      "refs": [
+        "2201.11903",
+        "2210.03629"
+      ]
+    },
+    "2305.16291": {
+      "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+      "author": "Guanzhi Wang",
+      "date": "2023-05-25",
+      "work": "W4378505261",
+      "cited": 4581,
+      "refs": [
+        "2201.11903",
+        "2210.03629",
+        "2304.03442"
+      ]
+    },
+    "2308.08155": {
+      "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+      "author": "Qingyun Wu",
+      "date": "2023-08-16",
+      "work": "W4385965642",
+      "cited": 4709,
+      "refs": [
+        "2005.11401",
+        "2210.03629",
+        "2304.03442",
+        "2305.16291"
+      ]
+    },
+    "2310.08560": {
+      "title": "MemGPT: Towards LLMs as Operating Systems",
+      "author": "Charles Packer",
+      "date": "2023-10-12",
+      "work": "W4387636003",
+      "cited": 3062,
+      "refs": [
+        "2005.11401",
+        "2201.11903",
+        "2210.03629",
+        "2304.03442"
+      ]
+    },
+    "2402.17753": {
+      "title": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
+      "author": "Adyasha Maharana",
+      "date": "2024-02-27",
+      "work": "W4402684150",
+      "cited": 1517,
+      "refs": [
+        "2304.03442"
+      ]
+    },
+    "2404.16130": {
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "author": "Darren Edge",
+      "date": "2024-04-24",
+      "work": "W4395686609",
+      "cited": 3966,
+      "refs": [
+        "2005.11401",
+        "2303.11366"
+      ]
+    },
+    "2410.10813": {
+      "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
+      "author": "Di Wu",
+      "date": "2024-10-14",
+      "work": "W4403571340",
+      "cited": 1172,
+      "refs": [
+        "2402.17753"
+      ]
+    },
+    "2501.13956": {
+      "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+      "author": "Preston Rasmussen",
+      "date": "2025-01-20",
+      "work": "W4406840428",
+      "cited": 726,
+      "refs": [
+        "2303.11366",
+        "2310.08560",
+        "2404.16130",
+        "2410.10813"
+      ]
+    },
+    "2502.08691": {
+      "title": "AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents Advances Understanding of Human Behaviors and Society",
+      "author": "Jinghua Piao",
+      "date": "2025-02-12",
+      "work": "W4407570917",
+      "cited": 414,
+      "refs": [
+        "2201.11903",
+        "2303.17760",
+        "2304.03442"
+      ]
+    },
+    "2502.12110": {
+      "title": "A-MEM: Agentic Memory for LLM Agents",
+      "author": "Wujiang Xu",
+      "date": "2025-02-17",
+      "work": "W4407759090",
+      "cited": 1856,
+      "refs": [
+        "2005.11401",
+        "2310.08560",
+        "2402.17753",
+        "2404.16130"
+      ]
+    },
+    "2504.19413": {
+      "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+      "author": "Prateek Chhikara",
+      "date": "2025-04-28",
+      "work": "W4416895257",
+      "cited": 1468,
+      "refs": [
+        "2303.11366",
+        "2310.08560",
+        "2402.17753",
+        "2501.13956",
+        "2502.12110"
+      ]
+    },
+    "2507.05257": {
+      "title": "Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions",
+      "author": "Yuanzhe Hu",
+      "date": "2025-07-07",
+      "work": "W4415971869",
+      "cited": 402,
+      "refs": [
+        "2310.08560",
+        "2402.17753",
+        "2404.16130",
+        "2410.10813",
+        "2501.13956",
+        "2502.12110",
+        "2504.19413"
+      ]
+    },
+    "2601.18207": {
+      "title": "PaperSearchQA: Learning to Search and Reason over Scientific Papers with RLVR",
+      "author": "James Burgess",
+      "date": "2026-01-26",
+      "work": "W7140078776",
+      "cited": 11,
+      "refs": [
+        "2005.11401",
+        "2201.11903",
+        "2210.03629"
+      ]
+    },
+    "2601.21473": {
+      "title": "ScaleSim: Serving Large-Scale Multi-Agent Simulation with Invocation Distance-Based Memory Management",
+      "author": "Zaifeng Pan",
+      "date": "2026-01-29",
+      "work": "W7126190474",
+      "cited": 11,
+      "refs": [
+        "2005.11401",
+        "2304.03442",
+        "2305.16291",
+        "2310.08560",
+        "2502.08691",
+        "2502.12110",
+        "2504.19413"
+      ]
+    },
+    "2604.20006": {
+      "title": "From Recall to Forgetting: Benchmarking Long-Term Memory for Personalized Agents",
+      "author": "Md Nayem Uddin",
+      "date": "2026-04-21",
+      "work": "W7166889077",
+      "cited": 76,
+      "refs": [
+        "2005.11401",
+        "2304.03442",
+        "2310.08560",
+        "2402.17753",
+        "2410.10813",
+        "2502.12110",
+        "2504.19413",
+        "2507.05257"
+      ]
+    },
+    "2604.25256": {
+      "title": "AutoResearchBench: Benchmarking AI Agents on Complex Scientific Literature Discovery",
+      "author": "Lei Xiong",
+      "date": "2026-04-28",
+      "work": "W7158365662",
+      "cited": 25,
+      "refs": [
+        "2210.03629"
+      ]
+    },
+    "2607.11895": {
+      "title": "AgentSociety 2: An Integrated Research Environment for Executable Social Science",
+      "author": "Jinghua Piao",
+      "date": "2026-06-11",
+      "work": "W7168353637",
+      "cited": 3,
+      "refs": [
+        "2201.11903",
+        "2210.03629",
+        "2304.03442",
+        "2502.08691"
+      ]
+    },
+    "2607.25992": {
+      "title": "MemLens: A Value-Aware Memory Management System with Interactive Analytics for LLM-based Agents",
+      "author": "Shuyue Wei",
+      "date": "2026-07-28",
+      "work": "W7171733833",
+      "cited": 2,
+      "refs": [
+        "2402.17753",
+        "2410.10813"
+      ]
+    },
+    "2608.15008": {
+      "title": "Harness the Memory: A Holistic Evaluation of Memory Substrates in Memory Agents",
+      "author": "Wei-Chieh Huang",
+      "date": "2026-08-15",
+      "work": "W7203705201",
+      "cited": 8,
+      "refs": [
+        "2304.03442",
+        "2310.08560",
+        "2402.17753",
+        "2410.10813",
+        "2501.13956",
+        "2502.12110",
+        "2504.19413",
+        "2507.05257"
+      ]
+    },
+    "2609.32297": {
+      "title": "Agentsensus: Consensus-Compressed Shared Memory for Multi-Agent Story Worlds",
+      "author": "Yu Pan",
+      "date": "2026-09-26",
+      "work": "W7214735583",
+      "cited": 0,
+      "refs": [
+        "2005.11401",
+        "2303.11366",
+        "2303.17760",
+        "2304.03442",
+        "2308.08155",
+        "2310.08560",
+        "2404.16130",
+        "2502.12110"
+      ]
+    },
+    "2609.33233": {
+      "title": "Inspire: Benchmarking Scientific Literature Search for Open Research Problems",
+      "author": "Jianrong Ding",
+      "date": "2026-09-27",
+      "work": "W7214791998",
+      "cited": 0,
+      "refs": [
+        "2005.11401",
+        "2210.03629",
+        "2604.25256"
+      ]
+    },
+    "2610.28658": {
+      "title": "CompLit: Scientific Literature Search Benchmarks Must Cover Implicit, Cumulative, and Unmet Needs",
+      "author": "Dayoon Ko",
+      "date": "2026-10-10",
+      "work": "W7223417879",
+      "cited": 0,
+      "refs": [
+        "2604.25256"
+      ]
+    },
+    "2610.34673": {
+      "title": "Agent Memory as Recommendation: Recommender-System Design for Long-Term Memory of LLM Agents",
+      "author": "Xinyu Zhang",
+      "date": "2026-10-26",
+      "work": "W7223960487",
+      "cited": 0,
+      "refs": [
+        "2402.17753",
+        "2410.10813",
+        "2501.13956",
+        "2502.12110"
+      ]
+    },
+    "2611.41580": {
+      "title": "OmniMemBench: Towards Scalable Evaluation of Long-Term Omni-Modal Agent Memory",
+      "author": "Junhan Shi",
+      "date": "2026-11-30",
+      "work": "W7242018382",
+      "cited": 0,
+      "refs": [
+        "2005.11401",
+        "2303.11366",
+        "2304.03442",
+        "2310.08560",
+        "2402.17753",
+        "2410.10813",
+        "2501.13956",
+        "2502.12110",
+        "2504.19413",
+        "2507.05257"
+      ]
+    },
+    "2612.01503": {
+      "title": "DC-Bench: Does Agent Memory Keep What Decisions Depend On?",
+      "author": "Leon Oks",
+      "date": "2026-12-01",
+      "work": "W7242205424",
+      "cited": 0,
+      "refs": [
+        "2310.08560",
+        "2402.17753",
+        "2410.10813",
+        "2504.19413",
+        "2507.05257"
+      ]
+    },
+    "2612.16892": {
+      "title": "MemCtrl: Do users have control over their agent's memory?",
+      "author": "Yao Tong",
+      "date": "2026-12-10",
+      "work": "W7250355935",
+      "cited": 0,
+      "refs": [
+        "2310.08560",
+        "2402.17753",
+        "2410.10813",
+        "2502.12110",
+        "2504.19413",
+        "2507.05257"
+      ]
+    }
+  },
+  "more": {
+    "2612.16981": {
+      "title": "Concordia Island: A Sandbox World for Evaluating Psychology with Generative Agents",
+      "author": "Logan Cross",
+      "date": "2026-12-10",
+      "group": "社会"
+    },
+    "2612.16907": {
+      "title": "MatScout: Evidence-Grounded Materials Property Extraction from Scientific Literature",
+      "author": "Ehsan Qader",
+      "date": "2026-12-10",
+      "group": "检索"
+    },
+    "2612.16433": {
+      "title": "Screenshot or Text Memory for GUI Agents? Public Benchmarks Almost Never Test When Pixels Matter",
+      "author": "Jiaxuan Luo",
+      "date": "2026-12-10",
+      "group": "评测"
+    },
+    "2612.14993": {
+      "title": "OPSDM: On-policy self-distillation for personalized agent memory via dual-perspective supervision",
+      "author": "Shuochen Liu",
+      "date": "2026-12-09",
+      "group": "记忆"
+    },
+    "2612.14093": {
+      "title": "Living, Governed Agent Memory in PostgreSQL (post-graph-rag) - Continuous-Time Decaying Signals, Concept Overlays, and Self-Auditing Ontologies",
+      "author": "Chandan Rajah",
+      "date": "2026-12-08",
+      "group": "记忆"
+    },
+    "2612.13756": {
+      "title": "SeaMem: Structured Evidence Access for Long-Term Agent Memory",
+      "author": "Zian Zhao",
+      "date": "2026-10-25",
+      "group": "记忆"
+    },
+    "2612.12621": {
+      "title": "MADE: Pre-Generation Auditing of Directional Exposure in Agent Memory",
+      "author": "Jianhao Chen",
+      "date": "2026-12-08",
+      "group": "记忆"
+    },
+    "2612.12613": {
+      "title": "Explicit Interaction Does Not Automatically Provide Predictive Value in LLM-Agent Social Simulation",
+      "author": "Wanying He",
+      "date": "2026-12-08",
+      "group": "社会"
+    },
+    "2612.12108": {
+      "title": "A Write-Path Reconciliation Leak in Shared Agent Memory",
+      "author": "Fei Wang",
+      "date": "2026-12-07",
+      "group": "记忆"
+    },
+    "2612.11982": {
+      "title": "FlashMEM: Bridging Agent Memory and Efficient LLM Inference",
+      "author": "Huanming Shen",
+      "date": "2026-12-07",
+      "group": "记忆"
+    },
+    "2612.11743": {
+      "title": "Does an Agent Reason in Language? Lessons from Adult Lesions for Evaluation",
+      "author": "Abhinav Madahar",
+      "date": "2026-10-23",
+      "group": "行动"
+    },
+    "2612.09352": {
+      "title": "B-Skill: Training an LLM to Generate Agent Skills Through Bayesian Updating",
+      "author": "Xinyi Wang",
+      "date": "2026-12-06",
+      "group": "社会"
+    },
+    "2612.09085": {
+      "title": "LifeTrail: Benchmarking Multimodal Memory, Personalization, and Proactive Assistance over Long-Horizon Real-World Life Traces",
+      "author": "Zixuan Wang",
+      "date": "2026-12-05",
+      "group": "评测"
+    },
+    "2612.08451": {
+      "title": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
+      "author": "Hongjun Liu",
+      "date": "2026-12-05",
+      "group": "记忆"
+    },
+    "2612.08363": {
+      "title": "Threshold-able Hybrid Search on Metadata and Text with Applications to Agentic Memory Stores in Security",
+      "author": "Anna Bertiger",
+      "date": "2026-12-04",
+      "group": "记忆"
+    },
+    "2612.06827": {
+      "title": "Beyond Source Records: Benchmarking Memory Control in LLM Agents",
+      "author": "Xuewen Wang",
+      "date": "2026-12-04",
+      "group": "评测"
+    },
+    "2612.06607": {
+      "title": "Laal: An Architecture for Causally-Grounded Generative Agent Simulation",
+      "author": "Chad R. Evans",
+      "date": "2026-12-03",
+      "group": "社会"
+    },
+    "2612.05645": {
+      "title": "E2Mem: Learning to Evolve Agentic Memory Efficiently via Reasoning within Semantic Boundaries",
+      "author": "Haoyue Zhang",
+      "date": "2026-12-03",
+      "group": "记忆"
+    },
+    "2612.05065": {
+      "title": "EDGAR: Experience- and Graph-Guided Recovery for Agentic Reasoning",
+      "author": "Ruiyi Yang",
+      "date": "2026-12-03",
+      "group": "行动"
+    },
+    "2612.04978": {
+      "title": "Agent Memory Scaling Laws for Verified Trainium Kernel Generation",
+      "author": "Simran Kaur",
+      "date": "2026-12-03",
+      "group": "记忆"
+    },
+    "2612.04967": {
+      "title": "Diversity Is Measured, Not Assumed: Generating Memory Evaluations from Real Order Histories",
+      "author": "Mario Michael Krell",
+      "date": "2026-12-03",
+      "group": "评测"
+    },
+    "2612.03471": {
+      "title": "Simulate, Render, Measure: A Video Generation Agent That Measures Its Own Physics",
+      "author": "Xin Li",
+      "date": "2026-12-02",
+      "group": "社会"
+    },
+    "2612.01112": {
+      "title": "VisionCreator-S1: Evolving Visual-Generation Agents via Skill-GRPO Optimization",
+      "author": "Jinxiang Lai",
+      "date": "2026-12-01",
+      "group": "社会"
+    },
+    "2612.00848": {
+      "title": "FusionArbiter: Evidence-Constrained Agentic Reasoning for Reliable Remote Sensing Image Fusion",
+      "author": "Chuang Liu",
+      "date": "2026-12-01",
+      "group": "行动"
+    },
+    "2611.41223": {
+      "title": "Towards Trustworthy AI Agents through Ontologies, Knowledge Graphs and Agent Memory Management. A Joint Statement from the Olympia AI Data Infrastructure Summit 2026",
+      "author": "Yannis Tzitzikas",
+      "date": "2026-11-30",
+      "group": "记忆"
+    },
+    "2611.41012": {
+      "title": "UNMAKE: Language-Agent Planning over Structured World States for Adaptive Dual-arm Robotic Disassembly",
+      "author": "Adip Das",
+      "date": "2026-11-30",
+      "group": "行动"
+    },
+    "2611.40794": {
+      "title": "MemRR: Benchmarking Cross-Modal Referential Reasoning in Long-Term Multimodal Memory",
+      "author": "Kaiyan Lei",
+      "date": "2026-11-30",
+      "group": "评测"
+    },
+    "2611.40323": {
+      "title": "When Does Query Expansion Help Agent Memory? A Multi-Seed Study of Selective Expansion and Gate Reliability",
+      "author": "Salomon Diei",
+      "date": "2026-11-30",
+      "group": "记忆"
+    },
+    "2611.39967": {
+      "title": "ViBES: Learning Budgeted Multimodal Evidence Selection for Agentic Reasoning",
+      "author": "Shreyan Ganguly",
+      "date": "2026-11-29",
+      "group": "行动"
+    },
+    "2611.37941": {
+      "title": "COMPASS: Bridging Agentic Reasoning and Dexterous Policies via Compiled Task Fields",
+      "author": "Xiaoshen Han",
+      "date": "2026-11-27",
+      "group": "行动"
+    },
+    "2611.37149": {
+      "title": "RELAY: Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning",
+      "author": "Binjie Zhang",
+      "date": "2026-11-27",
+      "group": "行动"
+    },
+    "2611.37136": {
+      "title": "Recall or Recheck? Evaluating Memory-Augmented Agents in Evolving Mobile Environments",
+      "author": "Qiyi Wang",
+      "date": "2026-11-27",
+      "group": "评测"
+    },
+    "2611.36793": {
+      "title": "ARGUS: Agentic Reasoning over Grounded, Unified Semantics for Autonomous Vehicle Networks",
+      "author": "Shavbo Salehi",
+      "date": "2026-11-27",
+      "group": "行动"
+    },
+    "2611.36401": {
+      "title": "Ask, Forget, Repair: What Provenance-Gated Agent Memory Costs Across Six Language Models",
+      "author": "Radhika Motwani",
+      "date": "2026-11-26",
+      "group": "记忆"
+    },
+    "2611.36311": {
+      "title": "GenDAG: Rivaling Proprietary Image Generators with Open Models and Agentic Planning",
+      "author": "Chenxu Bai",
+      "date": "2026-11-26",
+      "group": "行动"
+    },
+    "2611.35707": {
+      "title": "TIMA: Test-Time Internalization for Agentic Memory",
+      "author": "Xiaohang Sui",
+      "date": "2026-11-26",
+      "group": "记忆"
+    },
+    "2611.35443": {
+      "title": "When Does a Memory Descendant Need Repair? Structural Lineage vs. Stale State in Persistent Agent Memory",
+      "author": "Joongwon Chae",
+      "date": "2026-11-26",
+      "group": "记忆"
+    },
+    "2611.34907": {
+      "title": "Agentic LongLive: Asynchronous Agentic Memory for Long Video Generation",
+      "author": "Shaoteng Liu",
+      "date": "2026-11-25",
+      "group": "记忆"
+    },
+    "2611.34709": {
+      "title": "Decision and Support Mechanisms under Platform Information Overload: A Generative-Agent Experiment on College Application",
+      "author": "Tingyu Dai",
+      "date": "2026-11-25",
+      "group": "社会"
+    },
+    "2611.33184": {
+      "title": "Semantic Density Does Not Predict Agent-Memory Collapse",
+      "author": "Saksham Gupta",
+      "date": "2026-10-28",
+      "group": "记忆"
+    },
+    "2611.33174": {
+      "title": "MGMem: An Efficient, Deterministic, and Provenance-Preserving Framework for Long-Horizon Agent Memory",
+      "author": "Junhong Huang",
+      "date": "2026-10-21",
+      "group": "记忆"
+    },
+    "2611.33005": {
+      "title": "Leto: Utility-Centric Agent Memory",
+      "author": "Shuguang Chen",
+      "date": "2026-11-24",
+      "group": "记忆"
+    },
+    "2611.32813": {
+      "title": "Atomic Policy: Composing Atomic Manipulation Skills with Agentic Reasoning",
+      "author": "Kaidi Zhang",
+      "date": "2026-11-24",
+      "group": "行动"
+    },
+    "2611.31895": {
+      "title": "Loupe: Reinforcing Knowledge-Intensive Video Generation Agents",
+      "author": "Kai Zeng",
+      "date": "2026-11-24",
+      "group": "社会"
+    },
+    "2611.31851": {
+      "title": "Modeling Event-Conditioned Emotional Expression Response with LLM Agents in a Synthetic Social Simulation",
+      "author": "Rebecca Marigliano",
+      "date": "2026-11-24",
+      "group": "社会"
+    },
+    "2611.30997": {
+      "title": "Generalizing Agentic Robotics via Multi-Teacher On-Policy Distillation",
+      "author": "Xinxin Liu",
+      "date": "2026-11-23",
+      "group": "社会"
+    },
+    "2611.30163": {
+      "title": "ReVAgent: Multi-Agent Reasoning-Intensive Video Generation",
+      "author": "Yehui Yang",
+      "date": "2026-11-23",
+      "group": "行动"
+    },
+    "2611.29969": {
+      "title": "CARE-3D: Reinforcement Learning for Evidence Grounded Agentic Reasoning in Situated 3D Scenes",
+      "author": "Xiaoqian Hu",
+      "date": "2026-11-23",
+      "group": "行动"
+    },
+    "2611.28854": {
+      "title": "Bias Cascade: Understanding the Gap Between Knowledge Alignment and Effect Replication in LLM-based Social Simulation",
+      "author": "Pujun Zheng",
+      "date": "2026-11-21",
+      "group": "社会"
+    },
+    "2611.28604": {
+      "title": "MADRec: Reliable Multi-Agent Reasoning with Evidence-Grounded Debate for Recommendation",
+      "author": "Zunlong Liu",
+      "date": "2026-11-21",
+      "group": "行动"
+    },
+    "2611.28338": {
+      "title": "MagTrace: Tracing magnetic order through the evolving scientific literature",
+      "author": "Mengnan Sun",
+      "date": "2026-11-20",
+      "group": "检索"
+    },
+    "2611.27166": {
+      "title": "Mem-X: A Memory-Dependent Cross-Episode Benchmark for Vision-and-Language Navigation",
+      "author": "Zhikang Shi",
+      "date": "2026-11-20",
+      "group": "评测"
+    },
+    "2611.26427": {
+      "title": "MemFolder: Structure-Guided Memory Folding for Efficient Agent Memory Management",
+      "author": "Xuyang Liu",
+      "date": "2026-11-19",
+      "group": "记忆"
+    },
+    "2611.26131": {
+      "title": "SCARVA: Interpretable Agentic Reasoning in Software Supply-Chain Analysis",
+      "author": "Tim Barsch",
+      "date": "2026-11-19",
+      "group": "行动"
+    },
+    "2611.25849": {
+      "title": "EgoWitness: Benchmarking Instance-Level Spatial Memory and Reasoning in Egocentric Video Streams",
+      "author": "Zhengru Fang",
+      "date": "2026-11-19",
+      "group": "评测"
+    },
+    "2611.25845": {
+      "title": "LINEAGE: A Benchmark for Empirical Lineage Retrieval in AI Scientific Literature",
+      "author": "Pangjing Wu",
+      "date": "2026-11-19",
+      "group": "检索"
+    },
+    "2611.24517": {
+      "title": "ABSClaw: From Invented Worlds to Reality-Grounded Social Simulation",
+      "author": "Shaobin He",
+      "date": "2026-11-18",
+      "group": "社会"
+    },
+    "2611.24422": {
+      "title": "Resolution as Attention for Efficient Agent Memory Perception",
+      "author": "Siqi Xiang",
+      "date": "2026-11-18",
+      "group": "记忆"
+    },
+    "2611.22310": {
+      "title": "EviDARL: Evidence-Centric Dual-Agent Reasoning via Alternating Reinforcement Learning for Multi-Table Question Answering",
+      "author": "Dunhan Li",
+      "date": "2026-11-17",
+      "group": "行动"
+    },
+    "2611.22245": {
+      "title": "Multi-Agent Memory Inconsistency: Where Factual Conflicts Disappear in LLM Agents",
+      "author": "Hejia Zhang",
+      "date": "2026-11-17",
+      "group": "记忆"
+    },
+    "2611.22102": {
+      "title": "EvoDisco: Strategy Discovery for Evolving Agent Memory",
+      "author": "Mingyang Liu",
+      "date": "2026-11-17",
+      "group": "记忆"
+    },
+    "2611.21485": {
+      "title": "Lost in the Hallway: Benchmarking Persistent Spatial Memory Across Revisits",
+      "author": "Henry Zheng",
+      "date": "2026-11-16",
+      "group": "评测"
+    },
+    "2611.21478": {
+      "title": "Jetriever: Shifting Agent Memory Retrieval from Similarity to Utility",
+      "author": "Ruizhe Li",
+      "date": "2026-11-16",
+      "group": "记忆"
+    },
+    "2611.21129": {
+      "title": "Linglong Agent Service: A Runtime for Centralized Agent Reasoning and Distributed Execution",
+      "author": "Hua Zhang",
+      "date": "2026-11-16",
+      "group": "行动"
+    },
+    "2611.21019": {
+      "title": "MemDoctor: Stage-wise Error Attribution and Repair for MLLM Agent Memory",
+      "author": "Ruiyang Jiang",
+      "date": "2026-11-16",
+      "group": "记忆"
+    },
+    "2611.20927": {
+      "title": "LEDGER: Auditable Agent Memory Under Change",
+      "author": "Md Aidul Islam",
+      "date": "2026-11-16",
+      "group": "记忆"
+    },
+    "2611.20676": {
+      "title": "Learning and Verifying Progress: Closed-Loop Agentic Planning with Progress-Enhanced Execution for Long-Horizon Vision-Language Navigation",
+      "author": "Kangjie Zhou",
+      "date": "2026-11-16",
+      "group": "行动"
+    },
+    "2611.20144": {
+      "title": "HEAMS: Holistic Evaluation of Agent Memory Systems",
+      "author": "Chirag Goel",
+      "date": "2026-11-15",
+      "group": "记忆"
+    },
+    "2611.19871": {
+      "title": "Interactive Structured Environment Scaling for Large Language Model Agentic Reasoning",
+      "author": "Peng Yu",
+      "date": "2026-11-15",
+      "group": "行动"
+    },
+    "2611.19862": {
+      "title": "Bioformer-RetroMAE: retrieval-oriented pretraining of a compact biomedical language model for literature search",
+      "author": "Jialu Li",
+      "date": "2026-11-15",
+      "group": "检索"
+    },
+    "2611.19752": {
+      "title": "StaleBench: Isolating Stale Retrieval in Agent Memory, and Pricing the Fix",
+      "author": "S M Mahbub Murshed",
+      "date": "2026-11-15",
+      "group": "记忆"
+    },
+    "2611.19624": {
+      "title": "Well-Log Reconstruction with Pre-trained Geological Knowledge: A Knowledge-Conditioned Large-Language-Model Generative Agent",
+      "author": "Yongan Zhang",
+      "date": "2026-11-14",
+      "group": "社会"
+    },
+    "2611.19527": {
+      "title": "PathLoop: Self-Evolving Multi-Agent Reasoning for Evidence-Grounded Whole-Slide Image Analysis",
+      "author": "Jincheng Li",
+      "date": "2026-11-14",
+      "group": "行动"
+    },
+    "2611.19264": {
+      "title": "Read Boundaries in Agent Memory: Consistency, Completeness, and Repair",
+      "author": "Haoting Qiu",
+      "date": "2026-11-14",
+      "group": "记忆"
+    },
+    "2611.18133": {
+      "title": "Forget the Lineage: Forward-Secure, Lineage-Complete Cryptographic Erasure for LLM-Agent Memory",
+      "author": "Yulliwas Ameur",
+      "date": "2026-11-13",
+      "group": "记忆"
+    },
+    "2611.17850": {
+      "title": "OrbitWeaver: LLM Agent Planning with Simulation Feedback for Optically Interconnected Orbital GPU Clusters",
+      "author": "Pengcheng Luo",
+      "date": "2026-11-13",
+      "group": "行动"
+    },
+    "2611.17068": {
+      "title": "Discovering Effective Agent Memory Designs through Program Evolution",
+      "author": "Xinheng Ding",
+      "date": "2026-11-12",
+      "group": "记忆"
+    },
+    "2611.16590": {
+      "title": "AstroMemBench: A Benchmark for Memory Systems in Embodied Spacecraft Agents",
+      "author": "You Wu",
+      "date": "2026-11-12",
+      "group": "评测"
+    },
+    "2611.16143": {
+      "title": "Does a Self-Learning Migration Agent Learn? An Audited Evaluation of Evidence-Graded Experience Memory for Oracle-to-PostgreSQL Migration",
+      "author": "Oleg Grynets",
+      "date": "2026-11-12",
+      "group": "评测"
+    },
+    "2611.15729": {
+      "title": "DISCERN: Preserve at Write, Resolve at Read for Persistent LLM-Agent Memory",
+      "author": "Chirag Ahuja",
+      "date": "2026-11-11",
+      "group": "记忆"
+    },
+    "2611.14220": {
+      "title": "SHARP: Semantic Hierarchical Agentic Reasoning for Next POI Prediction with Dynamic Memory",
+      "author": "Yuhang Zhan",
+      "date": "2026-11-10",
+      "group": "行动"
+    },
+    "2611.14009": {
+      "title": "Coding Agent Memory Post-Training II: Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via On-Policy Distillation",
+      "author": "Lirui Luo",
+      "date": "2026-11-10",
+      "group": "记忆"
+    },
+    "2611.13426": {
+      "title": "BioMem: Agentic Memory for Biomedical LLM Agents",
+      "author": "Mingchen Li",
+      "date": "2026-11-10",
+      "group": "记忆"
+    },
+    "2611.12957": {
+      "title": "DocFS: File Systems as Agentic Reasoning Environments for Complex Multimodal Document Question Answering",
+      "author": "Bingdian Zhang",
+      "date": "2026-11-07",
+      "group": "行动"
+    },
+    "2611.12068": {
+      "title": "MIRIX-2.0: Multi-Agent Memory System",
+      "author": "Wei-Chieh Huang",
+      "date": "2026-11-09",
+      "group": "记忆"
+    },
+    "2611.11840": {
+      "title": "Correct Answers from Insufficient Histories: A Controlled Study of Agent Memory Evaluation",
+      "author": "Quan Xue",
+      "date": "2026-11-09",
+      "group": "记忆"
+    },
+    "2611.11064": {
+      "title": "GARP: Real-Time Generative Agents on Local Hardware in a Game Engine",
+      "author": "Piero Molino",
+      "date": "2026-11-08",
+      "group": "社会"
+    },
+    "2611.10305": {
+      "title": "Plug-and-Play Verifier for Decoupling Process Reward in Stabilizing Long-Horizon Agentic Reasoning",
+      "author": "Mingwei Xu",
+      "date": "2026-11-06",
+      "group": "行动"
+    },
+    "2611.09891": {
+      "title": "CPU-ARC: Agentic Reasoning Caching for on-CPU Reasoning Reuse",
+      "author": "Peter Belcak",
+      "date": "2026-11-06",
+      "group": "行动"
+    },
+    "2611.09807": {
+      "title": "Compaction, decay and reinforcement in a two-tier conversational memory: a paired evaluation against retrieval-augmented generation",
+      "author": "Osamudiamen Edogun",
+      "date": "2026-11-06",
+      "group": "评测"
+    },
+    "2611.09721": {
+      "title": "MemoryDojo: Benchmarking Poisoning Through LLM Agent Memory",
+      "author": "David H. Yang",
+      "date": "2026-11-06",
+      "group": "记忆"
+    },
+    "2611.09414": {
+      "title": "Typed-Centrality Grounding for Agentic GraphRAG: A Symbolic Approach for Agentic Reasoning",
+      "author": "Rosario Napoli",
+      "date": "2026-11-06",
+      "group": "行动"
+    },
+    "2611.08932": {
+      "title": "ODD+LLM: Specifying LLM-Agent Behavior for Reproducible Social Simulation",
+      "author": "Justin Downes",
+      "date": "2026-11-06",
+      "group": "社会"
+    },
+    "2611.08341": {
+      "title": "Enhancing Local and Global Structure in Compressed AI Agent Memory",
+      "author": "Henry Han",
+      "date": "2026-11-05",
+      "group": "记忆"
+    },
+    "2611.08196": {
+      "title": "SMART: State-based Multi Agent Reasoning Traces for Verification-oriented Problem-Solving",
+      "author": "Sai Vallurupalli",
+      "date": "2026-11-05",
+      "group": "行动"
+    },
+    "2611.07689": {
+      "title": "MCPHallu: Benchmarking Reasoning, Execution, and Memory Hallucinations in MCP Agents",
+      "author": "Yizhen Jiang",
+      "date": "2026-11-05",
+      "group": "评测"
+    },
+    "2611.07408": {
+      "title": "PSGAgent: Enhancing MLLMs' Dynamic Visual Perception for Panoptic Scene Graph Generation via Agentic Reasoning",
+      "author": "Qingyun Liu",
+      "date": "2026-11-05",
+      "group": "行动"
+    },
+    "2611.06623": {
+      "title": "Amortized Optimization for Calibrating Stochastic Social Simulators",
+      "author": "Muyao Zhong",
+      "date": "2026-11-04",
+      "group": "社会"
+    },
+    "2611.06475": {
+      "title": "Robocasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation",
+      "author": "Sihang Chen",
+      "date": "2026-11-04",
+      "group": "评测"
+    },
+    "2611.06445": {
+      "title": "SUMONE: A Simple and Efficient Summarizer for Plug-and-Play Agent Memory",
+      "author": "Jizhe Zhang",
+      "date": "2026-11-04",
+      "group": "记忆"
+    },
+    "2611.05791": {
+      "title": "FlyHash for LLM Agent Memory: An Empirical Validation and a New Application",
+      "author": "Mohan Bheemadolu",
+      "date": "2026-11-04",
+      "group": "记忆"
+    },
+    "2611.05717": {
+      "title": "Same Method, Different Task: What the Bitter Lesson Does Not License in Social Simulation",
+      "author": "Justin Downes",
+      "date": "2026-11-03",
+      "group": "社会"
+    },
+    "2611.05524": {
+      "title": "MA-SafeDiffuser: Safe Multi-Agent Planning with Diffusion Probabilistic Models",
+      "author": "Kiran Ravish",
+      "date": "2026-11-03",
+      "group": "行动"
+    },
+    "2611.05459": {
+      "title": "Can Large Language Models Review the Scientific Literature? A Test Against a 102-Article Benchmark",
+      "author": "Abdullah Al Kalbani",
+      "date": "2026-11-03",
+      "group": "检索"
+    },
+    "2611.05393": {
+      "title": "Challenge-Aware Knowledge Recruitment with Meta-Agent Supervision for Medical Multi-Agent Reasoning",
+      "author": "Riccardo Riccio",
+      "date": "2026-09-14",
+      "group": "行动"
+    },
+    "2611.04867": {
+      "title": "One Assistant, Many Memories: Benchmarking Real-World Group Assistance When Recall Is Not Enough",
+      "author": "Zhanghao Hu",
+      "date": "2026-11-03",
+      "group": "评测"
+    },
+    "2611.04228": {
+      "title": "DualWorldBench: Can Agents Plan Deliveries across Symbolic and Grounded Worlds?",
+      "author": "Yang Chen",
+      "date": "2026-11-03",
+      "group": "行动"
+    },
+    "2611.03930": {
+      "title": "What Is This Memory Useful For? Measuring Task-Conditioned Utility in Long-Term Agent Memory",
+      "author": "Chih-Hsuan Yang",
+      "date": "2026-11-02",
+      "group": "记忆"
+    },
+    "2611.02912": {
+      "title": "A State Change Is Local, Its Consequences Are Not: Dependency-Aware State Revision for Long-Term Agent Memory",
+      "author": "Yiqi Wang",
+      "date": "2026-11-02",
+      "group": "记忆"
+    },
+    "2611.02758": {
+      "title": "Learning to Adjudicate: Verifier-Guided Multi-Agent Reasoning for E-Commerce Relevance",
+      "author": "Shi Shu",
+      "date": "2026-11-02",
+      "group": "行动"
+    },
+    "2611.02361": {
+      "title": "Agent Memory as Rate-Limited Filtering: Explicit State Outlasts Long Context Beyond a Reader-Dependent Horizon",
+      "author": "Tianhao Guo",
+      "date": "2026-11-02",
+      "group": "记忆"
+    },
+    "2611.01718": {
+      "title": "Delivered, Not Used: Evaluating Agent Memory at Its Point of Use",
+      "author": "Changran Xu",
+      "date": "2026-11-01",
+      "group": "记忆"
+    },
+    "2611.01700": {
+      "title": "MemHarmBench: Evaluating Cross-Session Prompt Injection in Memory-Persistent AI Agents",
+      "author": "Zhihua Wang",
+      "date": "2026-11-01",
+      "group": "评测"
+    },
+    "2611.01362": {
+      "title": "\"PRISM\" Is Not All You Need: Cross-Topic Name Collisions and Scientific Paper Retrieval",
+      "author": "Jingjie Ning",
+      "date": "2026-11-01",
+      "group": "检索"
+    },
+    "2611.01145": {
+      "title": "CivicBench: A Benchmark and Memory Framework for Web-Based Civic Data Analytics",
+      "author": "Yangyu Wu",
+      "date": "2026-10-31",
+      "group": "评测"
+    },
+    "2611.00779": {
+      "title": "Who Schedules Agent Memory? A Sidecar Approach to Long-Horizon Tasks",
+      "author": "Qijia Zhuang",
+      "date": "2026-10-31",
+      "group": "记忆"
+    },
+    "2610.41432": {
+      "title": "Hybrid Computer Use: A Unified Programmatic, Semantic, and Visual Interface for General Agents",
+      "author": "Haoqing Wang",
+      "date": "2026-10-30",
+      "group": "社会"
+    },
+    "2610.41169": {
+      "title": "ImplicitHop: Evaluating knowledge integration across context and memory",
+      "author": "Alexander Detkov",
+      "date": "2026-10-30",
+      "group": "评测"
+    },
+    "2610.41040": {
+      "title": "Capability-Grounded Agentic Planning",
+      "author": "Shikha Shrestha",
+      "date": "2026-10-29",
+      "group": "行动"
+    },
+    "2610.40981": {
+      "title": "Towards Elastic Least Privilege for Agent Planning",
+      "author": "Simon Parkinson",
+      "date": "2026-10-29",
+      "group": "行动"
+    },
+    "2610.40191": {
+      "title": "Video Generation Meets Agent Harness: Agentic Video Generation, Agentic World Modeling and Recursive Self-Improvement",
+      "author": "Liaoyuan Fan",
+      "date": "2026-10-29",
+      "group": "社会"
+    },
+    "2610.39790": {
+      "title": "Long-Term Agent Memory through Complementary Curation and Consolidation",
+      "author": "Abhishek Gupta",
+      "date": "2026-10-29",
+      "group": "记忆"
+    },
+    "2610.39276": {
+      "title": "MemSteer: Turning User Histories into Supervision for Agent Memory Optimization",
+      "author": "Jie Huang",
+      "date": "2026-10-29",
+      "group": "记忆"
+    },
+    "2610.38521": {
+      "title": "Security Impact of Coding Agent's Memory Files",
+      "author": "Thiago Santos de Moura",
+      "date": "2026-10-28",
+      "group": "记忆"
+    },
+    "2610.38209": {
+      "title": "Is it my preference? Role Grounding Attack against Agent's Memory via Social Interaction",
+      "author": "Haoran Bu",
+      "date": "2026-10-28",
+      "group": "记忆"
+    },
+    "2610.37935": {
+      "title": "SkillMem: Compact External Skill Memory for Latent Multi-Agent Reasoning",
+      "author": "Yuxuan Zhu",
+      "date": "2026-10-27",
+      "group": "行动"
+    },
+    "2610.37687": {
+      "title": "Rethinking Social Simulation in Open-Population Systems: From Persistent Agents to Communication Processes",
+      "author": "Yunyao Zhang",
+      "date": "2026-10-17",
+      "group": "社会"
+    },
+    "2610.36918": {
+      "title": "TrawMem: Reframing Agent Memory as Task-Oriented Role-Adaptive Workspaces",
+      "author": "Mingyu Zhang",
+      "date": "2026-10-27",
+      "group": "记忆"
+    },
+    "2610.36759": {
+      "title": "DocSkill: Skill-Integrated Agentic Reasoning for Multilingual Multi-Hop Document Question Answering",
+      "author": "Jing Huang",
+      "date": "2026-10-27",
+      "group": "行动"
+    },
+    "2610.36325": {
+      "title": "Ontology-guided multi-agent reasoning for explainable differential diagnosis",
+      "author": "Roxana Ramona Szomiu",
+      "date": "2026-10-26",
+      "group": "行动"
+    },
+    "2610.36308": {
+      "title": "When Retrieval Is Not Enough: Obsolete Facts in Agent Memory",
+      "author": "Oleeviya Babu Poikarayil",
+      "date": "2026-10-26",
+      "group": "记忆"
+    },
+    "2610.35293": {
+      "title": "AgenticCity-Bench: Longitudinal Multimodal Observations of Urban Dynamics with Agentic Reasoning",
+      "author": "Xiaofei Yu",
+      "date": "2026-10-26",
+      "group": "行动"
+    },
+    "2610.34790": {
+      "title": "BehaviorMem: Building and Evaluating User Memory from Real-World E-Commerce Behavior Streams",
+      "author": "Sizhe Wang",
+      "date": "2026-10-26",
+      "group": "评测"
+    },
+    "2610.34767": {
+      "title": "The Right Fact, the Wrong Decision: SciValidityBench for Scientific Agent Memory",
+      "author": "Yuexi Pan",
+      "date": "2026-10-26",
+      "group": "记忆"
+    },
+    "2610.34073": {
+      "title": "Memory Tax: Dissecting the Net Value of Agent Memory",
+      "author": "Xuan He",
+      "date": "2026-10-25",
+      "group": "记忆"
+    },
+    "2610.33816": {
+      "title": "Memory or a Clock? Auditing a Memory Advantage in XLand-MiniGrid with Seeds, Maps and Evaluation Noise Apart",
+      "author": "Rodrigo Reveron-Fonseca",
+      "date": "2026-10-24",
+      "group": "评测"
+    },
+    "2610.33536": {
+      "title": "FraudSociety: A Generative Agent-Based Society for the Financial-Fraud Economy",
+      "author": "Keyang Chen",
+      "date": "2026-10-24",
+      "group": "社会"
+    },
+    "2610.33274": {
+      "title": "FlexA-Mem: Budget-Adaptive Agentic Memory for LLM Agents",
+      "author": "Wujiang Xu",
+      "date": "2026-10-23",
+      "group": "记忆"
+    },
+    "2610.33128": {
+      "title": "Navigating Epistemic Parity in LLM Agents: A Benchmark for Cross-Source Conflict Resolution Between Memory and Procedural Skills",
+      "author": "Prakhar Pandey",
+      "date": "2026-10-23",
+      "group": "评测"
+    },
+    "2610.33015": {
+      "title": "SLICE-Mem: Salience-Gated Lightweight Information Curation for Efficient LLM Agent Memory",
+      "author": "Xiaobin Chen",
+      "date": "2026-10-08",
+      "group": "记忆"
+    },
+    "2610.32464": {
+      "title": "Agentic Memory Management Is the Next Frontier of Information Retrieval",
+      "author": "Qingyao Ai",
+      "date": "2026-10-23",
+      "group": "记忆"
+    },
+    "2610.32332": {
+      "title": "4DMemory: Benchmarking Long-Horizon Spatiotemporal Memory with Harness-Augmented Agents",
+      "author": "Yanhao Jia",
+      "date": "2026-10-23",
+      "group": "评测"
+    },
+    "2610.32221": {
+      "title": "RxnExBench: Benchmarking Vision-Language Models for Structured Chemical Reaction Extraction from Scientific Literature",
+      "author": "Jiaxing Sun",
+      "date": "2026-10-23",
+      "group": "检索"
+    },
+    "2610.30989": {
+      "title": "ColaBench: Evaluating Memory-Guided Knowledge Acquisition in Personal Agents",
+      "author": "Wenjie Zhang",
+      "date": "2026-10-22",
+      "group": "评测"
+    },
+    "2610.30755": {
+      "title": "Is Complex Agentic Memory Always Needed? Naive RAG Is Stronger Than We Thought",
+      "author": "Zhengye Bao",
+      "date": "2026-10-22",
+      "group": "记忆"
+    },
+    "2610.30544": {
+      "title": "Journal Basket: Supporting Cross-Disciplinary Literature Searching and Methodological Transparency",
+      "author": "Michael Cahalane",
+      "date": "2026-10-21",
+      "group": "检索"
+    },
+    "2610.30485": {
+      "title": "Why Bother Me Again? Benchmarking Personal Agent Memory for Interaction Preferences",
+      "author": "Jialin Li",
+      "date": "2026-10-21",
+      "group": "记忆"
+    },
+    "2610.30089": {
+      "title": "ProactEgoMem: Benchmarking Proactive Memory in Streaming Egocentric Video",
+      "author": "Ruotong Liao",
+      "date": "2026-10-21",
+      "group": "评测"
+    },
+    "2610.29823": {
+      "title": "MemoryTax: The Bitter Lesson of Agent Memory",
+      "author": "Zedong Peng",
+      "date": "2026-10-21",
+      "group": "记忆"
+    },
+    "2610.29671": {
+      "title": "Uni-Mem: Learning a Long-Horizon Agentic Memory Manager with Unified Online Policy Optimization",
+      "author": "Zhiqian Xia",
+      "date": "2026-10-21",
+      "group": "记忆"
+    },
+    "2610.28981": {
+      "title": "The Butterfly Effect in LLM Social Simulations: From Architecture Sensitivity to Robustness Audits",
+      "author": "Jinyi Ye",
+      "date": "2026-10-20",
+      "group": "社会"
+    },
+    "2610.27993": {
+      "title": "Building Telecom Language Models with RSOD: Domain Data, Specialist Post-Training, Memory-Conscious Distillation, and Networking Evaluation",
+      "author": "Anil Srirangapatna Nagesh",
+      "date": "2026-10-20",
+      "group": "评测"
+    },
+    "2610.27714": {
+      "title": "When Does Experience Memory Help Closed-Loop LLM Driving Agents? A Controlled Evaluation with Resampled Warmup Pools, Token-Matched Fillers, and Audited Baselines",
+      "author": "Yingxin Jia",
+      "date": "2026-10-20",
+      "group": "评测"
+    },
+    "2610.27581": {
+      "title": "DuplexLedger: Benchmarking Transactional Memory in Full-Duplex Speech Agents",
+      "author": "Yuxuan Li",
+      "date": "2026-10-20",
+      "group": "评测"
+    },
+    "2610.27524": {
+      "title": "MemDev-Bench: Does Memory Help Code Agents?Benchmarking Memory Systems over Real Repository Histories",
+      "author": "Guorui Chen",
+      "date": "2026-10-20",
+      "group": "评测"
+    },
+    "2610.27347": {
+      "title": "An LLM-Based Agent for Legal Compliance Assessment: Architecture, Memory, and Evaluation in a Canadian and Quebec Context",
+      "author": "Soukaina Alaoui Ismaili",
+      "date": "2026-10-19",
+      "group": "评测"
+    },
+    "2610.26941": {
+      "title": "Industrial Agentic AI: LLM-Driven New-Generation Agents for Smart Manufacturing",
+      "author": "Lei Ren",
+      "date": "2026-10-18",
+      "group": "社会"
+    },
+    "2610.26433": {
+      "title": "The Geometry of Agent Memory: Forecasting Retrieval-Bound Memory Failures, and Characterizing Its Limits",
+      "author": "Iliya Zhechev",
+      "date": "2026-10-19",
+      "group": "记忆"
+    },
+    "2610.25678": {
+      "title": "Cross-Pollination Retrieval: Finding Transferable Ideas Across Fields in Scientific Literature",
+      "author": "Seokwon Jung",
+      "date": "2026-10-19",
+      "group": "检索"
+    },
+    "2610.25373": {
+      "title": "MemDerive: A Diagnostic Benchmark for Agent Memory over Evolving Data",
+      "author": "Sen Gao",
+      "date": "2026-10-18",
+      "group": "记忆"
+    },
+    "2610.25281": {
+      "title": "Bridging Concepts: Multi-Agent Reasoning over Scientific Concept Graphs for High-Impact Research Prediction",
+      "author": "Donggyu Yoon",
+      "date": "2026-10-18",
+      "group": "行动"
+    },
+    "2610.25127": {
+      "title": "MemBubble: Benchmarking How Agent Memory Shapes LLM Response Diversity",
+      "author": "Jiajun Tan",
+      "date": "2026-10-18",
+      "group": "记忆"
+    },
+    "2610.24767": {
+      "title": "DialogMem: Evaluating Dialogue-Grounded Embodied Memory in 3D Environments",
+      "author": "SeongJun Jeong",
+      "date": "2026-10-17",
+      "group": "评测"
+    },
+    "2610.24718": {
+      "title": "Neuro-Inspired Inhibitory Message Passing for Accurate and Token-Efficient Multi-Agent Reasoning",
+      "author": "Nima H. Siboni",
+      "date": "2026-10-17",
+      "group": "行动"
+    },
+    "2610.24520": {
+      "title": "HABIT-Bench: Evaluating Habit Induction from Longitudinal Weak Evidence in Agent Memory",
+      "author": "Junming Zhang",
+      "date": "2026-10-17",
+      "group": "记忆"
+    },
+    "2610.24168": {
+      "title": "Model Capacity Frontier: A Development Framework for LLM-Supported Social Simulation",
+      "author": "Patrick Zhao",
+      "date": "2026-10-16",
+      "group": "社会"
+    },
+    "2610.23709": {
+      "title": "GLOBE: Evolving Structured Agentic Memory for E-commerce Product Optimization in Generative Search",
+      "author": "Hyunseo Kim",
+      "date": "2026-10-16",
+      "group": "记忆"
+    },
+    "2610.23598": {
+      "title": "RL-Guided Temporal Localization for Dual-Channel Retrieval in Long-Horizon Agent Memory",
+      "author": "Dabin Sheng",
+      "date": "2026-10-16",
+      "group": "记忆"
+    },
+    "2610.23372": {
+      "title": "Beyond Success Rate: Interventional Evaluation of Memory in Vision-Language-Action Systems",
+      "author": "Keyuan Luo",
+      "date": "2026-10-16",
+      "group": "评测"
+    },
+    "2610.23313": {
+      "title": "From Memory Hits to Answerable Evidence: Query-Conditioned Memory Compilation for Long-Term Agent Memory",
+      "author": "Shangze Li",
+      "date": "2026-10-16",
+      "group": "记忆"
+    },
+    "2610.22959": {
+      "title": "SAFE-Mem: Secure Agentic Memory with Fine-Grained Authority and Governance-Aware Retrieval",
+      "author": "Haoming Li",
+      "date": "2026-10-16",
+      "group": "记忆"
+    },
+    "2610.22407": {
+      "title": "Towards Adaptive and Real-Survey-Aligned Simulated Urban Mobility Behaviour of Generative Agents",
+      "author": "Yves Bru",
+      "date": "2026-10-14",
+      "group": "社会"
+    },
+    "2610.22209": {
+      "title": "Beyond Downstream QA: Rethinking How We Evaluate Agent Memory",
+      "author": "Sebastian-Antonio Toma",
+      "date": "2026-10-15",
+      "group": "记忆"
+    },
+    "2610.21170": {
+      "title": "MemScope: Evolving Agent Memory Architectures through Localized Code Repair",
+      "author": "Miao Su",
+      "date": "2026-10-15",
+      "group": "记忆"
+    },
+    "2610.20857": {
+      "title": "Idea2Prior: Auditable Paper Retrieval and Ranking from Research Ideas",
+      "author": "Shitian Yang",
+      "date": "2026-10-14",
+      "group": "检索"
+    },
+    "2610.20191": {
+      "title": "HEM-Med: A Hierarchical Agentic Memory Framework for Safe Multi-Center Medication Recommendation",
+      "author": "Min Xiao",
+      "date": "2026-10-14",
+      "group": "记忆"
+    },
+    "2610.20022": {
+      "title": "Memorizing Who, Knowing How: Benchmarking Personal and Procedural Memory for Persistent Assistants",
+      "author": "Maosheng Qin",
+      "date": "2026-10-14",
+      "group": "评测"
+    },
+    "2610.19836": {
+      "title": "EGCForest: Structured Agent Memory Organization for Enterprise Group Chats",
+      "author": "Lingxi Cui",
+      "date": "2026-10-14",
+      "group": "记忆"
+    },
+    "2610.19474": {
+      "title": "When Agent Memory Needs to Compute: Evidence Access and Executable Aggregation",
+      "author": "Zerui Yang",
+      "date": "2026-10-14",
+      "group": "记忆"
+    },
+    "2610.19472": {
+      "title": "MemCode: Discrete Semantic Representations for Long-Term Agent Memory",
+      "author": "Xin Li",
+      "date": "2026-10-14",
+      "group": "记忆"
+    },
+    "2610.19366": {
+      "title": "Seeing, Maintaining, and Learning: The Evolution of Multimodal Agent Memory",
+      "author": "Minghao Guo",
+      "date": "2026-10-14",
+      "group": "记忆"
+    },
+    "2610.18052": {
+      "title": "Can Agents Forget When Asked? A Benchmark for Memory Unlearning in LLM Agents",
+      "author": "Bofan Xie",
+      "date": "2026-10-13",
+      "group": "评测"
+    },
+    "2610.17763": {
+      "title": "Memory Echo in Single-Agent Long-Term Memory: Lifecycle Evaluation and Provenance-Guided Mitigation",
+      "author": "Yufeng Li",
+      "date": "2026-10-13",
+      "group": "评测"
+    },
+    "2610.16632": {
+      "title": "REEL: Learning to Retrieve, Evaluate, and Evolve Visual Memory for Any Long-Horizon Multi-Shot Video Generation",
+      "author": "Hang Xu",
+      "date": "2026-10-12",
+      "group": "评测"
+    },
+    "2610.16498": {
+      "title": "From Caricature to Collective Artifact: How Persona Construction Drives Polarization in Generative Social Simulations",
+      "author": "Dimitris Michailidis",
+      "date": "2026-10-12",
+      "group": "社会"
+    },
+    "2610.16343": {
+      "title": "Efficient Multi-Agent Reasoning via Confidence-Guided Adaptive Debate",
+      "author": "Seungdong Yoa",
+      "date": "2026-10-12",
+      "group": "行动"
+    },
+    "2610.15994": {
+      "title": "Toward Evidence-Informed LLM Selection for Generative Agent-Based Models: Evaluating Behavioral Relationships in Epidemiology",
+      "author": "Sophia Mao",
+      "date": "2026-10-11",
+      "group": "社会"
+    },
+    "2610.15642": {
+      "title": "Recall What Is Missing: Composing Evidence from Long-Term Agent Memory",
+      "author": "Qi Feng",
+      "date": "2026-10-11",
+      "group": "记忆"
+    },
+    "2610.14431": {
+      "title": "MemForm: Benchmarking Memory Formation Poisoning in LLM Agents",
+      "author": "Haowen Pan",
+      "date": "2026-10-10",
+      "group": "评测"
+    },
+    "2610.14393": {
+      "title": "SciCurateBench: Curating Experimental Data from Heterogeneous Scientific Literature with Verbal-Action Agents",
+      "author": "Minuk Ma",
+      "date": "2026-10-09",
+      "group": "检索"
+    },
+    "2610.14123": {
+      "title": "Hierarchical Multi-Agent Reasoning Systems for Knowledge-Grounded Material Substitution",
+      "author": "Tarjei Paule Hage",
+      "date": "2026-10-09",
+      "group": "行动"
+    },
+    "2610.13075": {
+      "title": "LongHarness: Advancing Agentic Reasoning over 100M-Token Corpora via Stateful Evidence Management",
+      "author": "Songtao Huang",
+      "date": "2026-10-09",
+      "group": "行动"
+    },
+    "2610.12793": {
+      "title": "Gamma: Grounded Multi-Agent Memory with Mechanical Audit for Memory-Intensive Manipulation",
+      "author": "Yudong Liu",
+      "date": "2026-10-08",
+      "group": "记忆"
+    },
+    "2610.12561": {
+      "title": "What Should Embodied Agents Remember? Benchmarking and Evaluating Memory Modality for Embodied Agents",
+      "author": "Junxiang Wang",
+      "date": "2026-10-08",
+      "group": "评测"
+    },
+    "2610.12517": {
+      "title": "TerraAgent: Demonstration-Grounded Multi-Agent Reasoning for Long-Context Remote Sensing Visual Question Answering",
+      "author": "Jingwen Huang",
+      "date": "2026-10-07",
+      "group": "行动"
+    },
+    "2610.11951": {
+      "title": "\"Hot-Blooded\" vs \"Cold-Blooded\": Simulating the Behavioral Phenotypes of Childhood Aggression via Generative Agents",
+      "author": "Liping Fu",
+      "date": "2026-10-08",
+      "group": "社会"
+    },
+    "2610.11171": {
+      "title": "VAMR: Multi-Question Agentic Reasoning for Efficient Long-Form Video Understanding",
+      "author": "Runquan Gui",
+      "date": "2026-10-08",
+      "group": "行动"
+    },
+    "2610.10786": {
+      "title": "Plan-and-Patch: Diffusion Language Models for Agentic Planning",
+      "author": "Syamantak Kumar",
+      "date": "2026-10-07",
+      "group": "行动"
+    },
+    "2610.10071": {
+      "title": "HGP:An on-device personalized agent memory via hybrid graph storage",
+      "author": "Ran Zhou",
+      "date": "2026-10-07",
+      "group": "记忆"
+    },
+    "2610.09643": {
+      "title": "CircuitATLAS: Agentic reasoning over a systems neuroscience knowledge graph for target discovery in circuitopathies",
+      "author": "Gabriel Ocana-Santero",
+      "date": "2026-10-07",
+      "group": "行动"
+    },
+    "2610.08901": {
+      "title": "Sequential Probabilistic Uncertainty Estimation for Parallel Multi-Agent Reasoning Systems",
+      "author": "Tunyu Zhang",
+      "date": "2026-10-06",
+      "group": "行动"
+    },
+    "2610.08300": {
+      "title": "Memory Depth and Reconstructed Context Width: A Controlled Evaluation of Hierarchical Retrieval",
+      "author": "Michael Andreev",
+      "date": "2026-10-06",
+      "group": "评测"
+    },
+    "2610.08102": {
+      "title": "DSV-Mem: Evaluating Multimodal Memory in Professional Workflows for MLLM Agents",
+      "author": "Jike Zhong",
+      "date": "2026-10-06",
+      "group": "评测"
+    },
+    "2610.08048": {
+      "title": "DAEDALUS: Bootstrapping Agent Memory from Self-Generated Tasks",
+      "author": "Antoine Edy",
+      "date": "2026-10-06",
+      "group": "记忆"
+    },
+    "2610.07835": {
+      "title": "DHCG: Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning",
+      "author": "Jie Ren",
+      "date": "2026-10-06",
+      "group": "行动"
+    },
+    "2610.07403": {
+      "title": "Defense-in-Depth for LLMs: Evaluating Memory Gates Against Activation-Induced and Memory-Induced Sycophancy",
+      "author": "Ritvij Sharma",
+      "date": "2026-10-05",
+      "group": "评测"
+    },
+    "2610.07311": {
+      "title": "Understanding and Mitigating Inference-Time Overreliance Using Agentic Memory",
+      "author": "Luoxi Tang",
+      "date": "2026-10-05",
+      "group": "记忆"
+    },
+    "2610.07309": {
+      "title": "The Right Memory in the Wrong Context: Verifying Retrieval Admissibility in Long-Term Agent Memory",
+      "author": "Zi Wang",
+      "date": "2026-10-05",
+      "group": "记忆"
+    },
+    "2610.06322": {
+      "title": "Agentic schema-guided extraction of materials process knowledge from scientific literature",
+      "author": "Sameer Sadruddin",
+      "date": "2026-10-05",
+      "group": "检索"
+    },
+    "2610.05124": {
+      "title": "Memory Canonicalization: A Framework and Benchmark for Cross-Model Drift in Persistent LLM Memory",
+      "author": "Amit Vadnere",
+      "date": "2026-10-04",
+      "group": "评测"
+    },
+    "2610.05013": {
+      "title": "EMBER-Bench: Benchmarking Cross-Event Causal Memory in Long-Horizon Embodied Tasks",
+      "author": "Aoyang Cai",
+      "date": "2026-10-04",
+      "group": "评测"
+    },
+    "2610.04916": {
+      "title": "Visual Foresight for Agentic Reasoning Before Action in Urban Navigation",
+      "author": "Jing Xie",
+      "date": "2026-10-04",
+      "group": "行动"
+    },
+    "2610.04777": {
+      "title": "ARISE: Adaptive Agentic Reasoning with Image-grounded Self-Evaluation for Interpretable IBD Assessment",
+      "author": "Pronoma Banerjee",
+      "date": "2026-10-03",
+      "group": "行动"
+    },
+    "2610.04686": {
+      "title": "When Debate Helps: Proposal Supply and Verification-Aware Readout in Multi-Agent Reasoning",
+      "author": "Zihao Zhao",
+      "date": "2026-10-03",
+      "group": "行动"
+    },
+    "2610.04246": {
+      "title": "Benchmarking Psychological Dynamics in Generative Agents",
+      "author": "Sumer S. Vaid",
+      "date": "2026-10-03",
+      "group": "社会"
+    },
+    "2610.03902": {
+      "title": "When Evidence Changes: Evaluating Memory Repair and Re-reading in Language-Model Agents",
+      "author": "Wenhui Chu",
+      "date": "2026-10-02",
+      "group": "评测"
+    },
+    "2610.03020": {
+      "title": "DyadMem: A Long-Term Memory Benchmark of How Agents Work with Users",
+      "author": "Yifei Tao",
+      "date": "2026-10-02",
+      "group": "评测"
+    },
+    "2610.00366": {
+      "title": "What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation",
+      "author": "Juli Huang",
+      "date": "2026-09-30",
+      "group": "评测"
+    },
+    "2609.39473": {
+      "title": "Beyond the Shadows of Plato's Cave: Evaluating False Memory in Autonomous Agents via Counterfactual Reasoning",
+      "author": "Quan M. Tran",
+      "date": "2026-09-30",
+      "group": "评测"
+    },
+    "2609.35819": {
+      "title": "Exploring Causal Mechanisms with Generative Agent-Based Models",
+      "author": "Xuan Liu",
+      "date": "2026-09-21",
+      "group": "社会"
+    },
+    "2609.35728": {
+      "title": "FlowAct-R2: Beyond Talking Avatar via Streaming Multimodal References and Proactive Agent Planning",
+      "author": "Ziyao Huang",
+      "date": "2026-09-28",
+      "group": "行动"
+    },
+    "2609.35412": {
+      "title": "Self-Adapting Group of Experts for Multi-Agent Reasoning",
+      "author": "Mohammad Atif Quamar",
+      "date": "2026-09-28",
+      "group": "行动"
+    },
+    "2609.35336": {
+      "title": "TMCS: Tool-Grounded Multi-Agent Reasoning for Compositional Chemical Problem Solving",
+      "author": "Shengqin Wang",
+      "date": "2026-09-28",
+      "group": "行动"
+    },
+    "2609.35312": {
+      "title": "MemoReason: Evaluating the Effect of Parametric Memory on Contextual Reasoning in LLMs",
+      "author": "Zineddine Tighidet",
+      "date": "2026-09-28",
+      "group": "评测"
+    },
+    "2609.33772": {
+      "title": "Skill2Env: Capability-Oriented Environment Synthesis from Skills for General Agents",
+      "author": "Weiyi Xu",
+      "date": "2026-09-27",
+      "group": "社会"
+    },
+    "2609.33717": {
+      "title": "Self-Designed Evaluators and Warm Memory for Long-Horizon Agents",
+      "author": "Saeid Asgari",
+      "date": "2026-09-27",
+      "group": "评测"
+    },
+    "2609.33665": {
+      "title": "CompoWorld: Compositional Environment Scaling for General Agents",
+      "author": "Xiao-Wen Yang",
+      "date": "2026-09-27",
+      "group": "社会"
+    },
+    "2609.32852": {
+      "title": "ARSM: Auto-Regressive State Machine for Agentic Reasoning Compression",
+      "author": "Xiafeng Man",
+      "date": "2026-09-26",
+      "group": "行动"
+    },
+    "2609.32574": {
+      "title": "CUE-Mem: Benchmarking Long-Term User Memory via Implicit Cues in Multimodal Conversations",
+      "author": "Yulin Hu",
+      "date": "2026-09-26",
+      "group": "评测"
+    },
+    "2609.32313": {
+      "title": "MemTransfer: Benchmarking Memory Beyond Matched Experience in Embodied Decision-Making",
+      "author": "Haiming Tang",
+      "date": "2026-09-26",
+      "group": "评测"
+    },
+    "2609.32192": {
+      "title": "CoMemBench: Benchmarking Collaborative Memory Boundaries across Multi-Agent Workflow Topologies",
+      "author": "Sen Zhao",
+      "date": "2026-09-26",
+      "group": "评测"
+    },
+    "2609.30813": {
+      "title": "A Benchmark and Diagnostic Study of Epistemic Admission in Shared Agent Memory",
+      "author": "Xiaoyang Li",
+      "date": "2026-09-25",
+      "group": "评测"
+    },
+    "2609.29697": {
+      "title": "Understanding and Exploiting Initialization Anchoring Weakness in Feedback-Based Agent Planning",
+      "author": "Chuanchao Zang",
+      "date": "2026-08-31",
+      "group": "行动"
+    },
+    "2609.29394": {
+      "title": "RACaP: Agentic Reasoning, Acting, and Coding as Policies for Evolvable Robot Learning",
+      "author": "Zexi Li",
+      "date": "2026-09-24",
+      "group": "行动"
+    },
+    "2609.28564": {
+      "title": "Don't Read the Log: Execution Traces Contaminate Verifiers in Video-Generation Agents",
+      "author": "Jian Xu",
+      "date": "2026-09-23",
+      "group": "社会"
+    },
+    "2609.28236": {
+      "title": "EmbodiedMemory-Bench: Benchmarking Embodied Memory for Long-Horizon Embodied Tasks",
+      "author": "Lizhou Liang",
+      "date": "2026-09-23",
+      "group": "评测"
+    },
+    "2609.27321": {
+      "title": "Verifiable Hidden Dynamics Play: Generating Agentic RL Environments from Solved Mechanisms",
+      "author": "Xinjie Shen",
+      "date": "2026-09-23",
+      "group": "社会"
+    },
+    "2609.26793": {
+      "title": "HARMONY: Hierarchical Agentic Reasoning for MONocular Image-to-Scene Synthesis",
+      "author": "Shufan Sun",
+      "date": "2026-09-22",
+      "group": "行动"
+    },
+    "2609.26135": {
+      "title": "VACS: Value-Aligned Compositional Shielding for Multi-Agent Reasoning",
+      "author": "Yiyao Zhang",
+      "date": "2026-08-07",
+      "group": "行动"
+    },
+    "2609.24997": {
+      "title": "VideoGen-Agent: Reinforcing Video Generation Agents",
+      "author": "Binxu Li",
+      "date": "2026-09-21",
+      "group": "社会"
+    },
+    "2609.24911": {
+      "title": "SocioVerse2: A Longitudinal Dynamic Social Simulation Framework under a Human-AI Co-evolutionary Paradigm",
+      "author": "Xinnong Zhang",
+      "date": "2026-09-21",
+      "group": "社会"
+    },
+    "2609.24831": {
+      "title": "GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes",
+      "author": "Shuang Liang",
+      "date": "2026-09-21",
+      "group": "行动"
+    },
+    "2609.24259": {
+      "title": "MemCalib: Benchmarking and Optimizing Memory Use in LLM Agents",
+      "author": "Ruike Cao",
+      "date": "2026-09-21",
+      "group": "评测"
+    },
+    "2609.24146": {
+      "title": "Mind or Message? Auditing Theory of Mind in Multi-Agent Social Simulation",
+      "author": "Cong Li",
+      "date": "2026-09-21",
+      "group": "社会"
+    },
+    "2609.24012": {
+      "title": "Testing, not presuming, adequacy: calibrating generative social simulators against emergent network structure",
+      "author": "Tengfei Shao",
+      "date": "2026-09-21",
+      "group": "社会"
+    },
+    "2609.23570": {
+      "title": "VibeMemBench: Evaluating Memory Systems for Coding Agents on Real Repository Coding Tasks",
+      "author": "Liyang Fan",
+      "date": "2026-09-20",
+      "group": "评测"
+    },
+    "2609.20055": {
+      "title": "What People Almost Did: Evaluating LLM Social Simulations Beyond Behavioral Fit",
+      "author": "JaeWon Kim",
+      "date": "2026-09-17",
+      "group": "社会"
+    },
+    "2609.19801": {
+      "title": "DeliveryGym: An RL Environment for Long-Horizon Embodied Agent Planning with Adaptive Curriculum",
+      "author": "Haoqiang Kang",
+      "date": "2026-09-17",
+      "group": "行动"
+    },
+    "2609.19601": {
+      "title": "FootprintRAG: Visual Analytics for Evidence Context Refinement in RAG-based Scientific Literature Exploration",
+      "author": "Xingyu Liu",
+      "date": "2026-09-17",
+      "group": "检索"
+    },
+    "2609.18182": {
+      "title": "WFM: Wiki Foundation Model for Complex Agentic Reasoning",
+      "author": "Junnan Dong",
+      "date": "2026-09-16",
+      "group": "行动"
+    },
+    "2609.16912": {
+      "title": "Lit3R: Retrieve-Relate-Read for Evidence-Grounded Question Answering over Scientific Literature",
+      "author": "Akira Ise",
+      "date": "2026-09-15",
+      "group": "检索"
+    },
+    "2609.16436": {
+      "title": "Interpreting and Steering LLM Agents for Social Simulations",
+      "author": "Jiayue Gaveal Fan",
+      "date": "2026-09-14",
+      "group": "社会"
+    },
+    "2609.13808": {
+      "title": "DARE: Dialectical Agentic Reasoning for Structured Knowledge Fact Checking",
+      "author": "Yifei Li",
+      "date": "2026-09-12",
+      "group": "行动"
+    },
+    "2609.13406": {
+      "title": "Generalized Agent Iteration: One Formal Framework for Iterative Policy Improvement and Recursive Self-Improvement",
+      "author": "Hongyao Tang",
+      "date": "2026-09-11",
+      "group": "社会"
+    },
+    "2609.12444": {
+      "title": "Diverse Minds, Divided Networks? Personality Composition, Polarization, and Collective Intelligence in LLM-Based Social Simulations",
+      "author": "Raad Bin Tareaf",
+      "date": "2026-09-11",
+      "group": "社会"
+    },
+    "2609.12139": {
+      "title": "Mined from Scientific Literature: Process Schemas for Atomic Layer Deposition and Etching in Materials Science",
+      "author": "Sameer Sadruddin",
+      "date": "2026-09-10",
+      "group": "检索"
+    },
+    "2609.11147": {
+      "title": "Autonomous Chemical Mechanistic Discovery through Agentic Reasoning and Validation",
+      "author": "Dong Li",
+      "date": "2026-09-10",
+      "group": "行动"
+    },
+    "2609.09664": {
+      "title": "PRAGMA: Evaluating Personalized Guidance with Memory Alignment in Lifelong Conversations",
+      "author": "Hyojeong Yu",
+      "date": "2026-09-09",
+      "group": "评测"
+    },
+    "2609.09628": {
+      "title": "Who Are They to Each Other? Multi-Agent Reasoning for Speaker Relationship Inference",
+      "author": "Yaohan Guan",
+      "date": "2026-09-09",
+      "group": "行动"
+    },
+    "2609.09156": {
+      "title": "ReCite: Agentic Reasoning for Faithful Citation",
+      "author": "Yuyang Huang",
+      "date": "2026-09-08",
+      "group": "行动"
+    },
+    "2609.08599": {
+      "title": "Graph-Based Personalized Memory for LLM Agents: Representation, Evolution, Retrieval, and Evaluation",
+      "author": "Dac Duy Anh Nguyen",
+      "date": "2026-09-08",
+      "group": "评测"
+    },
+    "2609.07109": {
+      "title": "Eventually Optimal and Scalable Multi-Agent Planning for Block Cave Mining",
+      "author": "Christopher Leet",
+      "date": "2026-09-07",
+      "group": "行动"
+    },
+    "2609.07029": {
+      "title": "LoGAN: Multilingual Font Localization with Generative Agents",
+      "author": "Zhuoning Yuan",
+      "date": "2026-09-07",
+      "group": "社会"
+    },
+    "2609.06478": {
+      "title": "MVWeaver: A Hierarchical Music Video Generation Agent with a Learned Song-to-Visual Bridge",
+      "author": "Sifei Li",
+      "date": "2026-09-06",
+      "group": "社会"
+    },
+    "2609.03467": {
+      "title": "When Users Don't Ask: Benchmarking Context-Driven Memory Retrieval in Conversational Agents",
+      "author": "Wen-Yu Chang",
+      "date": "2026-09-03",
+      "group": "评测"
+    },
+    "2609.02074": {
+      "title": "CHIME: Credit-Aware Hierarchical Memory Evolution for Long-Horizon Agentic Planning",
+      "author": "Yongshi Ye",
+      "date": "2026-09-02",
+      "group": "行动"
+    },
+    "2609.00103": {
+      "title": "Good Memory Has ECC: Evaluating the Memory of Vision-Language Models Beyond Accuracy",
+      "author": "Shmuel Berman",
+      "date": "2026-08-31",
+      "group": "评测"
+    },
+    "2608.31057": {
+      "title": "Measure Before You Manage: Evaluating Agent Working Memory in Coding Agents",
+      "author": "Le Chen",
+      "date": "2026-08-31",
+      "group": "评测"
+    },
+    "2608.30508": {
+      "title": "UTILMEM: Benchmarking Evidence Utilization in Long-Term Conversational Memory",
+      "author": "Peijun Qing",
+      "date": "2026-08-31",
+      "group": "评测"
+    },
+    "2608.30214": {
+      "title": "SPARK: Skeleton-Guided Reasoning Synthesis from Large-Scale Scientific Literature",
+      "author": "Yu Li",
+      "date": "2026-08-31",
+      "group": "检索"
+    },
+    "2608.29880": {
+      "title": "Perceive to Hypothesize, Verify to Ground: An Agentic Reasoning Framework for Open-World Geo-Localization",
+      "author": "Yutian Jiang",
+      "date": "2026-08-30",
+      "group": "行动"
+    },
+    "2608.29490": {
+      "title": "Generalizable Multi-Agent Planning from Signal Temporal Logic Specifications via Diffusion",
+      "author": "Joe Eappen",
+      "date": "2026-08-30",
+      "group": "行动"
+    },
+    "2608.27809": {
+      "title": "LINE Conversation History Retrieval for Personal Memory RAG: Evaluating Search Representations and Hybrid Retrieval",
+      "author": "Akito Hattori",
+      "date": "2026-08-28",
+      "group": "评测"
+    },
+    "2608.27394": {
+      "title": "RATIO: A Benchmark for Retrieval Across Typed Ideation Operations in Scientific Literature",
+      "author": "Maayan Sharon",
+      "date": "2026-08-27",
+      "group": "检索"
+    },
+    "2608.26809": {
+      "title": "Thinking on Shots: Consistent Multi-Shot Video Editing with Agentic Reasoning",
+      "author": "Chenyang Wu",
+      "date": "2026-08-27",
+      "group": "行动"
+    },
+    "2608.26295": {
+      "title": "MemToC: Benchmarking Memory-Tool Conflict Resolution in Large Language Models",
+      "author": "Arseniy Varlamov",
+      "date": "2026-08-26",
+      "group": "评测"
+    },
+    "2608.26221": {
+      "title": "Prompt Sensitivity of Generative Agents: Evidence from an Epidemic Model",
+      "author": "Ross Williams",
+      "date": "2026-08-26",
+      "group": "社会"
+    },
+    "2608.25661": {
+      "title": "From General Agents to RCA Experts: A Self-Evolving Harness for Root Cause Analysis",
+      "author": "Haiyu Huang",
+      "date": "2026-08-26",
+      "group": "社会"
+    },
+    "2608.25655": {
+      "title": "Reconstructing the Right Episode: Evaluating Interleaved Conversational Memory Beyond Long Context",
+      "author": "Zhexi Feng",
+      "date": "2026-08-26",
+      "group": "评测"
+    },
+    "2608.24189": {
+      "title": "MemUse: Moving Memory Evaluation from Direct QA to Natural Integration in Long-Term Human-AI Conversation",
+      "author": "Ryuichi Sumida",
+      "date": "2026-08-25",
+      "group": "评测"
+    },
+    "2608.24048": {
+      "title": "Don't Just Listen, Try Planning: Graph-based Retrieval-Generation Agent for Long-form Audio Meeting Understanding",
+      "author": "Quanwei Tang",
+      "date": "2026-08-25",
+      "group": "社会"
+    },
+    "2608.23956": {
+      "title": "Recursive Agentic Reasoning",
+      "author": "Shengxin Zhang",
+      "date": "2026-08-25",
+      "group": "行动"
+    },
+    "2608.22381": {
+      "title": "GRAFT: Graph-Distilled Generative Retrieval for Facet-Aware Scientific Literature Exploration",
+      "author": "Italo Luis da Silva",
+      "date": "2026-08-23",
+      "group": "检索"
+    },
+    "2608.21470": {
+      "title": "Structural Inference in Undocumented Mobile Databases: A Reproducible Benchmark for Evaluating Agentic Reasoning in Digital Forensics",
+      "author": "Jeel Piyushkumar Khatiwala",
+      "date": "2026-08-21",
+      "group": "行动"
+    },
+    "2608.20664": {
+      "title": "DreamBench-SWE: A Multi-Session Memory-Hygiene Benchmark for Software Agents",
+      "author": "Sarthak Singh",
+      "date": "2026-08-21",
+      "group": "评测"
+    },
+    "2608.20564": {
+      "title": "Consilience: Conformally Calibrated Communication Control for Hidden-Profile Multi-Agent Reasoning",
+      "author": "Abhijith Babu",
+      "date": "2026-08-20",
+      "group": "行动"
+    },
+    "2608.20202": {
+      "title": "MemTrapBench: Benchmarking Cognitive Traps in LLM Memory Use",
+      "author": "Mengru Wang",
+      "date": "2026-08-20",
+      "group": "评测"
+    },
+    "2608.19964": {
+      "title": "G-MARK: Grounded Multi-Agent Reasoning for Cooperative Driving via Knowledge Graphs",
+      "author": "Bhavya Gupta",
+      "date": "2026-08-20",
+      "group": "行动"
+    },
+    "2608.19689": {
+      "title": "Rethinking the Evaluation and Optimization of LLM-Based Social Simulation",
+      "author": "Pei Wang",
+      "date": "2026-08-20",
+      "group": "社会"
+    },
+    "2608.19564": {
+      "title": "Remember, Verify, or Ask? Evaluating Memory Decisions at Reuse Time",
+      "author": "Baichuan Li",
+      "date": "2026-08-20",
+      "group": "评测"
+    },
+    "2608.19025": {
+      "title": "Self-prompting and cross-model consensus enable reproducible data extraction from scientific literature with large language models",
+      "author": "Valentin Romanov",
+      "date": "2026-08-19",
+      "group": "检索"
+    },
+    "2608.17282": {
+      "title": "DeAR: Decentralized Agentic Reasoning via Capability Grounding and Collaborative Thought Navigation",
+      "author": "Xing Wei",
+      "date": "2026-08-18",
+      "group": "行动"
+    },
+    "2608.15909": {
+      "title": "Large language model-assisted discovery of cohorts from scientific literature",
+      "author": "Moritz Sturm",
+      "date": "2026-08-16",
+      "group": "检索"
+    },
+    "2608.15491": {
+      "title": "HxAgent: Iterative Agent Planning for End-to-End Web Application Testing",
+      "author": "Tu Nguyen",
+      "date": "2026-08-16",
+      "group": "行动"
+    },
+    "2608.15181": {
+      "title": "Insurance as AI Risk Infrastructure: A Generative-Agent Simulation of AI Adoption",
+      "author": "Yixuan Yuan",
+      "date": "2026-08-15",
+      "group": "社会"
+    },
+    "2608.13921": {
+      "title": "When Personal Memory Has No Single Answer: Evaluating LLM Agents under Irreducible Conflict",
+      "author": "Lu Yang",
+      "date": "2026-08-14",
+      "group": "评测"
+    },
+    "2608.13420": {
+      "title": "Enhancing Virtual Agents through SLMs and Edge-Computing: An Exploratory Evaluation of Think and Memory Processes",
+      "author": "Aimilios Hadjiliasi",
+      "date": "2026-08-13",
+      "group": "评测"
+    },
+    "2608.11973": {
+      "title": "Sci-Surf: Navigating Scientific Literature Discovery through Human Feedback and Intelligent Summarization",
+      "author": "Fang Guo",
+      "date": "2026-08-12",
+      "group": "检索"
+    },
+    "2608.11879": {
+      "title": "Total Recall at What Cost? Benchmarking the Serving Cost of Agentic Memory Systems",
+      "author": "Natchanon Pollertlam",
+      "date": "2026-08-12",
+      "group": "评测"
+    },
+    "2608.11260": {
+      "title": "Glance, Scrutinize, and Think: Advancing Video Anomaly Detection from Training-Free to Agentic Reasoning",
+      "author": "Shibo Gao",
+      "date": "2026-08-07",
+      "group": "行动"
+    },
+    "2608.11252": {
+      "title": "Local verification cannot detect non-transportability: a cohomological theory of context preservation in agentic reasoning",
+      "author": "Suyash Mishra",
+      "date": "2026-08-04",
+      "group": "行动"
+    },
+    "2608.09524": {
+      "title": "STAIR: Effective Incident Response Using an End-to-End Agentic Planning Framework",
+      "author": "Hanlin Jiang",
+      "date": "2026-08-10",
+      "group": "行动"
+    },
+    "2608.07743": {
+      "title": "QuantumMind: Constraint-Grounded Agentic Reasoning for Speedup Analysis in Quantum Computing",
+      "author": "Yijing Zuo",
+      "date": "2026-08-07",
+      "group": "行动"
+    },
+    "2608.07519": {
+      "title": "From Survey Personas to LLM Agents: A Generative Agent-based Simulation of Mobility Policy Preference Dynamics",
+      "author": "Ali Torkayesh",
+      "date": "2026-07-04",
+      "group": "社会"
+    },
+    "2608.06714": {
+      "title": "The Optimizer Is the Agent: Reasoning-Driven Search across Prompts, Programs, and ML Workflows",
+      "author": "Junbo Li",
+      "date": "2026-08-07",
+      "group": "行动"
+    },
+    "2608.05144": {
+      "title": "Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks",
+      "author": "Boxiu Li",
+      "date": "2026-08-05",
+      "group": "行动"
+    },
+    "2608.04661": {
+      "title": "An Exploratory Study of Agent Plans for Agentic AI Coding Tools in Open-Source Software",
+      "author": "Muhammad Auwal Abubakar",
+      "date": "2026-08-05",
+      "group": "行动"
+    },
+    "2608.04095": {
+      "title": "FinPerMA: A Theory-Informed, Event-Grounded Personalized-Memory Benchmark for LLM Agents",
+      "author": "Ben Wang",
+      "date": "2026-08-04",
+      "group": "评测"
+    },
+    "2608.03735": {
+      "title": "An Actionable Diagnosis of Multilingual, Multi-Agent Planning Failures",
+      "author": "Vikas Pahuja",
+      "date": "2026-08-04",
+      "group": "行动"
+    },
+    "2608.01868": {
+      "title": "No One Wins in Nuclear War: A Social Simulation of Military Decision-making",
+      "author": "Glenn Matlin",
+      "date": "2026-08-03",
+      "group": "社会"
+    },
+    "2608.01679": {
+      "title": "When Memory Becomes Authority: Benchmarking Authority Collapse at the Memory Consolidation Boundary",
+      "author": "Qiuyang Zhan",
+      "date": "2026-08-03",
+      "group": "评测"
+    },
+    "2608.00832": {
+      "title": "AdvPlan-Bench: Adversarial Evaluation of Structured Plan-Generation Agents",
+      "author": "Alina Kapanova",
+      "date": "2026-08-01",
+      "group": "社会"
+    },
+    "2608.00023": {
+      "title": "Role Steering of Language Models for Social Simulations",
+      "author": "Isaac Song",
+      "date": "2026-07-09",
+      "group": "社会"
+    },
+    "2607.26491": {
+      "title": "LLMET: Enabling Cross-Layer Evaluation of Emerging M3D Memories for Energy-Efficient LLM Serving",
+      "author": "Ming-Yen Lee",
+      "date": "2026-07-29",
+      "group": "评测"
+    },
+    "2607.24649": {
+      "title": "Reason-Mediated Behavioral Models for Auditing LLM Social Simulators",
+      "author": "Atharva Pandey",
+      "date": "2026-07-27",
+      "group": "社会"
+    },
+    "2607.14882": {
+      "title": "Does generative AI supersede supervised XMLC? A Benchmark Study on Automated Subject Indexing with German Scientific Literature",
+      "author": "Maximilian Kähler",
+      "date": "2026-07-16",
+      "group": "检索"
+    },
+    "2607.14485": {
+      "title": "Step-Level Preference Learning for Generative Agents in Social Simulations",
+      "author": "Wenchang Gao",
+      "date": "2026-07-16",
+      "group": "社会"
+    },
+    "2607.13693": {
+      "title": "Social Simulations: from Agent-Based Modeling to Digital Twins",
+      "author": "Erica Cau",
+      "date": "2026-07-15",
+      "group": "社会"
+    },
+    "2607.13041": {
+      "title": "LessonBench-V1: A Benchmark Dataset for Evaluating AI Lesson Generation Agents",
+      "author": "Ravidu Suien Rammuni Silva",
+      "date": "2026-06-12",
+      "group": "社会"
+    },
+    "2607.09774": {
+      "title": "Hallucination Detector: A hybrid LLM and Semantic Scholar tool calling for detecting hallucination in scientific literature on AtomGPT.org",
+      "author": "Harichandana Neralla",
+      "date": "2026-07-07",
+      "group": "检索"
+    },
+    "2607.02464": {
+      "title": "Will Scaling Improve Social Simulation with LLMs?",
+      "author": "Caleb Ziems",
+      "date": "2026-07-02",
+      "group": "社会"
+    },
+    "2607.02141": {
+      "title": "A$^{2}$utoLPBench: An Auto-Generated, Agent-Friendly LP Benchmark via Inverse-KKT Construction",
+      "author": "Shuo Ren",
+      "date": "2026-07-02",
+      "group": "社会"
+    },
+    "2607.01120": {
+      "title": "Next-Generation Agentic Reinforcement Learning Systems Enable Self-Evolving Agents",
+      "author": "Ran Yan",
+      "date": "2026-07-01",
+      "group": "社会"
+    },
+    "2607.00597": {
+      "title": "Multi-Turn Agentic Scientific Literature Search via Workflow Induction",
+      "author": "Jisen Li",
+      "date": "2026-07-01",
+      "group": "检索"
+    },
+    "2606.30395": {
+      "title": "Uncovering Salience-Driven Dynamics in Consumer Confidence with Generative Social Simulation",
+      "author": "Jiayu Lin",
+      "date": "2026-06-29",
+      "group": "社会"
+    },
+    "2606.27384": {
+      "title": "A General Pipeline for Digesting Scientific Literature into a Shared Scientific Knowledge Base",
+      "author": "Charles T. Black",
+      "date": "2026-06-11",
+      "group": "检索"
+    },
+    "2606.24842": {
+      "title": "World Models in Pieces: Structural Certification for General Agents",
+      "author": "Yikai Lu",
+      "date": "2026-06-23",
+      "group": "社会"
+    },
+    "2606.24597": {
+      "title": "Qwen-AgentWorld: Language World Models for General Agents",
+      "author": "Yuxin Zuo",
+      "date": "2026-06-23",
+      "group": "社会"
+    },
+    "2606.14989": {
+      "title": "Hierarchical Generative Agents for Simulating Sequential Human Behavior",
+      "author": "Maria G. Mendoza",
+      "date": "2026-06-12",
+      "group": "社会"
+    },
+    "2606.12369": {
+      "title": "Should LLM Agents Decide in Social Simulations? Comparing Finite-State and LLM-Based Decision Policies",
+      "author": "Alejandro Buitrago López",
+      "date": "2026-06-10",
+      "group": "社会"
+    },
+    "2606.09198": {
+      "title": "MASS: Deep Research for Social Sciences with Memory-Augmented Social Simulation",
+      "author": "Yongrui Liu",
+      "date": "2026-06-08",
+      "group": "社会"
+    },
+    "2606.06936": {
+      "title": "Personality Anchoring for Social Simulation: Linking Personality, Social Behavior, and Interaction Success with LLM Agents",
+      "author": "Vahid Sadiri Javadi",
+      "date": "2026-06-05",
+      "group": "社会"
+    },
+    "2606.05907": {
+      "title": "Knowledge Manifold: A Riemannian Geometric Framework for Semantic Mapping and Geodesic Analysis of Scientific Literature",
+      "author": "Tomonaga Okabe",
+      "date": "2026-06-04",
+      "group": "检索"
+    },
+    "2606.03137": {
+      "title": "Think-Before-Speak: From Internal Evaluation to Public Expression in Multi-Agent Social Simulation",
+      "author": "Kaiqi Yang",
+      "date": "2026-06-02",
+      "group": "社会"
+    },
+    "2605.30966": {
+      "title": "Reading Between the Citations: A Typed Claim Network for Scientific Literature",
+      "author": "Ning Ding",
+      "date": "2026-05-29",
+      "group": "检索"
+    },
+    "2605.30258": {
+      "title": "EASE Configuration Facilitates A Reproducible Science of LLM Social Simulations",
+      "author": "Sneheel Sarangi",
+      "date": "2026-05-28",
+      "group": "社会"
+    },
+    "2605.29234": {
+      "title": "Rethinking Literature Search Evaluation: Deep Research Helps, and Human Citation Lists Are Not a Ground Truth",
+      "author": "Gaurav Sahu",
+      "date": "2026-05-28",
+      "group": "检索"
+    },
+    "2605.23899": {
+      "title": "From Raw Experience to Skill Consumption: A Systematic Study of Model-Generated Agent Skills",
+      "author": "Zisu Huang",
+      "date": "2026-05-22",
+      "group": "社会"
+    },
+    "2605.21605": {
+      "title": "GenEvolve: Self-Evolving Image Generation Agents via Tool-Orchestrated Visual Experience Distillation",
+      "author": "Sixiang Chen",
+      "date": "2026-05-20",
+      "group": "社会"
+    },
+    "2605.19351": {
+      "title": "PAVE: A Cognitive Architecture for Legitimate Violation in Generative Agent Societies",
+      "author": "Ahmad Yehia",
+      "date": "2026-05-19",
+      "group": "社会"
+    },
+    "2605.18890": {
+      "title": "Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits",
+      "author": "Jinyi Ye",
+      "date": "2026-05-17",
+      "group": "社会"
+    },
+    "2605.17448": {
+      "title": "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback",
+      "author": "Guijin Son",
+      "date": "2026-05-17",
+      "group": "社会"
+    },
+    "2605.13725": {
+      "title": "ScioMind: Cognitively Grounded Multi-Agent Social Simulation with Anchoring-Based Belief Dynamics and Dynamic Profiles",
+      "author": "Yitian Yang",
+      "date": "2026-05-13",
+      "group": "社会"
+    },
+    "2605.12824": {
+      "title": "Mechanism Plausibility in Generative Agent-Based Modeling",
+      "author": "Patrick Zhao",
+      "date": "2026-05-12",
+      "group": "社会"
+    },
+    "2605.10097": {
+      "title": "H-MAPS: Hierarchical Memory-Augmented Proactive Search Assistant for Scientific Literature",
+      "author": "Koji Nishikawa",
+      "date": "2026-05-11",
+      "group": "检索"
+    },
+    "2605.07692": {
+      "title": "GASim: A Graph-Accelerated Hybrid Framework for Social Simulation",
+      "author": "Xuan Zhou",
+      "date": "2026-05-08",
+      "group": "社会"
+    },
+    "2605.04278": {
+      "title": "Material Database Agent: A Multimodal Agentic Framework for Scientific Literature Mining",
+      "author": "Achuth Chandrasekhar",
+      "date": "2026-05-05",
+      "group": "检索"
+    },
+    "2605.00197": {
+      "title": "The $\\textit{Silicon Society}$ Cookbook: Design Space of LLM-based Social Simulations",
+      "author": "Aurélien Bück-Kaeffer",
+      "date": "2026-04-30",
+      "group": "社会"
+    },
+    "2604.18292": {
+      "title": "Agent-World: Scaling Real-World Environment Synthesis for Evolving General Agent Intelligence",
+      "author": "Guanting Dong",
+      "date": "2026-04-20",
+      "group": "社会"
+    },
+    "2604.18011": {
+      "title": "Topology-Aware LLM-Driven Social Simulation: A Unified Framework for Efficient and Realistic Agent Dynamics",
+      "author": "Yuwei Xu",
+      "date": "2026-04-20",
+      "group": "社会"
+    },
+    "2604.17079": {
+      "title": "Auditing Support Strategies in LLMs through Grounded Multi-Turn Social Simulation",
+      "author": "Michelle Star",
+      "date": "2026-04-18",
+      "group": "社会"
+    },
+    "2604.16317": {
+      "title": "Paper2Data: Large-Scale LLM Extraction and Metadata Structuring of Global Urban Data from Scientific Literature",
+      "author": "Runwen You",
+      "date": "2026-02-09",
+      "group": "检索"
+    },
+    "2604.13107": {
+      "title": "Can Coding Agents Be General Agents?",
+      "author": "Maksim Ivanov",
+      "date": "2026-04-10",
+      "group": "社会"
+    },
+    "2604.11466": {
+      "title": "SLALOM: Simulation Lifecycle Analysis via Longitudinal Observation Metrics for Social Simulation",
+      "author": "Juhoon Lee",
+      "date": "2026-04-13",
+      "group": "社会"
+    },
+    "2604.09793": {
+      "title": "GIANTS: Generative Insight Anticipation from Scientific Literature",
+      "author": "Joy He-Yueya",
+      "date": "2026-04-10",
+      "group": "检索"
+    },
+    "2604.09729": {
+      "title": "LOLGORITHM: Funny Comment Generation Agent For Short Videos",
+      "author": "Xuan Ouyang",
+      "date": "2026-04-09",
+      "group": "社会"
+    },
+    "2604.07649": {
+      "title": "LitXBench: A Benchmark for Extracting Experiments from Scientific Literature",
+      "author": "Curtis Chong",
+      "date": "2026-04-08",
+      "group": "检索"
+    },
+    "2604.06663": {
+      "title": "Restoring Heterogeneity in LLM-based Social Simulation: An Audience Segmentation Approach",
+      "author": "Xiaoyou Qin",
+      "date": "2026-04-08",
+      "group": "社会"
+    },
+    "2604.02259": {
+      "title": "Retrieval-Augmented Question Answering over Scientific Literature for the Electron-Ion Collider",
+      "author": "Tina. J. Jat",
+      "date": "2026-04-02",
+      "group": "检索"
+    },
+    "2604.01461": {
+      "title": "Reducing Hallucinations in LLM-based Scientific Literature Analysis Using Peer Context Outlier Detection",
+      "author": "Daniel Xie",
+      "date": "2026-04-01",
+      "group": "检索"
+    },
+    "2604.01452": {
+      "title": "A Multi-Agent Human-LLM Collaborative Framework for Closed-Loop Scientific Literature Summarization",
+      "author": "Maxwell J. Jacobson",
+      "date": "2026-04-01",
+      "group": "检索"
+    },
+    "2603.23849": {
+      "title": "VILLA: Versatile Information Retrieval From Scientific Literature Using Large LAnguage Models",
+      "author": "Blessy Antony",
+      "date": "2026-03-25",
+      "group": "检索"
+    },
+    "2603.23136": {
+      "title": "HGNet: Scalable Foundation Model for Automated Knowledge Graph Generation from Scientific Literature",
+      "author": "Devvrat Joshi",
+      "date": "2026-03-24",
+      "group": "检索"
+    },
+    "2603.00084": {
+      "title": "DeepXiv-SDK: An Agentic Data Interface for Scientific Literature",
+      "author": "Hongjin Qian",
+      "date": "2026-02-14",
+      "group": "检索"
+    },
+    "2602.17856": {
+      "title": "Enhancing Scientific Literature Chatbots with Retrieval-Augmented Generation: A Performance Evaluation of Vector and Graph-Based Systems",
+      "author": "Hamideh Ghanadian",
+      "date": "2026-02-19",
+      "group": "检索"
+    },
+    "2602.16551": {
+      "title": "Automated Extraction of Mechanical Constitutive Models from Scientific Literature using Large Language Models: Applications in Cultural Heritage Conservation",
+      "author": "Rui Hu",
+      "date": "2026-02-18",
+      "group": "检索"
+    },
+    "2602.05413": {
+      "title": "SciDef: Datasets and Tools for Automated Definition Extraction from Scientific Literature with LLMs",
+      "author": "Filip Kučera",
+      "date": "2026-02-05",
+      "group": "检索"
+    },
+    "2601.16993": {
+      "title": "BibAgent: An Agentic Framework for Traceable Miscitation Detection in Scientific Literature",
+      "author": "Peiran Li",
+      "date": "2026-01-12",
+      "group": "检索"
+    },
+    "2601.09727": {
+      "title": "SciNets: Graph-Constrained Multi-Hop Reasoning for Scientific Literature Synthesis",
+      "author": "Sauhard Dubey",
+      "date": "2025-12-28",
+      "group": "检索"
+    },
+    "2601.07684": {
+      "title": "AptaFind: A lightweight local interface for automated aptamer curation from scientific literature",
+      "author": "Geoffrey Taghon",
+      "date": "2026-01-12",
+      "group": "检索"
+    },
+    "2601.03260": {
+      "title": "SciNet: Evaluating AI Agents in Relation-Aware Scientific Literature Retrieval",
+      "author": "Chenyang Shao",
+      "date": "2025-12-16",
+      "group": "检索"
+    },
+    "2512.24733": {
+      "title": "BIOME-Bench: A Benchmark for Biomolecular Interaction Inference and Multi-Omics Pathway Mechanism Elucidation from Scientific Literature",
+      "author": "Sibo Wei",
+      "date": "2025-12-31",
+      "group": "检索"
+    },
+    "2512.23565": {
+      "title": "RxnBench: A Multimodal Benchmark for Evaluating Large Language Models on Chemical Reaction Understanding from Scientific Literature",
+      "author": "Hanzheng Li",
+      "date": "2025-12-29",
+      "group": "检索"
+    },
+    "2512.21727": {
+      "title": "PERELMAN: Pipeline for scientific literature meta-analysis. Technical report",
+      "author": "Daniil Sherki",
+      "date": "2025-12-25",
+      "group": "检索"
+    },
+    "2512.16425": {
+      "title": "Introducing ORKG ASK: an AI-driven Scholarly Literature Search and Exploration System Taking a Neuro-Symbolic Approach",
+      "author": "Allard Oelen",
+      "date": "2025-12-18",
+      "group": "检索"
+    },
+    "2512.12760": {
+      "title": "Intelligent Scientific Literature Explorer using Machine Learning (ISLE)",
+      "author": "Sina Jani",
+      "date": "2025-12-14",
+      "group": "检索"
+    },
+    "2512.10435": {
+      "title": "Semantic Reconstruction of Adversarial Plagiarism: A Context-Aware Framework for Detecting and Restoring \"Tortured Phrases\" in Scientific Literature",
+      "author": "Agniva Maiti",
+      "date": "2025-12-11",
+      "group": "检索"
+    },
+    "2512.06054": {
+      "title": "Measuring the Potential of Scientific Literature: A Network-Based Approach to Identifying Paradigm-Shifting Research",
+      "author": "Sarah James",
+      "date": "2025-12-05",
+      "group": "检索"
+    },
+    "2512.02566": {
+      "title": "From Panel to Pixel: Zoom-In Vision-Language Pretraining from Biomedical Scientific Literature",
+      "author": "Kun Yuan",
+      "date": "2025-12-02",
+      "group": "检索"
+    },
+    "2511.14362": {
+      "title": "SciRAG: Adaptive, Citation-Aware, and Outline-Guided Retrieval and Synthesis for Scientific Literature",
+      "author": "Hang Ding",
+      "date": "2025-11-18",
+      "group": "检索"
+    },
+    "2510.26824": {
+      "title": "LeMat-Synth: a multi-modal toolbox to curate broad synthesis procedure databases from scientific literature",
+      "author": "Magdalena Lederbauer",
+      "date": "2025-10-28",
+      "group": "检索"
+    },
+    "2510.21352": {
+      "title": "SciNUP: Natural Language User Interest Profiles for Scientific Literature Recommendation",
+      "author": "Mariam Arustashvili",
+      "date": "2025-10-24",
+      "group": "检索"
+    },
+    "2510.20362": {
+      "title": "ComProScanner: A multi-agent based framework for composition-property structured data extraction from scientific literature",
+      "author": "Aritra Roy",
+      "date": "2025-10-23",
+      "group": "检索"
+    },
+    "2510.16152": {
+      "title": "Mapping Scientific Literature with Large Language Models and Topic Modeling",
+      "author": "Mason Smetana",
+      "date": "2025-10-17",
+      "group": "检索"
+    },
+    "2510.10909": {
+      "title": "PaperArena: An Evaluation Benchmark for Tool-Augmented Agentic Reasoning on Scientific Literature",
+      "author": "Daoyu Wang",
+      "date": "2025-10-13",
+      "group": "检索"
+    },
+    "2510.05844": {
+      "title": "From \"Arbitrary Timberland\" To \"Skyline Charts\": Is Visualization At Risk From The Pollution of Scientific Literature?",
+      "author": "Lonni Besançon",
+      "date": "2025-10-07",
+      "group": "检索"
+    },
+    "2510.04749": {
+      "title": "LLM-Based Information Extraction to Support Scientific Literature Research and Publication Workflows",
+      "author": "Samy Ateia",
+      "date": "2025-10-06",
+      "group": "检索"
+    },
+    "2509.20493": {
+      "title": "InsightGUIDE: An Opinionated AI Assistant for Guided Critical Reading of Scientific Literature",
+      "author": "Paris Koloveas",
+      "date": "2025-09-24",
+      "group": "检索"
+    },
+    "2509.08032": {
+      "title": "SciGPT: A Large Language Model for Scientific Literature Understanding and Knowledge Discovery",
+      "author": "Fengyu She",
+      "date": "2025-09-09",
+      "group": "检索"
+    },
+    "2509.01042": {
+      "title": "MatPROV: A Provenance Graph Dataset of Material Synthesis Extracted from Scientific Literature",
+      "author": "Hirofumi Tsuruta",
+      "date": "2025-09-01",
+      "group": "检索"
+    },
+    "2508.20514": {
+      "title": "SciTopic: Enhancing Topic Discovery in Scientific Literature through Advanced LLM",
+      "author": "Pengjiang Li",
+      "date": "2025-08-28",
+      "group": "检索"
+    },
+    "2508.18661": {
+      "title": "Extracting Information from Scientific Literature via Visual Table Question Answering Models",
+      "author": "Dongyoun Kim",
+      "date": "2025-08-26",
+      "group": "检索"
+    },
+    "2508.09995": {
+      "title": "zERExtractor:An Automated Platform for Enzyme-Catalyzed Reaction Data Extraction from Scientific Literature",
+      "author": "Rui Zhou",
+      "date": "2025-07-30",
+      "group": "检索"
+    },
+    "2508.05660": {
+      "title": "Open-Source Agentic Hybrid RAG Framework for Scientific Literature Review",
+      "author": "Aditya Nagori",
+      "date": "2025-07-30",
+      "group": "检索"
+    },
+    "2508.01643": {
+      "title": "ChEmbed: Enhancing Chemical Literature Search Through Domain-Specific Text Embeddings",
+      "author": "Ali Shiraee Kasmaee",
+      "date": "2025-08-03",
+      "group": "检索"
+    },
+    "2507.15245": {
+      "title": "SPAR: Scholar Paper Retrieval with LLM-based Agents for Enhanced Academic Search",
+      "author": "Xiaofeng Shi",
+      "date": "2025-07-21",
+      "group": "检索"
+    },
+    "2507.10057": {
+      "title": "Chain of Retrieval: Multi-Aspect Iterative Search Expansion and Post-Order Search Aggregation for Full Paper Retrieval",
+      "author": "Sangwoo Park",
+      "date": "2025-07-14",
+      "group": "检索"
+    },
+    "2507.07499": {
+      "title": "Extracting ORR Catalyst Information for Fuel Cell from Scientific Literature",
+      "author": "Hein Htet",
+      "date": "2025-07-10",
+      "group": "检索"
+    },
+    "2507.01001": {
+      "title": "SciArena: An Open Evaluation Platform for Non-Verifiable Scientific Literature-Grounded Tasks",
+      "author": "Yilun Zhao",
+      "date": "2025-07-01",
+      "group": "检索"
+    },
+    "2506.23366": {
+      "title": "Density, asymmetry and citation dynamics in scientific literature",
+      "author": "Nathaniel Imel",
+      "date": "2025-06-29",
+      "group": "检索"
+    },
+    "2505.21815": {
+      "title": "Scientific Paper Retrieval with LLM-Guided Semantic-Based Ranking",
+      "author": "Yunyi Zhang",
+      "date": "2025-05-27",
+      "group": "检索"
+    },
+    "2505.16349": {
+      "title": "Ask, Retrieve, Summarize: A Modular Pipeline for Scientific Literature Summarization",
+      "author": "Pierre Achkar",
+      "date": "2025-05-22",
+      "group": "检索"
+    },
+    "2505.03777": {
+      "title": "MolMole: Molecule Mining from Scientific Literature",
+      "author": "LG AI Research",
+      "date": "2025-04-30",
+      "group": "检索"
+    },
+    "2504.13834": {
+      "title": "From Papers to Panoramas: Building Hierarchies of Scientific Literature at Scale",
+      "author": "Muhan Gao",
+      "date": "2025-04-18",
+      "group": "检索"
+    },
+    "2504.08768": {
+      "title": "Accelerating Causal Network Discovery of Alzheimer Disease Biomarkers via Scientific Literature-based Retrieval Augmented Generation",
+      "author": "Xiaofan Zhou",
+      "date": "2025-04-01",
+      "group": "检索"
+    },
+    "2504.08752": {
+      "title": "Patience is all you need! An agentic system for performing scientific literature review",
+      "author": "David Brett",
+      "date": "2025-03-28",
+      "group": "检索"
+    },
+    "2504.02767": {
+      "title": "How Deep Do Large Language Models Internalize Scientific Literature and Citation Practices?",
+      "author": "Andres Algaba",
+      "date": "2025-04-03",
+      "group": "检索"
+    }
+  }
+}

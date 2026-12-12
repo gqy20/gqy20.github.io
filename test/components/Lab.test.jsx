@@ -3,7 +3,18 @@ import { render, screen, fireEvent, cleanup, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import Home from '../../src/components/study/Home.jsx'
 import { worldAt, timeLabel, interventions, DAY } from '../../src/components/lab/town.js'
-import { filterPapers, related, papers } from '../../src/components/lab/papers.js'
+import {
+  filterPapers,
+  related,
+  papers,
+  byId,
+  catalog,
+  candidates,
+  connections,
+  minYear,
+  maxYear,
+  themes,
+} from '../../src/components/lab/papers.js'
 import { projectFromSearch, projectSearch } from '../../src/components/study/links.js'
 
 describe('小镇时间线', () => {
@@ -119,3 +130,85 @@ it('从图谱送审，复核后逐层返回，保留原论文和实验票根', a
   click('返回项目')
   expect(screen.getByText('一句提问怎样变成一份文献清单？')).toBeDefined()
 }, 20000)
+
+describe('研究图谱数据', () => {
+  it('精选和候选去重，年份从首发日期提取，检索可以覆盖最新论文', () => {
+    expect(byId.size).toBe(catalog.length)
+    expect(papers.length).toBeGreaterThanOrEqual(33)
+    expect(candidates.length).toBeGreaterThanOrEqual(300)
+    expect(minYear).toBe(2020)
+    expect(maxYear).toBeGreaterThanOrEqual(2026)
+    expect(filterPapers('MemCtrl', 2025)).toHaveLength(0)
+    expect(filterPapers('MemCtrl 2026')[0].id).toBe('2612.16892')
+    expect(filterPapers('Mem0 2025')[0].name).toBe('Mem0')
+    expect(filterPapers(candidates[0].id, maxYear, catalog)).toEqual([candidates[0]])
+    for (const p of catalog) {
+      expect(p.year).toBe(Number(p.date.slice(0, 4)))
+      expect(themes[p.group]).toBeDefined()
+      expect(p.url).toMatch(/^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/)
+      expect(p.author && p.title).toBeTruthy()
+    }
+  })
+  it('真实引用保留方向，候选不混入，时间回溯不留下未来连线', () => {
+    const all = connections(papers)
+    expect(all.filter((e) => e.citation).length).toBeGreaterThan(0)
+    for (const p of papers) {
+      expect(p.work).toMatch(/^W\d+$/)
+      expect(p.cited).toBeGreaterThanOrEqual(0)
+      expect(p.refs.every((id) => byId.get(id)?.work && id !== p.id)).toBe(true)
+    }
+    const earlier = connections(filterPapers('', 2024))
+    expect(earlier.every(({ from, to }) => from.year <= 2024 && to.year <= 2024)).toBe(true)
+    const [a, b, c] = papers.slice(0, 3).map((p) => ({ ...p, refs: [], tags: ['示例'] }))
+    b.refs = [a.id]
+    expect(connections([a, b, c], a)).toEqual([
+      { from: b, to: a, citation: true },
+      { from: a, to: c, citation: false },
+    ])
+  })
+})
+
+it('文献库支持批注、收藏、跨项目查看居民记忆和返回', async () => {
+  render(
+    <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1']}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' })
+  const click = (label) => fireEvent.click(dialog.querySelector('[aria-label="' + label + '"]'))
+  const slider = dialog.querySelector('[aria-label="收录截至年份"]')
+  expect(slider.max).toBe(String(maxYear))
+  fireEvent.change(slider, { target: { value: '2024' } })
+  expect(dialog.querySelector('[aria-label="MemCtrl · 2026"]')).toBeNull()
+  click('重置图谱')
+  click('MemCtrl · 2026')
+  click('收藏论文')
+  fireEvent.change(dialog.querySelector('textarea'), { target: { value: '关于遗忘' } })
+  fireEvent.click(within(dialog).getByText('到小镇观察居民记忆'))
+  expect(within(dialog).getByText('消息如何传开')).toBeDefined()
+  click('返回图谱')
+  expect(dialog.querySelector('textarea').value).toBe('关于遗忘')
+  click('返回图谱')
+  click('收藏与批注')
+  expect(dialog.querySelectorAll('.atlas-list button')).toHaveLength(1)
+  click('重置图谱')
+  click('全部文献')
+  fireEvent.change(dialog.querySelector('input[type=search]'), { target: { value: candidates[0].id } })
+  expect(dialog.querySelector('.atlas-list strong').textContent).toBe(candidates[0].title)
+  fireEvent.click(dialog.querySelector('.atlas-list button'))
+  fireEvent.click(dialog.querySelector('.lab-primary'))
+  fireEvent.click(dialog.querySelector('.atlas-queue .lab-primary'))
+  expect(dialog.querySelector('.review-slip strong').textContent).toBe(candidates[0].name)
+}, 20000)
+
+it('在线检索必须主动发起，失败时仍可阅读本地精选', async () => {
+  const { default: Library } = await import('../../src/components/lab/Library.jsx')
+  render(<Library active queue={[]} select={vi.fn()} />)
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'MemGPT' } })
+  expect(fetch).not.toHaveBeenCalled()
+  vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'))
+  fireEvent.click(screen.getByText('用 OpenAlex 在线检索'))
+  expect(await screen.findByText('重试 OpenAlex')).toBeDefined()
+  expect(screen.getByRole('button', { name: 'MemGPT · 2023' })).toBeDefined()
+  expect(fetch).toHaveBeenCalledTimes(1)
+})

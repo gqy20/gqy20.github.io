@@ -17,7 +17,7 @@ import { readStudy, remember } from '../study/ambience.js'
 const icons = { closed: LuLibrary, coffee: LuCoffee, rain: LuCloudRain, music: LuMusic }
 const speeds = [1, 2, 4]
 
-export default function Town({ active, inspect, select, record }) {
+export default function Town({ active, inspect, select, record, paper, readPaper }) {
   const [tick, setTick] = useState(() => {
     const n = readStudy('town-clock')
     return Number.isInteger(n) && n >= 0 && n <= DAY ? n : 5
@@ -173,11 +173,17 @@ export default function Town({ active, inspect, select, record }) {
             </div>
             <h3>记忆</h3>
             <Events entries={person.memory} />
+            {!paper && (
+              <button className="atlas-catalog" onClick={readPaper}>
+                共享记忆 · Agentsensus ↗
+              </button>
+            )}
           </>
         ) : (
           <>
             <small>本地规则模拟 · 10 位居民</small>
-            <h2>改变这一天</h2>
+            <h2>{paper ? '消息如何传开' : '改变这一天'}</h2>
+            {paper && <small>{paper.name} · 选一件事，再查看居民记忆</small>}
             <div className="event-buttons">
               {Object.entries(interventions).map(([kind, event]) => {
                 const Icon = icons[kind]
@@ -201,8 +207,16 @@ export default function Town({ active, inspect, select, record }) {
             <div className="resident-list" aria-label="选择居民">
               {world.people.map((p) => (
                 <button key={p.id} onClick={() => follow(p.id)}>
-                  <i style={{ background: p.color }} />
+                  <i
+                    style={{
+                      background: p.color,
+                      opacity: paper && recent && p.known.get(recent.kind) !== recent.tick ? 0.16 : 1,
+                    }}
+                  />
                   {p.name}
+                  {paper && recent && p.known.get(recent.kind) === recent.tick && (
+                    <span aria-label="已知晓">✓</span>
+                  )}
                 </button>
               ))}
             </div>

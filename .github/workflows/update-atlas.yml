@@ -1,0 +1,43 @@
+name: Refresh Research Atlas
+on:
+  schedule:
+    - cron: '35 20 * * 0'
+  workflow_dispatch:
+
+concurrency: refresh-research-atlas
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Refresh arXiv and OpenAlex data
+        run: |
+          pipx install uv==0.12.17
+          uv run --python 3.12 scripts/sync-atlas.py
+      - name: Check snapshot and interactions
+        run: |
+          npm ci
+          npm test -- test/components/Lab.test.jsx
+      - name: Update the snapshot and run the normal deployment checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add src/components/lab/atlas.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data: refresh research atlas snapshot'
+          gh auth setup-git
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

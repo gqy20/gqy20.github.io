@@ -1,56 +1,91 @@
-// First arXiv submission year. An edge means a shared editorial topic, never a citation.
-export const papers = [
-  [
-    '2304.03442',
-    'Generative Agents',
-    'Park',
-    ['记忆', '社会', '规划'],
-    '把观察整理为记忆、反思和计划，观察虚拟社区中的日常互动。',
-  ],
-  ['2310.08560', 'MemGPT', 'Packer', ['记忆', '上下文'], '在有限的上下文中，按需调入较长期的信息。'],
-  ['2210.03629', 'ReAct', 'Yao', ['推理', '行动'], '交替产生推理与行动，让环境反馈参与下一步决策。'],
-  [
-    '2303.11366',
-    'Reflexion',
-    'Shinn',
-    ['记忆', '推理', '反思'],
-    '把任务反馈写成可供下一次尝试参考的文字。',
-  ],
-  ['2005.11401', 'RAG', 'Lewis', ['检索', '记忆'], '从外部文档检索相关片段，用于知识密集型生成任务。'],
-  ['2305.16291', 'Voyager', 'Wang', ['行动', '规划', '技能'], '通过探索和反馈积累可重复使用的技能。'],
-  [
-    '2402.17753',
-    'LoCoMo',
-    'Maharana',
-    ['记忆', '对话', '评测'],
-    '用长跨度对话评估智能体能否记住早期发生的事情。',
-  ],
-].map(([id, name, author, tags, summary]) => ({
-  id,
-  name,
-  author,
-  tags,
-  summary,
-  year: 2000 + Number(id.slice(0, 2)),
-  url: 'https://arxiv.org/abs/' + id,
-}))
+import data from './atlas.json'
+import selection from './selection.json'
 
+export const updated = data.updated
+export const themes = {
+  记忆: { label: '长期记忆', color: '#76ead0', anchor: [0.49, 0.46] },
+  社会: { label: '社会模拟', color: '#ffbc79', anchor: [0.21, 0.24] },
+  检索: { label: '文献检索', color: '#86c5ff', anchor: [0.78, 0.72] },
+  行动: { label: '推理与行动', color: '#c5a4ff', anchor: [0.23, 0.75] },
+  评测: { label: '能力评测', color: '#fb9fb8', anchor: [0.79, 0.22] },
+}
+
+function paper(id, meta, [name, group, topics, summary]) {
+  const tags = topics.split(' ')
+  const year = Number(meta.date.slice(0, 4))
+  const text = [
+    id,
+    name,
+    meta.title,
+    meta.author,
+    year,
+    group,
+    themes[group].label,
+    summary,
+    ...tags,
+    meta.work && name !== 'RAG' ? '智能体' : '',
+  ]
+    .join(' ')
+    .toLowerCase()
+  return { ...meta, id, group, name, tags, summary, year, text, url: 'https://arxiv.org/abs/' + id }
+}
+
+export const papers = Object.entries(selection).map(([id, entry]) => paper(id, data.core[id], entry))
+export const candidates = Object.entries(data.more).map(([id, meta]) =>
+  paper(id, meta, [meta.title.split(':')[0], meta.group, meta.group, meta.title]),
+)
+export const catalog = [...papers, ...candidates]
+export const byId = new Map(catalog.map((p) => [p.id, p]))
+export const minYear = Math.min(...catalog.map((p) => p.year))
+export const maxYear = Math.max(...catalog.map((p) => p.year))
 export const related = (a, b) => a.tags.filter((tag) => b.tags.includes(tag))
 
-export function filterPapers(term, year) {
-  const words = term
-    .trim()
-    .toLowerCase()
-    .replace(/\bagents?\b/g, '智能体')
-    .replaceAll('memory', '记忆')
-    .trim()
-    .split(/\s+/)
-  return papers.filter((p) => {
-    const corpus = [p.name, p.id, p.author, p.summary, ...p.tags, p.name === 'RAG' ? '' : '智能体']
-      .join(' ')
-      .toLowerCase()
-    return p.year <= year && words.every((word) => corpus.includes(word))
-  })
+const translations = {
+  agent: '智能体',
+  agents: '智能体',
+  memory: '记忆',
+  retrieval: '检索',
+  evaluation: '评测',
+}
+
+export function filterPapers(term, year = maxYear, source = papers) {
+  const words = term.trim().toLowerCase().split(/\s+/)
+  return source.filter(
+    (p) =>
+      p.year <= year &&
+      words.every(
+        (w) =>
+          p.text.includes(w) || (Object.hasOwn(translations, w) && p.text.includes(translations[w])),
+      ),
+  )
+}
+
+// Directions come only from the OpenAlex reference list, never from a shared keyword.
+export function connections(items, focus) {
+  const edges = []
+  for (const p of items) {
+    const targets = items.filter((q) => p.refs?.includes(q.id))
+    for (const q of targets) edges.push({ from: p, to: q, citation: true })
+    if (!targets.length && !focus) {
+      const neighbor = items.find((q) => p.group === q.group && p !== q && related(p, q).length)
+      if (
+        neighbor &&
+        !neighbor.refs?.includes(p.id) &&
+        !edges.some((e) => e.to === p && e.from === neighbor)
+      )
+        edges.push({ from: p, to: neighbor, citation: false })
+    }
+  }
+  if (!focus) return edges
+  return items
+    .filter((p) => p !== focus)
+    .flatMap((p) => {
+      const direct = edges.find(
+        (e) => (e.from === focus && e.to === p) || (e.from === p && e.to === focus),
+      )
+      if (direct) return [direct]
+      return related(p, focus).length ? [{ from: focus, to: p, citation: false }] : []
+    })
 }
 
 export const sample = [
