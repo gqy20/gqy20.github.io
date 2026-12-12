@@ -1,4 +1,5 @@
 import { usePointerLight } from '../../hooks/usePointerLight.js'
+import { useProjectsData } from '../../hooks/useProjectsData.js'
 import CourseCover from '../CourseCover.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -57,12 +58,13 @@ const fallbackIcons = {
   'article-mcp': [LuSearch, LuDatabase, LuListFilter, LuFiles],
 }
 
-function Workbench({ navigation, projects }) {
+function Workbench({ navigation }) {
+  const { data } = useProjectsData()
   const { desk, changeProject, selectStep, run, back } = navigation
   const { project: id, step } = desk
   const support = desk.issue || getRuntimeSupportIssue({ probe: false })
   const { name, question, text } = featured.find(item => item.id === id)
-  const url = projects?.find(item => item.name === name)?.url || GITHUB_URL + '/' + name
+  const url = data?.allProjects?.find(item => item.name === name)?.url || GITHUB_URL + '/' + name
   const [evidence, href] = sources[id]
   const steps = PROJECT_TRACES[id]
   const [missingArt, setMissingArt] = useState(false)
@@ -234,7 +236,7 @@ export default function FolioLayer({ navigation, ...props }) {
   return <Folio key={current.desk.panel} navigation={current} leaving={!active} {...props} />
 }
 
-function Folio({ navigation, projects, visible, leaving }) {
+function Folio({ navigation, visible, leaving }) {
   const { desk, close, back } = navigation
   const { panel, origin } = desk
   const dialog = useRef(null)
@@ -262,7 +264,7 @@ function Folio({ navigation, projects, visible, leaving }) {
   }, [visible])
 
   function content() {
-    if (panel === 'projects') return <Workbench navigation={navigation} projects={projects} />
+    if (panel === 'projects') return <Workbench navigation={navigation} />
     if (panel === 'articles') return <Shelf />
     if (panel === 'history') return <Corkboard />
     if (panel === 'coffee') return <Coffee navigation={navigation} />

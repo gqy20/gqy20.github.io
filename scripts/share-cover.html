@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>葛庆宇 · 书房分享封面</title>
+<!-- Render at 1200 × 630 and export the viewport to public/study/share.jpg. -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    color: #12264a;
+    background: linear-gradient(#7548140a 1px,transparent 1px) 0 0 / 24px 24px,
+                linear-gradient(90deg,#7548140a 1px,transparent 1px) 0 0 / 24px 24px, #fff8e9;
+    font-family: 'Noto Serif CJK SC',serif;
+  }
+  main { position:relative; width:100%; height:100%; padding:64px 80px; }
+  .brand { display:flex; align-items:center; gap:14px; font: bold 36px Georgia; }
+  .brand svg { width:48px; height:48px; color:#bc421b; }
+  h1 { font-size:105px; line-height:1.05; margin:72px 0 0; letter-spacing:5px; }
+  i { display:block; font:italic 57px Georgia; letter-spacing:1px; margin-top:17px; }
+  p { font-size:31px; font-weight:600; margin:0; letter-spacing:3px; }
+  p::before { content:""; display:block; width:74px; height:5px; background:#c63f19; margin:42px 0 26px; }
+  small { position:absolute; bottom:55px; font:21px monospace; letter-spacing:2px; }
+  .plan { position:absolute; right:42px; top:6px; width:605px; mix-blend-mode:multiply; }
+  figure { position:absolute; left:518px; top:337px; margin:0; padding:10px 10px 21px;
+    box-shadow:0 7px 18px #2f26143b,0 2px 3px #2f261432; background:#fffef9; rotate:-7deg; }
+  .room { position:relative; width:322px; aspect-ratio:1586/992; background:url('../public/study/night.webp') center/cover; }
+  .room img { position:absolute; left:19.5%; top:52.7%; width:15.3%; }
+  figure::before { content:""; position:absolute; top:-13px; left:105px; z-index:2; width:116px;
+    height:32px; rotate:4deg; background:#e0c287b8; border-inline:2px dashed #fffc; }
+  main::after { content:""; position:absolute; right:66px; top:0; width:34px; height:82px;
+    background:#c4411a; clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 40 40" stroke="currentColor" stroke-width="2" fill="none">
+    <path d="M9 10L19 30L32 17Z M10 10L24 5L32 17M19 30L24 5"/>
+    <g fill="#fff8e9"><circle cx="9" cy="10" r="4"/><circle cx="19" cy="30" r="5"/>
+      <circle cx="32" cy="17" r="4"/><circle cx="24" cy="5" r="3.5"/></g>
+  </svg>gqy20</div>
+  <h1>葛庆宇</h1><i lang="en">Qingyu Ge</i>
+  <p>生物信息学 · 智能体工程</p>
+  <small>home.gqy20.top</small>
+  <img class="plan" src="../public/study/blueprint.webp" alt="">
+  <figure><div class="room"><img src="../public/study/cat.webp" alt=""></div></figure>
+</main>
+</body>
+</html>

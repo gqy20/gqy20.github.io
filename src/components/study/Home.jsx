@@ -3,7 +3,6 @@ import { LuArrowRight, LuArrowUpRight, LuGithub, LuRotateCw, LuCircleAlert } fro
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { PiGraphLight } from 'react-icons/pi'
 import { GITHUB_URL } from '../../data/social.js'
-import { useProjectsData } from '../../hooks/useProjectsData.js'
 import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { featured } from './featured.js'
 import { readStudy, useScene } from './ambience.js'
@@ -15,6 +14,7 @@ import './Home.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
 const RunMode = lazy(() => import('../RunMode.jsx'))
+const planImage = document.getElementById('plan-image')
 
 function directProject() {
   const id = new URLSearchParams(window.location.search).get('run')
@@ -59,7 +59,9 @@ function Blueprint({ open, enterRoom, screen, plate }) {
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
           <a href="#/study" aria-label="从书房图纸进入像素场景" onClick={enter}>
             {missing ? '打开书房目录 →' :
-              <img src="/study/blueprint.webp" alt="窗边的猫、电脑和藏书架组成的书房线稿" width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
+              <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
+                sizes={planImage?.getAttribute('imagesizes')} alt="窗边的猫、电脑和藏书架组成的书房线稿"
+                width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
             <span ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }} />
           </a>
           <button className="pin books-pin" onClick={() => open('articles')} aria-label="文章"><i aria-hidden /><span>文章</span></button>
@@ -163,7 +165,6 @@ export default function Home({ page = 'plan' }) {
   const navigation = useDesk()
   const { desk, back } = navigation
   const [direct, setDirect] = useState(directProject)
-  const { data } = useProjectsData()
   const run = desk?.run || direct
   const closeRun = useCallback(() => {
     if (!direct) return back()
@@ -185,7 +186,7 @@ export default function Home({ page = 'plan' }) {
         {page === 'archive' ? <Archive onRun={navigation.run} /> :
           <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!run} />}
       </div>
-      <FolioLayer navigation={navigation} visible={!run} projects={data?.allProjects} />
+      <FolioLayer navigation={navigation} visible={!run} />
       {run && <RecoveryBoundary local={<div className="study-loading" role="alert">
         <LuCircleAlert />演示未能加载<button onClick={closeRun}>返回</button>
         <button onClick={() => window.location.reload()}><LuRotateCw />刷新</button>

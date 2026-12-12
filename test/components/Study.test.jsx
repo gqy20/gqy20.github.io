@@ -17,7 +17,10 @@ beforeEach(() => {
   vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
     matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
   }))
-  vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
+  vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    clearRect: vi.fn(), fillRect: vi.fn(),
+    beginPath: vi.fn(), arc: vi.fn(), stroke: vi.fn(),
+  })
   const proto = window.HTMLDialogElement.prototype
   if (!proto.showModal) proto.showModal = function () { this.open = true }
   if (!proto.close) proto.close = function () { this.open = false }
@@ -258,6 +261,7 @@ function LiveRoom({ open }) {
 
 describe('书房链接和访问记忆', () => {
   it('新会话直达指定步骤，不下载引擎；返回到项目再关闭', async () => {
+    window.sessionStorage.setItem('study:time', JSON.stringify('night'))
     render(<MemoryRouter initialEntries={['/study?project=issuelab&step=3']}><Home page="study" /></MemoryRouter>)
     await screen.findByText('原始记录有完整摘要')
     expect(document.querySelector('iframe')).toBeNull()

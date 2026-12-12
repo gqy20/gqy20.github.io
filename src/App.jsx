@@ -3,7 +3,7 @@ import { projectFromSearch } from './components/study/links.js'
 import { featured } from './components/study/featured.js'
 import index from './data/blog/index.json'
 import { lazy, Suspense } from 'react'
-import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Routes, Route, useLocation } from 'react-router-dom'
 import './styles/fonts.css'
 import Home from './components/study/Home'
 import { RecoveryBoundary, RoutePending, MissingPage } from './components/Recovery'
@@ -20,9 +20,10 @@ const Journey = lazy(() => import('./components/Journey.jsx'))
 const GitCourse = lazy(() => import('./components/GitCourse.jsx'))
 const ComponentTest = lazy(() => import('./components/ComponentTest.jsx'))
 
-export default function App() {
+export default function App({ Article }) {
+  const Router = Article ? BrowserRouter : HashRouter
   return (
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Site /></Router>
+    <Router><Site Article={Article || BlogPost} /></Router>
   )
 }
 
@@ -48,7 +49,7 @@ function PageTitle() {
   return null
 }
 
-function Site() {
+function Site({ Article }) {
   const { pathname } = useLocation()
   return (
     <div className="app">
@@ -65,7 +66,7 @@ function Site() {
                   <Route path="/archive" element={<Home key="archive" page="archive" />} />
                   <Route path="/projects" element={<Projects />} />
                   <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:slug" element={<BlogPost />} />
+                  <Route path="/blog/:slug" element={<Article />} />
                   <Route path="/journey" element={<Journey />} />
                   <Route path="/courses" element={<GitCourse />} />
                   <Route path="/courses/git" element={<GitCourse />} />

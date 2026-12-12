@@ -7,20 +7,33 @@
     <meta name="description" content="Qingyu Ge，构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
     <meta name="keywords" content="Qingyu Ge, gqy20, AI, AI Agent, MCP, Claude Agent SDK, AI workflow, AI coding, automation, Python">
     <meta name="author" content="Qingyu Ge">
+    <link rel="canonical" href="https://home.gqy20.top/">
+    <link id="plan-image" as="image" type="image/webp" fetchpriority="high"
+          imagesrcset="/study/blueprint-480.webp 480w, /study/blueprint-720.webp 720w, /study/blueprint-960.webp 960w, /study/blueprint.webp 1254w"
+          imagesizes="(max-width: 740px) min(75vw, 380px), (max-width: 900px) 45vw, min(52vw, 73svh, 875px)">
+    <script>
+      if ((!location.hash || location.hash === '#/') && !location.search) {
+        document.getElementById('plan-image').rel = 'preload'
+      }
+      document.documentElement.classList.add('js')
+    </script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://home.gqy20.top/">
     <meta property="og:title" content="Qingyu Ge - AI Agent、MCP 与 Claude Agent SDK 工程实践">
     <meta property="og:description" content="构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
-    <meta property="og:image" content="https://avatars.githubusercontent.com/u/150650455?v=4">
+    <meta property="og:image" content="https://home.gqy20.top/study/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="葛庆宇的书房图纸和雨夜照片">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://home.gqy20.top/">
-    <meta property="twitter:title" content="Qingyu Ge - AI Agent、MCP 与 Claude Agent SDK 工程实践">
-    <meta property="twitter:description" content="构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
-    <meta property="twitter:image" content="https://avatars.githubusercontent.com/u/150650455?v=4">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://home.gqy20.top/">
+    <meta name="twitter:title" content="Qingyu Ge - AI Agent、MCP 与 Claude Agent SDK 工程实践">
+    <meta name="twitter:description" content="构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
+    <meta name="twitter:image" content="https://home.gqy20.top/study/share.jpg">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon-icon.svg" />
@@ -33,7 +46,7 @@
     <link rel="alternate" type="application/atom+xml" title="Qingyu Ge's Blog (Atom)" href="/atom.xml" />
 
     <!-- FOUC guard: 在 React 渲染前同步写入主题，避免首屏闪烁 -->
-    <script>
+    <script id="site-theme">
       (function () {
         try {
           var saved = localStorage.getItem('gqy20-theme');
@@ -51,7 +64,8 @@
 <body>
     <div id="root">
       <style>
-        .boot { max-width: 46rem; margin: 16vh auto; padding: 1.5rem; font: 17px/1.8 serif; color: #112044; }
+        body { margin: 0; }
+        .boot { max-width: 46rem; margin: 0 auto; padding: 16vh 1.5rem 1.5rem; font: 17px/1.8 serif; color: #112044; }
         .boot h1 { border-bottom: 1px solid; padding-bottom: .5rem; }
         .boot nav { display:flex; gap:10px; flex-wrap:wrap; margin-top: 1rem; }
         .boot nav button { background:#ad3713; color:white; cursor:pointer; }
@@ -63,16 +77,16 @@
         html body:has(.boot.study) { margin: 0; background: #10192f; }
         html .boot.study { color: #fff2d8; }
         html .boot.study :is(a,button) { color: #ffc076; }
-        .boot.pending { margin: 0 auto; min-height: 100dvh; box-sizing: border-box; display: grid; place-items: center; }
-        .boot.pending > :not(#boot-status) { display: none; }
-        .boot.pending #boot-status { margin: 0; font: 14px/1.6 monospace; letter-spacing: .08em; }
-        .boot.pending #boot-status::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .75em; background: currentColor; }
+        .js .boot.pending { min-height: 100dvh; padding: 0; display: grid; place-items: center; }
+        .js .boot.pending > :not(#boot-status) { display: none; }
+        .js .boot.pending #boot-status { margin: 0; width: 56px; height: 3px; background: #b8876738; }
+        .js .boot.pending #boot-status::before { content: ''; display: block; width: 50%; height: 100%; background: #d15824; }
         @media(prefers-reduced-motion:no-preference) {
-          .boot { animation: boot-appear .12s .2s backwards; }
-          @keyframes boot-appear { from { opacity: 0; } }
+          .js .boot.pending #boot-status::before { animation: boot-progress .8s ease-in-out infinite alternate; }
+          @keyframes boot-progress { to { transform: translateX(100%); } }
         }
       </style>
-      <main class="boot">
+      <main class="boot pending">
         <h1>葛庆宇　Qingyu Ge</h1>
         <p>生物信息学与智能体工程</p>
         <p role="status" id="boot-status"></p>
@@ -91,11 +105,11 @@
         var study = /^#\/study(?:[/?]|$)/.test(location.hash)
         var page = study ? '书房' : '页面'
         if (study) boot.classList.add('study')
-        boot.classList.add('pending')
-        status.textContent = '正在打开' + page + '…'
+        status.setAttribute('aria-label', '正在打开' + page)
         setTimeout(function () {
           if (!boot.isConnected) return
           boot.classList.remove('pending')
+          status.removeAttribute('aria-label')
           status.textContent = page + '加载较慢，可以稍候或重新加载。'
         }, 3000)
       })()

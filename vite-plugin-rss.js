@@ -1,12 +1,3 @@
-// Vite 插件:在 build 末尾生成 RSS / Atom feed,以及每篇文章的对外干净 URL 跳转壳
-//
-// 产物:
-//   dist/rss.xml            RSS 2.0 feed
-//   dist/atom.xml           Atom 1.0 feed
-//   dist/blog/:slug/index.html   跳转壳(SPA 内仍走 /#/blog/:slug)
-//
-// 数据源:src/data/blog/index.json(由 npm run sync-blog 从 *.md frontmatter 派生)
-// 自动触发:npm run build → 本插件 closeBundle → 写 dist/ → 跟前端一起部署
 import fs from 'node:fs'
 import path from 'node:path'
 import { Feed } from 'feed'
@@ -20,57 +11,75 @@ const BLOG_DIR = path.join(process.cwd(), 'src', 'data', 'blog')
 const INDEX_FILE = path.join(BLOG_DIR, 'index.json')
 const DIST_DIR = path.join(process.cwd(), 'dist')
 
-// 对外 URL 跳转壳:reader/爬虫看到 /blog/:slug 真实 200 页,内部 0 秒跳到 SPA
-function buildShellHtml({ slug, title, excerpt, coverImage }) {
-  const article = encodeURIComponent(slug)
-  const cover = coverImage || '/study/blueprint.webp'
-  const description = escapeHtml(excerpt || title)
+// Use the same hashed app entry and theme as the homepage, without copying its
+// metadata, loading screen or blueprint preload into the article.
+function readerAssets() {
+  const index = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8')
+  const tags = index.match(/<script id="site-theme">[\s\S]*?<\/script>|<script type="module"[^>]*src="[^"]+"[^>]*><\/script>|<link rel="(?:modulepreload|stylesheet|icon)"[^>]*>/g) || []
+  if (!tags.some(tag => tag.includes('type="module"'))) throw new Error('Missing reader entry script')
+  return tags.join('\n')
+}
+
+function escapeHtml(s = '') {
+  return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+}
+
+function buildArticle(post, url, html, assets) {
+  const cover = escapeHtml(new URL(post.coverImage || '/study/share.jpg', SITE).href)
+  const title = escapeHtml(post.title)
+  const description = escapeHtml(post.excerpt || post.title)
   return `<!doctype html>
-<html lang="zh-cn">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} · 葛庆宇</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Qingyu Ge">
+<title>${title} · 葛庆宇</title>
 <meta name="description" content="${description}">
 <meta property="og:type" content="article">
-<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:image" content="${escapeHtml(new URL(cover, SITE).href)}">
-<meta property="og:url" content="${SITE}/blog/${article}/">
+<meta property="og:image" content="${cover}">
+<meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${SITE}/blog/${article}/">
-<meta name="robots" content="noindex">
-<script>location.replace(${JSON.stringify('/#/blog/' + article)})</script>
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:image" content="${cover}">
+<link rel="canonical" href="${url}">
+${assets}
+<style>
+  .static-post { max-width: 50rem; margin: auto; padding: 2rem 1.25rem; font: 17px/1.85 var(--dt-font-serif,serif); overflow-wrap: anywhere; }
+  .static-post :is(h1,h2,h3,p,pre,ul,ol,blockquote) { margin-block: 1em; }
+  .static-post :is(h1,h2,h3) { line-height: 1.35; }
+  .static-post :is(ol,ul,blockquote) { padding-left: 1.4rem; }
+  .static-post :is(pre,table) { display: block; overflow: auto; padding: 1em; background: var(--dt-surface); }
+  .static-post img { max-width: 100%; height: auto; }
+  .static-post a { color: var(--dt-accent,inherit); }
+</style>
 </head>
 <body>
-<h1>${escapeHtml(title)}</h1>
-<p>${description}</p>
-<a href="/#/blog/${article}">阅读原文</a>
+<div id="root" data-post="${escapeHtml(post.id)}">
+<main class="static-post">
+<a href="/#/blog">← 技术笔记</a>
+<article><h1>${title}</h1>
+${html}</article>
+</main>
+</div>
 </body>
 </html>`
 }
 
-function escapeHtml(s = '') {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
+// Build the clean URLs, feeds and sitemap from the same published entries.
 export function rssPlugin() {
   return {
     name: 'vite-plugin-rss',
     apply: 'build',
-    async closeBundle() {
-      if (!fs.existsSync(INDEX_FILE)) {
-        console.warn('[rss-plugin] index.json not found, skip RSS generation. Run `npm run sync-blog` first.')
-        return
-      }
-
-      const index = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf-8'))
-      const posts = (index.posts || []).filter((p) => p.published !== false)
-
+    async closeBundle(buildError) {
+      if (buildError) return
+      const index = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'))
+      const posts = index.posts.filter(p => p.published !== false)
+      const assets = readerAssets()
+      const pages = [`<url><loc>${SITE}/</loc></url>`]
       const feed = new Feed({
         title: "Qingyu Ge's Blog",
         description: 'AI 编程 / RAG / 工程实践笔记',
@@ -79,56 +88,40 @@ export function rssPlugin() {
         language: 'zh-cn',
         favicon: `${SITE}/favicon.svg`,
         copyright: `© ${new Date().getFullYear()} Qingyu Ge`,
-        feedLinks: {
-          rss2: `${SITE}/rss.xml`,
-          atom: `${SITE}/atom.xml`,
-        },
+        feedLinks: { rss: `${SITE}/rss.xml`, atom: `${SITE}/atom.xml` },
         updated: posts[0] ? new Date(posts[0].updated || posts[0].date) : new Date(),
       })
 
       for (const p of posts) {
-        const mdPath = path.join(BLOG_DIR, `${p.id}.md`)
-        if (!fs.existsSync(mdPath)) continue
-
-        const raw = fs.readFileSync(mdPath, 'utf-8')
+        const raw = fs.readFileSync(path.join(BLOG_DIR, p.id + '.md'), 'utf8')
         const { content, data: fm } = matter(raw)
-
-        // 默认只放 excerpt,让 feed 体积小、reader 抓取快
-        // 需要全文进 <content:encoded> 的文章,在 frontmatter 加 `fullContent: true`
-        const includeFull = fm.fullContent === true
-        const html = includeFull
-          ? String(await remark().use(remarkGfm).use(remarkHtml).process(content))
-          : undefined
-
-        const url = `${SITE}/blog/${p.slug}`
+        const body = content.trim().replace(/^#\s+[^\n]*\n+/, '')
+        const html = String(await remark().use(remarkGfm).use(remarkHtml).process(body))
+        const url = `${SITE}/blog/${encodeURIComponent(p.slug)}/`
+        const date = new Date(p.updated || p.date)
+        pages.push(`<url><loc>${url}</loc><lastmod>${date.toISOString().slice(0,10)}</lastmod></url>`)
         feed.addItem({
           title: p.title,
           id: url,
           link: url,
           guid: p.slug,
-          date: new Date(p.updated || p.date),
+          date,
           description: p.excerpt,
-          ...(html !== undefined && { content: html }),
+          ...(fm.fullContent === true && { content: html }),
           author: [{ name: p.author || 'Qingyu Ge' }],
-          category: (p.tags || []).map((t) => ({ name: t })),
+          category: (p.tags || []).map(t => ({ name: t })),
           image: p.coverImage ? `${SITE}${p.coverImage}` : undefined,
         })
-
-        // 写跳转壳 dist/blog/:slug/index.html
         const slugDir = path.join(DIST_DIR, 'blog', p.slug)
         fs.mkdirSync(slugDir, { recursive: true })
-        fs.writeFileSync(
-          path.join(slugDir, 'index.html'),
-          buildShellHtml(p)
-        )
+        fs.writeFileSync(path.join(slugDir, 'index.html'), buildArticle(p, url, html, assets))
       }
 
       fs.writeFileSync(path.join(DIST_DIR, 'rss.xml'), feed.rss2())
       fs.writeFileSync(path.join(DIST_DIR, 'atom.xml'), feed.atom1())
-
-      console.log(
-        `[rss-plugin] generated rss.xml / atom.xml + ${posts.length} post shell pages`
-      )
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`
+      fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemap)
+      console.log(`[rss-plugin] generated feeds, sitemap and ${posts.length} articles`)
     },
   }
 }

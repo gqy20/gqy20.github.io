@@ -30,6 +30,17 @@ import { saveVisit } from './study/visits.js'
 import ReturnLink from './study/ReturnLink.jsx'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 
+const standalone = !!document.getElementById('root')?.dataset.post
+function ArticleLink({ to, ...props }) {
+  if (standalone) return <a href={to === '/blog' ? '/#/blog' : to + '/'} {...props} />
+  return <Link to={to} {...props} />
+}
+
+function BackToBlog({ className }) {
+  if (standalone) return <a className={className} href="/#/blog"><FaArrowLeft aria-hidden /> 返回博客</a>
+  return <ReturnLink to="/blog" label="返回博客" className={className} />
+}
+
 const BlogPost = () => {
   const { slug } = useParams()
   const { state } = useLocation()
@@ -233,18 +244,18 @@ const BlogPost = () => {
         <ul className="more-list">
           {otherPosts.map(p => (
             <li key={p.id}>
-              <Link to={`/blog/${p.slug}`} className="more-item">
+              <ArticleLink to={`/blog/${p.slug}`} className="more-item">
                 <span className="more-item-title">{p.title}</span>
                 <span className="more-item-meta">
                   {p.category} · {p.readTime}
                 </span>
-              </Link>
+              </ArticleLink>
             </li>
           ))}
         </ul>
-        <Link to="/blog" className="more-all">
+        <ArticleLink to="/blog" className="more-all">
           查看全部 <FaArrowRight />
-        </Link>
+        </ArticleLink>
       </div>
     )
   }
@@ -269,13 +280,13 @@ const BlogPost = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <ReturnLink to="/blog" label="返回博客" className="back-button" />
+            <BackToBlog className="back-button" />
           </motion.div>
 
           {/* 文章头部 */}
           <motion.header
             className="blog-post-header"
-            initial={state?.sourcePanel ? false : { opacity: 0, y: 30 }}
+            initial={standalone || state?.sourcePanel ? false : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
@@ -338,13 +349,13 @@ const BlogPost = () => {
           <motion.article
             ref={articleRef}
             className="blog-post-content"
-            initial={state?.sourcePanel ? false : { opacity: 0 }}
+            initial={standalone || state?.sourcePanel ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
           >
             {error ? <InlineNotice title="正文未能加载" action="重试正文"
               onRetry={() => { setError(null); setAttempt(n => n + 1) }}>
-              <ReturnLink to="/blog" label="返回博客" />
+              <BackToBlog />
             </InlineNotice> : loading ? <Pending label="正在读取正文…" skeleton /> :
               <RecoveryBoundary path={slug} local={<p role="alert">正文无法显示，请刷新。</p>}>
                 <MarkdownRenderer content={content} />
@@ -357,7 +368,7 @@ const BlogPost = () => {
           {/* 文章底部 */}
           <motion.footer
             className="blog-post-footer"
-            initial={state?.sourcePanel ? false : { opacity: 0 }}
+            initial={standalone || state?.sourcePanel ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.5 }}
           >
@@ -381,11 +392,11 @@ const BlogPost = () => {
               </div>
 
               <div className="article-navigation">
-                <Link to="/blog">
+                <ArticleLink to="/blog">
                   <Button variant="outline" className="nav-button">
                     <FaArrowLeft /> 查看更多文章
                   </Button>
-                </Link>
+                </ArticleLink>
               </div>
             </div>
           </motion.footer>
