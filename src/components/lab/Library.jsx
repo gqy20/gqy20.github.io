@@ -1,3 +1,4 @@
+import Transfer from './Transfer.jsx'
 import LabSide from './LabSide.jsx'
 import Workbench, { Compare } from './Workbench.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -65,7 +66,10 @@ export default function Library({
   index = byId,
   rememberSource,
   back,
-  startSaved,
+  startSaved = false,
+  changeView,
+  reviewMode = 'cross',
+  restore,
   decisions = {},
   batch = [],
   resume,
@@ -75,6 +79,11 @@ export default function Library({
   const [year, setYear] = useState(maxYear)
   const [playing, setPlaying] = useState(false)
   const [mode, setMode] = useState(startSaved ? 'saved' : 'map')
+  const [scope, setScope] = useState('全部')
+  useEffect(() => {
+    setMode(startSaved ? 'saved' : 'map')
+    setScope('全部')
+  }, [startSaved])
   const [zoom, setZoom] = useState(1)
   const [local, setLocal] = useState(null)
   const [version, setVersion] = useState(0)
@@ -86,14 +95,26 @@ export default function Library({
   useEffect(() => {
     if (chosen && active) saveVisit('paper', chosen.id)
   }, [chosen, active])
+  const filters = useMemo(
+    () => ({
+      全部: (p) => saved[p.id] || batch.includes(p.id) || queue.includes(p.id) || decisions[p.id],
+      收藏: (p) => saved[p.id]?.star,
+      批注: (p) => saved[p.id]?.note,
+      待审: (p) => (batch.includes(p.id) || queue.includes(p.id)) && !decisions[p.id]?.[reviewMode],
+      已审: (p) => decisions[p.id]?.cross || decisions[p.id]?.solo,
+    }),
+    [saved, batch, queue, decisions, reviewMode],
+  )
+  const records = useMemo(() => [...index.values()].filter(filters.全部), [filters, index])
   const library = useMemo(
     () =>
       filterPapers(
         query,
         mode === 'saved' ? Infinity : maxYear,
-        mode === 'saved' ? [...index.values()] : catalog,
-      ).filter((p) => (!group || p.group === group) && (mode !== 'saved' || saved[p.id])),
-    [query, group, mode, saved, index],
+        mode === 'saved' ? records : catalog,
+        mode === 'saved' ? (p) => [saved[p.id]?.note, decisions[p.id]?.evidence].join(' ') : undefined,
+      ).filter((p) => (!group || p.group === group) && (mode !== 'saved' || filters[scope](p))),
+    [query, group, mode, records, scope, filters, saved, decisions],
   )
   const onlyCandidates =
     mode === 'map' &&
@@ -128,11 +149,13 @@ export default function Library({
   }
   function filter(nextGroup, nextMode = mode) {
     if (inspect) select(null)
+    else if ((nextMode === 'saved') !== startSaved) changeView?.(nextMode === 'saved')
     setPlaying(false)
     setZoom(1)
     setLocal(null)
     setGroup(nextGroup)
     setMode(nextMode)
+    setScope('全部')
     setLimit(30)
   }
   function reset() {
@@ -156,9 +179,16 @@ export default function Library({
   }
   const queuePanel = queue.length > 0 && (
     <div className="atlas-queue">
-      <button className="lab-primary" onClick={review}>
-        送到 IssueLab · {queue.length} <LuArrowRight />
-      </button>
+      {mode === 'saved' &&
+      !chosen &&
+      queue.length === batch.length &&
+      queue.every((id) => batch.includes(id)) ? (
+        <small>当前复核清单</small>
+      ) : (
+        <button className="lab-primary" onClick={review}>
+          送到 IssueLab · {queue.length} <LuArrowRight />
+        </button>
+      )}
       <div className="lab-tags">
         {queue.map((id) => (
           <button key={id} onClick={() => add(id)} title="移出复核">
@@ -179,7 +209,7 @@ export default function Library({
             <input
               type="search"
               aria-label="筛选文献"
-              placeholder="论文、作者、年份"
+              placeholder={mode === 'saved' ? '论文、批注、判断依据' : '论文、作者、年份'}
               value={query}
               onChange={(e) => {
                 if (inspect) select(null)
@@ -221,8 +251,26 @@ export default function Library({
             {list ? <LuNetwork /> : <LuList />}
           </button>
         </div>
+        {mode === 'saved' && (
+          <div className="workspace-filter" role="group" aria-label="研究记录筛选">
+            {Object.entries(filters).map(([label, match]) => (
+              <button
+                key={label}
+                aria-pressed={scope === label}
+                onClick={() => {
+                  if (inspect) select(null)
+                  setScope(label)
+                  setLimit(30)
+                }}
+              >
+                {label}
+                <small>{records.filter(match).length}</small>
+              </button>
+            ))}
+          </div>
+        )}
         {list ? (
-          <div className="atlas-list" key={query + group + mode}>
+          <div className="atlas-list" key={query + group + mode + scope}>
             {visible.slice(0, limit).map((p) => (
               <button
                 key={p.id}
@@ -231,11 +279,30 @@ export default function Library({
                 onClick={() => open(p.id)}
               >
                 <small>
-                  {p.date}　{p.remote ? 'OpenAlex' : (p.work ? '精选' : '候选') + ' · ' + p.group}
+                  {p.date}　
+                  {p.archived
+                    ? '归档'
+                    : p.remote
+                      ? 'OpenAlex'
+                      : (p.work ? '精选' : '候选') + ' · ' + p.group}
                 </small>
                 <strong>{p.title}</strong>
                 <small>{p.author}</small>
                 {mode === 'saved' && saved[p.id]?.note && <em>{saved[p.id].note}</em>}
+                {mode === 'saved' && decisions[p.id]?.evidence && (
+                  <em>依据 · {decisions[p.id].evidence}</em>
+                )}
+                {mode === 'saved' && (filters.待审(p) || filters.已审(p)) && (
+                  <small className="desk-verdict">
+                    {[
+                      filters.待审(p) && '待审',
+                      decisions[p.id]?.solo && '初审 · ' + decisions[p.id].solo,
+                      decisions[p.id]?.cross && '复核 · ' + decisions[p.id].cross,
+                    ]
+                      .filter(Boolean)
+                      .join('　')}
+                  </small>
+                )}
               </button>
             ))}
             {archived.map(([id, v]) => (
@@ -248,11 +315,31 @@ export default function Library({
                 <p>{v.note}</p>
               </div>
             ))}
-            {!visible.length && !archived.length && (
-              <button onClick={reset}>
-                {mode === 'saved' ? '暂无匹配的收藏或批注' : '无匹配'} · 返回图谱
-              </button>
-            )}
+            {!visible.length &&
+              !archived.length &&
+              (mode === 'saved' ? (
+                <div className="desk-empty">
+                  <strong>{records.length ? '没有符合筛选的研究记录' : '从一篇论文开始'}</strong>
+                  <small>
+                    {records.length
+                      ? '试试其他关键词或年份。'
+                      : '收藏、批注或加入复核的论文会出现在这里。'}
+                  </small>
+                  <button
+                    onClick={() => {
+                      if (!records.length) return reset()
+                      setScope('全部')
+                      setYear(maxYear)
+                      setQuery('')
+                      setGroup('')
+                    }}
+                  >
+                    {records.length ? '清除筛选' : '浏览研究图谱'} <LuArrowRight />
+                  </button>
+                </div>
+              ) : (
+                <button onClick={reset}>无匹配 · 返回图谱</button>
+              ))}
             {limit < visible.length && (
               <button onClick={() => setLimit(limit + 30)}>
                 再看 {Math.min(30, visible.length - limit)} 篇
@@ -384,7 +471,21 @@ export default function Library({
                 open={open}
                 resume={resume}
                 recent={index.get(lastVisit('paper'))}
-              />
+              >
+                <Transfer
+                  local={{ index, saved, queue, batch, decisions, mode: reviewMode }}
+                  restore={(next) => {
+                    restore(next)
+                    setSaved(next.saved)
+                    setScope('全部')
+                    setGroup('')
+                    setQuery('')
+                    setYear(maxYear)
+                    setLimit(30)
+                    setError(false)
+                  }}
+                />
+              </Workbench>
             )}
             {group && (
               <button className="atlas-all" onClick={() => filter('')}>
@@ -392,7 +493,7 @@ export default function Library({
               </button>
             )}
             {queuePanel}
-            {query.trim() && (
+            {query.trim() && mode !== 'saved' && (
               <OnlineSearch
                 key={query}
                 query={query.trim()}
@@ -407,6 +508,7 @@ export default function Library({
             <div className="atlas-topics">
               {Object.entries(themes).map(([key, t]) => {
                 const count = visible.filter((p) => p.group === key).length
+                if (mode === 'saved' && !records.some((p) => p.group === key)) return null
                 return (
                   <button
                     key={key}
@@ -492,7 +594,8 @@ function PaperDetails({
   relatedView,
 }) {
   const [copy, setCopy] = useState(null)
-  const shareUrl = p.remote ? p.url : projectLink({ project: 'article-mcp', lab: true, inspect: p.id })
+  const shareUrl =
+    p.remote || p.archived ? p.url : projectLink({ project: 'article-mcp', lab: true, inspect: p.id })
   const edges = p.work
     ? connections(
         papers.filter((q) => q.year <= year),
@@ -503,7 +606,7 @@ function PaperDetails({
     <>
       <div className="atlas-kicker">
         <small>
-          {p.date} · {p.remote ? '在线' : p.work ? '精选' : '候选'}
+          {p.date} · {p.archived ? '归档' : p.remote ? '在线' : p.work ? '精选' : '候选'}
         </small>
         <button
           style={{ marginLeft: 'auto' }}
@@ -537,7 +640,8 @@ function PaperDetails({
       {queuePanel}
       <small>
         {p.author}
-        {p.authors?.length > 1 ? ' 等' : ''} · {p.remote ? '在线检索' : themes[p.group].label}
+        {p.authors?.length > 1 ? ' 等' : ''} ·{' '}
+        {p.archived ? '已离开候选库' : p.remote ? '在线检索' : themes[p.group].label}
       </small>
       {p.work && (
         <>

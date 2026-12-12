@@ -67,7 +67,7 @@ export function Compare({ items, open }) {
   )
 }
 
-export default function Workbench({ items, saved, decisions, batch, open, resume, recent }) {
+export default function Workbench({ items, saved, decisions, batch, open, resume, recent, children }) {
   const done = batch.filter((id) => decisions[id]?.cross || decisions[id]?.solo)
   return (
     <div className="research-desk">
@@ -84,7 +84,7 @@ export default function Workbench({ items, saved, decisions, batch, open, resume
         </button>
       )}
       <Export {...{ items, notes: saved, decisions }} />
-      <small>仅保存在此浏览器 · 导出包含个人批注</small>
+      {children}
     </div>
   )
 }

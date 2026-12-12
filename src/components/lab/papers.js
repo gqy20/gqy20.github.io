@@ -49,14 +49,16 @@ const translations = {
   evaluation: '评测',
 }
 
-export function filterPapers(term, year = maxYear, source = papers) {
+export function filterPapers(term, year = maxYear, source = papers, extraText) {
   const words = term.trim().toLowerCase().split(/\s+/)
   return source.filter(
     (p) =>
       p.year <= year &&
       words.every(
         (w) =>
-          p.text.includes(w) || (Object.hasOwn(translations, w) && p.text.includes(translations[w])),
+          p.text.includes(w) ||
+          (Object.hasOwn(translations, w) && p.text.includes(translations[w])) ||
+          extraText?.(p).toLowerCase().includes(w),
       ),
   )
 }

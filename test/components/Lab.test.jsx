@@ -316,3 +316,26 @@ it('在刷新后恢复工作台和已保存的判断', async () => {
   fireEvent.click(d.querySelector('.review-slip'))
   expect(d.querySelector('.review-reason textarea').value).toBe('实验记录')
 })
+
+it('从图谱进入工作台可按复核依据查找未收藏的记录，私人检索不提供外部查询', async () => {
+  const id = '2310.08560'
+  window.localStorage.setItem(
+    'gqy20:last-workspace',
+    JSON.stringify({
+      queue: [],
+      batch: [id],
+      decisions: { [id]: { checked: true, evidence: '与长期记忆相关', cross: '保留' } },
+    }),
+  )
+  render(
+    <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1']}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  fireEvent.click(d.querySelector('[aria-label="收藏与批注"]'))
+  fireEvent.click(within(d.querySelector('.workspace-filter')).getByText('已审'))
+  fireEvent.change(d.querySelector('.atlas-bar input'), { target: { value: '与长期记忆相关' } })
+  expect(d.querySelector('.atlas-list strong').textContent).toContain('MemGPT')
+  expect(d.querySelector('.atlas-remote')).toBeNull()
+})

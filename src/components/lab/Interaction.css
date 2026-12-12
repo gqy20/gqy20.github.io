@@ -469,3 +469,136 @@
     transition: opacity 0.16s;
   }
 }
+.research-transfer {
+  margin: 6px 0 8px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+.research-transfer small {
+  display: block;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.research-transfer section {
+  padding: 14px;
+  background: #162e45;
+  border-radius: 10px;
+}
+.research-transfer strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+}
+.research-transfer p {
+  font: 14px/1.65 var(--dt-font-sans);
+  margin: 8px 0;
+}
+.research-transfer [role='status'] {
+  color: var(--mint);
+}
+.research-transfer [role='alert'] {
+  color: #ffc389;
+}
+.research-transfer .lab-primary {
+  margin-right: 10px;
+}
+.research-transfer summary {
+  line-height: 1.6;
+  padding-block: 8px;
+}
+.transfer-conflict {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.transfer-conflict p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workspace-filter {
+  display: flex;
+  gap: clamp(10px, 2vw, 32px);
+  padding: 0 clamp(14px, 3vw, 42px);
+  margin-bottom: 12px;
+  color: var(--muted);
+  justify-content: flex-start;
+  flex: none;
+}
+.workspace-filter button {
+  font-size: 15px;
+  gap: 6px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.workspace-filter button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.workspace-filter small {
+  font: 12px var(--dt-font-mono);
+}
+.research .atlas-list .desk-empty {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: clamp(18px, 7dvh, 86px) 0;
+}
+.desk-empty strong {
+  font: 600 clamp(17px, 2vw, 26px) var(--dt-font-serif);
+}
+.research .desk-empty button {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  color: var(--mint);
+  border: 0;
+  padding: 6px 10px;
+}
+.atlas-list small.desk-verdict {
+  color: var(--gold);
+}
+@media (max-width: 560px) {
+  .workspace-filter {
+    gap: 0;
+    padding: 0 10px;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .workspace-filter button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 0 2px;
+  }
+  .workspace-filter small {
+    font-size: 11px;
+  }
+  .research .atlas-list .desk-empty {
+    padding: 12px 4px;
+    gap: 5px;
+  }
+}
+.research-desk:has(.research-transfer section) > :not(.research-transfer),
+.research-desk:has(.research-transfer section) ~ * {
+  display: none;
+}
+.research-transfer section:focus {
+  outline: none;
+}
+.research-desk:has(.research-transfer section) {
+  border: 0;
+  padding: 0;
+}
+.research-transfer:has(section) {
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 900px) and (min-height: 491px), (max-width: 490px) and (orientation: portrait) {
+  .research .lab-side[data-level='1']:has(.research-transfer section) {
+    --rest: 72%;
+  }
+  .research-transfer details[open] {
+    max-height: 22dvh;
+    overflow: auto;
+  }
+}

@@ -200,7 +200,16 @@ export default function Laboratory({ navigation, fromRun }) {
       <div className="lab-room" hidden={project !== 'article-mcp'}>
         {visited('article-mcp') && (
           <Library
+            reviewMode={mode}
+            restore={({ workspace, remote }) => {
+              setRemote(remote)
+              setQueue(workspace.queue)
+              setBatch(workspace.batch)
+              setDecisions(workspace.decisions)
+              setMode(workspace.mode)
+            }}
             startSaved={desk.research}
+            changeView={(research) => put({ ...desk, research }, true)}
             decisions={decisions}
             batch={batch}
             resume={() => change('issuelab', true)}
