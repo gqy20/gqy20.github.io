@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-11T22:31:46.212Z",
+  "lastUpdated": "2026-12-12T12:38:54.800Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 138,
@@ -271,7 +271,7 @@
         "homepage": "https://aura.gqy20.top/",
         "language": "Kotlin",
         "stars": 11,
-        "forks": 4,
+        "forks": 5,
         "issues": 0,
         "createdAt": "2026-05-11T14:21:06Z",
         "updatedAt": "2026-11-27T16:45:19Z",
@@ -1030,18 +1030,18 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 203,
+        "size": 1150,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.1.7",
-          "name": "v0.1.7",
-          "publishedAt": "2026-12-11T03:35:33Z",
+          "tagName": "v0.3.0",
+          "name": "v0.3.0",
+          "publishedAt": "2026-12-12T06:02:39Z",
           "prerelease": false,
           "draft": false
         },
         "latestTag": null,
-        "totalReleases": 1,
-        "totalTags": 2
+        "totalReleases": 5,
+        "totalTags": 5
       },
       {
         "id": 1492139324,
@@ -1064,18 +1064,18 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 89,
+        "size": 145,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.1.2",
-          "name": "v0.1.2",
-          "publishedAt": "2026-12-11T03:54:37Z",
+          "tagName": "v0.1.6",
+          "name": "v0.1.6",
+          "publishedAt": "2026-12-12T02:37:58Z",
           "prerelease": false,
           "draft": false
         },
         "latestTag": null,
-        "totalReleases": 2,
-        "totalTags": 3
+        "totalReleases": 5,
+        "totalTags": 5
       },
       {
         "id": 1394805707,
@@ -1372,7 +1372,7 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 19477,
+        "size": 19520,
         "license": null,
         "latestRelease": null,
         "latestTag": null,
@@ -2059,7 +2059,7 @@
       "homepage": "https://aura.gqy20.top/",
       "language": "Kotlin",
       "stars": 11,
-      "forks": 4,
+      "forks": 5,
       "issues": 0,
       "createdAt": "2026-05-11T14:21:06Z",
       "updatedAt": "2026-11-27T16:45:19Z",
@@ -2814,18 +2814,18 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 203,
+      "size": 1150,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.1.7",
-        "name": "v0.1.7",
-        "publishedAt": "2026-12-11T03:35:33Z",
+        "tagName": "v0.3.0",
+        "name": "v0.3.0",
+        "publishedAt": "2026-12-12T06:02:39Z",
         "prerelease": false,
         "draft": false
       },
       "latestTag": null,
-      "totalReleases": 1,
-      "totalTags": 2
+      "totalReleases": 5,
+      "totalTags": 5
     },
     {
       "id": 1492139324,
@@ -2848,18 +2848,18 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 89,
+      "size": 145,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.1.2",
-        "name": "v0.1.2",
-        "publishedAt": "2026-12-11T03:54:37Z",
+        "tagName": "v0.1.6",
+        "name": "v0.1.6",
+        "publishedAt": "2026-12-12T02:37:58Z",
         "prerelease": false,
         "draft": false
       },
       "latestTag": null,
-      "totalReleases": 2,
-      "totalTags": 3
+      "totalReleases": 5,
+      "totalTags": 5
     },
     {
       "id": 1394805707,
@@ -3152,7 +3152,7 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 19477,
+      "size": 19520,
       "license": null,
       "latestRelease": null,
       "latestTag": null,
