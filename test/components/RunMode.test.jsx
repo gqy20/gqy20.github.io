@@ -182,3 +182,17 @@ describe('Godot 交互演示', () => {
     }
   })
 })
+
+it('模拟与回放分开，画布切换只影响当前项目，Esc 先回到暂停位置', () => {
+  const { emit, onClose } = start({ initialProject: 'trumanworld', initialStep: 2 })
+  press('试一试')
+  press('邻里转告')
+  expect(screen.getByText('3 人收到消息')).toBeDefined()
+  emit('switch', { project:'issuelab', branch:1 })
+  expect(screen.getByText('3 人收到消息')).toBeDefined()
+  emit('switch', { project:'trumanworld', branch:1 })
+  expect(screen.getByText('6 人收到消息 · 重叠 1')).toBeDefined()
+  emit('key', { key:'Escape' })
+  expect(onClose).not.toHaveBeenCalled()
+  expect(screen.getByText('消息沿居民之间的关系传播')).toBeDefined()
+})

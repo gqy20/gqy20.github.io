@@ -285,3 +285,7 @@ body:has(.study-layer) { overflow: hidden; }
   .plan-index button:is(:hover,:focus-visible) svg:first-child { transform: rotate(-10deg) scale(1.1); }
   .plan-index button:is(:hover,:focus-visible) svg:last-child,.plan-actions a:hover svg { transform:translateX(4px); }
 }
+.plan-header .open-search { justify-content:center; }
+@media(max-width:340px) {
+  .plan-header nav a { min-width:40px; }
+}

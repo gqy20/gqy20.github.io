@@ -239,3 +239,40 @@ body.run-mode-open { overflow: hidden; }
   .trace-frame.ready { animation: trace-in .3s ease-out; }
   @keyframes trace-in { from { opacity: 0; transform: translateY(6px); } }
 }
+.trace-steps { touch-action: pan-y; user-select: none; }
+.trace-steps button:active { cursor: ew-resize; }
+.trace-steps [aria-current] i::after {
+  content: ""; position:absolute; top:50%; left:clamp(0%,calc(100% * var(--elapsed,0)),100%);
+  width:9px;height:9px; border-radius:50%;background:var(--run-gold);
+  transform:translate(-50%,-50%);box-shadow:0 0 8px #ffbd6e88;
+}
+.trace-steps .done i::after { display:none; }
+.trace-tools { display:flex;align-items:center; }
+.trace-tools button:first-child { color:var(--run-gold);white-space:nowrap; }
+.trace-controls:has(.trace-tools) { grid-template-columns: 74px minmax(0,1fr) 148px; }
+.trace-caption small { color:var(--run-gold);font:500 13px var(--dt-font-mono);margin-right:18px;letter-spacing:.15em; }
+.trace-trial {
+  display:flex;align-items:center;gap:20px;justify-content:center;
+  margin:0 auto clamp(16px,5dvh,50px);
+  padding-top:14px;border-top:1px solid var(--run-line);
+}
+.trace-trial output { color:var(--run-gold);min-width:230px;font:600 18px var(--dt-font-serif); }
+.trace-trial .trial-switches button { border:1px solid var(--run-line); min-width:114px; }
+.trace-trial .trial-switches button[aria-pressed=true] { color:var(--run-night);background:#81e0d4; }
+.trace-trial .trial-switches button:nth-child(1)[aria-pressed=true] { background:#79bdfb; }
+.trace-trial .trial-switches button:nth-child(2)[aria-pressed=true] { background:#c6bdff; }
+@media(max-width:760px) {
+  .trace-controls:has(.trace-tools) { grid-template-columns:44px minmax(0,1fr) 88px; gap:5px; }
+  .trace-tools span { display:none; }
+  .trace-caption small { display:block;margin:0 0 4px; }
+  .trace-trial { flex-wrap:wrap;gap:8px 12px;margin:0 auto 14px; padding-top:8px; }
+  .trace-trial output { min-width:0;width:100%;text-align:center;font-size:16px; }
+  .trace-trial .trial-switches { gap:5px; }
+  .trace-trial .trial-switches button,.trace-trial > button { padding:0 6px;min-width:0;font-size:14px;gap:4px; }
+  .trace-trial .trial-switches svg,.trace-trial > button svg { width:16px; }
+}
+@media(max-height:490px) {
+  .trace-caption small { display:inline; margin-right:8px; }
+  .trace-trial { padding-top:3px; margin-bottom:3px; gap:4px; }
+  .trace-trial output { font-size:14px;min-width:0; }
+}

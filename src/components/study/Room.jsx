@@ -3,7 +3,7 @@ import {
   LuArrowLeft, LuLampDesk, LuVolume2, LuVolumeX, LuChevronRight, LuCat,
   LuCoffee, LuNotebookPen, LuMonitor, LuPin, LuLibrary, LuBookMarked,
   LuEye, LuEyeOff, LuSunrise, LuSunset, LuSun, LuCloudRain, LuClock, LuCheck,
-  LuRotateCw, LuCircleAlert, LuBookmark, LuMoon,
+  LuRotateCw, LuCircleAlert, LuMoon, LuDroplets, LuMailOpen,
 } from 'react-icons/lu'
 import { scenes, startRain, readStudy, remember } from './ambience.js'
 import { lastVisit } from './visits.js'
@@ -11,6 +11,10 @@ import { featured } from './featured.js'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { CoffeeNote, CoffeePour, useCoffee } from './CoffeePour.jsx'
 import FoldMenu from '../ui/FoldMenu.jsx'
+import { SearchButton } from '../ui/SiteSearch.jsx'
+import { PanoramaBar, usePanorama } from './Panorama.jsx'
+import { Garden, usePlant, WindowAir } from './Garden.jsx'
+import { BookSpines, BoardPhoto } from './Collection.jsx'
 import './Room.css'
 
 const objects = [
@@ -21,6 +25,7 @@ const objects = [
   { id: 'about', name: '手记', action: '关于我', label: '关于我', Icon: LuBookMarked, extra: true },
   { id: 'lamp', name: '台灯', action: '开关灯', Icon: LuLampDesk, extra: true },
   { id: 'coffee', name: '咖啡杯', action: '倒咖啡', label: '倒咖啡', Icon: LuCoffee, extra: true },
+  { id: 'drawer', name: '抽屉', action: '明信片', label: '光阴明信片', Icon: LuMailOpen, extra: true },
 ]
 const times = { day: LuSunrise, noon: LuSun, dusk: LuSunset, night: LuCloudRain }
 
@@ -34,6 +39,7 @@ function RoomBar({ ambience, exit, sound, audioError, toggleSound, labels, toggl
         if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); exit() }
       }}><LuArrowLeft aria-hidden /><span>gqy20</span></a>
       <h1 className="sr-only">{scenes[scene]}书房</h1>
+      <SearchButton />
       <FoldMenu className="room-time" id="room-times"
         label={'书房时段 · ' + (mode === 'auto' ? '自动 · ' : '') + scenes[scene]}
         trigger={<><Time aria-hidden /><span>{scenes[scene]}</span></>}>
@@ -112,12 +118,22 @@ function Rain() {
   </>
 }
 
-function Cat({ night, looking, toggle, asleep }) {
+function Cat({ night, looking, toggle, asleep, perched, paused }) {
   const [pose, setPose] = useState('cat')
+  const [near, setNear] = useState(false)
+  const [hopping, setHopping] = useState(false)
+  const previous = useRef(perched)
   const [missing, setMissing] = useState(false)
   useEffect(() => {
+    if (previous.current === perched) return
+    previous.current = perched
+    setHopping(true)
+    const timer = setTimeout(() => setHopping(false), 660)
+    return () => clearTimeout(timer)
+  }, [perched])
+  useEffect(() => {
     setPose(looking ? 'look' : 'cat')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (paused || asleep || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timers = []
     const after = (delay, fn) => timers.push(setTimeout(fn, delay))
     function stretch() {
@@ -131,12 +147,15 @@ function Cat({ night, looking, toggle, asleep }) {
       after(3000, stretch)
     } else after(22000, stretch)
     return () => timers.forEach(clearTimeout)
-  }, [looking])
+  }, [looking, paused, asleep])
   if (missing) return null
-  return <button className="room-cat" aria-label="轻唤窗边的小猫" aria-pressed={looking}
+  const sprite = asleep ? 'nap' : near && pose === 'cat' ? 'look' : pose
+  return <button className={'room-cat' + (perched ? ' perched' : '') + (hopping ? ' hopping' : '')}
+    aria-label="轻唤窗边的小猫" aria-pressed={looking}
+    onPointerEnter={e => setNear(e.pointerType === 'mouse')} onPointerLeave={() => setNear(false)}
     onClick={toggle}>
-    <img className={'pose-' + (asleep ? 'nap' : pose)} src={'/study/' + (asleep ? 'nap' : pose) + '.webp'} alt=""
-      onError={() => pose === 'cat' && !asleep ? setMissing(true) : setPose('cat')} />
+    <img className={'pose-' + sprite} src={'/study/' + sprite + '.webp'} alt=""
+      onError={() => { setNear(false); if (sprite === 'cat') setMissing(true); else setPose('cat') }} />
     {looking && <span>{pose === 'stretch' ? '伸个懒腰～' : night ? '还没睡呀？' : '晒会儿太阳？'}</span>}
   </button>
 }
@@ -200,13 +219,17 @@ export default function Room({ open, paused, ambience, exit }) {
   const art = useRoomArt(plate)
   const [simple, setSimple] = useState(false)
   const ready = !!art.current && !simple
+  const preparing = !ready && !simple && !art.failed && !art.slow
+  const camera = usePanorama(ready)
   const idle = useIdleRoom(ready && !paused)
   const recent = featured.find(item => item.id === lastVisit('project'))
-  const lastArticle = lastVisit('article')
   const [sound, setSound] = useState(false)
   const [audioError, setAudioError] = useState(false)
   const [labels, setLabels] = useState(() => readStudy('clues', false))
   const [looking, setLooking] = useState(false)
+  const [perched, setPerched] = useState(false)
+  const { plant, water } = usePlant()
+  const [watering, setWatering] = useState(0)
   const coffee = useCoffee()
   const brewing = coffee.phase === 'pouring'
   const fresh = coffee.phase === 'ready'
@@ -228,7 +251,7 @@ export default function Room({ open, paused, ambience, exit }) {
   useEffect(() => {
     if (paused) return
     const keydown = event => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
       if (audioError) setAudioError(false)
       else if (coffee.phase !== 'empty') dismissCoffee()
       else if (labels) setLabels(false)
@@ -281,12 +304,38 @@ export default function Room({ open, paused, ambience, exit }) {
     }
     if (id !== 'lamp') coffee.dismiss()
     if (id === 'lamp') setLamp(!lamp)
-    else if (id === 'cat') setLooking(!looking)
-    else open(id)
+    else if (id === 'cat') {
+      if (looking || perched) setPerched(!perched)
+      setLooking(!looking)
+    } else if (id === 'plant') {
+      water()
+      setWatering(n => n + 1)
+    } else {
+      trigger?.focus({ preventScroll: true })
+      open(id)
+    }
+  }
+
+  function directory(close) {
+    function choose(id, event) {
+      const trigger = close ? event.currentTarget.closest('.fold-menu').querySelector('.fold-trigger') : event.currentTarget
+      close?.()
+      if (ready) camera.reveal(id === 'cat' ? '.room-cat' : '.obj-' + id)
+      activate(id, trigger)
+    }
+    return <nav className="room-shortcuts" aria-label="书房物品">
+      {objects.filter(item => item.id !== 'lamp' && (item.id !== 'drawer' || labels || !ready)).map(({ id, Icon, label }) =>
+        <button key={id} onClick={event => choose(id, event)} aria-disabled={id === 'coffee' && brewing || undefined}>
+          <Icon aria-hidden />{id === 'coffee' && !ready ? '随便读读' : label}<LuChevronRight aria-hidden />
+        </button>
+      )}
+      {ready && <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫<LuChevronRight aria-hidden /></button>}
+      {ready && <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />给花浇水</button>}
+    </nav>
   }
 
   return (
-    <div className={'study-room' + (!ready ? ' room-plain' : '')}
+    <div className={'study-room' + (preparing ? ' room-preparing' : !ready ? ' room-plain' : '')}
       onPointerDown={event => {
         if (fresh && !event.target.closest('.coffee-note')) coffee.dismiss()
         if (audioError && !event.target.closest('.room-notice')) setAudioError(false)
@@ -303,38 +352,49 @@ export default function Room({ open, paused, ambience, exit }) {
                 <button onClick={() => setSimple(true)}>切换到目录</button>}
           </div>
         </div>}
-        <div className="room-world">
-          {ready && <>
-            <img className="room-art" key={art.current.src} src={art.current.src} alt="" />
-            {art.current.plate === plate && !night && lamp && <img className="room-art room-lit" src="/study/sunlit.webp" alt=""
-              onError={() => setLamp(false)} />}
-            {!paused && ['night', 'off'].includes(art.current.plate) && <Rain />}
-            <div className="room-reflection" aria-hidden />
-            {objects.map(({ id, name, action, label, Icon, extra }) => (
-              <button key={id} className={'room-object obj-' + id + (extra ? ' secondary' : '')
-                + (id === 'coffee' ? (brewing ? ' brewing' : fresh ? ' fresh' : '') : '')}
-                aria-label={name + ' · ' + action} aria-pressed={id === 'lamp' ? lamp : undefined}
-                aria-disabled={id === 'coffee' && brewing || undefined}
-                onClick={event => activate(id, event.currentTarget)}>
-                {id === 'coffee' && <i className="steam" aria-hidden />}
-                {id === 'about' && <i className="note-ribbon" aria-hidden />}
-                {id === 'articles' && <i className="book-spine" aria-hidden />}
-                {id === 'articles' && lastArticle && <LuBookmark className="book-memory" fill="currentColor" aria-hidden />}
-                {id === 'projects' && (recent || idle) && <i className="screen-memory" aria-hidden>
-                  {idle ? <LuMoon /> : <><recent.Icon />{recent.name}</>}
-                </i>}
-                <span className="room-marker" aria-hidden>
-                  <Icon /><span>{id === 'lamp' ? (lamp ? '关灯' : '开灯') : label}</span>
-                </span>
-              </button>
-            ))}
-            {brewing && <CoffeePour />}
-            {fresh && !idle && <CoffeeNote read={() => {
-              dismissCoffee()
-              open('coffee')
-            }} />}
-            <Cat night={night} looking={looking} asleep={idle} toggle={() => activate('cat')} />
-          </>}
+        <div className="room-pan" ref={camera.pan} {...camera.gestures}>
+          <div className="room-world" style={ready ? { backgroundImage: 'url(/study/preview/' + art.current.plate + '.webp)' } : undefined}>
+            {ready && <>
+              <img className="room-art" key={art.current.src} src={art.current.src} alt="" />
+              {art.current.plate === plate && !night && lamp && <img className="room-art room-lit" src="/study/sunlit.webp" alt=""
+                onError={() => setLamp(false)} />}
+              {!paused && ['night', 'off'].includes(art.current.plate) && <Rain />}
+              {!['night', 'off'].includes(art.current.plate) && <WindowAir paused={paused || idle} />}
+              <div className="room-reflection" aria-hidden />
+              <Garden plant={plant} onWater={() => activate('plant')} splash={watering} />
+              {objects.map(({ id, name, action, label, Icon, extra }) => (
+                <button key={id} className={'room-object obj-' + id + (extra ? ' secondary' : '')
+                  + (id === 'coffee' ? (brewing ? ' brewing' : fresh ? ' fresh' : '') : '')}
+                  aria-label={name + ' · ' + action} aria-pressed={id === 'lamp' ? lamp : undefined}
+                  aria-disabled={id === 'coffee' && brewing || undefined}
+                  onClick={event => {
+                    const book = event.target.closest('[data-book]')?.dataset.book
+                    if (id === 'articles' && book) {
+                      event.currentTarget.focus({ preventScroll: true })
+                      open('articles', book)
+                    } else activate(id, event.currentTarget)
+                  }}>
+                  {id === 'coffee' && <i className="steam" aria-hidden />}
+                  {id === 'drawer' && <><i className="drawer-front" aria-hidden /><b aria-hidden /></>}
+                  {id === 'about' && <i className="note-ribbon" aria-hidden />}
+                  {id === 'articles' && <BookSpines />}
+                  {id === 'history' && <BoardPhoto />}
+                  {id === 'projects' && (recent || idle) && <i className="screen-memory" aria-hidden>
+                    {idle ? <LuMoon /> : <><recent.Icon />{recent.name}</>}
+                  </i>}
+                  <span className="room-marker" aria-hidden>
+                    <Icon /><span>{id === 'lamp' ? (lamp ? '关灯' : '开灯') : label}</span>
+                  </span>
+                </button>
+              ))}
+              {brewing && <CoffeePour />}
+              {fresh && !idle && <CoffeeNote read={() => {
+                dismissCoffee()
+                open('coffee')
+              }} />}
+              <Cat night={night} looking={looking} asleep={idle} perched={perched} paused={paused} toggle={() => activate('cat')} />
+            </>}
+          </div>
         </div>
         <div className="room-light" data-light aria-hidden />
         {(audioError || (ready && (art.failed || art.slow))) && <div role="status" className="room-notice">
@@ -343,14 +403,8 @@ export default function Room({ open, paused, ambience, exit }) {
             art.failed ? <>未能切换场景<button onClick={art.retry}>重试</button></> : '切换中…'}
         </div>}
       </div>
-      <nav className="room-shortcuts" aria-label="书房物品">
-        {objects.filter(item => item.id !== 'lamp').map(({ id, Icon, label }) =>
-          <button key={id} onClick={event => activate(id, event.currentTarget)} aria-disabled={id === 'coffee' && brewing || undefined}>
-            <Icon aria-hidden />{id === 'coffee' && !ready ? '随便读读' : label}<LuChevronRight aria-hidden />
-          </button>
-        )}
-        {ready && <button onClick={() => activate('cat')}><LuCat aria-hidden />叫醒小猫<LuChevronRight aria-hidden /></button>}
-      </nav>
+      {ready ? <PanoramaBar camera={camera} plate={art.current.plate}>{directory}</PanoramaBar>
+        : preparing ? <div className="panorama-wait" aria-hidden /> : directory()}
       <span className="sr-only" role="status">{brewing ? '正在倒咖啡' : fresh ? '咖啡好了，可以随便读读。' : ''}</span>
     </div>
   )

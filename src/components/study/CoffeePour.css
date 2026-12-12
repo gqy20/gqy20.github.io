@@ -40,6 +40,7 @@
 .room-object.obj-coffee:is(.brewing,.fresh)::after { display: none; }
 .room-world .obj-coffee.fresh .steam { animation-duration: 1.35s; border-left-width: 4px; }
 .coffee-note {
+  width:max-content;white-space:nowrap;
   position: absolute;
   left: 84.5%;
   translate: -50% 0;
@@ -67,21 +68,6 @@
 @media(prefers-reduced-motion:no-preference) {
   .coffee-note { animation: steam-note .24s ease-out; }
   @keyframes steam-note { from { opacity:0; transform: translateY(8px); } }
-}
-@media(aspect-ratio <= 6/5) {
-  .room-world .obj-coffee.secondary { display: block; min-width: 0; width: 9%; left: 80.5%; }
-  .coffee-note {
-    left: auto;
-    right: 21%;
-    bottom: 1%;
-    translate: none;
-    font-size: 14px;
-  }
-  .coffee-note::after {
-    left: 100%;
-    top: 16%;
-    border-color: transparent transparent transparent #f1c582;
-  }
 }
 @media(prefers-reduced-motion:reduce) {
   .coffee-pour { display:none; }

@@ -37,6 +37,8 @@ export function usePointerLight(enabled, targets) {
       if (glass) {
         const offset = (x - glass.left) / glass.width
         reflection.style.setProperty('--shift', (offset - .5) * 60 + '%')
+        reflection.style.setProperty('--drift-x', (x - area.left - area.width / 2) * .014 + 'px')
+        reflection.style.setProperty('--drift-y', (y - area.top - area.height / 2) * .016 + 'px')
         reflection.style.opacity = String(Math.max(0, 1 - Math.max(0, offset - .8) * 3))
       }
       const radius = Math.min(180, area.width * .15)

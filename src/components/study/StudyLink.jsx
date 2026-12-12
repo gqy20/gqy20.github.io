@@ -3,6 +3,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState } from 're
 import { useLocation, useNavigate } from 'react-router-dom'
 import { prepareText } from '../../utils/reading.js'
 import { remember } from './ambience.js'
+import { turnPage } from './turnPage.js'
 
 const loaders = {
   '/courses/git': () => import('../GitCourse'),
@@ -61,7 +62,9 @@ export function PaperLinks({ children, active }) {
       }
       remember(key, { path, top })
       const sourcePanel = pathname === '/about' ? 'about' : state?.desk?.panel || 'projects'
-      navigate(path, { state: { sourcePanel } })
+      turnPage('out', () => {
+        if (current()) navigate(path, { state: { sourcePanel } })
+      })
     } catch {
       if (current()) setMessage({ text: '页面未能加载', refresh: true })
     } finally {

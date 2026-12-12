@@ -1,4 +1,5 @@
 import ReturnLink from './study/ReturnLink.jsx'
+import { SearchButton } from './ui/SiteSearch.jsx'
 import './PageHeader.css'
 
 /**
@@ -12,6 +13,7 @@ const PageHeader = ({ num, title, homeLabel = '返回首页', children }) => (
         {num && <span className="page-header__num">{num}</span>}
         {title && <span className="page-header__title">{title}</span>}
         <span className="page-header__rule" />
+        <SearchButton />
         <ReturnLink label={homeLabel} className="page-header__home" />
       </div>
       {children && <div className="page-header__body">{children}</div>}

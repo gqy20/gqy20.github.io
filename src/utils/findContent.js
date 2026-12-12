@@ -1,0 +1,36 @@
+import index from '../data/blog/index.json'
+import { GIT_COURSE } from '../data/gitCourse.js'
+import { featured } from '../components/study/featured.js'
+import { readingNote } from '../components/study/readingNotes.js'
+
+const places = [
+  ['书房', '/study', '小猫 咖啡 绿植 窗边'],
+  ['全部项目', '/projects?view=all', '开源 代码'],
+  ['技术笔记', '/blog', '博客 文章'],
+  ['看得见的 Git', '/courses/git', '课程 视频'],
+  ['成长历程', '/journey', '时间线'],
+  ['关于我', '/about', '葛庆宇 Qingyu Ge'],
+  ['近况', '/about?section=now', '最近更新 now'],
+  ['联系', '/about?section=contact', '邮箱 Email GitHub'],
+].map(([name, path, keys]) => ({ name, path, keys, type: '导航' }))
+
+const library = [
+  ...featured.map(p => ({ name: p.name, path: '/study?project=' + p.id, keys: p.topic + ' ' + p.question, type: '互动' })),
+  ...index.posts.map(p => ({ name: readingNote(p)[0], path: '/blog/' + p.slug, keys: [p.title,p.excerpt,...p.tags].join(' '), type: '笔记' })),
+  ...GIT_COURSE.episodes.map(e => ({ name: e.title, path: '/courses/git?episode=' + e.number, keys: 'Git 课程 ' + e.topic, type: '课程' })),
+]
+
+export function findContent(query, projects = []) {
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  if (!terms[0]) return places
+  const more = projects.filter(p => !featured.some(f => f.name === p.name)).map(p => ({
+    name: p.name, type: '项目', path: '/projects?view=all&q=' + encodeURIComponent(p.name),
+    keys: [p.description, p.language, p.category, ...(p.tags || [])].join(' '),
+  }))
+  return [...places, ...library, ...more].map(item => {
+    const name = item.name.toLowerCase()
+    const text = (item.keys + ' ' + item.type).toLowerCase()
+    const scores = terms.map(term => name === term ? 8 : name.startsWith(term) ? 4 : name.includes(term) ? 2 : text.includes(term) ? 1 : 0)
+    return { ...item, score: scores.includes(0) ? 0 : scores.reduce((a,b) => a + b) }
+  }).filter(item => item.score).sort((a,b) => b.score - a.score)
+}

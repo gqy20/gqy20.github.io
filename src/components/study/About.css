@@ -133,3 +133,9 @@
 @media(max-height:510px) {
   .study-sheet.paper-about { height: calc(100dvh - 42px); }
 }
+.note-now h3 { font-size:20px; margin:0 0 8px; }
+.note-now h3:not(:first-child) { margin-top:22px; }
+.note-now a { display:flex; width:100%; justify-content:flex-start; gap:12px; border-bottom:1px solid var(--rule); text-align:left; }
+.note-now time { font:13px var(--dt-font-mono); color:var(--signal); }
+.note-now span { flex:1;min-width:0; overflow-wrap:anywhere; font-weight:600; }
+.note-text nav { gap:clamp(6px,2vw,20px); }

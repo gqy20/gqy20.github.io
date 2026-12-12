@@ -7,11 +7,11 @@ import {
   LuArrowLeft, LuArrowRight, LuArrowUpRight, LuPlay, LuGithub, LuClock,
   LuCoffee, LuFilm, LuLayers, LuGitFork, LuLibrary, LuShuffle, LuPin,
   LuBookmark, LuLink2, LuCheck, LuFiles, LuFileSearch, LuClipboardCheck,
-  LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter,
+  LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter, LuFlaskConical,
 } from 'react-icons/lu'
 import { copyText } from '../../utils/clipboard.js'
 import { projectLink } from './links.js'
-import { lastVisit } from './visits.js'
+import { lastVisit, savedProgress } from './visits.js'
 import blog from '../../data/blog/index.json'
 import { timelineStages } from '../../data/timeline.js'
 import { PROJECT_TRACES } from '../../data/projectTraces.js'
@@ -23,12 +23,14 @@ import { featured } from './featured.js'
 import SheetGrip from './SheetGrip.jsx'
 import { readingNote } from './readingNotes.js'
 import About from './About.jsx'
+import Drawer from './Drawer.jsx'
+import { simulate, TrialPreview } from './Experiment.jsx'
 import StudyLink, { PaperLinks } from './StudyLink.jsx'
 import './Folio.css'
 
 function ShareProject({ desk }) {
   const [status, setStatus] = useState('')
-  const label = desk.step == null ? '复制项目链接' : '复制当前步骤链接'
+  const label = desk.trial != null ? '复制模拟结果链接' : desk.step == null ? '复制项目链接' : '复制当前步骤链接'
   const url = projectLink(desk)
   useEffect(() => {
     if (status !== 'copied') return
@@ -70,9 +72,11 @@ function Workbench({ navigation }) {
   const [missingArt, setMissingArt] = useState(false)
   const [, heading, body] = steps[step] || [null, question, text]
   const playing = step != null
+  const trial = desk.trial != null && simulate(id, desk.trial)
   const end = step === steps.length - 1
   const scroll = useRef(null)
-  useLayoutEffect(() => { scroll.current.scrollTop = 0 }, [id, step])
+  const experimenting = !!trial
+  useLayoutEffect(() => { scroll.current.scrollTop = 0 }, [id, step, experimenting])
 
   return <div className="bench">
     <div className="bench-top">
@@ -84,24 +88,27 @@ function Workbench({ navigation }) {
           </button>
         ))}
       </nav>
-      <ShareProject key={id + ':' + step} desk={desk} />
+      <ShareProject key={id + ':' + step + ':' + desk.trial} desk={desk} />
     </div>
-    <div className="sheet-scroll bench-body" ref={scroll}>
-      <div className="bench-copy" aria-live="polite">
-        <h2 id="sheet-title" tabIndex={-1}>{heading}</h2>
-        <p key={id + step}>{body}</p>
-      </div>
-      <div className={'sheet-steps steps-' + id} role="group" aria-label="项目步骤">
-        {steps.map(([label], i) => {
-          const Icon = fallbackIcons[id][i]
-          return <button key={i} aria-current={step === i ? 'step' : undefined}
-            onClick={() => selectStep(i)}>
-            <i aria-hidden>{missingArt ? <Icon /> :
-              <img src="/study/steps.webp" alt="" draggable={false} onError={() => setMissingArt(true)} />}</i>
-            <span>{label}</span>
-          </button>
-        })}
-      </div>
+    <div className={'sheet-scroll bench-body' + (trial ? ' in-trial' : '')} ref={scroll}>
+      {trial ? <TrialPreview project={id} trial={trial}
+        toggle={i => navigation.put({ ...desk, trial: desk.trial ^ (1 << i) }, true)} /> : <>
+        <div className="bench-copy" aria-live="polite">
+          <h2 id="sheet-title" tabIndex={-1}>{heading}</h2>
+          <p key={id + step}>{body}</p>
+        </div>
+        <div className={'sheet-steps steps-' + id} role="group" aria-label="项目步骤">
+          {steps.map(([label], i) => {
+            const Icon = fallbackIcons[id][i]
+            return <button key={i} aria-current={step === i ? 'step' : undefined}
+              onClick={() => selectStep(i)}>
+              <i aria-hidden>{missingArt ? <Icon /> :
+                <img src="/study/steps.webp" alt="" draggable={false} onError={() => setMissingArt(true)} />}</i>
+              <span>{label}</span>
+            </button>
+          })}
+        </div>
+      </>}
     </div>
     <div className="bench-actions">
       <div className="bench-links">
@@ -109,15 +116,18 @@ function Workbench({ navigation }) {
         <a href={href} target="_blank" rel="noreferrer">{evidence}<LuArrowUpRight aria-hidden /></a>
         <a href={url} target="_blank" rel="noreferrer" title="源代码" aria-label="源代码"><LuGithub aria-hidden /></a>
       </div>
+      {trial ? <button className="ink-action" onClick={back}><LuArrowLeft aria-hidden />返回项目</button> :
       <div className="bench-play">
         {playing && !end && <button onClick={back} title="返回项目" aria-label="返回项目"><LuArrowLeft /></button>}
-        {!playing && (support
-          ? <small>{support === 'secure-context' ? '演示需 HTTPS' : '演示暂不可用'}</small>
-          : <button data-run onClick={() => run(id)}><LuPlay aria-hidden />互动演示</button>)}
+        {!playing && <button className="trial-start" title={support === 'secure-context' ? '完整演示需 HTTPS，可在此模拟' : '调整模拟条件'}
+          onClick={() => navigation.put({ ...desk, trial: 0 })}>
+          <LuFlaskConical aria-hidden />试一试
+        </button>}
+        {!playing && !support && <button data-run onClick={() => run(id)}><LuPlay aria-hidden />互动演示</button>}
         <button className="ink-action" onClick={() => end ? back() : selectStep(playing ? step + 1 : 0)}>
           {end ? <><LuArrowLeft aria-hidden />返回项目</> : <>{playing ? '下一步' : '分步回放'}<LuArrowRight aria-hidden /></>}
         </button>
-      </div>
+      </div>}
     </div>
   </div>
 }
@@ -127,7 +137,7 @@ const covers = {
   '260628_git_claude_hooks': LuGitFork, '260627_rag_kb_survey': LuLibrary,
 }
 
-function Shelf() {
+function Shelf({ book }) {
   const last = lastVisit('article')
   return <>
     <div className="sheet-heading">
@@ -137,13 +147,14 @@ function Shelf() {
     <div className="sheet-scroll shelf-list">
       {blog.posts.map(post => {
         const Cover = covers[post.id] || LuLibrary
-        return <StudyLink key={post.slug} post={post} className="sheet-row"
+        const progress = savedProgress(post.slug)
+        return <StudyLink key={post.slug} post={post} className="sheet-row" data-picked={post.slug === book || undefined}
           aria-label={post.title + (last === post.slug ? '，上次阅读' : '')}>
           <i className="note-cover"><Cover aria-hidden />
             {last === post.slug && <LuBookmark className="last-mark" aria-label="上次阅读" fill="currentColor" />}
           </i>
           <span>{readingNote(post)[0]}</span>
-          <small>{post.readTime}</small><LuArrowRight aria-hidden />
+          <small>{progress ? '续读 ' + progress.percent + '%' : post.readTime}</small><LuArrowRight aria-hidden />
         </StudyLink>
       })}
     </div>
@@ -232,11 +243,14 @@ export default function FolioLayer({ navigation, ...props }) {
     return () => clearTimeout(timer)
   }, [active, navigation, previous])
   const current = active ? navigation : previous
+  useLayoutEffect(() => {
+    if (!current) navigation.restoreFocus()
+  }, [current, navigation.restoreFocus])
   if (!current) return null
   return <Folio key={current.desk.panel} navigation={current} leaving={!active} {...props} />
 }
 
-function Folio({ navigation, visible, leaving }) {
+function Folio({ navigation, visible, leaving, ambience }) {
   const { desk, close, back } = navigation
   const { panel, origin } = desk
   const dialog = useRef(null)
@@ -254,10 +268,12 @@ function Folio({ navigation, visible, leaving }) {
     node.showModal()
     const runButton = returning.current && node.querySelector('[data-run]')
     returning.current = false
-    const savedLink = [...node.querySelectorAll('a')].find(a => a.hash === '#' + saved.current?.path)
+    const target = saved.current?.path || (desk.book && '/blog/' + desk.book)
+    const savedLink = target && [...node.querySelectorAll('a')].find(a => a.hash === '#' + target)
     if (runButton) runButton.focus({ preventScroll: true })
     else if (savedLink) {
-      node.querySelector('.sheet-scroll').scrollTop = saved.current.top
+      if (saved.current) node.querySelector('.sheet-scroll').scrollTop = saved.current.top
+      else savedLink.scrollIntoView?.({ block: 'nearest' })
       savedLink.focus({ preventScroll: true })
     } else node.querySelector('h2')?.focus({ preventScroll: true })
     return () => node.close()
@@ -265,11 +281,12 @@ function Folio({ navigation, visible, leaving }) {
 
   function content() {
     if (panel === 'projects') return <Workbench navigation={navigation} />
-    if (panel === 'articles') return <Shelf />
+    if (panel === 'articles') return <Shelf book={desk.book} />
     if (panel === 'history') return <Corkboard />
     if (panel === 'coffee') return <Coffee navigation={navigation} />
     if (panel === 'course') return <Notebook />
     if (panel === 'about') return <About navigation={navigation} />
+    if (panel === 'drawer') return <Drawer ambience={ambience} close={close} />
     return <Shelf />
   }
 

@@ -5,15 +5,18 @@ export function projectFromSearch(search) {
   const id = params.get('project')
   if (!featured.some(project => project.id === id)) return null
   const step = params.get('step')
+  const trial = params.get('trial')
+  if (/^[0-3]$/.test(trial)) return { panel: 'projects', project: id, trial: Number(trial), depth: 0 }
   return {
     panel: 'projects', project: id, depth: 0,
     step: /^[1-4]$/.test(step) ? Number(step) - 1 : null,
   }
 }
 
-export function projectSearch({ project, step }) {
+export function projectSearch({ project, step, trial }) {
   const params = new URLSearchParams({ project })
-  if (step != null) params.set('step', String(step + 1))
+  if (trial != null) params.set('trial', String(trial))
+  else if (step != null) params.set('step', String(step + 1))
   return '?' + params.toString()
 }
 

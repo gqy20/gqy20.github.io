@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useCatalog } from '../hooks/useCatalog.js'
+import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { LuChevronDown } from 'react-icons/lu'
 import './ui/FoldMenu.css'
@@ -321,6 +322,7 @@ const formatProjectDate = (value) => {
 }
 
 const ProjectShowcase = ({ project, index }) => {
+  const demo = featured.find(p => p.name === project.name)
   const narrative = project.narrative
   const isLead = index === 0
   const primaryUrl = project.homepage || project.url
@@ -345,6 +347,9 @@ const ProjectShowcase = ({ project, index }) => {
           {narrative.built.slice(0, isLead ? 5 : 3).map(item => <span key={item}>{item}</span>)}
         </div>
         <div className="featured-showcase__actions">
+          {demo && <Link to={'/study?project=' + demo.id} state={{ fromCatalog: true }} className="featured-replay">
+            <demo.Icon aria-hidden />探索流程
+          </Link>}
           <a
             className="featured-showcase__primary"
             href={primaryUrl}

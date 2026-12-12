@@ -294,3 +294,20 @@ body > div, body > div > div, body > div > div > main {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* The paper palette continues from the plan into the reading and catalog pages. */
+[data-theme=light] .page-content:is([data-section=blog],[data-section=projects],[data-section=courses],[data-section=journey]) {
+  --dt-bg: #fffaf0;
+  --dt-ink: #132240;
+  --dt-accent: #aa3917;
+  --dt-surface: #fffdf7;
+  --dt-line: #13224028;
+  background:linear-gradient(#83643608 1px,transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg,#83643608 1px,transparent 1px) 0 0 / 24px 24px,var(--dt-bg);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .page-content > :is(.blog-post,.projects,.git-course-page,.blog,.page-journey,.home) {
+    animation: page-appear .22s ease-out;
+  }
+  @keyframes page-appear { from { opacity: .35; } }
+}

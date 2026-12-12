@@ -23,6 +23,7 @@ export function useDesk() {
   const project = desk?.panel === 'projects' ? desk.project : null
   useEffect(() => { if (project) saveVisit('project', project) }, [project])
   const opener = useRef(null)
+  const returnLabel = useRef(desk?.opener)
   const pendingProject = useRef(null)
   const put = useCallback((next, replace = false) => {
     const about = next.panel === 'about'
@@ -36,14 +37,19 @@ export function useDesk() {
     })
   }, [navigate, base, state, desk, inside])
 
-  function open(id) {
+  function open(id, book) {
     const el = document.activeElement
-    if (!desk) opener.current = el
+    if (!desk) {
+      opener.current = el
+      returnLabel.current = el?.getAttribute('aria-label')
+    }
     const rect = el?.getBoundingClientRect()
     const origin = rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
     const previous = lastVisit('project')
     const project = featured.find(p => p.id === (id === 'projects' ? previous : id))
     put({
+      book,
+      opener: returnLabel.current,
       pick: id === 'coffee' ? Math.floor(Math.random() * blog.posts.length) : undefined,
       panel: project ? 'projects' : id,
       project: project?.id || 'issuelab',
@@ -52,7 +58,7 @@ export function useDesk() {
   }
 
   function changeProject(project) {
-    if (desk.step != null) {
+    if (desk.step != null || desk.trial != null) {
       pendingProject.current = project
       back()
     } else put({ ...desk, project, step: null }, true)
@@ -73,11 +79,11 @@ export function useDesk() {
   }
 
   const back = useCallback(() => {
-    if (desk?.step != null && !desk.run && (desk.depth === 0 || desk.fromIntro)) {
-      put({ ...desk, step: null }, true)
-    } else if (desk?.depth === 0) navigate(base, { replace: true })
+    if ((desk?.step != null || desk?.trial != null) && !desk.run && (desk.depth === 0 || desk.fromIntro)) {
+      put({ ...desk, step: null, trial: null }, true)
+    } else if (desk?.depth === 0 && !state?.fromCatalog) navigate(base, { replace: true })
     else navigate(-1)
-  }, [navigate, base, desk, put])
+  }, [navigate, base, desk, put, state])
   function replayInstead(project) {
     if (desk?.step != null) return back()
     const id = project === 'intro' ? 'issuelab' : project
@@ -87,20 +93,29 @@ export function useDesk() {
     }
     put({ ...desk, run: null, project: id, step: 0 }, true)
   }
-  const close = () => desk.depth ? navigate(-desk.depth) : navigate(base, { replace: true })
+  const close = () => {
+    const depth = desk.depth + (state?.fromCatalog ? 1 : 0)
+    if (depth) navigate(-depth)
+    else navigate(base, { replace: true })
+  }
   useEffect(() => {
-    if (pendingProject.current && desk && desk.step == null) {
+    if (pendingProject.current && desk && desk.step == null && desk.trial == null) {
       const project = pendingProject.current
       pendingProject.current = null
       put({ ...desk, project }, true)
     }
   }, [desk, put])
-  useEffect(() => {
-    if (!desk && opener.current) {
-      opener.current.focus({ preventScroll: true })
-      opener.current = null
-    }
-  }, [desk])
+  const restoreFocus = useCallback(() => {
+    const label = returnLabel.current
+    const trigger = opener.current
+    if (!label && !trigger) return
+    const node = trigger?.isConnected ? trigger :
+      [...document.querySelectorAll('button[aria-label]')].find(button =>
+        button.getAttribute('aria-label') === label && !button.closest('[inert]'))
+    node?.focus({ preventScroll: true })
+    opener.current = null
+    returnLabel.current = null
+  }, [])
 
   function enter() {
     remember('planScroll', window.scrollY)
@@ -112,5 +127,5 @@ export function useDesk() {
     else navigate('/', { replace: true })
   }, [state?.fromPlan, navigate])
 
-  return { desk, inside, open, back, close, changeProject, selectStep, run, enter, exit, put, replayInstead }
+  return { desk, inside, open, back, close, changeProject, selectStep, run, enter, exit, put, replayInstead, restoreFocus }
 }

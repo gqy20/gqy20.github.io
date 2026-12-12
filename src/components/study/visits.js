@@ -1,10 +1,20 @@
-// Only the last public identifiers are persisted, never a browsing log.
+// Local state for the study. No page-by-page history is recorded.
 export function lastVisit(kind) {
   try { return window.localStorage.getItem('gqy20:last-' + kind) }
   catch { return null }
 }
 
 export function saveVisit(kind, value) {
-  try { window.localStorage.setItem('gqy20:last-' + kind, value) }
-  catch { /* Browsing still works without persistent storage. */ }
+  try { window.localStorage.setItem('gqy20:last-' + kind, value); return true }
+  catch { return false }
+}
+
+export function savedProgress(slug) {
+  try {
+    const mark = JSON.parse(lastVisit('reading'))
+    if (mark?.slug === slug && Number.isInteger(mark.index) && mark.index >= 0 &&
+      Number.isFinite(mark.fraction) && mark.fraction >= 0 && mark.fraction <= 1 &&
+      Number.isInteger(mark.percent) && mark.percent > 0 && mark.percent < 100) return mark
+  } catch { /* Ignore old or incomplete data. */ }
+  return null
 }

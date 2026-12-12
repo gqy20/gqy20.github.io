@@ -1,0 +1,26 @@
+.trial-switches,.trial-images { display:flex; justify-content:center; gap:12px; }
+.trial-images button { width:min(35%,23dvh,180px); aspect-ratio:1; }
+.trial-images i {
+  display:block;width:100%;height:100%;
+  background:url('/study/steps.webp') var(--x) var(--y) / 400% 300%;
+  --x:calc(var(--column) / -3);
+  --y:calc(var(--row) / -2);
+}
+.trial-images button[aria-pressed=false] { filter: grayscale(1);opacity:.42; }
+.trial-switches button {
+  font:600 16px var(--dt-font-sans);
+  padding:6px 14px;min-width:116px;
+  border:1px solid var(--rule);
+}
+.study-sheet .trial-switches button[aria-pressed=true] { color:#fff9ed;background:var(--ink); }
+.trial-result { font-weight:650; font-size:clamp(18px,2vw,27px); color:var(--signal); }
+.bench-body.in-trial { text-align:center; gap:clamp(10px,2.2vh,24px); }
+.in-trial .bench-copy small { display:block;letter-spacing:.15em;color:var(--signal);margin-bottom:8px; }
+.bench-actions .trial-start { color:var(--signal); }
+@media (max-width:760px) {
+  .bench-play .trial-start { font-size:14px; }
+  .bench-play .ink-action { min-width:0;padding-inline:12px; }
+}
+@media(max-height:520px) {
+  .in-trial .trial-images { display:none; }
+}

@@ -19,6 +19,10 @@ var points := PackedVector2Array()
 var unit := 1.0
 var reveal := 0.0
 var callback
+var trial := false
+var branches := [false, false]
+var pulse := 0.0
+var outcome := 0
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
@@ -34,6 +38,9 @@ func _process(delta: float) -> void:
 	if not showing:
 		return
 	var dirty := false
+	if trial and pulse < 1.0:
+		pulse = 1.0 if reduced else minf(1.0, pulse + delta * 0.85)
+		dirty = true
 	if playing:
 		progress += delta / SECONDS
 		var prior_step := step
@@ -92,6 +99,9 @@ func _draw() -> void:
 			stroke(start, start + Vector2(size.x, size.x * 0.495 * direction), Color(ICE, 0.044), 1.0)
 	if not reduced and pointer.x >= 0:
 		shine(pointer, SKY, unit * 93)
+	if trial:
+		_draw_trial(size)
+		return
 	# Routes run behind each object. Moving dots emerge between plinths.
 	for i in range(3):
 		var a := points[i]
@@ -132,8 +142,67 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, badge + Vector2(-14,5), "0" + str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 28, 13, INK if active else ICE)
 	draw_set_transform(ORIGIN)
 
+func _draw_trial(size: Vector2) -> void:
+	var wide := size.aspect() > 1.2
+	unit = minf(size.x / 720.0, size.y / 458.0) if wide else minf(size.x / 450.0, size.y / 688.0)
+	var center := size * 0.5 + Vector2.DOWN * unit * 16
+	var main := Vector2.RIGHT * size.x * 0.33 if wide else Vector2.DOWN * size.y * 0.33
+	var side := Vector2.DOWN * size.y * 0.25 if wide else Vector2.RIGHT * size.x * 0.25
+	points = PackedVector2Array([center - main, center - side, center + side, center + main])
+	for i in [1, 2]:
+		var active: bool = branches[i - 1]
+		var color: Color = COLORS[i]
+		for edge in [0, 1]:
+			var start := points[0] if edge == 0 else points[i]
+			var end := points[i] if edge == 0 else points[3]
+			draw_dashed_line(start, end, Color(ICE, 0.25), 1.5 * unit, 7 * unit)
+			if active:
+				var t := clampf(pulse * 2.0 - edge, 0, 1)
+				var pos := start.lerp(end, t)
+				stroke(start, pos, color, 3 * unit)
+				if t > 0.0 and t < 1.0:
+					shine(pos, color, 20 * unit)
+					draw_circle(pos, 5 * unit, PAPER)
+	for i in range(4):
+		var enabled: bool = i == 0 or (i == 3 and outcome > 0) or (i in [1,2] and branches[i - 1])
+		var col: Color = COLORS[i] if enabled else EDGE
+		var lifted := float(lifts[i]) if not reduced else 0.0
+		draw_set_transform(points[i] - Vector2.DOWN * 12 * unit * lifted, 0.0, Vector2.ONE * unit)
+		if enabled or hover == i:
+			shine(ORIGIN, COLORS[i], 105)
+		platform(col, 1.0 if enabled else lifted)
+		if i == 3:
+			# Only show items that actually made it through this run.
+			if project == "issuelab":
+				for j in range(2):
+					if branches[j]:
+						var p := Vector2(-23 + 46 * j, -27)
+						draw_circle(p, 19, MINT if j == 0 else CORAL)
+						if j == 0:
+							tick(p, INK, 9)
+						else:
+							stroke(p - Vector2(7,7), p + Vector2(7,7), INK, 3)
+							stroke(p - Vector2(7,-7), p + Vector2(7,-7), INK, 3)
+			elif project == "trumanworld":
+				for j in range(outcome):
+					robot((j % 3 - 1) * 30, -20 if j < 3 else 14, MINT if j < 3 else GOLD, 0)
+			else:
+				for j in range(outcome):
+					box(-30, -22, 10 * j, 60, 44, 6, ICE if j % 2 else MINT)
+		elif i > 0 and not enabled:
+			draw_arc(Vector2(0,-20), 24, 0, TAU, 48, COLORS[i], 2, true)
+			stroke(Vector2(-10,-20), Vector2(10,-20), COLORS[i], 3)
+			stroke(Vector2(0,-30), Vector2(0,-10), COLORS[i], 3)
+		else:
+			model(project, i, 0.45, 1.0)
+		if i in [1,2]:
+			draw_string(ThemeDB.fallback_font, Vector2(-25,74), "A" if i == 1 else "B", HORIZONTAL_ALIGNMENT_CENTER, 50, 18, COLORS[i])
+	draw_set_transform(ORIGIN)
+
 func _hit(p: Vector2) -> int:
 	for i in range(points.size()):
+		if trial and i not in [1,2]:
+			continue
 		var offset := (p - points[i]) / unit
 		if Rect2(-90, -118, 180, 181).has_point(offset) or offset.distance_to(Vector2(0,76)) < 26:
 			return i
@@ -162,7 +231,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pressed:
 		var index := _hit(event.position)
 		if index >= 0:
-			_send({"type":"gqy:run:jump", "step":index, "revision":revision})
+			if trial:
+				_send({"type":"gqy:run:switch", "branch":index - 1, "project":project})
+			else:
+				_send({"type":"gqy:run:jump", "step":index, "revision":revision})
 			get_viewport().set_input_as_handled()
 
 func _on_web_message(arguments: Array) -> void:
@@ -176,12 +248,23 @@ func _on_web_message(arguments: Array) -> void:
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	match data.get("type", ""):
+		"gqy:run:trial":
+			if data.get("project") != project:
+				return
+			trial = data.get("active") == true
+			if trial:
+				branches = [data.get("left") == true, data.get("right") == true]
+				outcome = clampi(int(data.get("count", 0)), 0, 6)
+				playing = false
+				pulse = 1.0 if reduced else 0.0
+			_clear_pointer()
 		"gqy:run:show":
 			if data.get("project") not in PROJECTS:
 				return
 			if project != data.project:
 				reveal = 0
 				_clear_pointer()
+			trial = false
 			project = data.project
 			step = clampi(int(data.step), 0, 3)
 			progress = clampf(float(data.progress), 0.0, 1.0)

@@ -1,0 +1,148 @@
+.room-world .obj-drawer {
+  left: 73.1%;
+  top: 89.8%;
+  width: 12.8%;
+  height: 9%;
+  min-height: 0;
+  background: none;
+  perspective: 200px;
+}
+.room-world .obj-drawer::after { display:none; }
+.drawer-front {
+  position:absolute;
+  inset:0;
+  background: var(--plate) 83.83% 98.68% / 781.25% 1111.11%;
+  clip-path:polygon(0 0,100% 14%,100% 100%,0 100%);
+  opacity:0;
+}
+.drawer-front::before {
+  content:"";
+  position:absolute;
+  inset:36% 41% auto 31%;
+  height:12%;
+  box-shadow: 0 0 8px #ffaf5488;
+  background:linear-gradient(105deg,#7c4d30,#ffde95 45%,#a56021);
+  rotate:4deg;
+}
+.room-world .obj-drawer[data-highlight] .drawer-front,
+body:has(.paper-drawer[open]) .drawer-front {
+  opacity:1;
+  transform: translateY(12%) rotateX(5deg);
+}
+.obj-drawer > b {
+  position:absolute;
+  width: 8%;aspect-ratio:1;left:45%;top:40%;
+  clip-path:polygon(50% 0%,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);
+  background:#ffde9f;
+}
+.obj-drawer .room-marker { top:-22%; }
+@container (aspect-ratio > 1.75) and (aspect-ratio <= 5/2) {
+  .room-world { translate:0 4.6%; }
+}
+@container (aspect-ratio > 5/2) {
+  .obj-drawer .drawer-front { display:none; }
+  .obj-drawer .room-marker { left: 25%; }
+}
+body:has(.paper-drawer[open]) .room-world { --target:80% 93%; }
+.study-sheet.paper-drawer {
+  width:min(94vw, 970px);
+  height:min(84dvh, 574px);
+  --signal:#9f3b1a;
+  --ink:#312131;
+  border:6px solid #563329;
+  box-shadow:0 0 0 2px #e9bd83,0 18px 64px #0008;
+}
+.paper-drawer .sheet-paper {
+  background:repeating-linear-gradient(2deg,#3313080b 0px 2px,transparent 3px 10px),
+    repeating-linear-gradient(-1deg,#f7ce910e 0px 1px,transparent 2px 8px),#975738;
+  background-size:auto;
+  padding: clamp(16px,3vw,35px);
+  box-shadow: inset 0 7px 30px #321608aa;
+}
+.drawer-tray { display:grid;grid-template-columns:27% 1fr;align-items:safe center;gap:5%;padding:10px; }
+.drawer-sleeve { padding:22px 12px; background:#efdcaf;box-shadow:1px 4px 8px #45241660;rotate:-1deg; }
+.paper-drawer .drawer-sleeve h2 { font-size:clamp(20px,1.8vw,26px);margin:0 8px 16px; }
+.drawer-sleeve small { display:block;margin:18px 8px 0; }
+.paper-drawer .drawer-choices button {
+  width:100%; gap:10px;padding:8px;
+  font-weight:600;justify-content:flex-start;
+  border-bottom:1px dashed #66341a38;
+}
+.paper-drawer .drawer-choices button[aria-pressed=true] { background:#fff2d2;color:var(--signal); }
+.drawer-choices img { width:38%;aspect-ratio:1.75;object-fit:cover; }
+.drawer-choices button svg { margin-left:auto; }
+.drawer-print { min-width:0;padding:3% 1% 0; }
+.drawer-print .postcard { width:100%;position:relative;aspect-ratio:1.54;display:block;rotate:2deg;perspective:1100px; }
+.postcard-paper { display:block;width:100%;height:100%;transform-style:preserve-3d; }
+.postcard[aria-pressed=true] .postcard-paper { transform:rotateY(180deg); }
+.postcard-front,.postcard-back {
+  position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;
+  padding:2.5%;box-shadow:1px 8px 16px #39170075;background:#fffae7;
+}
+.postcard-front { transform:rotateY(0); }
+.postcard-photo { position:relative;flex:1;background-size:cover;background-position:center 58%;overflow:hidden;background-color:#15243b; }
+.postcard-cat { position:absolute;left:19%;width:15.3%;top:51%;aspect-ratio:1;background:url('/study/cat.webp') center/contain; }
+.postcard-signature { display:flex;align-items:center;justify-content:space-between;font:italic 600 clamp(15px,2vw,21px) var(--dt-font-serif);padding:2% 2% 0; }
+.postcard-back { transform:rotateY(180deg);display:grid;grid-template-columns:58% 42%;grid-template-rows:1fr auto; }
+.postcard-message {
+  align-self:center;padding:12%;font:550 clamp(16px,1.8vw,23px)/2 var(--dt-font-serif);
+  text-align:left;text-wrap:balance;
+}
+.postcard-address {
+  border-left:1px solid #4124124a;display:grid;place-content:center;justify-items:center;
+  margin:15% 3% 0;font:16px var(--dt-font-mono);letter-spacing:.16em;
+}
+.postcard-address svg { font-size:42px; margin-bottom:8px; color:#994920; }
+.postcard-back .postcard-signature { grid-column:1/-1; }
+.postmark {
+  position:absolute;top:6%;right:5%;width:22%;aspect-ratio:1;display:grid;place-content:center;justify-items:center;
+  color:#a9391b;border-radius:50%;border:4px double currentColor;
+  font:600 clamp(10px,1.18vw,15px) var(--dt-font-mono); rotate:13deg;
+  background:#fff7daeb;box-shadow:0 0 0 2px #fff7da88;
+}
+.postmark svg { font-size:1.8em; }
+.drawer-actions { margin-top:24px;display:flex;justify-content:center; }
+.paper-drawer .drawer-actions :is(button,span) {
+  min-height:44px;padding:0 22px; display:flex;gap:12px;align-items:center;color:#ffeecd;
+  background:#392016d9; font:600 16px var(--dt-font-serif);border:1px solid #efb873;
+}
+.paper-drawer .drawer-actions button:hover { background:#ffefcc; color:var(--signal); }
+@media(max-width:760px) {
+  .study-sheet.paper-drawer { width:100%; height:min(90dvh,700px);border-width:3px; }
+  .paper-drawer .sheet-paper { padding:0 10px max(12px,env(safe-area-inset-bottom)); }
+  .paper-drawer .sheet-grip { color:#fff6dc; }
+  .drawer-tray { display:flex;flex-direction:column;gap:16px;align-items:stretch;justify-content:safe center;padding:6px; }
+  .drawer-print { padding:4px 1%; }
+  .drawer-sleeve { padding:12px 8px;rotate:0; }
+  .paper-drawer .drawer-sleeve h2 { font-size:19px;margin-bottom:10px; }
+  .drawer-choices { display:grid;grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .paper-drawer .drawer-choices button { flex-direction:column;align-items:center;padding:6px 3px;font-size:14px;gap:5px;position:relative; }
+  .drawer-choices img { width:100%; }
+  .drawer-choices button svg { position:absolute;right:5px;top:8px;color:white;background:#124435; }
+  .drawer-sleeve small { margin:8px 6px 0; }
+  .drawer-print .postcard { max-width:490px; margin:auto; }
+  .postcard-message { padding:7%;font-size:clamp(14px,4vw,19px);line-height:1.8; }
+  .postmark { width:25%;font-size:clamp(9px,2.3vw,12px); }
+  .postcard-address { font-size:11px;margin-top:36%; }
+  .postcard-address svg { font-size:28px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .drawer-front { transition:opacity .18s,transform .24s; }
+  .obj-drawer > b { animation: glint 6s ease-in-out infinite; }
+  @keyframes glint { 0%,55%,75%,100% {opacity:.22;scale:.65;} 65% {opacity:1;scale:1.4;} }
+  .postcard-paper { transition: transform .55s cubic-bezier(.24,.7,.2,1); }
+  .postmark { animation:postmark .38s ease-out; }
+  @keyframes postmark { from { opacity:0;scale:1.75;rotate:-6deg; } 55% { scale:.93;opacity:.96; } }
+  .study-sheet[open].paper-drawer { animation-name:drawer-pull; }
+  @keyframes drawer-pull { from { opacity:.1; transform:translateY(20%) scale(.86); } }
+}
+/* Keep the brass pull reachable when the bottom of the desk is cropped. */
+@container (aspect-ratio > 5/2) {
+  .room-world .obj-drawer {
+    top: 83.5%;
+    height: 5%;
+    min-height: 0;
+    border-bottom: 3px double #fac178;
+  }
+  .room-world .obj-drawer > b { top:0; }
+}

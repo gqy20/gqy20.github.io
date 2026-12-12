@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
+import { pageReady } from './components/study/turnPage.js'
 import { projectFromSearch } from './components/study/links.js'
 import { featured } from './components/study/featured.js'
 import index from './data/blog/index.json'
@@ -9,6 +10,7 @@ import Home from './components/study/Home'
 import { RecoveryBoundary, RoutePending, MissingPage } from './components/Recovery'
 import ScrollToTopButton from './components/ScrollToTopButton.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
+import SiteSearch from './components/ui/SiteSearch.jsx'
 import './App.css'
 
 // 路由级懒加载，首屏只加载图纸首页
@@ -43,6 +45,7 @@ function PageTitle() {
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
       if (preview.step != null) title += ' · 第 ' + (preview.step + 1) + ' 步'
+      if (preview.trial != null) title += ' · 样例模拟'
     }
     document.title = !page && !preview ? homepageTitle : title + ' · 葛庆宇'
   }, [pathname, search])
@@ -50,13 +53,14 @@ function PageTitle() {
 }
 
 function Site({ Article }) {
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
+  useLayoutEffect(pageReady, [key])
   return (
     <div className="app">
       <PageTitle />
       <div className="app-content">
         <main className="main-content">
-          <div className="page-content">
+          <div className="page-content" data-section={pathname.split('/')[1] || 'plan'}>
             <RecoveryBoundary path={pathname}>
               <Suspense fallback={<RoutePending />}>
                 <Routes>
@@ -80,6 +84,7 @@ function Site({ Article }) {
       </div>
       <ScrollToTopButton />
       <ThemeToggle />
+      <SiteSearch />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import CourseCover from './CourseCover.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { FaArrowDown, FaExternalLinkAlt, FaPlay } from 'react-icons/fa'
 import { LuPanelTopClose, LuRotateCw } from 'react-icons/lu'
@@ -10,6 +11,12 @@ import { GIT_COURSE, getBilibiliPlayerUrl } from '../data/gitCourse.js'
 import './GitCourse.css'
 
 export default function GitCourse() {
+  const { search } = useLocation()
+  useEffect(() => {
+    const episode = new URLSearchParams(search).get('episode')
+    if (!GIT_COURSE.episodes.some(item => item.number === episode)) return
+    document.getElementById('player-' + episode)?.scrollIntoView({ block: 'center' })
+  }, [search])
   const [playingEpisode, setPlayingEpisode] = useState(null)
   const [playerKey, setPlayerKey] = useState(0)
   function play(number) {

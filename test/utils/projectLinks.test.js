@@ -14,3 +14,12 @@ describe('轻量项目深链', () => {
     expect(projectFromSearch('?project=article-mcp&step=1').step).toBe(0)
   })
 })
+
+it('模拟链接只携带项目和两条路径的开关，越界值不会进入模拟', () => {
+  for (const trial of [0, 1, 2, 3]) {
+    const url = new URL(projectLink({ project:'trumanworld', step:2, trial }))
+    expect(url.hash).toBe('#/study?project=trumanworld&trial=' + trial)
+    expect(projectFromSearch(url.hash.split('?')[1])).toMatchObject({ project:'trumanworld', trial, depth:0 })
+  }
+  expect(projectFromSearch('?project=issuelab&trial=4').trial).toBeUndefined()
+})

@@ -1,0 +1,58 @@
+/* The spines occupy the lower shelf above the monitor. Geometry is relative to
+   the bookcase hit target, so it stays registered as the room pans. */
+.book-collection {
+  display:flex;
+  align-items:flex-end;
+  position:absolute;
+  inset: 57% 5% 4% 3%;
+  transform: skewY(-5deg);
+  pointer-events:none;
+}
+.volume {
+  position:relative;
+  width:8.5%;
+  background:linear-gradient(90deg,#14132a88,transparent 18%,#fff0ae1f 68%,#170f2980 94%),var(--cloth);
+  border:1px solid #2c1b26;
+  border-radius: 2px 2px 0 0;
+  box-shadow: inset 0 3px 0 #ffda722b,1px 1px 2px #190e234d;
+  pointer-events:auto;
+}
+.cloth-0 { --cloth:#26574e; }
+.cloth-1 { --cloth:#873528; }
+.cloth-2 { --cloth:#363b6d; }
+.cloth-3 { --cloth:#794b2f; }
+.cloth-4 { --cloth:#a35424; }
+.volume i { position:absolute;inset:11% 13%;border-block:3px double #eac383b0; }
+.volume i::before { content:"";position:absolute;left:27%;top:40%;width:46%;aspect-ratio:1;rotate:45deg;border:1px solid #ffe3a5aa; }
+.volume .ribbon { position:absolute;bottom:-13%;left:8%;width:84%;height:auto;color:#ffc05e;filter:drop-shadow(1px 2px 0 #431b35); }
+.volume b {
+  display:none;position:absolute;top:112%;left:-24px;
+  width:max-content;max-width:min(65vw,260px);
+  font:500 14px/1.5 var(--dt-font-sans);padding:6px 10px;
+  background:#10192ff5;color:var(--cream);border:1px solid #ffdfaa;
+  transform:skewY(5deg);
+}
+.board-photo {
+  position:absolute;top:53%;left:2%;width:30%;height:39%;
+  background:#ffeed4; padding:2% 2% 6%;rotate:-4deg;
+  box-shadow:1px 3px 4px #0005;
+}
+.board-photo::after {content:"";position:absolute;top:-3%;left:45%;width:12%;aspect-ratio:1;border-radius:100%;background:#c64527;}
+.board-photo img {width:100%;height:100%;object-fit:cover;}
+@media (hover:hover) and (pointer:fine) {
+  .volume:hover b { display:block; }
+  .volume:hover { z-index:3;filter:brightness(1.4); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .volume,.board-photo { transition:translate .24s,rotate .25s; }
+  .obj-articles[data-highlight] .volume:first-child {translate:0 -9%;}
+  .obj-articles .volume:hover { translate:0 -24%; }
+  .obj-history[data-highlight] .board-photo { rotate:3deg; }
+}
+@container (aspect-ratio > 5/2) {
+  .book-collection { display:none; }
+}
+.shelf-list .sheet-row[data-picked] { background:#ecaa501c; box-shadow:inset 3px 0 #b84a24; }
+@media (hover:hover) {
+  .obj-articles:has(.volume:hover) .room-marker { opacity:0; }
+}

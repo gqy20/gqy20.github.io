@@ -26,8 +26,10 @@ export default function SheetGrip({ onDismiss }) {
     if (!gesture || gesture.id !== event.pointerId) return
     drag.current = null
     delete gesture.dialog.dataset.dragging
-    gesture.dialog.style.removeProperty('--pull')
-    if (event.type === 'pointerup' && event.clientY - gesture.start >= 64) onDismiss()
+    if (event.type === 'pointerup' && event.clientY - gesture.start >= 64) {
+      if (gesture.motion) gesture.dialog.dataset.released = ''
+      onDismiss()
+    } else gesture.dialog.style.removeProperty('--pull')
   }
 
   return <div aria-hidden className="sheet-grip" onPointerDown={begin} onPointerMove={track}

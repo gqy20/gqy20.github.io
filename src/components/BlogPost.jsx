@@ -1,6 +1,6 @@
 import { copyText } from '../utils/clipboard.js'
 import { InlineNotice, MissingPage, Pending, RecoveryBoundary } from './Recovery.jsx'
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
 import { motion } from 'motion/react'
 import { useLocation, useParams, Link } from 'react-router-dom'
 import {
@@ -25,8 +25,8 @@ import './BlogPost.css'
 
 import blogIndex from '../data/blog/index.json'
 import { loadedText, prepareText } from '../utils/reading.js'
-import { readStudy, remember } from './study/ambience.js'
-import { saveVisit } from './study/visits.js'
+import { LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
+import { useReadingPlace } from '../hooks/useReadingPlace.js'
 import ReturnLink from './study/ReturnLink.jsx'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 
@@ -58,6 +58,8 @@ const BlogPost = () => {
 
   const articleRef = useRef(null)
   const rootRef = useRef(null)
+  const [indexed, setIndexed] = useState(null)
+  const reader = useReadingPlace(articleRef, slug, !!content && indexed === slug, !!state?.sourcePanel)
 
   useEffect(() => {
     let active = true
@@ -71,17 +73,6 @@ const BlogPost = () => {
     }
     return () => { active = false }
   }, [post, attempt])
-
-  // Save the reading position before the article leaves the DOM.
-  useLayoutEffect(() => {
-    if (!content) return
-    saveVisit('article', slug)
-    if (!state?.sourcePanel) return
-    const key = 'reading:' + slug
-    const top = readStudy(key, 0)
-    window.scrollTo(0, top)
-    return () => remember(key, window.scrollY)
-  }, [content, slug, state?.sourcePanel])
 
   // 提取 H2/H3 → 注入 id → 构建 TOC（scroll-spy 改由 GSAP ScrollTrigger 处理，见下方 useGSAP）
   useEffect(() => {
@@ -103,10 +94,11 @@ const BlogPost = () => {
         }
       })
       setToc(items)
+      setIndexed(slug)
       if (items.length) setActiveId(items[0].id)
     }, 120)
     return () => clearTimeout(timer)
-  }, [content])
+  }, [content, slug])
 
   // cursor 指示条对齐 active 标题;active 项离开侧栏可视区时手动滚 aside(用 scrollTop,
   // 避免 scrollIntoView 的跨容器副作用——它会滚 window,干扰主滚动)。
@@ -189,7 +181,7 @@ const BlogPost = () => {
       // 直接设,与 active 高亮同帧同步(比独立 ScrollTrigger 稳,避开 rerun 时序竞态)
     })
     return () => mm.revert()
-  }, { scope: rootRef, dependencies: [toc] })
+  }, { scope: rootRef, dependencies: [toc, reader.focused, reader.size], revertOnUpdate: true })
 
   const formatDate = (dateString) => {
     const date = new Date(dateString)
@@ -263,7 +255,8 @@ const BlogPost = () => {
   if (!post) return <MissingPage article />
 
   return (
-    <div className="blog-post" ref={rootRef}>
+    <div className={'blog-post' + (reader.focused ? ' reading-focus' : '')} ref={rootRef}
+      style={{ '--reader-size': reader.size + 'px' }}>
       {/* 顶部阅读进度线 */}
       <div className="reading-progress" />
 
@@ -337,6 +330,9 @@ const BlogPost = () => {
 
             {/* 操作按钮 */}
             <div className="blog-post-actions">
+              {content && <button className="action-button" aria-pressed={reader.focused} onClick={reader.toggle}>
+                <LuGlasses aria-hidden />专注阅读
+              </button>}
               {manualLink && <input aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
               <button className="action-button" onClick={handleShare}>
                 <FaShare aria-hidden /> 分享
@@ -344,7 +340,14 @@ const BlogPost = () => {
             </div>
           </motion.header>
 
-          {content && <ChapterIndex id="post-chapters" items={toc} activeId={activeId} onSelect={handleSelect} />}
+          {content && <ChapterIndex id="post-chapters" items={toc} activeId={activeId} onSelect={handleSelect}>
+            {reader.focused && <div className="reading-controls" role="group" aria-label="专注阅读">
+              <button onClick={() => reader.resize(-2)} disabled={reader.size <= 16} aria-label="减小字号"><LuMinus /></button>
+              <span>{reader.size}</span>
+              <button onClick={() => reader.resize(2)} disabled={reader.size >= 24} aria-label="增大字号"><LuPlus /></button>
+              <button onClick={reader.toggle} aria-label="退出专注阅读" title="退出专注阅读 (Esc)"><LuMinimize2 /></button>
+            </div>}
+          </ChapterIndex>}
           {/* 文章内容 */}
           <motion.article
             ref={articleRef}

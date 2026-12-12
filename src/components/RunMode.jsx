@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   LuArrowLeft, LuArrowUpRight, LuBookOpen, LuCheck, LuLink2, LuNetwork,
-  LuPause, LuPlay, LuRotateCcw, LuCircleAlert,
+  LuPause, LuPlay, LuRotateCcw, LuCircleAlert, LuFlaskConical,
 } from 'react-icons/lu'
 import { featured } from './study/featured.js'
 import SheetGrip from './study/SheetGrip.jsx'
+import { simulate, TrialControls } from './study/Experiment.jsx'
+import { projectSearch } from './study/links.js'
 import { copyText } from '../utils/clipboard.js'
 import { GODOT_RUNTIME_URL, getRuntimeSupportIssue, watchStartup } from '../utils/godotRuntime.js'
 import './RunMode.css'
@@ -127,18 +129,20 @@ function Evidence({ project, onClose }) {
   </dialog>
 }
 
-function ShareStep({ project, step, pause }) {
+function ShareStep({ project, step, pause, trial }) {
   const [status, setStatus] = useState('')
   const url = new URL(window.location.href)
-  url.searchParams.set('run', project)
-  url.hash = '/study?project=' + project + '&step=' + (step + 1)
+  if (trial == null) url.searchParams.set('run', project)
+  else url.searchParams.delete('run')
+  url.hash = '/study' + projectSearch({ project, step, trial })
+  const label = trial == null ? '复制当前步骤链接' : '复制模拟结果链接'
   useEffect(() => {
     if (status !== 'copied') return
     const timer = setTimeout(() => setStatus(''), 1700)
     return () => clearTimeout(timer)
   }, [status])
   return <div className="trace-share">
-    <button aria-label="复制当前步骤链接" title="复制当前步骤链接"
+    <button aria-label={label} title={label}
       onClick={async () => {
         pause()
         setStatus(await copyText(url.href) ? 'copied' : 'manual')
@@ -212,6 +216,10 @@ function usePlayback(frame, meter, initialProject, initialStep) {
   }, [move, toggle])
 
   return { view, visited, send, begin, receive, keyAction, toggle,
+    seek: position => {
+      const step = Math.min(3, Math.floor(position))
+      move(step, false, position - step)
+    },
     jump: step => move(step, false), choose: project => {
       if (project !== view.project) move(0, !reduced.current, 0, project)
     },
@@ -229,12 +237,32 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
   const [progress, setProgress] = useState(null)
   const [ready, setReady] = useState(false)
   const [reading, setReading] = useState(false)
+  const [mask, setMask] = useState(null)
   const [slow, setSlow] = useState(false)
   const stop = useRef(null)
   const arm = useRef(null)
-  const { view, send, begin, receive, keyAction, toggle, choose, jump, visited } =
+  const drag = useRef(null)
+  const { view, send, begin, receive, keyAction, toggle, choose, jump, seek, visited } =
     usePlayback(frame, meter, initialProject, initialStep)
   const { project, step, playing, complete } = view
+  const trial = mask != null && project !== 'intro' ? simulate(project, mask) : null
+  function toggleBranch(i) {
+    setMask(value => value == null ? null : value ^ (1 << i))
+  }
+  useEffect(() => {
+    if (mask == null || project === 'intro') return
+    const { enabled, count } = simulate(project, mask)
+    send({ type:'gqy:run:trial', active:true, project, left:enabled[0], right:enabled[1], count })
+    return () => send({ type:'gqy:run:trial', active:false, project })
+  }, [project, mask, send])
+  function scrub(event) {
+    const start = drag.current
+    if (!start || start.id !== event.pointerId) return
+    if (!start.moved && Math.abs(event.clientX - start.x) < 6) return
+    start.moved = true
+    const { left, width } = meter.current.getBoundingClientRect()
+    seek(Math.max(0, Math.min(4, (event.clientX - left) / width * 4)))
+  }
   const intro = project === 'intro'
   const current = projects.find(item => item.id === project)
   const steps = scenes[project]
@@ -304,7 +332,12 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
           setReady(true)
         }
       } else if (!reading) {
-        if (data.type === 'gqy:run:key') {
+        if (mask != null) {
+          if (data.type === 'gqy:run:switch' && data.project === project && [0, 1].includes(data.branch)) {
+            toggleBranch(data.branch)
+          }
+          if (data.type === 'gqy:run:key' && data.key === 'Escape') setMask(null)
+        } else if (data.type === 'gqy:run:key') {
           if (data.key === 'Escape') onClose()
           else keyAction(data.key)
         } else receive(data)
@@ -314,10 +347,11 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
       if (event.key === 'Escape') {
         event.preventDefault()
         if (reading) setReading(false)
+        else if (mask != null) setMask(null)
         else onClose()
         return
       }
-      if (!ready || reading || event.target.tagName === 'INPUT' || event.metaKey || event.ctrlKey || event.altKey) return
+      if (!ready || reading || mask != null || event.target.tagName === 'INPUT' || event.metaKey || event.ctrlKey || event.altKey) return
       if (event.key === ' ' && event.target.tagName === 'BUTTON') return
       if (keyAction(event.key)) event.preventDefault()
     }
@@ -327,7 +361,7 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
       window.removeEventListener('message', handleMessage)
       document.removeEventListener('keydown', keydown)
     }
-  }, [begin, keyAction, onClose, ready, reading, receive])
+  }, [begin, keyAction, onClose, ready, reading, receive, mask, project])
 
   useLayoutEffect(() => {
     if (ready) play.current.focus({ preventScroll: true })
@@ -346,15 +380,17 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
       <nav aria-label="选择演示">
         {projects.map(({ id, name, Icon }) => <button key={id} aria-label={name} title={name}
           data-visited={visited.includes(id) || undefined} disabled={!ready}
-          aria-pressed={id === project} onClick={() => choose(id)}>
+          aria-pressed={id === project} onClick={() => { setMask(null); choose(id) }}>
           <Icon aria-hidden />{id !== 'intro' && <span>{name}</span>}
         </button>)}
       </nav>
-      {ready && !intro ? <ShareStep key={project + step} project={project} step={step}
+      {ready && !intro ? <ShareStep key={project + step + ':' + mask} project={project} step={step} trial={mask}
         pause={() => { if (playing) toggle() }} /> : <span />}
     </header>
     <div className="trace-field">
-      {ready && <h2 key={project + step} className="trace-caption" aria-live="polite">{steps[step][1]}</h2>}
+      {ready && <h2 key={project + step} className="trace-caption" aria-live="polite">
+        {trial ? <><small>样例模拟</small>{trial.question}</> : steps[step][1]}
+      </h2>}
       {!error && <iframe ref={frame} key={attempt} src={GODOT_RUNTIME_URL + '&attempt=' + attempt}
         title="葛庆宇的 Agent 运行拓扑" className={ready ? 'trace-frame ready' : 'trace-frame'}
         onLoad={inspect} inert={reading || !ready} allow="fullscreen" />}
@@ -375,20 +411,46 @@ function Session({ initialProject, initialStep, onClose, onReplay }) {
         }}><LuRotateCcw aria-hidden />重试</button>}
         {onReplay && <button onClick={onReplay}><LuPlay aria-hidden />查看分步回放</button>}
       </div>
-    </div> : <footer className="trace-controls">
+    </div> : trial ? <footer className="trace-trial">
+      <output aria-live="polite">{trial.result}</output>
+      <TrialControls trial={trial} toggle={toggleBranch} />
+      <button type="button" onClick={() => setMask(null)}><LuArrowLeft aria-hidden />返回回放</button>
+    </footer> : <footer className="trace-controls">
       <button ref={play} className="trace-play" title={playLabel} aria-label={playLabel} onClick={toggle}>
         <PlayIcon aria-hidden />
       </button>
-      <nav className="trace-steps" aria-label={current.name + '演示步骤'} ref={meter}>
+      <nav className="trace-steps" aria-label={current.name + '演示步骤'} ref={meter}
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return
+          drag.current = { id: event.pointerId, x: event.clientX, moved: false }
+          event.target.closest('button')?.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={scrub}
+        onPointerUp={event => {
+          if (drag.current?.id === event.pointerId) {
+            scrub(event)
+            drag.current.id = null
+          }
+        }}
+        onPointerCancel={() => { drag.current = null }}>
         {steps.map(([name], i) => <button key={i} aria-current={step === i ? 'step' : undefined}
-          className={step > i || complete ? 'done' : ''} onClick={() => jump(i)}>
+          className={step > i || complete ? 'done' : ''} onClick={event => {
+            if (!event.detail || !drag.current?.moved) jump(i)
+            drag.current = null
+          }}>
           <span>{name}</span><i aria-hidden />
         </button>)}
       </nav>
       {intro ? <button className="trace-more" onClick={() => choose('issuelab')} aria-label="进入 IssueLab">
         <LuPlay aria-hidden /><span>进入项目</span>
-      </button> : <button className="trace-more" onClick={() => setReading(true)} aria-label="查看资料"
-        title="查看资料" aria-haspopup="dialog"><LuBookOpen aria-hidden /><span>资料</span></button>}
+      </button> : <div className="trace-tools">
+        <button aria-label="试一试" title="试一试" onClick={() => {
+          if (playing) toggle()
+          setMask(0)
+        }}><LuFlaskConical aria-hidden /><span>试一试</span></button>
+        <button className="trace-more" onClick={() => setReading(true)} aria-label="查看资料"
+          title="查看资料" aria-haspopup="dialog"><LuBookOpen aria-hidden /></button>
+      </div>}
     </footer>}
     {reading && <Evidence project={project} onClose={() => setReading(false)} />}
   </dialog>

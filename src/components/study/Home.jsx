@@ -10,6 +10,7 @@ import { useDesk } from './useDesk.js'
 import { RecoveryBoundary } from '../Recovery.jsx'
 import FolioLayer from './Folio.jsx'
 import Room from './Room.jsx'
+import { SearchButton } from '../ui/SiteSearch.jsx'
 import './Home.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
@@ -43,6 +44,7 @@ function Blueprint({ open, enterRoom, screen, plate }) {
             event.preventDefault()
             open('about')
           }}>关于</a>
+          <SearchButton />
           <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><LuGithub aria-hidden /></a>
         </nav>
       </header>
@@ -99,8 +101,7 @@ function monitorFrame(monitor, scene, viewport) {
   }
 }
 
-function Stage({ navigation, inside, paused }) {
-  const ambience = useScene()
+function Stage({ navigation, inside, paused, ambience }) {
   const screen = useRef(null)
   const layer = useRef(null)
   const previous = useRef(inside)
@@ -162,6 +163,7 @@ function Stage({ navigation, inside, paused }) {
 }
 
 export default function Home({ page = 'plan' }) {
+  const ambience = useScene()
   const navigation = useDesk()
   const { desk, back } = navigation
   const [direct, setDirect] = useState(directProject)
@@ -184,9 +186,9 @@ export default function Home({ page = 'plan' }) {
     <>
       <div inert={!!run}>
         {page === 'archive' ? <Archive onRun={navigation.run} /> :
-          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!run} />}
+          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!run} ambience={ambience} />}
       </div>
-      <FolioLayer navigation={navigation} visible={!run} />
+      <FolioLayer navigation={navigation} visible={!run} ambience={ambience} />
       {run && <RecoveryBoundary local={<div className="study-loading" role="alert">
         <LuCircleAlert />演示未能加载<button onClick={closeRun}>返回</button>
         <button onClick={() => window.location.reload()}><LuRotateCw />刷新</button>

@@ -89,9 +89,9 @@ export default function FoldMenu({ id, label, trigger, children, className = '' 
   </div>
 }
 
-export function ChapterIndex({ id, items, activeId, onSelect }) {
+export function ChapterIndex({ id, items, activeId, onSelect, children }) {
   const current = items.find(item => item.id === activeId) || items[0]
-  if (!current) return null
+  if (!current) return children || null
   return <nav className="chapter-index" aria-label="章节导航">
     <FoldMenu id={id} label={'目录 · ' + current.text}
       trigger={<><LuList aria-hidden /><span>{current.text}</span>
@@ -103,5 +103,6 @@ export function ChapterIndex({ id, items, activeId, onSelect }) {
           {item.num && <small>{item.num}</small>}{item.text}
         </button>)}
     </FoldMenu>
+    {children}
   </nav>
 }

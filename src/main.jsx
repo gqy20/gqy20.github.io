@@ -2,6 +2,9 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { prepareText } from './utils/reading.js'
+import { observePage } from './utils/sessionHealth.js'
+
+observePage()
 
 const root = document.getElementById('root')
 function mount(Article) {

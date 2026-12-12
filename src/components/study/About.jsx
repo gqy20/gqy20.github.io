@@ -5,15 +5,40 @@ import { copyText } from '../../utils/clipboard.js'
 import { readStudy, sceneAt, scenes } from './ambience.js'
 import { featured } from './featured.js'
 import StudyLink from './StudyLink.jsx'
+import { useProjectsData } from '../../hooks/useProjectsData.js'
+import blog from '../../data/blog/index.json'
+import { readingNote } from './readingNotes.js'
 import './About.css'
 
 const pages = [
   { id: '', label: '自述' },
   { id: 'work', label: '作品' },
+  { id: 'now', label: '近况' },
   { id: 'contact', label: '联系' },
 ]
 const photos = ['day', 'noon', 'dusk', 'night']
 const mail = SOCIAL_LINKS.find(item => item.name === 'Email')
+
+function Recent() {
+  const { data, loading, error, retry } = useProjectsData()
+  const projects = (data?.allProjects || []).filter(p => !p.isArchived && p.updatedAt)
+    .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,3)
+  const post = blog.posts[0]
+  return <div className="note-now">
+    <h3>项目更新</h3>
+    {loading && <small role="status">正在读取…</small>}
+    {error && <button onClick={retry}>重新读取</button>}
+    {projects.map(p =>
+      <StudyLink key={p.id} to={'/projects?view=all&q=' + encodeURIComponent(p.name)}>
+        <time dateTime={p.updatedAt}>{p.updatedAt.slice(5,10)}</time>
+        <span>{p.name}</span><LuArrowRight />
+      </StudyLink>)}
+    {post && <>
+      <h3>最新笔记</h3>
+      <StudyLink post={post}><span>{readingNote(post)[0]}</span><LuArrowRight /></StudyLink>
+    </>}
+  </div>
+}
 
 // Flipping a photo is local to the notebook. It never changes the room clock.
 function Snapshot({ navigation }) {
@@ -75,7 +100,7 @@ export default function About({ navigation }) {
         )}
       </nav>
       <section className="note-page" key={section}>
-        {section === 'work' ? <>
+        {section === 'now' ? <Recent /> : section === 'work' ? <>
           {featured.map(({ id, name, topic, Icon }) =>
             <button className="note-work" key={id} onClick={() => open(id)}>
               <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small><LuArrowRight aria-hidden />

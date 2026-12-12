@@ -72,3 +72,14 @@
   .page-header__title { font-size:12px; letter-spacing:.1em; }
   .page-header__home { font-size:13px; }
 }
+
+.page-header__head .open-search { font-size:18px; color:var(--dt-muted); }
+.page-header__head .open-search:hover { color:var(--dt-accent); }
+.page-header__num { color:var(--dt-accent); font-size:13px; }
+.page-header__home { font-size:14px; }
+@media(max-width:420px) {
+  .page-header__head { gap:4px; }
+  .page-header__title { letter-spacing:.06em; }
+  .page-header__home { font-size:13px; letter-spacing:0; }
+  .page-header__inner { padding-inline:12px 62px; }
+}

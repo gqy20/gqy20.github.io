@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { LuSunrise, LuSun, LuSunset, LuCloudRain, LuRotateCw, LuCheck, LuArrowRight } from 'react-icons/lu'
+import { scenes } from './ambience.js'
+import { lastVisit, saveVisit } from './visits.js'
+import './Drawer.css'
+
+const cards = {
+  day: { Icon: LuSunrise, line: '窗台上第一束光，刚好够小猫伸个懒腰。' },
+  noon: { Icon: LuSun, line: '咖啡还热着，书页里夹着一小片晴天。' },
+  dusk: { Icon: LuSunset, line: '整座城的窗户，正在一扇一扇地亮起来。' },
+  night: { Icon: LuCloudRain, line: '雨点落在窗上，今夜就读到这里吧。' },
+}
+
+export function getStamps() {
+  try {
+    const saved = JSON.parse(lastVisit('stamps'))
+    return Object.fromEntries(Object.keys(cards)
+      .filter(key => typeof saved?.[key] === 'string' && /^\d{4}\.\d{2}\.\d{2}$/.test(saved[key]))
+      .map(key => [key, saved[key]]))
+  } catch { return {} }
+}
+
+function today() {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('.')
+}
+
+export default function Drawer({ ambience, close }) {
+  const [selected, setSelected] = useState(ambience.scene)
+  const [stamps, setStamps] = useState(getStamps)
+  const [flipped, flip] = useState(false)
+  const [localOnly, setLocalOnly] = useState(false)
+  const date = stamps[selected]
+  const { Icon, line } = cards[selected]
+  const current = ambience.scene === selected
+
+  function collect() {
+    const next = { ...stamps, [selected]: today() }
+    setStamps(next)
+    saveVisit('photo', selected)
+    setLocalOnly(!saveVisit('stamps', JSON.stringify(next)))
+    flip(true)
+  }
+
+  return <div className="sheet-scroll drawer-tray">
+    <div className="drawer-sleeve">
+      <h2 id="sheet-title" tabIndex={-1}>光阴明信片</h2>
+      <div className="drawer-choices" role="group" aria-label="明信片时段">
+        {Object.keys(cards).map(key =>
+          <button type="button" key={key} aria-pressed={key === selected} onClick={() => {
+            setSelected(key)
+            flip(false)
+          }}>
+            <img src={'/study/preview/' + key + '.webp'} alt="" onError={e => { e.currentTarget.hidden = true }} />
+            {scenes[key]}{stamps[key] && <LuCheck aria-label="已盖章" />}
+          </button>)}
+      </div>
+      <small role="status">{localOnly ? '暂存至关闭抽屉' : Object.keys(stamps).length === 4
+        ? '四时集齐 · 给你的一天' : '已收藏 ' + Object.keys(stamps).length + ' / 4'}</small>
+    </div>
+    <div className="drawer-print">
+      <button key={selected} type="button" className="postcard" aria-pressed={flipped}
+        aria-label={'翻转' + scenes[selected] + '明信片'} onClick={() => flip(!flipped)}>
+        <span className="postcard-paper">
+          <span className="postcard-front">
+            <span className="postcard-photo" style={{
+              backgroundImage: 'url(/study/' + selected + '.webp),url(/study/preview/' + selected + '.webp)',
+            }}><span className="postcard-cat" /></span>
+            <span className="postcard-signature">{scenes[selected]} <LuRotateCw aria-hidden /></span>
+          </span>
+          <span className="postcard-back" aria-hidden={!flipped}>
+            <span className="postcard-message">{line}</span>
+            <span className="postcard-address"><Icon aria-hidden /><span>gqy20</span></span>
+            <span className="postcard-signature">Qingyu Ge <LuRotateCw aria-hidden /></span>
+          </span>
+        </span>
+        {date && <span className="postmark" key={date}><Icon />{date}</span>}
+      </button>
+      <div className="drawer-actions">
+        {!current && <button type="button" onClick={() => { ambience.setMode(selected); close() }}>去看{scenes[selected]} <LuArrowRight /></button>}
+        {current && !date && <button type="button" onClick={collect}>盖章收藏 <Icon /></button>}
+        {current && date && <span role="status"><LuCheck /> 已盖章</span>}
+      </div>
+    </div>
+  </div>
+}

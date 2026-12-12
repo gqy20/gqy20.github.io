@@ -1,0 +1,93 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { readStudy, remember } from '../components/study/ambience.js'
+import { savedProgress, saveVisit } from '../components/study/visits.js'
+
+// A local bookmark is anchored to a paragraph, not to the old screen height.
+function blockAt(article) {
+  const blocks = [...article.querySelectorAll('.markdown-content > *')]
+  const index = blocks.findIndex(el => el.getBoundingClientRect().bottom > 94)
+  if (index < 0) return null
+  const rect = blocks[index].getBoundingClientRect()
+  return { index, fraction: Math.max(0, (94 - rect.top) / Math.max(1, rect.height)) }
+}
+
+function jump(article, mark) {
+  const el = article.querySelectorAll('.markdown-content > *')[mark.index]
+  if (!el) return
+  const { top, height } = el.getBoundingClientRect()
+  window.scrollTo(0, window.scrollY + top + height * mark.fraction - 94)
+}
+
+export function useReadingPlace(articleRef, slug, loaded, fromCatalog) {
+  const [focused, setFocused] = useState(false)
+  const [size, setSize] = useState(lastSize)
+  const anchor = useRef(null)
+  function changeLayout(op) {
+    const article = articleRef.current
+    if (article && article.getBoundingClientRect().bottom > 94 && article.getBoundingClientRect().top < 94) anchor.current = blockAt(article)
+    op()
+  }
+  useLayoutEffect(() => {
+    if (anchor.current && articleRef.current) jump(articleRef.current, anchor.current)
+    anchor.current = null
+  }, [focused, size, articleRef])
+
+  useLayoutEffect(() => {
+    if (!loaded) return
+    const article = articleRef.current
+    const key = 'reading:' + slug
+    saveVisit('article', slug)
+    if (fromCatalog) {
+      const mark = savedProgress(slug)
+      if (mark) jump(article, mark)
+      else window.scrollTo(0, readStudy(key, 0))
+    }
+    let timer
+    let moved = false
+    function store() {
+      if (!moved) return
+      const rect = article.getBoundingClientRect()
+      const percent = Math.round(100 * Math.min(1, (94 - rect.top) / Math.max(1, rect.height - window.innerHeight + 94)))
+      if (percent <= 0) {
+        if (fromCatalog) remember(key, 0)
+        return
+      }
+      const place = blockAt(article)
+      if (place) saveVisit('reading', JSON.stringify({ slug, percent, ...place }))
+      if (fromCatalog) remember(key, percent < 100 ? window.scrollY : 0)
+    }
+    function scroll() {
+      moved = true
+      clearTimeout(timer)
+      timer = setTimeout(store, 250)
+    }
+    function escape(e) {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open],.mermaid-block.is-fullscreen')) {
+        changeLayout(() => setFocused(false))
+      }
+    }
+    window.addEventListener('scroll', scroll, { passive: true })
+    window.addEventListener('pagehide', store)
+    window.addEventListener('keydown', escape)
+    return () => {
+      clearTimeout(timer)
+      store()
+      window.removeEventListener('pagehide', store)
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [loaded, slug, fromCatalog, articleRef])
+
+  return {
+    focused, size, toggle: () => changeLayout(() => setFocused(!focused)),
+    resize: delta => changeLayout(() => {
+      remember('textSize', size + delta)
+      setSize(size + delta)
+    }),
+  }
+}
+
+function lastSize() {
+  const size = readStudy('textSize', 18)
+  return [16,18,20,22,24].includes(size) ? size : 18
+}
