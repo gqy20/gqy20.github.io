@@ -1,0 +1,25 @@
+.sheet-grip { display: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .sheet-grip {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    flex: none;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .sheet-grip::before {
+    content: "";
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+    opacity: .33;
+  }
+  .sheet-grip:active::before { opacity: .8; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog:has(.sheet-grip) { translate: 0 var(--pull,0px); transition: translate .19s ease-out; }
+  dialog[data-dragging] { transition: none; }
+}

@@ -1,0 +1,100 @@
+import { useState } from 'react'
+import { LuArrowRight, LuArrowUpRight, LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
+import { SOCIAL_LINKS } from '../../data/social.js'
+import { copyText } from '../../utils/clipboard.js'
+import { readStudy, sceneAt, scenes } from './ambience.js'
+import { featured } from './featured.js'
+import StudyLink from './StudyLink.jsx'
+import './About.css'
+
+const pages = [
+  { id: '', label: '自述' },
+  { id: 'work', label: '作品' },
+  { id: 'contact', label: '联系' },
+]
+const photos = ['day', 'noon', 'dusk', 'night']
+const mail = SOCIAL_LINKS.find(item => item.name === 'Email')
+
+// Flipping a photo is local to the notebook. It never changes the room clock.
+function Snapshot({ navigation }) {
+  const { desk, put } = navigation
+  const mode = desk.photo || readStudy('time')
+  const scene = photos.includes(mode) ? mode : sceneAt(new Date().getHours())
+  const index = photos.indexOf(scene)
+  return <button className="note-photo" onClick={() => put({ ...desk, photo: photos[(index + 1) % photos.length] }, true)}
+    aria-label={scenes[scene] + '，切换书房照片'} title="下一张照片">
+    <span className="photo-window" aria-hidden key={scene}
+      style={{ backgroundImage: 'url(/study/' + scene + '.webp), url(/study/preview/' + scene + '.webp)' }}>
+      <span className="photo-cat" style={{ backgroundImage: 'url(/study/' + (index % 2 ? 'look' : 'cat') + '.webp)' }} />
+    </span>
+    <span className="photo-caption">Qingyu Ge <small>{scenes[scene]}　0{index + 1} / 04</small></span>
+  </button>
+}
+
+function Contact() {
+  const [result, setResult] = useState('')
+  return <>
+    <div className="note-email">
+      <a href={mail.url}><LuMail aria-hidden />{mail.label}</a>
+      <button aria-label="复制邮箱" title="复制邮箱"
+        onClick={async () => setResult(await copyText(mail.label) ? '已复制邮箱' : '请选中邮箱手动复制')}>
+        {result === '已复制邮箱' ? <LuCheck /> : <LuCopy />}
+      </button>
+    </div>
+    <small role="status">{result}</small>
+    <div className="note-socials">
+      {SOCIAL_LINKS.filter(item => item !== mail).map(({ name, icon, url }) => {
+        const Icon = icon === 'modelscope' ? LuLayers : icon
+        return <a key={name} href={url} target="_blank" rel="noreferrer">
+          <Icon aria-hidden />{name}<LuArrowUpRight aria-hidden />
+        </a>
+      })}
+    </div>
+  </>
+}
+
+export default function About({ navigation }) {
+  const { desk, put, open } = navigation
+  const section = pages.find(item => item.id === desk.section)?.id || ''
+  return <div className="sheet-scroll note-spread">
+    <div className="note-portrait">
+      <Snapshot navigation={navigation} />
+      <div>
+        <h2 id="sheet-title" tabIndex={-1}>葛庆宇</h2>
+        <small>@gqy20</small>
+      </div>
+    </div>
+    <div className="note-text">
+      <nav aria-label="手记分页">
+        {pages.map(({ id, label }) =>
+          <button key={id} aria-pressed={section === id}
+            onClick={event => {
+              event.currentTarget.closest('.sheet-scroll').scrollTop = 0
+              put({ ...desk, section: id }, true)
+            }}>{label}</button>
+        )}
+      </nav>
+      <section className="note-page" key={section}>
+        {section === 'work' ? <>
+          {featured.map(({ id, name, topic, Icon }) =>
+            <button className="note-work" key={id} onClick={() => open(id)}>
+              <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small><LuArrowRight aria-hidden />
+            </button>
+          )}
+          <div className="note-more">
+            <StudyLink to="/projects?view=all">全部项目 <LuArrowRight /></StudyLink>
+            <StudyLink to="/archive">工程档案 <LuArrowRight /></StudyLink>
+          </div>
+        </> : section === 'contact' ? <Contact /> : <>
+          <h3>从一篇论文开始</h3>
+          <p>做生物信息学时，我把找论文、去重写成了工具。后来，我让几个智能体一起筛选文献。</p>
+          <p>有一次，两篇摘要都显示为空。回查原文，摘要却都在。那次复核，我记在了 IssueLab 里。</p>
+          <div className="note-more">
+            <button onClick={() => open('issuelab')}>看一次复核 <LuArrowRight /></button>
+            <StudyLink to="/journey">成长历程 <LuArrowRight /></StudyLink>
+          </div>
+        </>}
+      </section>
+    </div>
+  </div>
+}

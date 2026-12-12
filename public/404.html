@@ -110,18 +110,18 @@
       @media (prefers-reduced-motion: reduce) {
         a { transition: none; }
       }
+      main img { max-width:100%; height:auto; mix-blend-mode:screen; filter:invert(1) grayscale(1); }
+      @media(prefers-color-scheme:light) { main img { mix-blend-mode:multiply;filter:none; } }
     </style>
   </head>
   <body>
     <main>
-      <p class="status">ERROR 404 · ROUTE NOT FOUND</p>
-      <h1>这条路径没有对应的档案。</h1>
-      <p class="description">
-        链接可能已经移动，或者地址输入有误。你可以返回主页继续查看项目、文章和工程历程。
-      </p>
+      <p class="status">404</p>
+      <h1>没找到这个页面</h1>
+      <img src="/study/unplugged.webp" alt="" width="440" height="293" onerror="this.hidden=true">
       <nav aria-label="错误页面导航">
         <a href="/">返回首页</a>
-        <a href="/#/projects">查看项目</a>
+        <a href="/#/study">进入书房</a>
       </nav>
     </main>
   </body>

@@ -31,6 +31,7 @@
 }
 
 .back-button {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -840,3 +841,5 @@
     gap: 0 1.5rem;
   }
 }
+.manual-copy { display: grid; gap: 8px; padding: 14px; }
+.manual-copy textarea,.blog-post-actions input { color: var(--dt-ink); background: var(--dt-bg); border: 1px solid var(--dt-line-strong); padding: 10px; width: 100%; min-width: 0; }

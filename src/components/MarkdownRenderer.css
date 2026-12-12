@@ -1,4 +1,5 @@
 .markdown-content {
+  overflow-wrap: anywhere;
   /* 暗色站点变量映射：:root 里旧变量是浅色值(#fff/#f8fafc/#e2e8f0...)，
      在此作用域内把它们重定向到 dt-* 暗色值，使本组件内所有
      表格/表头/边框/内联代码/链接/引用等元素统一暗色，避免发白。 */

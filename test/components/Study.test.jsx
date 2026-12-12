@@ -1,0 +1,433 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useNavigate, useLocation } from 'react-router-dom'
+import Room from '../../src/components/study/Room.jsx'
+import Home from '../../src/components/study/Home.jsx'
+import { sceneAt, useScene } from '../../src/components/study/ambience.js'
+import blog from '../../src/data/blog/index.json'
+
+const click = name => fireEvent.click(screen.getByRole('button', { name }))
+const dismissSheet = () => fireEvent.click(screen.getByRole('dialog'))
+
+beforeEach(() => {
+  window.sessionStorage.clear()
+  window.localStorage.clear()
+  vi.stubGlobal("Image", class { decode() { return Promise.resolve() } })
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ allProjects: [] })))
+  vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
+    matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }))
+  vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
+  const proto = window.HTMLDialogElement.prototype
+  if (!proto.showModal) proto.showModal = function () { this.open = true }
+  if (!proto.close) proto.close = function () { this.open = false }
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  delete window.isSecureContext
+})
+
+function RoomHarness({ open }) {
+  return <Room open={open} ambience={useScene()} paused />
+}
+
+function mountHome() {
+  let navigate
+  function Site() {
+    navigate = useNavigate()
+    const { pathname } = useLocation()
+    return <Home page={pathname === '/study' ? 'study' : 'plan'} />
+  }
+  render(<MemoryRouter><Site /></MemoryRouter>)
+  return () => act(() => navigate(-1))
+}
+
+describe('书房', () => {
+  it('按本地时间在 6、11、17、19 点切换场景', () => {
+    expect([0, 5, 6, 10, 11, 16, 17, 18, 19, 23].map(sceneAt))
+      .toEqual(['night','night','day','day','noon','noon','dusk','dusk','night','night'])
+  })
+
+  it('手动时段与灯光在重进后保留，呼唤猫咪后恢复，不会加载 Godot', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 1, 8))
+    const src = () => document.querySelector('.room-art').getAttribute('src')
+    const { unmount } = render(<RoomHarness open={vi.fn()} />)
+    await act(async () => {})
+    expect(src()).toBe('/study/day.webp')
+    click(/书房时段/)
+    click('雨夜')
+    await act(async () => {})
+    expect(src()).toBe('/study/night.webp')
+    click('台灯')
+    await act(async () => {})
+    unmount()
+    render(<RoomHarness open={vi.fn()} />)
+    await act(async () => {})
+    expect(src()).toBe('/study/off.webp')
+    click('轻唤窗边的小猫')
+    expect(screen.getByText('还没睡呀？')).toBeDefined()
+    act(() => vi.advanceTimersByTime(5000))
+    expect(screen.queryByText('还没睡呀？')).toBeNull()
+    expect(document.querySelector('iframe')).toBeNull()
+  })
+
+  it('物品和快捷入口打开同一个面板', async () => {
+    const open = vi.fn()
+    render(<RoomHarness open={open} />)
+    await act(async () => {})
+    for (const label of ['电脑 · 项目', /精选项目/, '书架 · 文章', '软木板 · 历程', '手记 · 关于我', '笔记本 · 课程']) click(label)
+    expect(open.mock.calls.flat()).toEqual(['projects','projects','articles','history','about','course'])
+  })
+})
+
+describe('书房档案', () => {
+  it('打开电脑即可查看结论，回放四步只增加一个历史层级', async () => {
+    const back = mountHome()
+    click('项目')
+    expect(await screen.findByText(/保留一篇，排除一篇/)).toBeDefined()
+    click('分步回放')
+    for (let i = 0; i < 3; i++) click('下一步')
+    expect(screen.getByText(/PMID 42086051/)).toBeDefined()
+    await back()
+    expect(screen.getByText('分步回放')).toBeDefined()
+    await back()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('切换项目不叠加面板，关闭回放后直接返回入口', async () => {
+    mountHome()
+    click('项目')
+    click(/TrumanWorld\s*多智能体社会/)
+    expect(screen.getByText('分步回放')).toBeDefined()
+    click('分步回放')
+    click(/article-mcp\s*学术检索/)
+    await screen.findByText('一句提问怎样变成一份文献清单？')
+    click('分步回放')
+    dismissSheet()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('局域网 HTTP 预先说明限制并保留轻量复核', () => {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: false })
+    mountHome()
+    click('项目')
+    expect(screen.getByText(/需 HTTPS/)).toBeDefined()
+    expect(screen.queryByText('互动演示')).toBeNull()
+    click('分步回放')
+    expect(screen.getByText('收到两篇候选文献')).toBeDefined()
+  })
+
+  it('书架指向真实文章路由', () => {
+    mountHome()
+    click('文章')
+    const links = [...document.querySelectorAll('dialog a')].map(link => link.getAttribute('href'))
+    expect(links).toEqual(['#/blog', ...blog.posts.map(post => '#/blog/' + post.slug)])
+  })
+
+  it('Esc 与点击遮罩都能返回入口并恢复焦点', async () => {
+    mountHome()
+    const trigger = screen.getByRole('button', { name: /IssueLab/ })
+    trigger.focus()
+    fireEvent.click(trigger)
+    click('分步回放')
+    fireEvent(screen.getByRole('dialog'), new window.Event('cancel', { cancelable: true }))
+    expect(screen.getByText('分步回放')).toBeDefined()
+    dismissSheet()
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+})
+
+describe('图纸与场景切换', () => {
+  it('减少动效下进入、退出书房不会残留场景遮罩', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 1, 1, 9))
+    mountHome()
+    fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
+    await act(async () => {})
+    expect(document.querySelector('.room-art').getAttribute('src')).toBe('/study/day.webp')
+    expect(document.querySelector('.plan-screen').style.backgroundImage).toContain('/study/preview/day.webp')
+    fireEvent.click(screen.getByRole('link', { name: '图纸首页' }))
+    expect(document.querySelector('.study-layer')).toBeNull()
+  })
+
+  it('咖啡推荐可以换一篇，关闭后仍留在书房', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 1, 1, 11))
+    mountHome()
+    fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
+    await act(async () => {})
+    click('咖啡杯 · 倒咖啡')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    click('随便读读')
+    const first = screen.getByRole('link', { name: '开始阅读' }).getAttribute('href')
+    click('换一篇')
+    expect(screen.getByRole('link', { name: '开始阅读' }).getAttribute('href')).not.toBe(first)
+    dismissSheet()
+    expect(screen.getByRole('link', { name: '图纸首页' })).toBeDefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+it('场景资源失败时保留目录入口，重试加载成功后再显示热点', async () => {
+  const decode = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
+  vi.stubGlobal('Image', class { decode = decode })
+  const open = vi.fn()
+  render(<RoomHarness paused open={open} />)
+  await screen.findByText('插图暂时无法加载')
+  expect(document.querySelector('.room-object')).toBeNull()
+  click(/精选项目/)
+  expect(open).toHaveBeenCalledWith('projects')
+  click('重试插图')
+  await screen.findByRole('button', { name: '电脑 · 项目' })
+  expect(document.querySelector('.room-art').src).toContain('retry=1')
+})
+
+it('切换时段下载失败保留上一个成功场景', async () => {
+  const decode = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error('offline'))
+  vi.stubGlobal('Image', class { decode = decode })
+  render(<RoomHarness paused open={vi.fn()} />)
+  await screen.findByRole('button', { name: '电脑 · 项目' })
+  const original = document.querySelector('.room-art').src
+  const value = original.includes('dusk') ? 'day' : 'dusk'
+  click(/书房时段/)
+  click(value === 'day' ? '晨光' : '黄昏')
+  await screen.findByText(/未能切换场景/)
+  expect(document.querySelector('.room-art').src).toBe(original)
+})
+
+describe('物品提示与动态反馈', () => {
+  it('线索开关改变显示状态，移开鼠标后不留下说明框', async () => {
+    render(<RoomHarness open={vi.fn()} />)
+    const trigger = await screen.findByRole('button', { name: '显示全部线索' })
+    const scene = document.querySelector('.room-scene')
+    expect(document.querySelector('.room-caption')).toBeNull()
+    expect(trigger.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(trigger)
+    expect(scene.classList.contains('show-clues')).toBe(true)
+    expect(trigger.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(trigger)
+    expect(scene.classList.contains('show-clues')).toBe(false)
+  })
+
+  it('仅响应非触屏指针，并在离开时复位', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }))
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 11))
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    const { container } = render(<LiveRoom />)
+    await screen.findByRole('button', { name: '电脑 · 项目' })
+    const scene = container.querySelector('.room-scene')
+    const light = scene.querySelector('.room-light')
+    const move = type => {
+      const event = new window.MouseEvent('pointermove', { clientX: 40, clientY: 60 })
+      Object.defineProperty(event, 'pointerType', { value: type })
+      fireEvent(scene, event)
+    }
+    move('touch')
+    expect(light.classList.contains('active')).toBe(false)
+    move('mouse')
+    expect(light.classList.contains('active')).toBe(true)
+    fireEvent.pointerLeave(scene)
+    expect(light.classList.contains('active')).toBe(false)
+  })
+
+  it('减少动态效果时不跟随鼠标，物品仍可用键盘聚焦和点击', async () => {
+    const open = vi.fn()
+    const { container } = render(<LiveRoom open={open} />)
+    const pc = await screen.findByRole('button', { name: '电脑 · 项目' })
+    fireEvent.pointerMove(pc)
+    expect(container.querySelector('.room-light.active')).toBeNull()
+    pc.focus()
+    expect(document.activeElement).toBe(pc)
+    fireEvent.click(pc)
+    expect(open).toHaveBeenCalledWith('projects')
+  })
+})
+
+function LiveRoom({ open }) {
+  const ambience = useScene()
+  return <Room open={open} ambience={{ ...ambience, night: false, plate: 'day' }} />
+}
+
+describe('书房链接和访问记忆', () => {
+  it('新会话直达指定步骤，不下载引擎；返回到项目再关闭', async () => {
+    render(<MemoryRouter initialEntries={['/study?project=issuelab&step=3']}><Home page="study" /></MemoryRouter>)
+    await screen.findByText('原始记录有完整摘要')
+    expect(document.querySelector('iframe')).toBeNull()
+    click('返回项目')
+    expect(screen.getByText('分步回放')).toBeDefined()
+    dismissSheet()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('最近的项目与书签只在本地恢复', async () => {
+    window.localStorage.setItem('gqy20:last-article', blog.posts[0].slug)
+    mountHome()
+    click('项目')
+    click(/TrumanWorld\s*多智能体社会/)
+    dismissSheet()
+    click('项目')
+    expect(screen.getByText('一座小城怎样记住一件事？')).toBeDefined()
+    dismissSheet()
+    click('文章')
+    expect(screen.getByLabelText('上次阅读').closest('a').hash).toBe('#/blog/' + blog.posts[0].slug)
+  })
+
+  it('键盘焦点接替电脑上的鼠标高亮', async () => {
+    render(<LiveRoom open={vi.fn()} />)
+    const pc = await screen.findByRole('button', { name: '电脑 · 项目' })
+    const books = screen.getByRole('button', { name: '书架 · 文章' })
+    fireEvent.pointerMove(pc)
+    expect(pc.hasAttribute('data-highlight')).toBe(true)
+    books.focus()
+    expect(books.hasAttribute('data-highlight')).toBe(true)
+    expect(pc.hasAttribute('data-highlight')).toBe(false)
+  })
+
+  it('空闲 45 秒后进入屏保，移动鼠标即可唤醒', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }))
+    const { container } = render(<LiveRoom open={vi.fn()} />)
+    await act(async () => {})
+    act(() => vi.advanceTimersByTime(45000))
+    expect(container.querySelector('.room-idle .pose-nap')).not.toBeNull()
+    fireEvent.pointerMove(document)
+    expect(container.querySelector('.room-idle')).toBeNull()
+  })
+})
+
+describe('书房手记和咖啡', () => {
+  it('手记和首页关于使用同一面板，翻照片不改变时间，项目关闭后返回作品页', async () => {
+    window.sessionStorage.setItem('study:time', JSON.stringify('dusk'))
+    mountHome()
+    fireEvent.click(screen.getByRole('link', { name: '关于' }))
+    expect(screen.getByRole('dialog', { name: '葛庆宇' })).toBeDefined()
+    click('黄昏，切换书房照片')
+    expect(screen.getByRole('button', { name: '雨夜，切换书房照片' })).toBeDefined()
+    click('联系')
+    expect(screen.getByText('qingyu_ge@foxmail.com').getAttribute('href')).toBe('mailto:qingyu_ge@foxmail.com')
+    dismissSheet()
+    fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
+    await screen.findByRole('button', { name: '手记 · 关于我' })
+    expect(screen.getByRole('button', { name: '书房时段 · 黄昏' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: /显微镜/ })).toBeNull()
+    click('手记 · 关于我')
+    click('黄昏，切换书房照片')
+    click('作品')
+    click(/IssueLab\s*科研协作/)
+    click('分步回放')
+    dismissSheet()
+    expect(screen.getByRole('button', { name: '作品' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: '雨夜，切换书房照片' })).toBeDefined()
+    dismissSheet()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('link', { name: '图纸首页' })).toBeDefined()
+  })
+
+  it('直接打开联系页，关闭后回到图纸', () => {
+    render(<MemoryRouter initialEntries={['/about?section=contact']}><Home /></MemoryRouter>)
+    expect(screen.getByText('qingyu_ge@foxmail.com')).toBeDefined()
+    dismissSheet()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('link', { name: '进入书房' })).toBeDefined()
+  })
+
+  it('倒咖啡连续点击不重置计时，完成后自选阅读，Esc 收起邀请', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }))
+    const open = vi.fn()
+    const { container } = render(<LiveRoom open={open} />)
+    await act(async () => {})
+    click('咖啡杯 · 倒咖啡')
+    expect(container.querySelector('.coffee-pour')).toBeTruthy()
+    act(() => vi.advanceTimersByTime(1000))
+    click('咖啡杯 · 倒咖啡')
+    expect(screen.queryByText('随便读读')).toBeNull()
+    act(() => vi.advanceTimersByTime(1050))
+    expect(container.querySelector('.coffee-pour')).toBeNull()
+    expect(screen.getByText('随便读读')).toBeDefined()
+    expect(open).not.toHaveBeenCalled()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByText('随便读读')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '咖啡杯 · 倒咖啡' }))
+  })
+})
+
+describe('书房时段菜单', () => {
+  it('收起后焦点回到时段按钮，Escape 每次只关一层', async () => {
+    const exit = vi.fn()
+    render(<Room open={vi.fn()} exit={exit} ambience={{ scene:'day', mode:'auto', plate:'day' }} />)
+    const clues = await screen.findByRole('button', { name: '显示全部线索' })
+    fireEvent.click(clues)
+    const toggle = screen.getByRole('button', { name: /书房时段/ })
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    screen.getByRole('button', { name: '雨夜' }).focus()
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle)
+    expect(clues.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.keyDown(toggle, { key: 'Escape' })
+    expect(clues.getAttribute('aria-pressed')).toBe('false')
+    expect(exit).not.toHaveBeenCalled()
+    fireEvent.keyDown(toggle, { key: 'Escape' })
+    expect(exit).toHaveBeenCalledTimes(1)
+  })
+
+  it('点击菜单外关闭，不更改当前时段', async () => {
+    render(<LiveRoom open={vi.fn()} />)
+    const toggle = screen.getByRole('button', { name: /书房时段/ })
+    const before = toggle.textContent
+    fireEvent.click(toggle)
+    fireEvent.pointerDown(document.body)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(toggle.textContent).toBe(before)
+    await screen.findByRole('button', { name: '电脑 · 项目' })
+  })
+})
+
+describe('书房纸页', () => {
+  it('不重复显示项目名或关闭按钮，步骤插画失败后图标和回放仍可用', () => {
+    mountHome()
+    click('项目')
+    const sheet = screen.getByRole('dialog')
+    expect(sheet.textContent.match(/IssueLab/g)).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: '关闭' })).toBeNull()
+    fireEvent.error(sheet.querySelector('.sheet-steps img'))
+    expect(sheet.querySelectorAll('.sheet-steps svg')).toHaveLength(4)
+    click('结论')
+    expect(screen.getAllByRole('button', { name: '返回项目' })).toHaveLength(1)
+    expect(sheet.textContent).toContain('PMID 42086051')
+  })
+
+  it('只有拉过顶部边缘的阈值才收起，短拉或取消手势均保留面板', () => {
+    mountHome()
+    click('文章')
+    const grip = document.querySelector('.sheet-grip')
+    grip.setPointerCapture = vi.fn()
+    function pointer(type, y) {
+      const event = new window.MouseEvent(type, { bubbles: true, clientY: y })
+      Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true } })
+      fireEvent(grip, event)
+    }
+    pointer('pointerdown', 60)
+    pointer('pointerup', 91)
+    pointer('pointerdown', 60)
+    pointer('pointercancel', 180)
+    expect(screen.getByRole('dialog')).toBeDefined()
+    pointer('pointerdown', 60)
+    pointer('pointerup', 148)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})

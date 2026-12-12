@@ -1,0 +1,88 @@
+/* Like the painted mug, these coordinates are relative to the whole desk. */
+.coffee-pour {
+  position: absolute;
+  width: 12.3333%;
+  left: 74.65%;
+  top: 61%;
+  z-index: 4;
+  overflow: visible;
+  pointer-events: none;
+}
+.pour-pot {
+  transform-origin: 112px 31px;
+  filter: drop-shadow(2px 4px 2px #180e2966);
+  animation: tilt-pot 2.05s ease-in-out both;
+}
+.pour-stream {
+  stroke-dasharray: 100;
+  animation: coffee-flow 2.05s linear both;
+}
+.pour-splash {
+  animation: coffee-splash .23s .63s ease-out 5 both;
+}
+@keyframes tilt-pot {
+  0%,100% { opacity: 0; transform: translate(-20px,10px) rotate(-8deg); }
+  12%,89% { opacity: 1; transform: rotate(0); }
+  26% { transform: rotate(35deg); }
+  72% { transform: rotate(47deg); }
+}
+@keyframes coffee-flow {
+  0%,24% { stroke-dashoffset: 100; }
+  32%,74% { stroke-dashoffset: 0; }
+  83%,100% { stroke-dashoffset: -100; }
+}
+@keyframes coffee-splash {
+  from { opacity: 0; transform: translateY(3px); }
+  40% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-5px); }
+}
+.obj-coffee.brewing .steam, .obj-coffee:is(.brewing,.fresh) .room-marker,
+.room-object.obj-coffee:is(.brewing,.fresh)::after { display: none; }
+.room-world .obj-coffee.fresh .steam { animation-duration: 1.35s; border-left-width: 4px; }
+.coffee-note {
+  position: absolute;
+  left: 84.5%;
+  translate: -50% 0;
+  bottom: 26%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  background: #10192ff5;
+  color: var(--cream);
+  border: 1px solid #f1c582;
+  box-shadow: 2px 4px #080e2055;
+  font-size: 15px;
+}
+.coffee-note::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: #f1c582;
+}
+.coffee-note button { display:flex; align-items:center; justify-content:center; gap: 9px; min-width:44px; }
+.coffee-note button:first-child { padding-inline: 14px; color: var(--gold); }
+.coffee-note button:hover { background: #ffc07620; }
+@media(prefers-reduced-motion:no-preference) {
+  .coffee-note { animation: steam-note .24s ease-out; }
+  @keyframes steam-note { from { opacity:0; transform: translateY(8px); } }
+}
+@media(aspect-ratio <= 6/5) {
+  .room-world .obj-coffee.secondary { display: block; min-width: 0; width: 9%; left: 80.5%; }
+  .coffee-note {
+    left: auto;
+    right: 21%;
+    bottom: 1%;
+    translate: none;
+    font-size: 14px;
+  }
+  .coffee-note::after {
+    left: 100%;
+    top: 16%;
+    border-color: transparent transparent transparent #f1c582;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .coffee-pour { display:none; }
+}

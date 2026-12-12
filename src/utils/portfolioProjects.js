@@ -74,61 +74,30 @@ const sortProjects = (projects, sortBy) => [...projects].sort((a, b) => {
   return new Date(b.updatedAt) - new Date(a.updatedAt)
 })
 
-const buildDirectoryGroups = (projects, searchTerm, sortBy, selectedTrack) => {
-  let directoryProjects = sortProjects(
-    projects.filter(project => (searchTerm || !project.isFeatured) && projectMatchesSearch(project, searchTerm)),
-    sortBy
-  )
-
-  if (selectedTrack && selectedTrack !== 'all') {
-    directoryProjects = directoryProjects.filter(project => project.portfolioTrack.id === selectedTrack)
-  }
-
-  return PORTFOLIO_TRACKS
-    .filter(track => !['all', 'featured'].includes(track.id))
-    .map(track => ({
-      ...track,
-      projects: directoryProjects.filter(project => project.portfolioTrack.id === track.id)
-    }))
-    .filter(group => group.projects.length > 0)
-}
-
 export const getProjectViewModel = (projects, options = {}) => {
-  const selectedTrack = options.selectedTrack || 'all'
+  const { selectedTrack = 'all', sortBy = 'updated' } = options
   const searchTerm = (options.searchTerm || '').trim().toLowerCase()
-  const sortBy = options.sortBy || 'updated'
-
   const enriched = projects.map(project => ({
     ...project,
     portfolioTrack: getPortfolioTrack(project),
     narrative: getProjectNarrative(project),
     isFeatured: isFeaturedProject(project)
   }))
-
   const featured = enriched.filter(project => project.isFeatured).sort(compareByFeaturedOrder)
-  const directoryBase = enriched.filter(project => !project.isFeatured)
-  const trackCounts = PORTFOLIO_TRACKS.filter(track => !['all', 'featured'].includes(track.id)).map(track => ({
+  const matches = enriched.filter(project => projectMatchesSearch(project, searchTerm))
+  const tracks = PORTFOLIO_TRACKS.filter(track => !['all', 'featured'].includes(track.id))
+  const trackCounts = tracks.map(track => ({
     ...track,
-    count: directoryBase.filter(project => project.portfolioTrack.id === track.id).length
+    count: matches.filter(project => project.portfolioTrack.id === track.id).length
   }))
+  const filtered = sortProjects(matches.filter(project => {
+    if (selectedTrack === 'featured') return project.isFeatured
+    return selectedTrack === 'all' || project.portfolioTrack.id === selectedTrack
+  }), sortBy)
+  const directoryGroups = tracks.map(track => ({
+    ...track,
+    projects: filtered.filter(project => project.portfolioTrack.id === track.id)
+  })).filter(group => group.projects.length)
 
-  let filtered = enriched
-  if (selectedTrack === 'featured') {
-    filtered = featured
-  } else if (selectedTrack !== 'all') {
-    filtered = filtered.filter(project => project.portfolioTrack.id === selectedTrack)
-  }
-
-  if (searchTerm) {
-    filtered = filtered.filter(project => projectMatchesSearch(project, searchTerm))
-  }
-
-  filtered = sortProjects(filtered, sortBy)
-
-  return {
-    featured,
-    filtered,
-    trackCounts,
-    directoryGroups: buildDirectoryGroups(enriched, searchTerm, sortBy, selectedTrack)
-  }
+  return { featured, filtered, trackCounts, directoryGroups }
 }

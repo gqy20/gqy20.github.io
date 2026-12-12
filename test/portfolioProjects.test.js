@@ -91,6 +91,7 @@ describe('Portfolio Projects Utils', () => {
     expect(
       model.directoryGroups.map(g => [g.id, g.projects.map(p => p.name)])
     ).toEqual([
+      ['agent-systems', ['TrumanWorld']],
       ['tool-interfaces', ['article-mcp']],
       ['ai-devtools', ['cc-insights']]
     ])
@@ -106,8 +107,19 @@ describe('Portfolio Projects Utils', () => {
     const model = getProjectViewModel(projects, { searchTerm: '', sortBy: 'name' })
 
     expect(model.directoryGroups.flatMap(group => group.projects.map(project => project.name))).toEqual([
+      'TrumanWorld',
       'article-mcp',
       'cc-insights'
     ])
   })
+})
+
+it('目录与筛选按同一个项目集合计数，精选只出现一次', () => {
+  for (const searchTerm of ['', '小镇', 'MCP', 'no-such-project']) {
+    const result = getProjectViewModel(projects, { searchTerm })
+    const names = result.directoryGroups.flatMap(group => group.projects.map(p => p.name))
+    expect(new Set(names).size).toBe(names.length)
+    expect(result.trackCounts.reduce((n, track) => n + track.count, 0)).toBe(names.length)
+    expect(names.length).toBe(result.filtered.length)
+  }
 })

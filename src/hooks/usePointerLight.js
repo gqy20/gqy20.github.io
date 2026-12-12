@@ -1,0 +1,95 @@
+import { useLayoutEffect, useRef } from 'react'
+
+// Update the light and nearby hints once per frame, outside React's render loop.
+export function usePointerLight(enabled, targets) {
+  const scene = useRef(null)
+  useLayoutEffect(() => {
+    if (!enabled) return
+    const root = scene.current
+    const glow = root.querySelector('[data-light]')
+    const reflection = root.querySelector('.room-reflection')
+    const objects = targets ? [...root.querySelectorAll(targets)] : []
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let x, y, targetX, targetY
+    let highlighted
+    function highlight(target) {
+      const next = targets && target?.closest?.(targets)
+      if (next === highlighted) return
+      highlighted?.removeAttribute('data-highlight')
+      highlighted = next
+      highlighted?.setAttribute('data-highlight', '')
+    }
+
+    function focus(event) {
+      reset()
+      highlight(event.target)
+    }
+
+    function paint() {
+      frame = 0
+      const area = root.getBoundingClientRect()
+      const glass = reflection?.getBoundingClientRect()
+      const rects = objects.map(el => el.getBoundingClientRect())
+      x += (targetX - x) * .34
+      y += (targetY - y) * .34
+      glow.style.transform = 'translate3d(' + (x - area.left) + 'px,' + (y - area.top) + 'px,0)'
+      if (glass) {
+        const offset = (x - glass.left) / glass.width
+        reflection.style.setProperty('--shift', (offset - .5) * 60 + '%')
+        reflection.style.opacity = String(Math.max(0, 1 - Math.max(0, offset - .8) * 3))
+      }
+      const radius = Math.min(180, area.width * .15)
+      rects.forEach((rect, i) => {
+        const dx = Math.max(rect.left - x, 0, x - rect.right)
+        const dy = Math.max(rect.top - y, 0, y - rect.bottom)
+        const proximity = Math.max(0, 1 - Math.hypot(dx, dy) / radius)
+        const level = proximity.toFixed(2)
+        if (objects[i].style.getPropertyValue('--near') !== level) {
+          objects[i].style.setProperty('--near', level)
+        }
+      })
+      if (Math.abs(x - targetX) + Math.abs(y - targetY) > .5) frame = requestAnimationFrame(paint)
+    }
+
+    function move(event) {
+      if (event.pointerType === 'touch') return
+      highlight(event.target)
+      if (motion.matches) return
+      targetX = event.clientX
+      targetY = event.clientY
+      if (x == null) {
+        x = targetX
+        y = targetY
+        glow.classList.add('active')
+      }
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    function reset() {
+      highlight(null)
+      cancelAnimationFrame(frame)
+      frame = 0
+      x = null
+      glow.classList.remove('active')
+      if (reflection) reflection.style.opacity = '0'
+      objects.forEach(el => el.style.removeProperty('--near'))
+    }
+    root.addEventListener('pointermove', move)
+    root.addEventListener('pointerleave', reset)
+    root.addEventListener('focusin', focus)
+    root.addEventListener('focusout', reset)
+    if (root.contains(document.activeElement)) highlight(document.activeElement)
+    window.addEventListener('blur', reset)
+    motion.addEventListener('change', reset)
+    return () => {
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerleave', reset)
+      root.removeEventListener('focusin', focus)
+      root.removeEventListener('focusout', reset)
+      window.removeEventListener('blur', reset)
+      motion.removeEventListener('change', reset)
+      reset()
+    }
+  }, [enabled, targets])
+  return scene
+}

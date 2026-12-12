@@ -49,7 +49,57 @@
     </script>
 </head>
 <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .boot { max-width: 46rem; margin: 16vh auto; padding: 1.5rem; font: 17px/1.8 serif; color: #112044; }
+        .boot h1 { border-bottom: 1px solid; padding-bottom: .5rem; }
+        .boot nav { display:flex; gap:10px; flex-wrap:wrap; margin-top: 1rem; }
+        .boot nav button { background:#ad3713; color:white; cursor:pointer; }
+        .boot #boot-status { color: inherit; margin-top: .75rem; }
+        .boot a, .boot button { display: inline-block; color: #a83614; padding: .6rem .8rem; background: transparent; border: 1px solid; font: inherit; text-decoration: none; cursor: pointer; }
+        html[data-theme=dark] body:has(.boot) { background: #111d32; }
+        html[data-theme=dark] .boot { color: #fff8ed; }
+        html[data-theme=dark] .boot :is(a,button) { color: #ffb879; }
+        html body:has(.boot.study) { margin: 0; background: #10192f; }
+        html .boot.study { color: #fff2d8; }
+        html .boot.study :is(a,button) { color: #ffc076; }
+        .boot.pending { margin: 0 auto; min-height: 100dvh; box-sizing: border-box; display: grid; place-items: center; }
+        .boot.pending > :not(#boot-status) { display: none; }
+        .boot.pending #boot-status { margin: 0; font: 14px/1.6 monospace; letter-spacing: .08em; }
+        .boot.pending #boot-status::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .75em; background: currentColor; }
+        @media(prefers-reduced-motion:no-preference) {
+          .boot { animation: boot-appear .12s .2s backwards; }
+          @keyframes boot-appear { from { opacity: 0; } }
+        }
+      </style>
+      <main class="boot">
+        <h1>葛庆宇　Qingyu Ge</h1>
+        <p>生物信息学与智能体工程</p>
+        <p role="status" id="boot-status"></p>
+        <noscript>交互书房需要 JavaScript。</noscript>
+        <nav>
+          <button type="button" onclick="location.reload()">重新加载</button>
+          <a href="https://github.com/gqy20">GitHub ↗</a>
+          <a href="mailto:qingyu_ge@foxmail.com">联系我</a>
+        </nav>
+      </main>
+    </div>
+    <script>
+      ;(function () {
+        var status = document.getElementById('boot-status')
+        var boot = status.closest('.boot')
+        var study = /^#\/study(?:[/?]|$)/.test(location.hash)
+        var page = study ? '书房' : '页面'
+        if (study) boot.classList.add('study')
+        boot.classList.add('pending')
+        status.textContent = '正在打开' + page + '…'
+        setTimeout(function () {
+          if (!boot.isConnected) return
+          boot.classList.remove('pending')
+          status.textContent = page + '加载较慢，可以稍候或重新加载。'
+        }, 3000)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

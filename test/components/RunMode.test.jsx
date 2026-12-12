@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import '../setup.js'
 import RunMode, { parseRuntimeMessage } from '../../src/components/RunMode.jsx'
@@ -23,10 +23,10 @@ describe('RunMode', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('closes from the READ control', () => {
+  it('closes from the return control', () => {
     const onClose = vi.fn()
     render(<RunMode open onClose={onClose} />)
-    fireEvent.click(screen.getByRole('button', { name: 'READ' }))
+    fireEvent.click(screen.getByRole('button', { name: '返回档案' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
@@ -48,120 +48,6 @@ describe('RunMode', () => {
     expect(document.head.querySelectorAll('[href="/runtime/home/index.wasm"]')).toHaveLength(1)
   })
 
-  it('moves from the guided journey into project exploration', () => {
-    render(<RunMode open onClose={() => {}} />)
-    const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:ready' }),
-      source: frame.contentWindow,
-    }))
-    expect(screen.getByText('任务成为可追踪的上下文')).toBeDefined()
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:journey-stage', stage: 'output' }),
-      source: frame.contentWindow,
-    }))
-    expect(screen.getByRole('heading', { name: '上下文抵达真实项目' })).toBeDefined()
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:journey-complete', node: 'issuelab' }),
-      source: frame.contentWindow,
-    }))
-    expect(screen.queryByRole('heading', { name: '上下文抵达真实项目' })).toBeNull()
-    expect(screen.getByRole('heading', { name: 'IssueLab' })).toBeDefined()
-  })
-
-  it('streams a project-specific trace and records the verified visit', () => {
-    render(<RunMode open onClose={() => {}} />)
-    const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:ready' }),
-      source: frame.contentWindow,
-    }))
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:journey-complete', node: 'issuelab' }),
-      source: frame.contentWindow,
-    }))
-    fireEvent.click(screen.getByRole('button', { name: /ENTER PROJECT/ }))
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:project-stage', node: 'issuelab', stage: 2 }),
-      source: frame.contentWindow,
-    }))
-    expect(screen.getByLabelText('IssueLab 当前运行阶段').textContent).toContain('观点与证据形成线程')
-    expect(screen.getByLabelText('IssueLab 当前运行阶段').textContent).toContain('DISCUSSION')
-    expect(screen.getByText('03 / 04')).toBeDefined()
-    expect(screen.getByLabelText('项目运行进度：第 3 阶段，共 4 阶段').querySelectorAll('.is-active')).toHaveLength(3)
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:project-complete', node: 'issuelab' }),
-      source: frame.contentWindow,
-    }))
-    expect(screen.getByRole('heading', { name: '一次文献误报，留下可复查判断' })).toBeDefined()
-    expect(screen.getByRole('link', { name: /打开完整讨论/ }).getAttribute('href')).toBe('https://github.com/gqy20/IssueLab/issues/188')
-    fireEvent.click(screen.getByRole('button', { name: '关闭真实证据档案' }))
-    expect(screen.getByRole('button', { name: /REPLAY PROJECT/ })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'IssueLab，已验证' })).toBeDefined()
-  })
-
-  it('starts a shared project experience without replaying the global introduction', () => {
-    const { container } = render(<RunMode open initialProject="trumanworld" onClose={() => {}} />)
-    const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:ready' }),
-      source: frame.contentWindow,
-    }))
-
-    expect(screen.queryByText('任务成为可追踪的上下文')).toBeNull()
-    expect(screen.getByLabelText('TrumanWorld 当前运行阶段')).toBeDefined()
-    expect(screen.queryByRole('button', { name: /RUNNING PROJECT/ })).toBeNull()
-    expect(container.querySelector('.run-mode.is-project-running')).not.toBeNull()
-  })
-
-  it('closes the exploration loop after all three project traces', () => {
-    render(<RunMode open onClose={() => {}} />)
-    const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:ready' }),
-      source: frame.contentWindow,
-    }))
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:journey-complete', node: 'issuelab' }),
-      source: frame.contentWindow,
-    }))
-    for (const node of ['trumanworld', 'issuelab', 'article-mcp']) {
-      fireEvent(window, new window.MessageEvent('message', {
-        data: JSON.stringify({ type: 'gqy:run:project-complete', node }),
-        source: frame.contentWindow,
-      }))
-    }
-
-    fireEvent.click(screen.getByRole('button', { name: '关闭真实证据档案' }))
-    expect(screen.getByText('三条工作流已验证')).toBeDefined()
-    expect(screen.getByRole('button', { name: 'TrumanWorld，已验证' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'IssueLab，已验证' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'article-mcp，已验证' })).toBeDefined()
-  })
-
-  it('keeps only one visible narrative layer while a project runs', () => {
-    const { container } = render(<RunMode open initialProject="issuelab" onClose={() => {}} />)
-    const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
-
-    fireEvent(window, new window.MessageEvent('message', {
-      data: JSON.stringify({ type: 'gqy:run:ready' }),
-      source: frame.contentWindow,
-    }))
-
-    expect(screen.getByLabelText('IssueLab 当前运行阶段')).toBeDefined()
-    expect(container.querySelector('.run-mode__focus')).toBeNull()
-    expect(container.querySelector('.run-mode__project-dock')).toBeNull()
-    expect(container.querySelector('.run-mode__console')).toBeNull()
-  })
-
   it('does not download the iframe when the browser is unsupported', () => {
     const secureContextDescriptor = Object.getOwnPropertyDescriptor(window, 'isSecureContext')
     Object.defineProperty(window, 'isSecureContext', { configurable: true, value: false })
@@ -175,6 +61,124 @@ describe('RunMode', () => {
       Object.defineProperty(window, 'isSecureContext', secureContextDescriptor)
     } else {
       delete window.isSecureContext
+    }
+  })
+})
+
+it('allows a lightweight replay after the engine reports a failed download', () => {
+  const onReplay = vi.fn()
+  render(<RunMode open initialProject="issuelab" onClose={() => {}} onReplay={onReplay} />)
+  const frame = screen.getByTitle('葛庆宇的 Agent 运行拓扑')
+  fireEvent(window, new window.MessageEvent('message', {
+    data: { type: 'gqy:run:startup-failed' },
+    source: frame.contentWindow,
+    origin: window.location.origin,
+  }))
+  expect(screen.getByRole('alert').textContent).toContain('演示资源未能加载')
+  expect(screen.queryByTitle('葛庆宇的 Agent 运行拓扑')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: '查看分步回放' }))
+  expect(onReplay).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: '重新加载运行时' }))
+  expect(screen.getByTitle('葛庆宇的 Agent 运行拓扑').src).toContain('attempt=1')
+})
+
+beforeEach(() => {
+  const proto = window.HTMLDialogElement.prototype
+  if (!proto.showModal) proto.showModal = function () { this.open = true }
+  if (!proto.close) proto.close = function () { this.open = false }
+})
+
+function start(props = {}) {
+  const onClose = vi.fn()
+  const { container } = render(<RunMode open onClose={onClose} {...props} />)
+  const frame = container.querySelector('iframe')
+  const sent = vi.spyOn(frame.contentWindow, 'postMessage')
+  function emit(type, payload = {}, origin = window.location.origin) {
+    fireEvent(window, new window.MessageEvent('message', {
+      data: JSON.stringify({ type: 'gqy:run:' + type, ...payload }), source: frame.contentWindow, origin,
+    }))
+  }
+  emit('ready')
+  const lastCommand = () => sent.mock.calls.map(([data]) => JSON.parse(data)).filter(x => x.type === 'gqy:run:show').at(-1)
+  return { emit, onClose, lastCommand, frame }
+}
+
+const press = name => fireEvent.click(screen.getByRole('button', { name }))
+
+describe('Godot 交互演示', () => {
+  it('总览和项目之间单击切换，复用引擎', () => {
+    const { frame, lastCommand } = start()
+    expect(lastCommand().project).toBe('intro')
+    press('进入 IssueLab')
+    expect(lastCommand()).toMatchObject({ project: 'issuelab', playing: true, step: 0 })
+    press('article-mcp')
+    expect(lastCommand().project).toBe('article-mcp')
+    expect(document.querySelector('iframe')).toBe(frame)
+    press('总览')
+    expect(lastCommand().project).toBe('intro')
+  })
+
+  it('步骤按钮与画布点按都暂停，切换项目后忽略上个项目的延迟消息', () => {
+    const { emit, lastCommand } = start({ initialProject: 'issuelab' })
+    press('审核')
+    expect(lastCommand()).toMatchObject({ step: 1, playing: false })
+    emit('jump', { revision: lastCommand().revision, step: 2 })
+    expect(screen.getByText('原始记录里，两篇摘要都在')).toBeDefined()
+    const old = lastCommand()
+    press('TrumanWorld')
+    emit('progress', { revision: old.revision, step: 3, progress: 1, playing: false })
+    emit('jump', { revision: lastCommand().revision, step: 3 }, 'https://example.org')
+    expect(screen.getByText('小镇收到一条新消息')).toBeDefined()
+    expect(screen.getByRole('button', { name: '暂停' })).toBeDefined()
+  })
+
+  it('暂停和恢复保留当前进度，播完不弹出资料，可重播', () => {
+    const { emit, lastCommand } = start({ initialProject: 'issuelab' })
+    emit('progress', { revision: lastCommand().revision, step: 2, progress: .38, playing: true })
+    press('暂停')
+    expect(lastCommand()).toMatchObject({ step: 2, progress: .38, playing: false })
+    press('播放')
+    expect(lastCommand()).toMatchObject({ step: 2, progress: .38, playing: true })
+    emit('progress', { revision: lastCommand().revision, step: 3, progress: 1, playing: false })
+    expect(screen.queryByText('第 188 号讨论')).toBeNull()
+    expect(screen.getByRole('button', { name: 'IssueLab' }).dataset.visited).toBe('true')
+    press('重新播放')
+    expect(lastCommand()).toMatchObject({ step: 0, progress: 0, playing: true })
+  })
+
+  it('资料随时可看，Esc 只关闭最上层', () => {
+    const { onClose } = start({ initialProject: 'issuelab' })
+    press('查看资料')
+    expect(screen.getByRole('link', { name: '打开完整讨论' }).href).toBe('https://github.com/gqy20/IssueLab/issues/188')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByText('第 188 号讨论')).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('分享直达指定步骤，键盘在画布内外都能操作', () => {
+    const { emit, lastCommand } = start({ initialProject: 'trumanworld', initialStep: 2 })
+    expect(lastCommand()).toMatchObject({ step: 2, playing: false })
+    emit('key', { key: 'ArrowLeft' })
+    expect(lastCommand().step).toBe(1)
+    fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(lastCommand().step).toBe(2)
+    emit('key', { key: ' ' })
+    expect(lastCommand().playing).toBe(true)
+  })
+
+  it('偏好减少动效时逐步查看，保留手动播放', () => {
+    const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true })
+    try {
+      const { lastCommand } = start({ initialProject: 'article-mcp' })
+      expect(lastCommand()).toMatchObject({ step: 0, playing: false })
+      press('去重')
+      expect(lastCommand()).toMatchObject({ step: 2, playing: false })
+      press('播放')
+      expect(lastCommand().playing).toBe(true)
+    } finally {
+      media.mockRestore()
     }
   })
 })

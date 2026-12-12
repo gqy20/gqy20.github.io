@@ -25,7 +25,7 @@ const slugifyHeading = (text) => {
   return t ? `sec-${t.slice(0, 50)}` : ''
 }
 
-const MarkdownRenderer = ({ content }) => {
+const MarkdownRenderer = React.memo(function MarkdownRenderer({ content }) {
 
   return (
     <div className="markdown-content">
@@ -88,7 +88,7 @@ const MarkdownRenderer = ({ content }) => {
               return <MermaidBlock chart={content} />
             }
 
-            const isSimpleContent = !content.includes('\n') && content.length < 50
+            const isSimpleContent = !content.includes('\n') && !className
 
             if (isSimpleContent) {
               return (
@@ -142,6 +142,6 @@ const MarkdownRenderer = ({ content }) => {
       </ReactMarkdown>
     </div>
   )
-}
+})
 
 export default MarkdownRenderer

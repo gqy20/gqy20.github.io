@@ -32,9 +32,11 @@ export default function BlogVisual({ postId, className = '' }) {
       timeline
         .set('.bv-scene', { opacity: 1 }, 0)
         .set('.bv-draw', { strokeDashoffset: 1, opacity: 0.24 }, 0)
-        .set('.bv-pop', { opacity: 0.28, y: 3 }, 0)
         .to('.bv-draw', { strokeDashoffset: 0, opacity: 1, duration: 1.4, stagger: 0.12 }, 0.25)
-        .to('.bv-pop', { opacity: 1, y: 0, duration: 0.42, stagger: 0.1 }, 0.55)
+      if (rootRef.current.querySelector('.bv-pop')) {
+        timeline.set('.bv-pop', { opacity: 0.28, y: 3 }, 0)
+          .to('.bv-pop', { opacity: 1, y: 0, duration: 0.42, stagger: 0.1 }, 0.55)
+      }
 
       if (visualId === '260721_manim_agent') {
         timeline

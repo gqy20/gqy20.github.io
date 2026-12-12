@@ -451,3 +451,10 @@
     font-size: clamp(1.4rem, 7vw, 2rem);
   }
 }
+
+.blog .blog-type-tab,.blog .blog-rss-link { min-height:44px; font-size:13px; }
+@media(max-width:560px) {
+  .blog-hero { padding-top:0; }
+  .blog .blog-type-tab,.blog .blog-rss-link { padding-inline:9px; }
+  .blog .blog-type-tabs { gap:4px; }
+}

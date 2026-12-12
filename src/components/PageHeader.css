@@ -50,6 +50,7 @@
 }
 
 .page-header__home {
+  display: inline-flex; align-items: center; min-height: 44px; gap: .4rem;
   font-family: var(--dt-font-mono);
   font-size: 0.72rem;
   color: var(--dt-dim);
@@ -62,4 +63,12 @@
 
 .page-header__home:hover {
   color: var(--dt-accent);
+}
+
+@media (max-width:760px) {
+  .page-header { padding-top: 12px; }
+  .page-header__inner { width:100%; padding-inline:16px 68px; }
+  .page-header__head { gap:8px; margin-bottom: 1.25rem; }
+  .page-header__title { font-size:12px; letter-spacing:.1em; }
+  .page-header__home { font-size:13px; }
 }

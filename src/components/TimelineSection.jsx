@@ -1,5 +1,6 @@
+import { useLocation } from 'react-router-dom'
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import ReturnLink from './study/ReturnLink.jsx'
 import { motion } from 'motion/react'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import { timelineStages } from '../data/timeline.js'
@@ -17,6 +18,12 @@ export default function TimelineSection() {
   const { data: projectData } = useProjectsData()
   const [activeStage, setActiveStage] = useState(timelineStages[0]?.id)
   const sectionRef = useRef(null)
+  const { search } = useLocation()
+  useEffect(() => {
+    const id = new URLSearchParams(search).get('stage')
+    if (!timelineStages.some(s => s.id === id)) return
+    document.getElementById('stage-' + id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [search])
 
   // dial 进度条:随时间线滚动连续填充(桌面端;reduced-motion 直接填满)
   useGSAP(() => {
@@ -114,7 +121,7 @@ export default function TimelineSection() {
   }, [])
 
   const handleNavClick = (stageId) => {
-    document.getElementById(`stage-${stageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(`stage-${stageId}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
   }
 
   /* page-flip 翻页已移除：改为连续滚动（参考 Seiter Design 时间线）*/
@@ -124,7 +131,7 @@ export default function TimelineSection() {
       {/* Vertical dial — sticky, aligned with panel content */}
       <aside className="tl-dial-col" aria-label="阶段导航">
         <nav className="tl-dial">
-          <span className="tl-dial__page-title">04 · JOURNEY</span>
+          <h1 className="tl-dial__page-title"><span className="dial-desktop">成长历程</span><span className="dial-mobile">{timelineStages.find(stage => stage.id === activeStage)?.label}</span></h1>
           <div className="tl-dial__track">
             <span className="tl-dial__progress" aria-hidden="true" />
             {timelineStages.map((stage, i) => {
@@ -134,6 +141,7 @@ export default function TimelineSection() {
                   key={stage.id}
                   type="button"
                   onClick={() => handleNavClick(stage.id)}
+                  aria-label={`第${i+1}阶段 · ${stage.label}`}
                   className={`tl-dial__item ${isActive ? 'is-active' : ''}`}
                   aria-current={isActive ? 'true' : undefined}
                 >
@@ -146,7 +154,7 @@ export default function TimelineSection() {
           <span className="tl-dial__footer">
             {timelineStages.findIndex(s => s.id === activeStage) + 1} / {timelineStages.length}
           </span>
-          <Link to="/" className="tl-dial__home">← 首页</Link>
+          <ReturnLink className="tl-dial__home" label="首页" />
         </nav>
       </aside>
 

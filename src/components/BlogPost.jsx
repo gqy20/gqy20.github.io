@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
+import { copyText } from '../utils/clipboard.js'
+import { InlineNotice, MissingPage, Pending, RecoveryBoundary } from './Recovery.jsx'
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react'
 import { motion } from 'motion/react'
-import { useParams, Link } from 'react-router-dom'
+import { useLocation, useParams, Link } from 'react-router-dom'
 import {
   FaCalendar,
   FaClock,
@@ -21,62 +23,54 @@ import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js'
 import { GITHUB_URL } from '../data/social.js'
 import './BlogPost.css'
 
+import blogIndex from '../data/blog/index.json'
+import { loadedText, prepareText } from '../utils/reading.js'
+import { readStudy, remember } from './study/ambience.js'
+import { saveVisit } from './study/visits.js'
+import ReturnLink from './study/ReturnLink.jsx'
+import { ChapterIndex } from './ui/FoldMenu.jsx'
+
 const BlogPost = () => {
   const { slug } = useParams()
-  const [post, setPost] = useState(null)
-  const [content, setContent] = useState('')
-  const [allPosts, setAllPosts] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { state } = useLocation()
+  const allPosts = blogIndex.posts
+  const post = allPosts.find(item => item.slug === slug)
+  const [current, setCurrent] = useState(null)
+  const content = post && (current?.id === post.id ? current.text : loadedText(post.id))
+  const loading = !!post && content === undefined
   const [error, setError] = useState(null)
   const [toc, setToc] = useState([])
   const [activeId, setActiveId] = useState('')
   const [toast, setToast] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [manualLink, setManualLink] = useState(null)
 
   const articleRef = useRef(null)
   const rootRef = useRef(null)
 
-  // 加载文章数据 + 内容
   useEffect(() => {
-    const loadBlogPost = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        setToc([])
-        setActiveId('')
-
-        // 加载博客数据
-        const blogDataResponse = await import('../data/blog/index.json')
-        const blogData = blogDataResponse.default
-        setAllPosts(blogData.posts || [])
-
-        const foundPost = blogData.posts.find(p => p.slug === slug)
-        if (!foundPost) {
-          setError('文章未找到')
-          return
-        }
-        setPost(foundPost)
-
-        // 加载文章内容
-        const contentResponse = await import(`../data/blog/${foundPost.id}.md?raw`)
-        const contentText = contentResponse.default
-
-        // 解析 frontmatter 和内容
-        const frontmatterEnd = contentText.indexOf('---', 3) + 3
-        let markdownContent = contentText.substring(frontmatterEnd).trim()
-        // 剥离开头与页面标题重复的 h1（header 已展示 post.title，正文无需重复）
-        markdownContent = markdownContent.replace(/^#\s+[^\n]*\n+/, '')
-
-        setContent(markdownContent)
-      } catch (err) {
-        setError('加载文章失败')
-        console.error('Failed to load blog post:', err)
-      } finally {
-        setLoading(false)
-      }
+    let active = true
+    setToc([])
+    setActiveId('')
+    setError(null)
+    if (post && content === undefined) {
+      prepareText(post.id).then(text => {
+        if (active) setCurrent({ id: post.id, text })
+      }).catch(() => { if (active) setError('加载文章失败') })
     }
+    return () => { active = false }
+  }, [post, attempt])
 
-    loadBlogPost()
-  }, [slug])
+  // Save the reading position before the article leaves the DOM.
+  useLayoutEffect(() => {
+    if (!content) return
+    saveVisit('article', slug)
+    if (!state?.sourcePanel) return
+    const key = 'reading:' + slug
+    const top = readStudy(key, 0)
+    window.scrollTo(0, top)
+    return () => remember(key, window.scrollY)
+  }, [content, slug, state?.sourcePanel])
 
   // 提取 H2/H3 → 注入 id → 构建 TOC（scroll-spy 改由 GSAP ScrollTrigger 处理，见下方 useGSAP）
   useEffect(() => {
@@ -162,6 +156,7 @@ const BlogPost = () => {
 
   // GSAP:仅保留阅读进度条 scrub(scroll-spy 已改用 IntersectionObserver)
   useGSAP(() => {
+    if (!rootRef.current) return
     const mm = gsap.matchMedia()
     mm.add({
       isReduce: '(prefers-reduced-motion: reduce)',
@@ -172,7 +167,7 @@ const BlogPost = () => {
         {
           scaleX: 1, ease: 'none',
           scrollTrigger: {
-            trigger: '.blog-post',
+            trigger: rootRef.current,
             start: 'top top',
             end: 'max',
             scrub: 0.2
@@ -195,28 +190,22 @@ const BlogPost = () => {
   }
 
   const handleShare = async () => {
-    const url = window.location.href
+    const url = import.meta.env.PROD
+      ? new URL('/blog/' + encodeURIComponent(slug) + '/', window.location.origin).href
+      : window.location.href
     const shareData = { title: post?.title, text: post?.excerpt, url }
     // 移动端优先系统分享
     const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)
     if (isMobile && navigator.share) {
-      try { await navigator.share(shareData) } catch {}
+      try { await navigator.share(shareData) } catch (e) { if (e.name !== "AbortError") setManualLink(url) }
       return
     }
-    // 桌面/兜底：复制链接 + toast 提示
-    try {
-      await navigator.clipboard.writeText(url)
-    } catch {
-      const ta = document.createElement('textarea')
-      ta.value = url
-      ta.style.position = 'fixed'
-      ta.style.opacity = '0'
-      document.body.appendChild(ta)
-      ta.select()
-      document.execCommand('copy')
-      document.body.removeChild(ta)
+    if (!await copyText(url)) {
+      setManualLink(url)
+      return
     }
-    setToast('链接已复制到剪贴板')
+    setManualLink(null)
+    setToast("链接已复制到剪贴板")
     setTimeout(() => setToast(''), 2000)
   }
 
@@ -225,7 +214,9 @@ const BlogPost = () => {
     if (!el) return
     // 手动计算位置,避免 sticky 父级下 scrollIntoView 失常;顶部留 90px 偏移
     const y = el.getBoundingClientRect().top + window.scrollY - 90
-    window.scrollTo({ top: y, behavior: 'smooth' })
+    el.tabIndex = -1
+    el.focus({ preventScroll: true })
+    window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     setActiveId(id)
   }, [])
 
@@ -258,48 +249,7 @@ const BlogPost = () => {
     )
   }
 
-  if (loading) {
-    return (
-      <div className="blog-post-loading">
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p>正在加载文章...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="blog-post-error">
-        <div className="error-container">
-          <h2>加载失败</h2>
-          <p>{error}</p>
-          <Link to="/blog">
-            <Button variant="outline" className="back-button">
-              <FaArrowLeft /> 返回博客列表
-            </Button>
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  if (!post) {
-    return (
-      <div className="blog-post-error">
-        <div className="error-container">
-          <h2>文章未找到</h2>
-          <p>您访问的文章不存在或已被删除</p>
-          <Link to="/blog">
-            <Button variant="outline" className="back-button">
-              <FaArrowLeft /> 返回博客列表
-            </Button>
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (!post) return <MissingPage article />
 
   return (
     <div className="blog-post" ref={rootRef}>
@@ -307,7 +257,7 @@ const BlogPost = () => {
       <div className="reading-progress" />
 
       {/* 分享 toast */}
-      {toast && <div className="blog-toast">{toast}</div>}
+      {toast && <div role="status" className="blog-toast">{toast}</div>}
 
       <div className="blog-post-shell">
         {/* ── 主栏：正文 ── */}
@@ -319,21 +269,17 @@ const BlogPost = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Link to="/blog">
-              <Button variant="ghost" className="back-button">
-                <FaArrowLeft /> 返回博客
-              </Button>
-            </Link>
+            <ReturnLink to="/blog" label="返回博客" className="back-button" />
           </motion.div>
 
           {/* 文章头部 */}
           <motion.header
             className="blog-post-header"
-            initial={{ opacity: 0, y: 30 }}
+            initial={state?.sourcePanel ? false : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <p className="post-eyebrow">ESSAY · {post.category}</p>
+            <p className="post-eyebrow">{post.category}</p>
 
             <div className="blog-post-cover blog-post-cover--visual">
               <BlogVisual postId={post.id} />
@@ -369,9 +315,6 @@ const BlogPost = () => {
                 </div>
 
                 <div className="meta-tags">
-                  <Badge variant="secondary" className="blogpost-category-badge">
-                    {post.category}
-                  </Badge>
                   {post.tags.map((tag) => (
                     <Badge key={tag} variant="outline" className="blogpost-tag-badge">
                       <FaTag /> {tag}
@@ -383,21 +326,29 @@ const BlogPost = () => {
 
             {/* 操作按钮 */}
             <div className="blog-post-actions">
+              {manualLink && <input aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
               <button className="action-button" onClick={handleShare}>
-                <FaShare /> 分享
+                <FaShare aria-hidden /> 分享
               </button>
             </div>
           </motion.header>
 
+          {content && <ChapterIndex id="post-chapters" items={toc} activeId={activeId} onSelect={handleSelect} />}
           {/* 文章内容 */}
           <motion.article
             ref={articleRef}
             className="blog-post-content"
-            initial={{ opacity: 0 }}
+            initial={state?.sourcePanel ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
           >
-            <MarkdownRenderer content={content} />
+            {error ? <InlineNotice title="正文未能加载" action="重试正文"
+              onRetry={() => { setError(null); setAttempt(n => n + 1) }}>
+              <ReturnLink to="/blog" label="返回博客" />
+            </InlineNotice> : loading ? <Pending label="正在读取正文…" skeleton /> :
+              <RecoveryBoundary path={slug} local={<p role="alert">正文无法显示，请刷新。</p>}>
+                <MarkdownRenderer content={content} />
+              </RecoveryBoundary>}
           </motion.article>
 
           {/* 窄屏：内联的更多文章（宽屏由右侧栏承接，CSS 控制显隐） */}
@@ -406,7 +357,7 @@ const BlogPost = () => {
           {/* 文章底部 */}
           <motion.footer
             className="blog-post-footer"
-            initial={{ opacity: 0 }}
+            initial={state?.sourcePanel ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.5 }}
           >

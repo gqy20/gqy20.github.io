@@ -1,0 +1,287 @@
+:where(.blueprint, .study-room, .study-sheet) button {
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.blueprint {
+  --paper: #fff9ef;
+  --pen: #101e42;
+  --red: #c63a13;
+  --ruling: #ad8e6610;
+  color: var(--pen);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--ruling) 1px, transparent 1px),
+                    linear-gradient(90deg,var(--ruling) 1px, transparent 1px);
+  background-size: 16px 16px;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0 max(3vw, (100vw - 1600px)/2);
+  overflow: clip;
+  font-family: var(--dt-font-serif);
+}
+[data-theme=dark] .blueprint {
+  --paper: #111d32;
+  --pen: #f5efde;
+  --red: #ffac6d;
+  --ruling: #c5d3ff0a;
+}
+.blueprint :is(a, button) {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  text-decoration: none;
+  min-height: 44px;
+  transition: color .18s;
+}
+.blueprint :is(a, button):hover { color: var(--red); }
+.plan-header, .plan-header nav, .plan-actions, .plan-index {
+  display: flex;
+  align-items: center;
+}
+.plan-header {
+  min-height: clamp(68px,8vh,90px);
+  justify-content: space-between;
+  border-bottom: 1px solid;
+  padding: 0 54px 0 1.2vw;
+  font-size: clamp(16px,1.4vw,22px);
+  font-weight: 700;
+}
+.plan-header nav { gap: clamp(20px,3vw,54px); }
+.plan-logo { font: 600 clamp(25px,2.2vw,38px) var(--dt-font-display); }
+.plan-logo svg { font-size: 1.55em; color: var(--red); }
+.app:has(.blueprint) .theme-toggle {
+  background: none;
+  box-shadow: none;
+  border: none;
+  width: 44px;
+  height: 44px;
+  top: calc(clamp(68px,8vh,90px)/2 - 22px);
+  right: max(3vw, (100vw - 1600px)/2);
+}
+.plan-hero {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 38% 62%;
+  padding: 1vh 0;
+}
+.plan-intro { padding-left: 1.5vw; }
+.plan-id { font: 500 clamp(12px,1.1vw,18px) var(--dt-font-mono); letter-spacing: .36em; }
+.plan-intro h1 {
+  font-weight: 800;
+  font-size: clamp(68px, min(8.3vw,14vh),146px);
+  line-height: 1.1;
+  margin: .3em 0;
+}
+.plan-intro h1 i {
+  display: block;
+  font: italic 450 .46em Georgia, var(--dt-font-display);
+  margin-top: .18em;
+}
+.plan-intro p {
+  font-size: clamp(15px,1.55vw,25px);
+  line-height: 1.92;
+  font-weight: 500;
+}
+.plan-intro p::before {
+  content: "";
+  display: block;
+  width: 2.6em;
+  height: 3px;
+  background: var(--red);
+  margin: 1.7em 0 1.35em;
+}
+.plan-actions {
+  gap: 1.5em;
+  font-size: clamp(16px,1.5vw,25px);
+  font-weight: 700;
+  margin-top: 2.2em;
+}
+.plan-actions a:first-child {
+  background: var(--red);
+  color: var(--paper);
+  padding: .58em 1em;
+}
+.plan-actions a:first-child:hover { color: var(--paper); filter: brightness(.9); }
+.plan-actions a:last-child { text-decoration: underline; text-underline-offset: .32em; }
+.plan-map {
+  container-type: inline-size;
+  position: relative;
+  width: min(88%,73svh);
+  margin-inline: auto;
+  left: -3%;
+}
+.plan-map > a, .plan-map img { width: 100%; display: block; }
+.plan-map img { mix-blend-mode: multiply; height: auto; }
+[data-theme=dark] .plan-map img { filter: invert(1) grayscale(1); mix-blend-mode: screen; }
+.plan-map .pin {
+  position: absolute;
+  right: -15%;
+  width: var(--span);
+  top: var(--y);
+  transform: translateY(-50%);
+  justify-content: end;
+  font-size: clamp(16px,1.5vw,24px);
+  font-weight: 700;
+}
+.plan-map .pin::before {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--red);
+  filter: drop-shadow(0 1px 1px var(--paper));
+}
+.plan-map .pin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: .65em;
+  aspect-ratio: 1;
+  background: var(--red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+  transition: box-shadow .2s;
+}
+.plan-map .pin[data-highlight]::after {
+  box-shadow: 0 0 0 2px var(--paper),0 0 0 9px color-mix(in srgb,var(--red) 32%,transparent);
+}
+.books-pin { --y: 26%; --span: 49%; }
+.board-pin { --y: 40%; --span: 28%; }
+.pc-pin { --y: 53%; --span: 46%; }
+/* The object and the label share a single button. All three hit areas
+   are registered to the drawing, including on a narrow screen. */
+.plan-map .pin i { position: absolute; min-width: 44px; min-height: 44px; }
+.books-pin i { left: -8cqw; width: 31cqw; height: 19cqw; }
+.board-pin i { left: -10cqw; width: 19cqw; height: 17cqw; top: calc(50% - 4cqw); }
+.pc-pin i { left: -13cqw; width: 19cqw; height: 16cqw; top: calc(50% - 10cqw); }
+.missing-art .pin i { display: none; }
+.plan-index {
+  border-top: 1px solid;
+  min-height: clamp(96px,13vh,145px);
+  padding: 1em;
+  gap: 1em;
+}
+.plan-index h2 {
+  font-size: clamp(20px,2.1vw,36px);
+  font-weight: 700;
+  padding-right: 2vw;
+}
+.plan-index button {
+  flex: 1;
+  font: 500 clamp(16px,1.6vw,26px) var(--dt-font-display);
+  justify-content: center;
+  border-left: 1px solid color-mix(in srgb,var(--pen) 38%,transparent);
+  gap: .6em;
+}
+.plan-index button i { font: italic .8em Georgia,serif; }
+.plan-index svg:first-child { font-size: 2.45em; }
+.plan-index svg:last-child { color: var(--red); }
+body:has(.study-room, .study-sheet[open]) :is(.theme-toggle,.scroll-top-btn),
+body.run-mode-open :is(.theme-toggle,.scroll-top-btn) { display: none; }
+@media (max-width: 900px) {
+  .plan-hero { grid-template-columns: 43% 57%; }
+  .plan-map { width: 83%; }
+  .plan-intro p { font-size: 14px; }
+  .plan-index { padding: 1em 0; gap: .4em; }
+}
+@media (max-width: 740px) {
+  .blueprint { padding: 0 5vw; }
+  .plan-header { font-size: 14px; flex-wrap: wrap; padding: 0; }
+  .plan-logo { width: 100%; margin-top: 4px; font-size: 23px; }
+  .app:has(.blueprint) .theme-toggle { top: 5px; }
+  .plan-header nav { justify-content: space-between; width: 100%; gap: 0; }
+  .plan-header nav a { min-width: 44px; }
+  .plan-hero { grid-template-columns: 1fr; padding: 24px 0 8px; gap: 16px; }
+  .plan-intro { padding: 0; }
+  .plan-intro h1 { font-size: clamp(46px,12vw,74px); margin: .28em 0; }
+  .plan-intro h1 i { display: inline-block; font-size: .41em; }
+  .plan-intro p { font-size: clamp(14px,4vw,19px); line-height: 1.75; }
+  .plan-intro p::before { display: none; }
+  .plan-actions { margin-top: 1.2em; }
+  .plan-map { width: min(83%,380px); left: -6%; }
+  .plan-map .pin { font-size: 14px; right: -18%; }
+  .board-pin { --span: 32%; }
+  .plan-index { display: grid; }
+  .plan-index button { border-left: 0; justify-content: flex-start; }
+  .plan-index button svg:last-child { margin-left: auto; }
+}
+
+.plan-map .plan-screen, [data-theme=dark] .plan-map .plan-screen {
+  position: absolute;
+  inset: 44.25% auto auto 57.5%;
+  width: 15.1%;
+  height: 12.9%;
+  transform: skewY(8deg);
+  transform-origin: left top;
+  mix-blend-mode: normal;
+  filter: none;
+  object-fit: cover;
+  clip-path: polygon(2% 0, 100% 2%, 99% 87%, 0 84%);
+}
+.study-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 205;
+  background: #080e20;
+  overflow: auto;
+  transform-origin: top left;
+}
+body:has(.study-layer) { overflow: hidden; }
+.study-loading {
+  position: fixed;
+  bottom: 5%;
+  left: 50%;
+  translate: -50%;
+  z-index: 250;
+  padding: .65em 1.25em;
+  background: #10192f;
+  color: #ffedd2;
+  border: 1px solid #ffbc70;
+}
+.plan-map .plan-screen { background-size: cover; }
+.plan-map.missing-art {
+  display:grid; gap:12px; padding:clamp(14px,4vw,44px);
+  border:1px dashed var(--pen); left:0;
+}
+.missing-art .plan-screen { visibility:hidden; }
+.missing-art .pin { position:static; transform:none; width:100%; }
+.missing-art .pin::after { display:none; }
+.study-loading { display:flex; flex-wrap:wrap; align-items:center; gap:12px; width:max-content; max-width:94vw; }
+.study-loading button { color:inherit; background:none; border:1px solid; min-height:44px; padding:4px 10px; cursor:pointer; }
+
+.blueprint,.page-notice { position: relative; overflow: clip; }
+.paper-light { display:none; }
+.plan-header nav a:last-child { justify-content:center; font-size: 1.2em; }
+@media (hover:hover) and (pointer:fine) {
+  .plan-map:not(.missing-art) .pin::before,
+  .plan-map:not(.missing-art) .pin span {
+    opacity: 0;
+    transition: opacity .14s;
+  }
+  .plan-map:not(.missing-art) .pin[data-highlight]::before,
+  .plan-map:not(.missing-art) .pin[data-highlight] span { opacity: 1; }
+  .plan-map .pin::after { scale: calc(1 + .28 * var(--near,0)); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .paper-light {
+    display:block;
+    position:absolute; top:0; left:0;
+    translate:-50% -50%;
+    width: clamp(260px, 38vw, 640px); aspect-ratio:1;
+    background: radial-gradient(circle at center, var(--dt-accent-line) 1px, transparent 1.3px) 0 0 / 16px 16px,
+                radial-gradient(closest-side,var(--dt-accent-soft), transparent);
+    mask-image: radial-gradient(closest-side,black,transparent);
+    opacity:0;
+    transition: opacity .28s;
+    pointer-events:none;
+    z-index:-1;
+  }
+  .paper-light.active { opacity: .88; }
+  .plan-map .plan-screen { transition: filter .22s, box-shadow .25s; }
+  .blueprint:has(a[href="#/study"]:is(:hover,:focus-visible)) .plan-screen { filter: brightness(1.3) saturate(1.25); }
+  .plan-header nav a,.plan-index button svg,.plan-actions svg { transition: transform .2s,color .2s; }
+  .plan-header nav a:is(:hover,:focus-visible) { transform:translateY(-2px); }
+  .plan-index button:is(:hover,:focus-visible) svg:first-child { transform: rotate(-10deg) scale(1.1); }
+  .plan-index button:is(:hover,:focus-visible) svg:last-child,.plan-actions a:hover svg { transform:translateX(4px); }
+}

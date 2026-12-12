@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useCatalog } from '../hooks/useCatalog.js'
 import { motion } from 'motion/react'
+import { LuChevronDown } from 'react-icons/lu'
+import './ui/FoldMenu.css'
 import {
   FaArchive,
   FaCode,
   FaExternalLinkAlt,
   FaGithub,
-  FaSearch,
-  FaSync
+  FaSearch
 } from 'react-icons/fa'
 import {
   SiCplusplus,
@@ -25,71 +27,71 @@ import {
 import './Projects.css'
 import PageHeader from './PageHeader'
 import ProjectVisual from './ProjectVisual'
-import { getProjectViewModel } from '../utils/portfolioProjects'
+import { getProjectViewModel, PORTFOLIO_TRACKS } from '../utils/portfolioProjects'
 import { getExternalLinkIcon, getLinkText, normalizeDescription } from '../utils/projectUtils'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 
+import { InlineNotice, Pending } from './Recovery.jsx'
+import { featured } from './study/featured.js'
+import { GITHUB_URL } from '../data/social.js'
+
 const Projects = () => {
-  const { data: projectsData, loading, error: hookError } = useProjectsData()
-  const error = hookError ? '加载项目数据失败' : null
-  const [searchTerm, setSearchTerm] = useState('')
-  const [sortBy, setSortBy] = useState('updated')
-  const [selectedTrack, setSelectedTrack] = useState('all')
-  const [visiblePerGroup, setVisiblePerGroup] = useState(2)
+  const { data: projectsData, loading, error, retry } = useProjectsData()
+  const { root, params, update } = useCatalog(!!projectsData)
+  const input = useRef(null)
+  const searchTerm = params.get('q') || ''
+  const sortBy = ['name', 'stars'].includes(params.get('sort')) ? params.get('sort') : 'updated'
+  const selectedTrack = PORTFOLIO_TRACKS.find(t => t.id === params.get('track') && t.id !== 'featured')?.id || 'all'
+  const directory = !!searchTerm.trim() || params.get('view') === 'all' || selectedTrack !== 'all' || sortBy !== 'updated'
+  const visiblePerGroup = Math.max(2, Math.min(100, Number.parseInt(params.get('limit'), 10) || 2))
+  const viewModel = useMemo(() => getProjectViewModel(projectsData?.allProjects || [], {
+    searchTerm, selectedTrack, sortBy
+  }), [projectsData, searchTerm, selectedTrack, sortBy])
+  const groups = viewModel.directoryGroups
+  const previewSize = selectedTrack === 'all' ? visiblePerGroup : Math.max(8, visiblePerGroup)
+  const expanded = new Set(params.get('open')?.split(',').filter(Boolean))
+  const visible = groups.reduce((sum, group) =>
+    sum + (expanded.has(group.id) ? group.projects.length : Math.min(group.projects.length, previewSize)), 0)
+  const total = viewModel.filtered.length
+  // Browser input (including composition) must not wait for route transitions.
+  useLayoutEffect(() => {
+    if (input.current && input.current !== document.activeElement) input.current.value = searchTerm
+  }, [searchTerm])
 
-  const viewModel = useMemo(() => {
-    if (!projectsData) return { featured: [], filtered: [], trackCounts: [], directoryGroups: [] }
-    return getProjectViewModel(projectsData.allProjects, { searchTerm, sortBy, selectedTrack })
-  }, [projectsData, searchTerm, selectedTrack, sortBy])
-
-  const directoryState = useMemo(() => {
-    const limit = selectedTrack === 'all' ? visiblePerGroup : Math.max(visiblePerGroup, 8)
-    const groups = viewModel.directoryGroups.map(group => ({
-      ...group,
-      visibleProjects: group.projects.slice(0, limit)
-    }))
-    const total = viewModel.directoryGroups.reduce((sum, group) => sum + group.projects.length, 0)
-    const visible = groups.reduce((sum, group) => sum + group.visibleProjects.length, 0)
-    return { groups, total, visible }
-  }, [selectedTrack, viewModel.directoryGroups, visiblePerGroup])
-
-  const rootRef = useRef(null)
-
-  useEffect(() => {
-    setVisiblePerGroup(2)
-  }, [searchTerm, selectedTrack, sortBy])
-
-  if (loading) {
-    return (
-      <section className="projects">
-        <div className="projects-shell">
-          <div className="project-state">
-            <FaSync className="spinner" />
-            <p>正在加载项目数据...</p>
-          </div>
-        </div>
-      </section>
-    )
+  function filter(values) {
+    if (values.q === null) input.current.value = ''
+    update({ limit: null, open: null, q: input.current.value, ...values })
   }
 
-  if (error) {
-    return (
-      <section className="projects">
-        <div className="projects-shell">
-          <div className="project-state">
-            <h2>加载失败</h2>
-            <p>{error}</p>
-            <button type="button" onClick={() => window.location.reload()}>重试</button>
-          </div>
-        </div>
-      </section>
-    )
+  function toggleGroup(id) {
+    const next = new Set(expanded)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    update({ open: [...next].join(',') })
   }
 
-  const totalProjects = projectsData?.totalProjects || 0
+  if (!projectsData) {
+    return <section className="projects">
+      <PageHeader num="02" title="PROJECTS" />
+      <div className="projects-shell">
+        <h1 className="page-header__heading">精选项目</h1>
+        <div className="directory-preview">
+          {featured.map(({ name, topic, Icon }) => (
+            <a key={name} href={GITHUB_URL + "/" + name} target="_blank" rel="noreferrer">
+              <Icon aria-hidden /><strong>{name}</strong><span>{topic} ↗</span>
+            </a>
+          ))}
+        </div>
+        {loading && <Pending label="正在读取完整目录…" slow="加载较慢，可先看精选项目。" skeleton />}
+        {error && <InlineNotice title="完整目录未能加载" onRetry={retry} action="重试目录" />}
+      </div>
+    </section>
+  }
+
+  const totalProjects = projectsData.totalProjects ?? projectsData.allProjects.length
 
   return (
-    <section className="projects" ref={rootRef}>
+    <section className="projects" ref={root}>
       <PageHeader num="02" title="PROJECTS" />
       <div className="projects-shell">
         {/* Inline hero */}
@@ -99,16 +101,28 @@ const Projects = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="page-header__heading">这些项目证明同一件事：AI 要进入真实工作流。</h1>
+          <h1 className="page-header__heading">开源项目</h1>
           <p className="page-header__lede">
-            围绕智能体、工具接口和自动化系统沉淀的 {totalProjects} 个公开作品。
+            智能体、科研工具与自动化 · {totalProjects} 个项目
           </p>
         </motion.div>
 
-        <section className="featured-projects" aria-labelledby="featured-title">
-          <div className="section-heading">
-            <h2 id="featured-title">先看能讲清楚方向的项目。</h2>
+        <div className="catalog-tools">
+          <div className="catalog-tabs">
+            <button aria-pressed={!directory} onClick={() => filter({ view: null, q: null, track: null, sort: null })}>精选</button>
+            <button aria-pressed={directory} onClick={() => filter({ view: 'all', track: null })}>全部项目</button>
           </div>
+          <label className="search-box">
+            <FaSearch aria-hidden />
+            <input ref={input} type="search" aria-label="搜索项目" placeholder="搜索项目、能力或关键词"
+              defaultValue={searchTerm} onChange={e => {
+                if (!e.nativeEvent.isComposing) filter({ q: e.target.value })
+              }} onCompositionEnd={e => filter({ q: e.currentTarget.value })} />
+          </label>
+        </div>
+
+        {!directory ? (
+        <section className="featured-projects" aria-label="精选项目">
           <div className="featured-grid">
             {viewModel.featured.slice(0, 4).map((project, index) => (
               <ProjectShowcase
@@ -119,117 +133,113 @@ const Projects = () => {
             ))}
           </div>
         </section>
-
-        <section className="project-browser" aria-labelledby="browser-title">
-          <div className="section-heading browser-heading">
-            <div>
-              <h2 id="browser-title">更多系统</h2>
-            </div>
-            <div className="project-tools">
-              <label className="search-box">
-                <FaSearch />
-                <input
-                  type="text"
-                  placeholder="搜索项目、能力或关键词"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                />
-              </label>
-              <div className="sort-control" role="group" aria-label="项目排序方式">
-                {[
-                  ['updated', '最近更新'],
-                  ['stars', 'Stars'],
-                  ['name', 'A–Z']
-                ].map(([value, label]) => (
-                  <button
-                    type="button"
-                    key={value}
-                    className={sortBy === value ? 'is-active' : ''}
-                    aria-pressed={sortBy === value}
-                    onClick={() => setSortBy(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        ) : (
+        <section className="project-browser" aria-label="项目目录">
+          <div className="sort-control" role="group" aria-label="项目排序方式">
+            {[['updated', '最近更新'], ['stars', 'Stars'], ['name', 'A–Z']].map(([value, label]) => (
+              <button key={value} className={sortBy === value ? 'is-active' : ''}
+                aria-pressed={sortBy === value} onClick={() => filter({ sort: value, view: 'all' })}>
+                {label}
+              </button>
+            ))}
           </div>
-
           <div className="capability-filter" aria-label="按能力筛选项目">
             <button
               type="button"
               className={selectedTrack === 'all' ? 'is-active' : ''}
               aria-pressed={selectedTrack === 'all'}
-              onClick={() => setSelectedTrack('all')}
+              onClick={() => filter({ track: null, view: 'all' })}
             >
               全部 <span>{viewModel.trackCounts.reduce((sum, track) => sum + track.count, 0)}</span>
             </button>
-            {viewModel.trackCounts.filter(track => track.count > 0).map(track => (
+            {viewModel.trackCounts.filter(track => track.count > 0 || selectedTrack === track.id).map(track => (
               <button
                 type="button"
                 key={track.id}
                 className={selectedTrack === track.id ? 'is-active' : ''}
                 aria-pressed={selectedTrack === track.id}
-                onClick={() => setSelectedTrack(track.id)}
+                onClick={() => filter({ track: track.id, view: 'all' })}
               >
                 {track.shortLabel} <span>{track.count}</span>
               </button>
             ))}
           </div>
 
-          {directoryState.groups.length > 0 ? (
+          {groups.length > 0 ? (
             <>
               <div className="directory-summary" aria-live="polite">
-                显示 {directoryState.visible} / {directoryState.total} 个项目
+                显示 {visible} / {total} 个项目
               </div>
               <div className="project-directory">
-              {directoryState.groups.map(group => (
+              {groups.map(group => (
                 <DirectoryGroup
                   key={group.id}
                   group={group}
+                  previewSize={previewSize}
+                  expanded={expanded.has(group.id)}
+                  toggle={() => toggleGroup(group.id)}
                 />
               ))}
               </div>
-              {directoryState.visible < directoryState.total && (
-                <button
-                  type="button"
-                  className="directory-more"
-                  onClick={() => setVisiblePerGroup(count => count + (selectedTrack === 'all' ? 2 : 8))}
-                >
-                  显示更多项目
-                </button>
-              )}
             </>
           ) : (
             <div className="project-state">
               <FaSearch />
-              <h3>没有找到匹配的项目</h3>
-              <p>可以换一个关键词，或回到全部项目。</p>
+              <h3>没有匹配的项目</h3>
+              <button onClick={() => filter({ q: null, track: null, sort: null, view: 'all' })}>重置筛选</button>
             </div>
           )}
         </section>
+        )}
 
-        <footer className="data-footer">
+        {projectsData.lastUpdated && <footer className="data-footer">
           数据最后更新：{new Date(projectsData.lastUpdated).toLocaleString('zh-CN')}
-        </footer>
+        </footer>}
       </div>
     </section>
   )
 }
 
-const DirectoryGroup = ({ group }) => (
+function DirectoryGroup({ group, previewSize, expanded, toggle }) {
+  const rest = group.projects.slice(previewSize)
+  const panel = 'more-' + group.id
+  const start = useRef(72)
+  function change(event) {
+    const top = event.currentTarget.parentElement.getBoundingClientRect().top
+    if (!expanded) start.current = top
+    else if (top < 0) {
+      const returnTo = Math.min(start.current, window.innerHeight * .65)
+      window.scrollTo({ top: window.scrollY + top - returnTo, behavior: 'instant' })
+    }
+    toggle()
+  }
+  return (
   <section className="directory-group" aria-labelledby={`directory-${group.id}`}>
     <div className="directory-group-heading">
       <h3 id={`directory-${group.id}`}>{group.label}</h3>
       <span>{group.projects.length} 个项目</span>
     </div>
     <div className="directory-list">
-      {group.visibleProjects.map(project => (
+      {group.projects.slice(0, previewSize).map(project => (
         <DirectoryItem key={project.id} project={project} />
       ))}
     </div>
+    {rest.length > 0 && <div className="directory-rest">
+      <button type="button" className="directory-more" aria-expanded={expanded} aria-controls={panel}
+        aria-label={group.label + (expanded ? '，收起' : '，展开其余 ' + rest.length + ' 个项目')}
+        onClick={change}>
+        {expanded ? '收起' + group.label : '还有 ' + rest.length + ' 个'}
+        <LuChevronDown className="fold-chevron" aria-hidden />
+      </button>
+      <div className="directory-reveal" id={panel} inert={!expanded} aria-hidden={!expanded}>
+        <div className="directory-list">
+          {rest.map(project => <DirectoryItem key={project.id} project={project} />)}
+        </div>
+      </div>
+    </div>}
   </section>
-)
+  )
+}
 
 const DirectoryItem = ({ project }) => {
   const narrative = project.narrative

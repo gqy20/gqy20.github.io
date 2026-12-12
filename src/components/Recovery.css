@@ -1,0 +1,93 @@
+.pending-state { color: var(--dt-muted); font: 15px/1.65 var(--dt-font-sans); margin: 20px 0; }
+.pending-state > span::before {
+  content: ''; display: inline-block; width: 2em; margin-right: 12px; vertical-align: middle;
+  border-bottom: 2px dashed var(--dt-accent);
+}
+.paper-lines { display: grid; gap: 12px; margin: 24px 0; }
+.paper-lines i { background: var(--dt-line); height: 10px; }
+.paper-lines i:nth-child(2) { width: 92%; }
+.paper-lines i:last-child { width: 63%; }
+@media(prefers-reduced-motion:no-preference) {
+  .pending-state { animation: state-enter .16s ease-out .15s backwards; }
+  .paper-lines { animation: state-enter 1.4s ease-in-out infinite alternate; }
+  @keyframes state-enter { from { opacity: .15; } }
+}
+
+.page-notice {
+  margin-inline: auto;
+  width: min(90%,1120px);
+  padding: clamp(48px,10svh,130px) 0;
+  color: var(--dt-ink);
+  font-family: var(--dt-font-serif);
+}
+.page-notice header,.page-notice nav,.notice-content,.inline-notice,.notice-label,.state-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.page-notice header {
+  border-bottom: 1px solid var(--dt-line-strong);
+  justify-content: space-between;
+  padding-bottom: 14px;
+}
+.page-notice header a { font: 600 25px var(--dt-font-display); }
+.page-notice header svg { font-size: 36px; color: var(--dt-accent); }
+.page-notice small { font: 600 14px var(--dt-font-mono); color: var(--dt-accent); letter-spacing: .16em; }
+.notice-content { margin-top: clamp(40px,10vh,110px); justify-content: space-between; }
+.notice-content img { width: 47%; height: auto; mix-blend-mode: multiply; }
+[data-theme=dark] .notice-content img { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+.notice-copy { flex: 1; }
+.notice-copy h1 { font: 700 clamp(28px,3.6vw,50px)/1.35 var(--dt-font-display); margin: 0; }
+.notice-copy p { color: var(--dt-muted); margin: 1em 0; font-family: var(--dt-font-sans); }
+.page-notice.is-loading { max-width: 780px; }
+.page-notice.is-loading h1 { font-size: clamp(25px,3.3vw,40px); }
+.page-notice nav { margin-top: 30px; flex-wrap: wrap; }
+.page-notice :is(a,button),.state-actions :is(a,button),.state-button {
+  color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  text-decoration: none; cursor: pointer;
+  min-width: 44px; min-height: 44px;
+}
+.page-notice nav :is(a,button),.state-actions :is(a,button),.state-button {
+  padding: 8px 14px;
+  font: 500 15px var(--dt-font-sans);
+  border: 1px solid var(--dt-line-strong);
+  background: transparent;
+}
+.page-notice nav > :first-child,.state-actions button,.state-button {
+  background: var(--dt-accent);
+  color: var(--dt-ink-on-accent);
+}
+.page-notice nav > :hover,.state-actions > :hover,.state-button:hover { border-color: var(--dt-accent); filter: brightness(1.1); }
+.inline-notice {
+  flex-wrap: wrap; justify-content: space-between; padding: 14px 18px;
+  border-left: 2px solid var(--dt-accent);
+  background: var(--dt-accent-soft);
+  margin-block: 22px;
+  font: 500 16px/1.6 var(--dt-font-sans);
+}
+.notice-label svg { flex-shrink: 0; width: 21px; height: 21px; color: var(--dt-accent); }
+.state-actions { flex-wrap: wrap; }
+@media(max-width:770px) {
+  .page-notice { padding-top: 64px; }
+  .notice-content { flex-direction: column-reverse; margin-top: 34px; gap: 24px; }
+  .notice-content img { width: min(76%,310px); }
+  .notice-copy { width: 100%; }
+  .page-notice nav { gap: 8px; margin-top: 18px; }
+  .page-notice nav :is(a,button) { padding: 8px 10px; font-size: 14px; }
+  .inline-notice { padding: 12px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .page-notice nav :is(a,button),.state-actions :is(a,button),.state-button { transition: translate .16s, border-color .16s; }
+  .page-notice nav > :hover,.state-actions > :hover,.state-button:hover { translate: 0 -2px; }
+  .page-notice button:hover svg,.state-actions button:hover svg { rotate: 40deg; transition: rotate .3s; }
+  .notice-content img { animation: notice-enter .35s ease-out both; }
+  @keyframes notice-enter { from { opacity: .15; translate: 0 8px; } }
+}
+
+body:has(.page-notice:not(.is-loading)) {
+  background-color: #fff9ef;
+  background-image: linear-gradient(#ad8e6610 1px,transparent 1px),linear-gradient(90deg,#ad8e6610 1px,transparent 1px);
+  background-size: 16px 16px;
+}
+[data-theme=dark] body:has(.page-notice:not(.is-loading)) { background-color:#111d32; }

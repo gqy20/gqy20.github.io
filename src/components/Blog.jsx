@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCatalog } from '../hooks/useCatalog.js'
+import blogData from '../data/blog/index.json'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { FaArrowRight, FaCalendar, FaClock, FaCode, FaFileAlt, FaFolder, FaRss, FaSync, FaTag } from 'react-icons/fa'
@@ -17,29 +18,8 @@ const POST_TYPES = [
 const TYPE_LABEL = { survey: '调研', tutorial: '实操' }
 
 const Blog = () => {
-  const [blogData, setBlogData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [activeType, setActiveType] = useState('all')
-
-  useEffect(() => {
-    const loadBlogData = async () => {
-      try {
-        setLoading(true)
-        const data = await import('../data/blog/index.json')
-        setBlogData(data.default)
-      } catch (err) {
-        setError('加载博客数据失败')
-        console.error('Failed to load blog data:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadBlogData()
-  }, [])
-
-  const rootRef = useRef(null)
+  const { root: rootRef, params, update } = useCatalog()
+  const activeType = POST_TYPES.find(t => t.key === params.get('type'))?.key || 'all'
 
   // 文章卡片:ScrollTrigger.batch 入场(替代手写 delay stagger)
   useGSAP(() => {
@@ -58,38 +38,9 @@ const Blog = () => {
       })
     })
     return () => mm.revert()
-  }, { scope: rootRef, dependencies: [blogData] })
+  }, { scope: rootRef, dependencies: [activeType] })
 
-  if (loading) {
-    return (
-      <section className="blog">
-        <div className="blog-shell">
-          <div className="blog-state">
-            <div className="loading-spinner"></div>
-            <p>正在加载博客文章...</p>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="blog">
-        <div className="blog-shell">
-          <div className="blog-state">
-            <h3>加载失败</h3>
-            <p>{error}</p>
-            <button onClick={() => window.location.reload()} className="retry-btn">
-              重试
-            </button>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  const posts = blogData?.posts || []
+  const posts = blogData.posts
   const filteredPosts = activeType === 'all' ? posts : posts.filter(p => p.type === activeType)
 
   return (
@@ -103,10 +54,10 @@ const Blog = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1>记录我如何把 AI 想法做成真实系统。</h1>
+          <h1>技术笔记</h1>
           <div className="blog-hero-copy">
-            <span>{blogData?.totalPosts || 0} 篇关于智能体、工具接口和自动化工作流的记录。</span>
-            <a href="#/projects">查看项目 <FaArrowRight /></a>
+            <span>智能体与开发工具 · {filteredPosts.length} 篇</span>
+            <a href="#/projects">项目 <FaArrowRight /></a>
           </div>
         </motion.div>
         <div className="blog-toolbar">
@@ -116,7 +67,8 @@ const Blog = () => {
                 key={t.key}
                 type="button"
                 className={`blog-type-tab ${activeType === t.key ? 'is-active' : ''}`}
-                onClick={() => setActiveType(t.key)}
+                aria-pressed={activeType === t.key}
+                onClick={() => update({ type: t.key === 'all' ? null : t.key })}
               >
                 {t.icon && <t.icon />} {t.label}
               </button>
@@ -135,12 +87,14 @@ const Blog = () => {
         </div>
         <div className="blog-list">
           {filteredPosts.length === 0 ? (
-            <div className="blog-empty">{TYPE_LABEL[activeType] || ''}类文章,敬请期待 ✦</div>
+            <div className="blog-empty">{TYPE_LABEL[activeType] || ''}类暂无文章</div>
           ) : filteredPosts.map((post, index) => (
             <Link
               key={post.id}
               to={`/blog/${post.slug}`}
               className="blog-item-link"
+              state={{ sourcePanel: 'blog' }}
+              aria-label={post.title}
             >
               <article className="blog-item">
                 <div className="blog-index">
@@ -171,7 +125,7 @@ const Blog = () => {
                     <Badge variant="secondary" className="blog-category-badge">
                       <FaFolder /> {post.category}
                     </Badge>
-                    {post.tags.map((tag) => (
+                    {post.tags.filter(tag => tag !== post.category).slice(0, 3).map((tag) => (
                       <Badge key={tag} variant="outline" className="blog-tag-badge">
                         <FaTag /> {tag}
                       </Badge>
@@ -183,7 +137,7 @@ const Blog = () => {
                   <BlogVisual postId={post.id} />
                 </div>
 
-                <span className="blog-link">阅读 <FaArrowRight /></span>
+                <span className="blog-link"><FaArrowRight aria-hidden /></span>
               </article>
             </Link>
           ))}
@@ -196,7 +150,7 @@ const Blog = () => {
           transition={{ duration: 0.6, delay: 0.4 }}
         >
           <p className="last-updated">
-            最后更新: {new Date(blogData?.lastUpdated).toLocaleString('zh-CN')}
+            更新于 {blogData.lastUpdated?.slice(0, 10)}
           </p>
         </motion.div>
       </div>

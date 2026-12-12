@@ -1,40 +1,34 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import url from '../data/projects.json?url'
+import { readResource, resourceCache } from '../utils/resources.js'
 
 let cachedData = null
-let cachePromise = null
+const getProjects = resourceCache(async () => {
+  const data = await readResource(url, 'json')
+  if (!Array.isArray(data?.allProjects)) throw new Error('Invalid project directory')
+  cachedData = data
+  return data
+})
 
 export function useProjectsData() {
   const [data, setData] = useState(() => cachedData)
-  const [loading, setLoading] = useState(() => !cachedData)
   const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (cachedData) {
-      setData(cachedData)
-      setLoading(false)
-      return
-    }
+    if (data) return
+    let active = true
+    getProjects(url).then(
+      value => { if (active) setData(value) },
+      reason => { if (active) setError(reason) }
+    )
+    return () => { active = false }
+  }, [attempt, data])
 
-    if (cachePromise) {
-      cachePromise.then(d => { setData(d); setLoading(false) }).catch(e => setError(e))
-      return
-    }
+  function retry() {
+    setError(null)
+    setAttempt(previous => previous + 1)
+  }
 
-    setLoading(true)
-    cachePromise = import('../data/projects.json')
-      .then(module => {
-        cachedData = module.default
-        setData(cachedData)
-        setLoading(false)
-        return cachedData
-      })
-      .catch(err => {
-        setError(err)
-        setLoading(false)
-      })
-
-    return () => {}
-  }, [])
-
-  return { data, loading, error }
+  return { data, loading: !data && !error, error, retry }
 }

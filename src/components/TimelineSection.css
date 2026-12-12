@@ -89,6 +89,7 @@
 
 .tl-dial__item {
   display: grid;
+  min-height: 44px;
   grid-template-columns: auto 1fr;
   align-items: baseline;
   gap: 0.6rem;
@@ -540,7 +541,8 @@
 }
 
 @media (max-width: 760px) {
-  .tl-section { grid-template-columns: 1fr; }
+  .tl-section { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .app:has(.tl-section) .theme-toggle { top: 8px; }
 
   .tl-dial-col {
     position: sticky;
@@ -554,39 +556,22 @@
     z-index: 50;
   }
 
-  .tl-dial { flex-direction: column; gap: 0.3rem; width: 100%; }
-  .tl-dial__heading,
-  .tl-dial__footer { display: none; }
-
-  .tl-dial__track {
-    flex-direction: row;
-    gap: 0.3rem;
-    overflow-x: auto;
-    padding-bottom: 0.1rem;
-  }
-  .tl-dial__track::before { display: none; }
-
-  .tl-dial__item {
-    grid-template-columns: auto;
-    grid-template-rows: auto auto;
-    gap: 0.15rem;
-    flex-direction: column;
-    flex-shrink: 0;
-    padding: 0.2rem 0.45rem;
-    text-align: center;
-  }
-
-  .tl-dial__num { background: transparent; width: auto; padding: 0; }
-  .tl-dial__bar { width: 18px; height: 1px; justify-self: center; }
-  .tl-dial__item.is-active .tl-dial__bar { width: 28px; }
-  .tl-dial__label { font-size: 0.6rem; opacity: 1; }
-
-  .tl-panels { padding: 0 0.8rem; max-width: 100%; }
+  .tl-dial { display:grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px; width:100%; min-width:0; }
+  .tl-dial__page-title { align-self:center; }
+  .tl-dial__home { display:flex; align-items:center; gap:6px; min-height:44px; margin-right:56px; font-size:13px; }
+  .tl-dial__footer,.tl-dial__progress,.tl-dial__track::before,.tl-dial__item::before { display:none; }
+  .tl-dial__track { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:4px; }
+  .tl-dial__item { display:flex; justify-content:center; align-items:center; padding:0; gap:6px; min-width:0; min-height:44px; border-bottom:2px solid var(--dt-line); }
+  .tl-dial__item.is-active { border-color:var(--dt-accent); background:var(--dt-accent-soft); }
+  .tl-dial__num { font-size:14px; }
+  .tl-dial__label { white-space:normal; font-size:12px; }
+  .tl-panels { padding: 0 0.8rem; min-width:0; overflow-wrap:anywhere; }
 
   .tl-panel {
     height: auto;
     min-height: 80vh;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
+    scroll-margin-top: 108px;
     gap: 1.2rem;
     padding: 1.5rem 0;
   }
@@ -613,4 +598,12 @@
   .tl-dial__label,
   .tl-event,
   .tl-project { transition: none; }
+}
+@media (max-width: 560px) {
+  .tl-dial__label { display: none; }
+  .tl-dial__page-title { font-size: 13px; letter-spacing: .03em; }
+  .tl-dial__page-title .dial-desktop { display:none; }
+}
+@media (min-width:561px) {
+  .tl-dial__page-title .dial-mobile { display:none; }
 }

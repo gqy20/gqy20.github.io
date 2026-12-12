@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { LuChevronDown, LuCodeXml, LuX } from 'react-icons/lu'
+import './ui/FoldMenu.css'
 import './MermaidBlock.css'
 
 // mermaid 单例:首次用到才动态 import,不进主 bundle
@@ -34,22 +36,20 @@ let renderSeq = 0
 
 export default function MermaidBlock({ chart }) {
   const [svg, setSvg] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    getMermaid().then(async (mermaid) => {
-      try {
-        const id = `mmd-${++renderSeq}`
-        const { svg } = await mermaid.render(id, chart.trim())
-        if (!cancelled) { setSvg(svg); setError('') }
-      } catch (e) {
-        if (!cancelled) setError(e?.message || String(e))
-      }
-    })
+    setError(false)
+    setSvg("")
+    getMermaid()
+      .then(mermaid => mermaid.render(`mmd-${++renderSeq}`, chart.trim()))
+      .then(result => { if (!cancelled) setSvg(result.svg) })
+      .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }
-  }, [chart])
+  }, [chart, attempt])
 
   // 全屏:锁页面滚动 + ESC 关闭
   useEffect(() => {
@@ -66,8 +66,11 @@ export default function MermaidBlock({ chart }) {
   if (error) {
     return (
       <div className="mermaid-block mermaid-block--error">
-        <p className="mermaid-error-msg">⚠ 图表渲染失败:{error}</p>
-        <pre className="mermaid-error-src">{chart}</pre>
+        <p className="mermaid-error-msg" role="alert">图表未能显示</p>
+        <button className="state-button" onClick={() => setAttempt(n => n + 1)}>重试图表</button>
+        <details><summary><LuCodeXml aria-hidden />图表源码<LuChevronDown className="fold-chevron" aria-hidden /></summary>
+          <pre className="mermaid-error-src">{chart}</pre>
+        </details>
       </div>
     )
   }
@@ -77,6 +80,9 @@ export default function MermaidBlock({ chart }) {
       className={`mermaid-block ${fullscreen ? 'is-fullscreen' : ''}`}
       onClick={() => svg && setFullscreen(!fullscreen)}
       role="button"
+      onKeyDown={e => {
+        if (svg && e.target === e.currentTarget && ["Enter", " "].includes(e.key)) { e.preventDefault(); setFullscreen(!fullscreen) }
+      }}
       tabIndex={0}
       title={fullscreen ? '点击空白处或按 ESC 关闭' : '点击放大查看'}
     >
@@ -88,7 +94,7 @@ export default function MermaidBlock({ chart }) {
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         )
-        : <div className="mermaid-loading">渲染图表中…</div>}
+        : <div role="status" className="mermaid-loading">渲染图表中…</div>}
       {svg && !fullscreen && <span className="mermaid-zoom-hint" aria-hidden="true">🔍 点击放大</span>}
       {fullscreen && (
         <button
@@ -96,7 +102,7 @@ export default function MermaidBlock({ chart }) {
           aria-label="关闭"
           onClick={(e) => { e.stopPropagation(); setFullscreen(false) }}
         >
-          ✕
+          <LuX aria-hidden />
         </button>
       )}
     </div>

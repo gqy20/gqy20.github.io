@@ -21,18 +21,31 @@ const INDEX_FILE = path.join(BLOG_DIR, 'index.json')
 const DIST_DIR = path.join(process.cwd(), 'dist')
 
 // 对外 URL 跳转壳:reader/爬虫看到 /blog/:slug 真实 200 页,内部 0 秒跳到 SPA
-function buildShellHtml(slug, title) {
+function buildShellHtml({ slug, title, excerpt, coverImage }) {
+  const article = encodeURIComponent(slug)
+  const cover = coverImage || '/study/blueprint.webp'
+  const description = escapeHtml(excerpt || title)
   return `<!doctype html>
 <html lang="zh-cn">
 <head>
 <meta charset="utf-8">
-<title>${escapeHtml(title)}</title>
-<link rel="canonical" href="${SITE}/blog/${slug}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)} · 葛庆宇</title>
+<meta name="description" content="${description}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${escapeHtml(new URL(cover, SITE).href)}">
+<meta property="og:url" content="${SITE}/blog/${article}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}/blog/${article}/">
 <meta name="robots" content="noindex">
-<script>location.replace('${SITE}/#/blog/${slug}')</script>
+<script>location.replace(${JSON.stringify('/#/blog/' + article)})</script>
 </head>
 <body>
-<p>正在前往文章…若未自动跳转请<a href="${SITE}/#/blog/${slug}">点这里</a>。</p>
+<h1>${escapeHtml(title)}</h1>
+<p>${description}</p>
+<a href="/#/blog/${article}">阅读原文</a>
 </body>
 </html>`
 }
@@ -106,7 +119,7 @@ export function rssPlugin() {
         fs.mkdirSync(slugDir, { recursive: true })
         fs.writeFileSync(
           path.join(slugDir, 'index.html'),
-          buildShellHtml(p.slug, p.title)
+          buildShellHtml(p)
         )
       }
 

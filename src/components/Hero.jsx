@@ -1,4 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LuPlay } from 'react-icons/lu'
+import { ChapterIndex } from './ui/FoldMenu.jsx'
+import ReturnLink from './study/ReturnLink.jsx'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import blogIndex from '../data/blog/index.json'
 import { SOCIAL_LINKS } from '../data/social.js'
@@ -7,22 +10,18 @@ import { GIT_COURSE } from '../data/gitCourse.js'
 import LanguageIcon from './LanguageIcon.jsx'
 import AgentWorkflow from './AgentWorkflow.jsx'
 import GitCourseGraph from './GitCourseGraph.jsx'
-import { warmGodotRuntime } from '../utils/godotRuntime.js'
 import { observeHomeSections } from '../utils/homeSectionObservers.js'
 import './Hero.css'
 
-const loadRunMode = () => import('./RunMode.jsx')
-const RunMode = lazy(loadRunMode)
-
 const SECTIONS = [
-  { id: 'about',     num: '01', label: 'ABOUT' },
-  { id: 'stack',     num: '02', label: 'STACK' },
-  { id: 'now',       num: '03', label: 'NOW' },
-  { id: 'work',      num: '04', label: 'WORK' },
-  { id: 'course',    num: '05', label: 'COURSE' },
-  { id: 'stages',    num: '06', label: 'STAGES' },
-  { id: 'writing',   num: '07', label: 'WRITING' },
-  { id: 'elsewhere', num: '08', label: 'ELSEWHERE' },
+  { id: 'about',     num: '01', label: 'ABOUT', text: '自述' },
+  { id: 'stack',     num: '02', label: 'STACK', text: '技术栈' },
+  { id: 'now',       num: '03', label: 'NOW', text: '在做的事' },
+  { id: 'work',      num: '04', label: 'WORK', text: '代表作' },
+  { id: 'course',    num: '05', label: 'COURSE', text: '课程' },
+  { id: 'stages',    num: '06', label: 'STAGES', text: '成长历程' },
+  { id: 'writing',   num: '07', label: 'WRITING', text: '文章' },
+  { id: 'elsewhere', num: '08', label: 'ELSEWHERE', text: '联系方式' },
 ]
 
 const PAGE_LINKS = [
@@ -38,21 +37,6 @@ const SELECTED_WORK = [
   'TrumanWorld', 'article-mcp', 'IssueLab',
   'Aura', 'zotero_cli', 'cc-insights',
 ]
-
-const DIRECT_RUN_PROJECTS = new Set(['trumanworld', 'issuelab', 'article-mcp'])
-
-function getDirectRunProject() {
-  if (typeof window === 'undefined') return null
-  const project = new URLSearchParams(window.location.search).get('run')
-  return DIRECT_RUN_PROJECTS.has(project) ? project : null
-}
-
-// 项目数据快照:与 src/data/projects.json 同步,用于 loading / fallback 占位,
-// 避免数据未加载时闪现过时的旧数字。projects.json 增长后记得同步这里。
-const STATS_SNAPSHOT = {
-  totalProjects: 43,
-  totalStars: 83,
-}
 
 const NOW_DESC = {
   'TrumanWorld': 'AI 居民拥有记忆、关系和自由意志的社会模拟',
@@ -111,36 +95,10 @@ function isExternal(url) {
   return url.startsWith('http') || url.startsWith('mailto:')
 }
 
-export default function Hero() {
-  const { data: projectData, loading } = useProjectsData()
+export default function Hero({ onRun }) {
+  const { data: projectData, loading, error, retry } = useProjectsData()
   const rootRef = useRef(null)
-  const directRunProject = useMemo(getDirectRunProject, [])
   const [activeSection, setActiveSection] = useState('about')
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-  const [isRunModeOpen, setIsRunModeOpen] = useState(Boolean(directRunProject))
-  const [hasLoadedRunMode, setHasLoadedRunMode] = useState(Boolean(directRunProject))
-  const [initialRunProject, setInitialRunProject] = useState(directRunProject)
-  const runTriggerRef = useRef(null)
-  const prepareRunMode = useCallback(() => {
-    void loadRunMode()
-    warmGodotRuntime({ includeEngine: true })
-  }, [])
-  const openRunMode = useCallback(() => {
-    prepareRunMode()
-    setHasLoadedRunMode(true)
-    setInitialRunProject(null)
-    setIsRunModeOpen(true)
-  }, [prepareRunMode])
-  const closeRunMode = useCallback(() => {
-    setIsRunModeOpen(false)
-    setInitialRunProject(null)
-    const url = new URL(window.location.href)
-    if (url.searchParams.has('run')) {
-      url.searchParams.delete('run')
-      window.history.replaceState({}, '', url)
-    }
-    window.requestAnimationFrame(() => runTriggerRef.current?.focus())
-  }, [])
 
   const projectsByName = useMemo(() => {
     if (!projectData?.allProjects) return {}
@@ -151,13 +109,15 @@ export default function Hero() {
     return observeHomeSections(rootRef.current, setActiveSection)
   }, [loading])
 
-  const handleNavClick = (e, id) => {
-    e.preventDefault()
-    setIsMobileNavOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const selectSection = (id) => {
+    const section = document.getElementById(id)
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    })
   }
 
-  const activeSectionData = SECTIONS.find(section => section.id === activeSection) ?? SECTIONS[0]
 
   const getStackProjectUrl = (project) => {
     return projectsByName[project]?.url || null
@@ -167,47 +127,25 @@ export default function Hero() {
     <div className="home" ref={rootRef}>
       <aside className="home-sidebar">
         <div className="home-identity">
+          <ReturnLink to="/about" label="关于我" />
           <h1 className="home-name">
             <span className="home-name__zh">葛庆宇</span>
             <span className="home-name__en">Qingyu Ge</span>
           </h1>
-          <p className="home-role">AI Agent 工程实践者 · MCP / Claude Agent SDK 工具作者</p>
-          <p className="home-lede">
-            构建能检索资料、调用工具、管理上下文，<br />
-            并进入真实工作流的 Agent 系统。
-          </p>
+          <p className="home-role">AI Agent 工程 · 开源工具开发</p>
           <button
-            ref={runTriggerRef}
             type="button"
             className="home-run-trigger"
             aria-haspopup="dialog"
-            onPointerEnter={prepareRunMode}
-            onPointerDown={prepareRunMode}
-            onFocus={prepareRunMode}
-            onClick={openRunMode}
+            onClick={() => onRun('intro')}
           >
-            <span className="home-run-trigger__read">READ</span>
-            <span aria-hidden="true">/</span>
-            <span className="home-run-trigger__run"><i aria-hidden="true" /> RUN</span>
-            <span className="home-run-trigger__action">运行这个主页</span>
+            <LuPlay aria-hidden />运行 Agent 演示
           </button>
         </div>
 
-        <button
-          type="button"
-          className="home-nav-toggle"
-          aria-expanded={isMobileNavOpen}
-          aria-controls="home-section-nav"
-          onClick={() => setIsMobileNavOpen(open => !open)}
-        >
-          <span>{activeSectionData.num} / {String(SECTIONS.length).padStart(2, '0')}</span>
-          <span className="home-nav-toggle__label">{activeSectionData.label}</span>
-          <span className="home-nav-toggle__action">{isMobileNavOpen ? '关闭' : '章节'}</span>
-        </button>
-
         <nav
           id="home-section-nav"
-          className={`home-nav ${isMobileNavOpen ? 'is-open' : ''}`}
+          className="home-nav"
           aria-label="主要章节"
         >
           {SECTIONS.map(s => (
@@ -215,7 +153,7 @@ export default function Hero() {
               key={s.id}
               href={`#${s.id}`}
               className={`home-nav__link ${activeSection === s.id ? 'is-active' : ''}`}
-              onClick={(e) => handleNavClick(e, s.id)}
+              onClick={(e) => { e.preventDefault(); selectSection(s.id) }}
             >
               <span className="home-nav__bar" />
               <span className="home-nav__num">{s.num}</span>
@@ -256,29 +194,26 @@ export default function Hero() {
         </div>
       </aside>
 
-      <main className="home-main">
+      <div className="home-main">
+        <ChapterIndex id="archive-chapters" activeId={activeSection} onSelect={selectSection} items={SECTIONS} />
         <SectionShell id="about" num="01" label="ABOUT" delay={0.05}>
           <p>
-            我是 <strong>葛庆宇</strong>，从生物信息学背景转向 AI Agent 工程。
-            过去一年，我围绕文献检索、MCP 工具、Claude Agent SDK、多智能体协作和自动化工作流做了
-            <em className="js-stat">{loading ? STATS_SNAPSHOT.totalProjects : projectData?.totalProjects}</em> 个开源项目，
-            收获 <em className="js-stat">{loading ? STATS_SNAPSHOT.totalStars : projectData?.totalStars}</em> 颗 stars。
+            从生物信息学到智能体工程，我用 MCP 和 Claude Agent SDK 开发文献检索与多智能体协作工具。
+            {projectData && <>目前有 <em className="js-stat">{projectData.totalProjects}</em> 个项目，
+            收获 <em className="js-stat">{projectData.totalStars}</em> 颗 stars。</>}
+          </p>
+          {error && <p role="alert">项目数据未能加载 <button className="state-button" onClick={retry}>重试</button></p>}
+          <p>
+            我想知道，智能体能否稳定地调用工具、管理上下文，并留下可复核的记录？
           </p>
           <p>
-            我关心的不是一次性的 AI 回答，而是 Agent 如何稳定地使用工具、处理上下文，
-            并在真实任务中留下可验证的过程。这个主页记录这些项目、实验和阶段性判断。
-          </p>
-          <p>
-            其中 <em>14</em> 个 Python 项目基于 Claude Agent SDK 构建，
+            我用 Claude Agent SDK 构建了 <em>14</em> 个 Python 项目，
             覆盖了 SDK 从 0.1.18 到 0.2.110 的迭代周期——
             <a href="#/blog/260629_agent_sdk_patterns">复盘沉淀出的 9 个模式</a>。
           </p>
         </SectionShell>
 
         <SectionShell id="stack" num="02" label="STACK" delay={0.1}>
-          <p className="home-section__lede">
-            我不是只使用单一 Agent 框架，而是按系统层次组合运行时、状态编排、工具接口、开发环境和协作空间。
-          </p>
           <AgentWorkflow />
           <div className="home-stack-grid">
             {AGENT_STACK.map(item => (
@@ -312,7 +247,6 @@ export default function Hero() {
         </SectionShell>
 
         <SectionShell id="now" num="03" label="NOW" delay={0.15}>
-          <p className="home-section__lede">当前重点：长期记忆、多智能体协作、科研工具接口，以及 Claude Agent SDK 的工程化应用。</p>
           <ul className="home-now-list">
             {NOW_PROJECTS.map(name => {
               const p = projectsByName[name]
@@ -334,7 +268,6 @@ export default function Hero() {
         </SectionShell>
 
         <SectionShell id="work" num="04" label="WORK" delay={0.2}>
-          <p className="home-section__lede">这些项目对应我对 Agent 系统的几个判断：工具接口、知识工作、Claude Agent SDK、自动化流程、多智能体协作和移动端情感交互。</p>
           <div className="home-work-grid">
             {SELECTED_WORK.map(name => {
               const p = projectsByName[name]
@@ -343,7 +276,7 @@ export default function Hero() {
             })}
           </div>
           <p className="home-work-more">
-            <a href="#/projects">查看全部 {projectData?.totalProjects ?? STATS_SNAPSHOT.totalProjects} 个项目 →</a>
+            <a href="#/projects">查看全部 {projectData?.totalProjects} 个项目 →</a>
           </p>
         </SectionShell>
 
@@ -362,7 +295,6 @@ export default function Hero() {
         </SectionShell>
 
         <SectionShell id="stages" num="06" label="STAGES" delay={0.25}>
-          <p className="home-section__lede">一年时间，四个阶段。每个阶段都有一次思维方式的更新。</p>
           <ol className="home-stages">
             {timelineStages.map((stage, i) => (
               <li key={stage.id} className="home-stage">
@@ -388,7 +320,6 @@ export default function Hero() {
         </SectionShell>
 
         <SectionShell id="writing" num="07" label="WRITING" delay={0.3}>
-          <p className="home-section__lede">一些关于 Agent、工具接口和 AI 编程工作流的复盘。</p>
           <ul className="home-writing-list">
             {blogIndex.posts.map(post => (
               <li key={post.id}>
@@ -403,7 +334,6 @@ export default function Hero() {
         </SectionShell>
 
         <SectionShell id="elsewhere" num="08" label="ELSEWHERE" delay={0.35}>
-          <p className="home-section__lede">你能在哪里找到我。</p>
           <ul className="home-elsewhere-list">
             {SOCIAL_LINKS.map(link => (
               <li key={link.name}>
@@ -421,22 +351,10 @@ export default function Hero() {
           </ul>
 
           <footer className="home-footer">
-            <span>Built with React + Framer Motion + GSAP</span>
-            <span>·</span>
-            <span>Last updated 2026.07</span>
+            {projectData?.lastUpdated && <span>项目数据更新于 {projectData.lastUpdated.slice(0, 10)}</span>}
           </footer>
         </SectionShell>
-      </main>
-      {hasLoadedRunMode && (
-        <Suspense fallback={isRunModeOpen ? <div className="home-run-loading" role="status">正在进入运行态…</div> : null}>
-          <RunMode
-            open={isRunModeOpen}
-            onClose={closeRunMode}
-            projects={projectData?.allProjects}
-            initialProject={initialRunProject}
-          />
-        </Suspense>
-      )}
+      </div>
     </div>
   )
 }
@@ -445,6 +363,7 @@ function SectionShell({ id, num, label, delay, children }) {
   return (
     <section
       id={id}
+      tabIndex={-1}
       className="home-section"
       style={{ '--home-reveal-delay': `${delay}s` }}
     >

@@ -393,24 +393,6 @@
   transform: translate(-50%, -50%);
 }
 
-.git-course-episode__close {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 36px;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 6px;
-  color: #ffffff;
-  background: rgba(10, 14, 26, 0.86);
-  font-family: var(--dt-font-sans);
-  font-size: 0.68rem;
-  cursor: pointer;
-}
 
 .git-course-episode__copy {
   min-width: 0;
@@ -542,10 +524,6 @@
     border-radius: 7px;
   }
 
-  .git-course-episode__close {
-    min-height: 32px;
-    padding: 0.3rem 0.55rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -574,4 +552,43 @@
   .git-course-jump {
     transition: none;
   }
+}
+.git-course-episode__poster .course-cover-text {
+  display: grid;
+  align-content: start;
+  text-align: left;
+  padding: 5%;
+  height: 100%;
+  color: #fff8eb;
+  background-color: #102039;
+  background-image: linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);
+  background-size: 18px 18px;
+}
+.course-cover-text small { color: #ffb46e; font-family: var(--dt-font-mono); }
+.course-cover-text strong { font: 600 clamp(17px,2vw,26px) var(--dt-font-display); }
+
+/* Keep the video free of controls, including when its own toolbar appears. */
+#episodes { scroll-margin-top: 44px; }
+.git-course-episode__actions { gap: 10px; align-items: center; }
+.git-course-episode__actions :is(button,a) { font-size: 14px; }
+.git-course-episode__actions .player-toggle {
+  justify-content: center;
+  min-width: 98px;
+  color: var(--dt-accent);
+  background: var(--dt-accent-soft);
+  border: 1px solid var(--dt-accent-line);
+  border-radius: 5px;
+}
+.git-course-episode__actions .player-toggle:is(:hover,[aria-expanded=true]) {
+  color: var(--dt-bg);
+  background: var(--dt-accent);
+}
+.git-course-episode__actions .player-retry { justify-content:center; width:44px; font-size:18px; }
+.git-course-episode__actions a { padding-inline: 6px; }
+.git-course-episode.is-playing .git-course-episode__media { border-color: var(--dt-accent); }
+@media(prefers-reduced-motion:no-preference) {
+  .git-course-episode__media :is(iframe,.git-course-episode__poster) { animation: player-reveal .22s ease-out; }
+  .git-course-episode__actions button svg { animation: player-reveal .18s ease-out; }
+  .git-course-episode__actions .player-retry:hover svg { rotate: 45deg; transition: rotate .2s; }
+  @keyframes player-reveal { from { opacity:.45; translate:0 3px; } }
 }

@@ -1,3 +1,4 @@
+import { copyText } from '../utils/clipboard.js'
 import React, { useState, useMemo, useCallback } from 'react'
 import Prism from 'prismjs'
 
@@ -123,6 +124,7 @@ const getLanguageIcon = (lang) => LANG_ICON_MAP[lang] || FaCode
 
 const PrismCodeBlock = ({ children, className }) => {
   const [isCopied, setIsCopied] = useState(false)
+  const [manual, setManual] = useState(false)
 
   // 同步解析语言 + 高亮(放到 useMemo,只在 children/language 变化时重算)
   const { language, lineCount, highlightedHtml } = useMemo(() => {
@@ -136,24 +138,10 @@ const PrismCodeBlock = ({ children, className }) => {
   const copyCode = useCallback(async () => {
     const textToCopy = String(children || '').replace(/\n$/, '')
     if (!textToCopy) return
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(textToCopy)
-      } else {
-        const ta = document.createElement('textarea')
-        ta.value = textToCopy
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand('copy')
-        document.body.removeChild(ta)
-      }
-      setIsCopied(true)
-      setTimeout(() => setIsCopied(false), 2000)
-    } catch (err) {
-      console.error('复制失败:', err)
-    }
+    const copied = await copyText(textToCopy)
+    setManual(!copied)
+    setIsCopied(copied)
+    if (copied) setTimeout(() => setIsCopied(false), 2000)
   }, [children])
 
   const LangIcon = getLanguageIcon(language)
@@ -182,6 +170,10 @@ const PrismCodeBlock = ({ children, className }) => {
 
       {/* 用 dangerouslySetInnerHTML 渲染高亮结果 — 避免 React 重渲 children 时
           用 textContent 覆盖 Prism 写入的 token span */}
+      {manual && <div className="manual-copy" role="status">
+        请手动复制代码
+        <textarea readOnly aria-label="代码内容" value={String(children)} onFocus={e => e.target.select()} />
+      </div>}
       <div className="prism-code-content">
         <pre className={`language-${language}`}>
           <code

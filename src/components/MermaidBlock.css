@@ -125,3 +125,20 @@
   border-color: var(--dt-accent-line);
   color: var(--dt-accent);
 }
+.mermaid-block--error { cursor: default; }
+.mermaid-block--error details { border-top: 1px solid var(--dt-line); margin-top: 12px; }
+.mermaid-block--error summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 14px var(--dt-font-sans);
+  cursor: pointer;
+  color: var(--dt-muted);
+  list-style: none;
+}
+.mermaid-block--error summary::-webkit-details-marker { display: none; }
+.mermaid-block--error summary:hover,.mermaid-block--error details[open] summary { color: var(--dt-accent); }
+.mermaid-block--error summary .fold-chevron { margin-left: auto; }
+.mermaid-block--error summary:focus-visible { outline: 2px solid var(--dt-accent); }
+.mermaid-fullscreen-close { width: 44px; height: 44px; }

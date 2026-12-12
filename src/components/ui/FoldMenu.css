@@ -1,0 +1,80 @@
+.fold-menu {
+  position: relative;
+  --fold-ink: var(--dt-ink);
+  --fold-bg: var(--dt-bg);
+  --fold-line: var(--dt-line-strong);
+  --fold-mark: var(--dt-accent);
+  --fold-tint: var(--dt-accent-soft);
+}
+.fold-menu button {
+  color: var(--fold-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  padding: 5px 12px;
+  text-align: left;
+  width: 100%;
+  font: 500 15px/1.45 var(--dt-font-sans);
+}
+.fold-menu button:focus-visible { outline: 2px solid var(--fold-mark); outline-offset: -2px; }
+.fold-menu svg { flex: none; font-size: 18px; }
+.fold-menu .fold-chevron { font-size: 16px; }
+[aria-expanded=true] > .fold-chevron, details[open] > summary .fold-chevron { rotate: 180deg; }
+.fold-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 5px);
+  inset-inline: 0;
+  padding: 5px;
+  border: 1px solid var(--fold-line);
+  background: var(--fold-bg);
+  box-shadow: 0 10px 28px #030c211f, 0 2px 4px #030c2114;
+  max-height: min(58dvh, var(--available, 58dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transform-origin: top;
+}
+.fold-menu[data-up=true] .fold-panel { top: auto; bottom: calc(100% + 5px); transform-origin: bottom; }
+.fold-panel[inert] { visibility: hidden; pointer-events: none; opacity: 0; }
+.fold-menu button:is([aria-current],[aria-pressed=true],[aria-expanded=true]) {
+  color: var(--fold-mark);
+  background-color: var(--fold-tint);
+}
+.fold-panel button:is([aria-current],[aria-pressed=true]) { box-shadow: inset 2px 0 var(--fold-mark); }
+@media(hover:hover) {
+  .fold-menu button:hover { color: var(--fold-mark); background-color: var(--fold-tint); }
+}
+.chapter-index { display: none; }
+@media(max-width:1100px) {
+  .blog-post-main .chapter-index { display: block; }
+}
+@media(max-width:768px) {
+  .home-main .chapter-index { display: block; margin-bottom: -2.5rem; }
+}
+.chapter-index {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  padding: 10px 54px 10px 0;
+  background: var(--dt-bg);
+  border-bottom: 1px solid var(--dt-line);
+}
+.chapter-index .fold-trigger { padding-inline: 4px 8px; }
+.chapter-index .fold-trigger span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.chapter-index small { color: var(--dt-muted); font: 12px var(--dt-font-mono); white-space: nowrap; }
+.chapter-index .fold-trigger small { margin-left: auto; }
+.chapter-index .fold-panel { right: -54px; }
+.chapter-index .fold-panel button { overflow-wrap: anywhere; }
+.chapter-index .subheading { font-size: 14px; padding-left: 26px; color: var(--dt-muted); }
+@media(prefers-reduced-motion:no-preference) {
+  .fold-chevron { transition: rotate .21s cubic-bezier(.2,.78,.24,1); }
+  .fold-panel { transition: transform .2s cubic-bezier(.2,.78,.24,1),opacity .15s,visibility 0s; }
+  .fold-panel[inert] { transform: scaleY(.95); transition-duration: .13s,.13s,0s; transition-delay: 0s,0s,.13s; }
+  .fold-menu button { transition: background-color .13s, color .13s; }
+  .fold-menu button:active { background: var(--fold-tint); }
+}
