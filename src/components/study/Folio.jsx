@@ -298,7 +298,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
       onClick={e => { if (!leaving && e.target === e.currentTarget) close() }}>
       <div className="sheet-paper" ref={paper}>
         <div className="paper-light" data-light aria-hidden />
-        <SheetGrip onDismiss={close} />
+        <SheetGrip onDismiss={back} />
         <PaperLinks active={visible && !leaving}>{content()}</PaperLinks>
       </div>
     </dialog>

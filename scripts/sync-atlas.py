@@ -50,6 +50,7 @@ def arxiv(**params):
         entries[key] = {
             'title': ' '.join(record['title'].split()),
             'author': record['authors'][0],
+            'authors': record['authors'],
             'date': date.fromisoformat(record['publication_date']).isoformat(),
         }
     if not entries:

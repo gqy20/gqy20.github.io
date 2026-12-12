@@ -1,15 +1,18 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LuTicket } from 'react-icons/lu'
 import BackControl from '../ui/BackControl.jsx'
 import { featured } from '../study/featured.js'
-import { saveVisit } from '../study/visits.js'
+import { lastVisit, saveVisit } from '../study/visits.js'
+import { packRemote, restoreRemote } from './remote.js'
+import { readWorkspace } from './research.js'
 import { readStudy, remember } from '../study/ambience.js'
-import { catalog, byId, sample } from './papers.js'
+import { byId, sample } from './papers.js'
 import Town from './Town.jsx'
 import Library from './Library.jsx'
 import Review from './Review.jsx'
 import './Laboratory.css'
 import './Library.css'
+import './Interaction.css'
 
 const sections = { trumanworld: '小镇', issuelab: '工作台', 'article-mcp': '图谱' }
 
@@ -25,10 +28,22 @@ export default function Laboratory({ navigation, fromRun }) {
     mounted.current.add(project)
   }, [project])
   const visited = (id) => project === id || mounted.current.has(id)
-  const [queue, setQueue] = useState(() => restoreIds('queue'))
-  const [batch, setBatch] = useState(() => restoreIds('batch'))
-  const [decisions, setDecisions] = useState(() => readStudy('review', {}))
-  const [mode, setMode] = useState(() => (readStudy('review-mode') === 'solo' ? 'solo' : 'cross'))
+  const [remote, setRemote] = useState(() => {
+    try {
+      return restoreRemote(JSON.parse(lastVisit('sources')))
+    } catch {
+      return []
+    }
+  })
+  const index = useMemo(() => new Map([...byId, ...remote.map((p) => [p.id, p])]), [remote])
+  const [workspace] = useState(readWorkspace)
+  const [storageError, setStorageError] = useState(false)
+  const [queue, setQueue] = useState(() => restoreIds('queue', index, workspace))
+  const [batch, setBatch] = useState(() => restoreIds('batch', index, workspace))
+  const [decisions, setDecisions] = useState(() => workspace?.decisions ?? readStudy('review', {}))
+  const [mode, setMode] = useState(() =>
+    (workspace?.mode ?? readStudy('review-mode')) === 'solo' ? 'solo' : 'cross',
+  )
   const [receipt, setReceipt] = useState('')
   const detail = desk.inspect != null
   const landing = desk.labParent && (!detail || desk.paperLanding)
@@ -47,6 +62,7 @@ export default function Laboratory({ navigation, fromRun }) {
     remember('batch', batch)
     remember('review', decisions)
     remember('review-mode', mode)
+    setStorageError(!saveVisit('workspace', JSON.stringify({ queue, batch, decisions, mode })))
   }, [queue, batch, decisions, mode])
 
   useLayoutEffect(() => {
@@ -64,6 +80,13 @@ export default function Laboratory({ navigation, fromRun }) {
     }
   }, [detail])
   function select(id) {
+    if (id == null) {
+      if (!detail) return
+      previousFocus.current = null
+      if (desk.paperLanding) put({ ...desk, inspect: null, paperLanding: false }, true)
+      else back()
+      return
+    }
     if (!detail) previousFocus.current = document.activeElement
     put({ ...desk, inspect: id }, detail)
   }
@@ -103,15 +126,14 @@ export default function Laboratory({ navigation, fromRun }) {
     const ids = queue.slice()
     record('送审 ' + ids.length + ' 篇文献')
     setBatch(ids)
-    setDecisions((prev) => Object.fromEntries(ids.filter((id) => prev[id]).map((id) => [id, prev[id]])))
     change('issuelab', true)
   }
   function reset() {
     setBatch([])
-    setDecisions({})
+    setDecisions((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => index.has(id))))
     setReceipt('')
   }
-  const shared = { select, inspect: desk.inspect, record }
+  const shared = { select, inspect: desk.inspect, record, back }
   return (
     <dialog
       className="laboratory"
@@ -143,6 +165,11 @@ export default function Laboratory({ navigation, fromRun }) {
           {receipt ? <LuTicket aria-label="已存入抽屉" /> : 'LAB'}
         </span>
       </header>
+      {storageError && (
+        <small className="lab-warning" role="alert">
+          无法保存到设备，本次进度可手动导出。
+        </small>
+      )}
       <div className="lab-room" hidden={project !== 'trumanworld'}>
         {visited('trumanworld') && (
           <Town
@@ -158,7 +185,7 @@ export default function Laboratory({ navigation, fromRun }) {
         {visited('issuelab') && (
           <Review
             {...shared}
-            items={batch.length ? catalog.filter((p) => batch.includes(p.id)) : sample}
+            items={batch.length ? batch.map((id) => index.get(id)) : sample}
             mode={mode}
             setMode={setMode}
             decisions={decisions}
@@ -173,6 +200,17 @@ export default function Laboratory({ navigation, fromRun }) {
       <div className="lab-room" hidden={project !== 'article-mcp'}>
         {visited('article-mcp') && (
           <Library
+            startSaved={desk.research}
+            decisions={decisions}
+            batch={batch}
+            resume={() => change('issuelab', true)}
+            index={index}
+            rememberSource={(p) => {
+              if (!p.remote || index.has(p.id)) return true
+              const next = [...remote, p]
+              setRemote(next)
+              return saveVisit('sources', JSON.stringify(packRemote(next)))
+            }}
             active={project === 'article-mcp'}
             town={(id) => change('trumanworld', true, id)}
             {...shared}
@@ -189,7 +227,7 @@ export default function Laboratory({ navigation, fromRun }) {
   )
 }
 
-function restoreIds(key) {
-  const saved = readStudy(key)
-  return Array.isArray(saved) ? catalog.filter((p) => saved.includes(p.id)).map((p) => p.id) : []
+function restoreIds(key, index, workspace) {
+  const saved = workspace?.[key] ?? readStudy(key)
+  return Array.isArray(saved) ? [...new Set(saved.filter((id) => index.has(id)))] : []
 }

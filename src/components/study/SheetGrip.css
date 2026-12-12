@@ -20,6 +20,6 @@
   .sheet-grip:active::before { opacity: .8; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog:has(.sheet-grip) { translate: 0 var(--pull,0px); transition: translate .19s ease-out; }
+  dialog:not(.laboratory):has(.sheet-grip) { translate: 0 var(--pull,0px); transition: translate .19s ease-out; }
   dialog[data-dragging] { transition: none; }
 }

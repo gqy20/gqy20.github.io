@@ -1,37 +1,59 @@
 import { useRef } from 'react'
 import './SheetGrip.css'
 
-// Only the paper's top edge handles a drag. Scrolling, links and text selection
-// inside the body of the sheet remain native.
-export default function SheetGrip({ onDismiss }) {
+export default function SheetGrip({ onDismiss, resize, label, toggle }) {
   const drag = useRef(null)
-
+  const moved = useRef(false)
   function begin(event) {
     if (!event.isPrimary || event.button !== 0) return
-    const dialog = event.currentTarget.closest('dialog')
+    const target = event.currentTarget.closest(resize ? 'aside' : 'dialog')
     event.currentTarget.setPointerCapture(event.pointerId)
+    moved.current = false
     drag.current = {
-      id: event.pointerId, start: event.clientY, dialog,
+      id: event.pointerId,
+      start: event.clientY,
+      target,
       motion: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     }
   }
   function track(event) {
     const gesture = drag.current
-    if (!gesture?.motion || gesture.id !== event.pointerId) return
-    gesture.dialog.dataset.dragging = ''
-    gesture.dialog.style.setProperty('--pull', Math.max(0, event.clientY - gesture.start) + 'px')
+    if (!gesture || gesture.id !== event.pointerId) return
+    const delta = event.clientY - gesture.start
+    if (Math.abs(delta) > 6) moved.current = true
+    if (!gesture.motion) return
+    gesture.target.dataset.dragging = ''
+    gesture.target.style.setProperty('--pull', (resize ? delta : Math.max(0, delta)) + 'px')
   }
   function finish(event) {
     const gesture = drag.current
     if (!gesture || gesture.id !== event.pointerId) return
     drag.current = null
-    delete gesture.dialog.dataset.dragging
-    if (event.type === 'pointerup' && event.clientY - gesture.start >= 64) {
-      if (gesture.motion) gesture.dialog.dataset.released = ''
-      onDismiss()
-    } else gesture.dialog.style.removeProperty('--pull')
+    delete gesture.target.dataset.dragging
+    const delta = event.clientY - gesture.start
+    gesture.target.style.removeProperty('--pull')
+    if (event.type !== 'pointerup') return
+    if (resize) resize(delta)
+    else if (delta >= 64) onDismiss()
   }
-
-  return <div aria-hidden className="sheet-grip" onPointerDown={begin} onPointerMove={track}
-    onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
+  const handlers = {
+    onPointerDown: begin,
+    onPointerMove: track,
+    onPointerUp: finish,
+    onPointerCancel: finish,
+    onLostPointerCapture: finish,
+  }
+  return resize ? (
+    <button
+      className="sheet-grip"
+      {...handlers}
+      aria-label={label}
+      title={label}
+      onClick={(e) => {
+        if (!e.detail || !moved.current) toggle()
+      }}
+    />
+  ) : (
+    <div aria-hidden className="sheet-grip" {...handlers} />
+  )
 }

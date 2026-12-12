@@ -1,3 +1,6 @@
+import MemoryMap from './MemoryMap.jsx'
+import { LuNetwork, LuMap, LuHistory } from 'react-icons/lu'
+import LabSide from './LabSide.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   LuCloudRain,
@@ -10,14 +13,14 @@ import {
   LuMusic,
   LuRotateCcw,
 } from 'react-icons/lu'
-import { DAY, interventions, places, worldAt, timeLabel } from './town.js'
+import { transmissions, DAY, interventions, places, worldAt, timeLabel } from './town.js'
 import TownMap from './TownMap.jsx'
 import { readStudy, remember } from '../study/ambience.js'
 
 const icons = { closed: LuLibrary, coffee: LuCoffee, rain: LuCloudRain, music: LuMusic }
 const speeds = [1, 2, 4]
 
-export default function Town({ active, inspect, select, record, paper, readPaper }) {
+export default function Town({ active, inspect, select, record, paper, readPaper, back }) {
   const [tick, setTick] = useState(() => {
     const n = readStudy('town-clock')
     return Number.isInteger(n) && n >= 0 && n <= DAY ? n : 5
@@ -39,12 +42,21 @@ export default function Town({ active, inspect, select, record, paper, readPaper
   )
   const [speed, setSpeed] = useState(0)
   const [compare, setCompare] = useState(false)
+  const [network, setNetwork] = useState(false)
   const running = active && playing && tick < DAY
   const world = useMemo(() => worldAt(tick, events), [tick, events])
   const original = useMemo(() => (compare ? worldAt(tick) : null), [compare, tick])
   const person = inspect == null ? null : world.people[inspect]
   const recent = events.filter((e) => e.tick <= tick).at(-1)
-  const informed = recent && world.people.filter((p) => p.known.get(recent.kind) === recent.tick).length
+  const news = transmissions(world, recent)
+  const informed = news.length
+  const own = news.find((m) => m.to === inspect)
+  function replay(e) {
+    setNetwork(true)
+    setCompare(false)
+    setTick(e.tick)
+    setPlaying(true)
+  }
   function follow(id) {
     setPlaying(false)
     select(id)
@@ -78,6 +90,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
     setPlaying(false)
     setTick(5)
     setEvents([])
+    setNetwork(false)
     setCompare(false)
   }
 
@@ -91,33 +104,55 @@ export default function Town({ active, inspect, select, record, paper, readPaper
               {interventions[recent.kind].text} · {informed}/10 人知晓
             </span>
           )}
-          <button aria-pressed={compare} onClick={() => setCompare(!compare)}>
+          <button
+            className="network-mode"
+            title={network ? '回到地图' : '记忆网络'}
+            aria-label={network ? '回到地图' : '记忆网络'}
+            aria-pressed={network}
+            onClick={() => {
+              setNetwork(!network)
+              setCompare(false)
+            }}
+          >
+            {network ? <LuMap /> : <LuNetwork />}
+          </button>
+          <button
+            aria-pressed={compare}
+            onClick={() => {
+              setCompare(!compare)
+              setNetwork(false)
+            }}
+          >
             <LuColumns2 />
             对照
           </button>
         </div>
-        <div className={'town-panes' + (compare ? ' paired' : '')}>
-          {compare && (
+        {network ? (
+          <MemoryMap people={world.people} news={news} event={recent} person={person} select={follow} />
+        ) : (
+          <div className={'town-panes' + (compare ? ' paired' : '')}>
+            {compare && (
+              <TownMap
+                world={original}
+                name={'原线 · 相遇 ' + original.meetings}
+                dim
+                tick={tick}
+                person={inspect}
+                running={running}
+                select={follow}
+              />
+            )}
             <TownMap
-              world={original}
-              name={'原线 · 相遇 ' + original.meetings}
-              dim
+              world={world}
+              name={'干预线 · 相遇 ' + world.meetings}
+              dim={compare}
               tick={tick}
               person={inspect}
               running={running}
               select={follow}
             />
-          )}
-          <TownMap
-            world={world}
-            name={'干预线 · 相遇 ' + world.meetings}
-            dim={compare}
-            tick={tick}
-            person={inspect}
-            running={running}
-            select={follow}
-          />
-        </div>
+          </div>
+        )}
         <div className="sim-time">
           <button
             aria-label={running ? '暂停时间' : '推进时间'}
@@ -148,11 +183,28 @@ export default function Town({ active, inspect, select, record, paper, readPaper
           </button>
         </div>
       </div>
-      <aside className="lab-side" key={person?.id ?? 'town'}>
+      <LabSide back={back} detail={inspect != null} key={person?.id ?? 'town'}>
         {person ? (
           <>
             <small>{person.role}</small>
             <h2>{person.name}</h2>
+            {recent && (
+              <button
+                className="source-event"
+                onClick={() => {
+                  if (own?.from != null) follow(own.from)
+                  else replay(recent)
+                }}
+              >
+                <LuHistory />
+                {own
+                  ? timeLabel(own.tick) +
+                    ' · ' +
+                    (own.from == null ? '直接得知' : world.people[own.from].name + ' 告诉我')
+                  : '尚未得知'}{' '}
+                · {interventions[recent.kind].text}
+              </button>
+            )}
             <p>
               {person.at == null ? '正前往' : '正在'}
               {places[person.goal].name}
@@ -196,6 +248,28 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                 )
               })}
             </div>
+            {recent && (
+              <button className="source-event" onClick={() => replay(recent)}>
+                <LuHistory />
+                回放传播 · {interventions[recent.kind].text}
+              </button>
+            )}
+            {network && news.length > 0 && (
+              <div className="news-chain">
+                {news.map(({ from, to, tick }) => (
+                  <button
+                    key={to}
+                    onClick={() => {
+                      setTick(tick)
+                      follow(to)
+                    }}
+                  >
+                    <time>{timeLabel(tick)}</time>
+                    {world.people[from]?.name || '直接得知'} → {world.people[to].name}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="lab-numbers">
               <span>
                 相遇 <b>{world.meetings}</b> 次
@@ -247,7 +321,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
             </details>
           </>
         )}
-      </aside>
+      </LabSide>
     </div>
   )
 }

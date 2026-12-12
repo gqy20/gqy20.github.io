@@ -80,14 +80,14 @@ export function useDesk() {
 
   const back = useCallback(() => {
     if (desk?.lab && desk.depth === 0) {
-      put({ ...desk, lab: false, inspect: null }, true)
+      put({ ...desk, lab: desk.inspect != null, inspect: null }, true)
     } else if (!desk?.lab && (desk?.step != null || desk?.trial != null) && !desk.run && (desk.depth === 0 || desk.fromIntro)) {
       put({ ...desk, step: null, trial: null }, true)
     } else if (desk?.depth === 0 && !state?.fromCatalog) navigate(base, { replace: true })
     else navigate(-1)
   }, [navigate, base, desk, put, state])
-  function laboratory(project) {
-    put({ ...desk, panel:'projects', project, lab:true, inspect:null, labSource:desk?.panel })
+  function laboratory(project,research=false) {
+    put({ ...desk, panel:'projects', project, research:research===true, lab:true, inspect:null, labSource:desk?.panel })
   }
   function replayInstead(project) {
     if (desk?.step != null) return back()

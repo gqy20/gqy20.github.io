@@ -212,3 +212,107 @@ it('在线检索必须主动发起，失败时仍可阅读本地精选', async (
   expect(screen.getByRole('button', { name: 'MemGPT · 2023' })).toBeDefined()
   expect(fetch).toHaveBeenCalledTimes(1)
 })
+
+it('分享链接直达论文，继续检索候选时不出现冲突空态', async () => {
+  const path = projectSearch({ project: 'article-mcp', lab: true, inspect: '2612.16892' })
+  expect(projectFromSearch(path).inspect).toBe('2612.16892')
+  expect(projectFromSearch(path.replace('2612.16892', 'invalid')).inspect).toBeUndefined()
+  render(
+    <MemoryRouter initialEntries={['/study' + path]}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  expect(dialog.querySelector('.research h2').textContent).toBe('MemCtrl')
+  const input = dialog.querySelector('.atlas-bar input')
+  expect(input.disabled).toBe(false)
+  expect(dialog.querySelector('.atlas-years input').disabled).toBe(false)
+  fireEvent.change(input, { target: { value: candidates[0].id } })
+  expect(dialog.querySelector('.atlas-empty')).toBeNull()
+  expect(dialog.querySelector('.atlas-list strong').textContent).toBe(candidates[0].title)
+  expect(dialog.querySelector('.lab-side h2').textContent).toContain('全部文献')
+})
+it('在线结果可收藏并送审，返回后保留检索结果', async () => {
+  render(
+    <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1']}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  const click = (s) => fireEvent.click(dialog.querySelector(s))
+  fireEvent.change(dialog.querySelector('.atlas-bar input'), { target: { value: 'testing' } })
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json({
+      results: [
+        { id: 'https://openalex.org/W1234567', title: 'Testing retrieval', publication_year: 2025 },
+      ],
+    }),
+  )
+  click('.atlas-remote button')
+  fireEvent.click(await within(dialog).findByText(/Testing retrieval/))
+  click('[aria-label="收藏论文"]')
+  click('.research .lab-primary')
+  click('.atlas-queue .lab-primary')
+  expect(dialog.querySelector('.review-slip strong').textContent).toBe('Testing retrieval')
+  click('.lab-header .back-control')
+  expect(dialog.querySelector('.research h2').textContent).toBe('Testing retrieval')
+  click('.lab-header .back-control')
+  expect(dialog.querySelector('.atlas-remote button').textContent).toContain('Testing retrieval')
+})
+
+it('按事件追踪消息来源，回溯不显示未来消息，同类事件单独记录', async () => {
+  const { transmissions } = await import('../../src/components/lab/town.js')
+  const a = { kind: 'coffee', tick: 5 },
+    b = { kind: 'coffee', tick: 60 }
+  const world = worldAt(65, [a, b])
+  expect(transmissions(worldAt(4, [a]), a)).toEqual([])
+  expect(transmissions(world, a).some((m) => m.from != null)).toBe(true)
+  for (const m of transmissions(world, b)) {
+    expect(m.tick).toBeGreaterThanOrEqual(60)
+    if (m.from != null)
+      expect(transmissions(world, b).find((v) => v.to === m.from).tick).toBeLessThanOrEqual(m.tick)
+  }
+  expect(transmissions(world, b).length).toBeGreaterThan(0)
+})
+
+it('对比只沿真实引用查找，不会用主题补齐路径，导出包含来源和分歧', async () => {
+  const { comparePapers, bibtex, report } = await import('../../src/components/lab/research.js')
+  const a = byId.get('2310.08560'),
+    b = byId.get('2612.16892')
+  expect(comparePapers(a, b).path.map((p) => p.id)).toEqual([a.id, b.id])
+  const pair = [
+    { ...a, refs: [] },
+    { ...b, refs: [] },
+  ]
+  expect(comparePapers(...pair, pair).path).toEqual([])
+  const record = report(
+    [a],
+    { [a.id]: { note: '待读' } },
+    { [a.id]: { solo: '排除', cross: '保留', evidence: '第 3 页' } },
+  )
+  for (const value of [a.url, '待读', '第 3 页', '两轮判断不一致']) expect(record).toContain(value)
+  expect(bibtex([a])).toContain('Charles Packer and ')
+  expect(bibtex([a])).toContain('eprint = {2310.08560}')
+})
+
+it('在刷新后恢复工作台和已保存的判断', async () => {
+  const id = '2310.08560'
+  window.localStorage.setItem(
+    'gqy20:last-workspace',
+    JSON.stringify({
+      batch: [id],
+      queue: [id],
+      decisions: { [id]: { checked: true, cross: '保留', evidence: '实验记录' } },
+    }),
+  )
+  render(
+    <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1&view=saved']}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  expect(d.querySelector('.lab-side h2').textContent).toContain('研究工作台')
+  fireEvent.click(d.querySelector('.research-desk button'))
+  fireEvent.click(d.querySelector('.review-slip'))
+  expect(d.querySelector('.review-reason textarea').value).toBe('实验记录')
+})

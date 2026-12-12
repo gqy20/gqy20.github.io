@@ -1,3 +1,6 @@
+import { Export } from './Workbench.jsx'
+import { lastVisit } from '../study/visits.js'
+import LabSide from './LabSide.jsx'
 import { LuArrowUpRight, LuCheck, LuFileSearch, LuNetwork, LuUsersRound } from 'react-icons/lu'
 import { sample } from './papers.js'
 
@@ -12,7 +15,14 @@ export default function Review({
   mode,
   setMode,
   record,
+  back,
 }) {
+  let notes = {}
+  try {
+    notes = JSON.parse(lastVisit('atlas')) || {}
+  } catch {
+    /* Ignore unreadable notes. */
+  }
   const chosen = items.find((p) => p.id === inspect)
   const checked = items.filter((item) => decisions[item.id]?.checked)
   const done = items.filter((item) => decisions[item.id]?.[mode])
@@ -83,7 +93,7 @@ export default function Review({
           已查证 {checked.length}/{items.length}　·　保留 {kept}　·　排除 {done.length - kept}
         </div>
       </div>
-      <aside className="lab-side" key={inspect ?? mode}>
+      <LabSide back={back} detail={inspect != null} key={inspect ?? mode}>
         <div className="lab-tags">
           {[
             ['cross', '独立复核'],
@@ -121,6 +131,23 @@ export default function Review({
               ))}
             </div>
             {mode === 'cross' && !data.checked && <small>先查证，再表决</small>}
+            {!sampleCase && (
+              <label className="review-reason">
+                判断依据
+                <textarea
+                  rows={2}
+                  maxLength={1200}
+                  value={data.evidence || ''}
+                  placeholder="原文位置、支持或排除的理由"
+                  onChange={(e) => update(chosen.id, { evidence: e.target.value })}
+                />
+              </label>
+            )}
+            {data.cross && data.solo && data.cross !== data.solo && (
+              <p>
+                直接审核 · {data.solo}　独立复核 · {data.cross}
+              </p>
+            )}
             {data[mode] && chosen.verdict && (
               <p>
                 原讨论建议{chosen.verdict}，与你的判断{data[mode] === chosen.verdict ? '一致' : '不同'}。
@@ -149,6 +176,7 @@ export default function Review({
             </button>
           </>
         )}
+        {!sampleCase && <Export items={items} notes={notes} decisions={decisions} />}
         {compared.length > 0 && (
           <p>
             两轮均审核 {compared.length} 篇，判断变化 {changed.length} 篇。
@@ -165,7 +193,7 @@ export default function Review({
             {sampleCase ? '重置判断' : '回到 #188'}
           </button>
         )}
-      </aside>
+      </LabSide>
     </div>
   )
 }

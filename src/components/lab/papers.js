@@ -18,6 +18,7 @@ function paper(id, meta, [name, group, topics, summary]) {
     name,
     meta.title,
     meta.author,
+    ...(meta.authors || []),
     year,
     group,
     themes[group].label,

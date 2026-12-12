@@ -103,7 +103,13 @@ export function worldAt(until, events = []) {
     if (person.known.get(event.kind) === event.tick) return
     person.known.set(event.kind, event.tick)
     const label = interventions[event.kind].text
-    person.memory.push({ tick: now, text: from ? from.name + ' 告诉我，' + label : '得知' + label })
+    person.memory.push({
+      tick: now,
+      origin: from?.id ?? null,
+      kind: event.kind,
+      start: event.tick,
+      text: from ? from.name + ' 告诉我，' + label : '得知' + label,
+    })
   }
   let now = 0
   for (; now <= Math.floor(until); now++) {
@@ -174,4 +180,15 @@ export function worldAt(until, events = []) {
     meetings: log.filter((item) => item.meeting).length,
     relations: people.reduce((sum, p) => sum + p.friends.size, 0) / 2,
   }
+}
+
+// A resident can hear the same kind of news on different occasions.
+export function transmissions(world, event) {
+  if (!event) return []
+  return world.people
+    .flatMap((p) => {
+      const m = p.memory.find((m) => m.kind === event.kind && m.start === event.tick)
+      return m ? [{ from: m.origin, to: p.id, tick: m.tick }] : []
+    })
+    .sort((a, b) => a.tick - b.tick)
 }

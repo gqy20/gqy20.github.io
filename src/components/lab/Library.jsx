@@ -1,3 +1,5 @@
+import LabSide from './LabSide.jsx'
+import Workbench, { Compare } from './Workbench.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   LuArrowUpRight,
@@ -13,6 +15,8 @@ import {
   LuNetwork,
   LuArrowRight,
   LuNotebookPen,
+  LuLink,
+  LuCheck,
 } from 'react-icons/lu'
 import {
   papers,
@@ -28,6 +32,8 @@ import {
 import { lastVisit, saveVisit } from '../study/visits.js'
 import AtlasMap from './AtlasMap.jsx'
 import OnlineSearch from './OnlineSearch.jsx'
+import { copyText } from '../../utils/clipboard.js'
+import { projectLink } from '../study/links.js'
 
 function readNotes() {
   try {
@@ -35,7 +41,7 @@ function readNotes() {
     return Object.fromEntries(
       Object.entries(raw || {}).filter(
         ([id, v]) =>
-          /^\d{4}\.\d{4,5}$/.test(id) &&
+          /^(?:\d{4}\.\d{4,5}|W\d{1,16})$/.test(id) &&
           (!v?.title || typeof v.title === 'string') &&
           typeof v?.note === 'string' &&
           typeof v.star === 'boolean',
@@ -48,32 +54,59 @@ function readNotes() {
 
 const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i)
 
-export default function Library({ inspect, select, queue, add, review, active, town }) {
+export default function Library({
+  inspect,
+  select,
+  queue,
+  add,
+  review,
+  active,
+  town,
+  index = byId,
+  rememberSource,
+  back,
+  startSaved,
+  decisions = {},
+  batch = [],
+  resume,
+}) {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('')
   const [year, setYear] = useState(maxYear)
   const [playing, setPlaying] = useState(false)
-  const [mode, setMode] = useState('map')
+  const [mode, setMode] = useState(startSaved ? 'saved' : 'map')
   const [zoom, setZoom] = useState(1)
+  const [local, setLocal] = useState(null)
   const [version, setVersion] = useState(0)
   const [limit, setLimit] = useState(30)
   const [saved, setSaved] = useState(readNotes)
   const [error, setError] = useState(false)
-  const chosen = byId.get(inspect)
-  const list = mode !== 'map'
+  const [online, setOnline] = useState(null)
+  const chosen = index.get(inspect)
+  useEffect(() => {
+    if (chosen && active) saveVisit('paper', chosen.id)
+  }, [chosen, active])
   const library = useMemo(
     () =>
-      filterPapers(query, maxYear, catalog).filter(
-        (p) => (!group || p.group === group) && (mode !== 'saved' || saved[p.id]),
-      ),
-    [query, group, mode, saved],
+      filterPapers(
+        query,
+        mode === 'saved' ? Infinity : maxYear,
+        mode === 'saved' ? [...index.values()] : catalog,
+      ).filter((p) => (!group || p.group === group) && (mode !== 'saved' || saved[p.id])),
+    [query, group, mode, saved, index],
   )
+  const onlyCandidates =
+    mode === 'map' &&
+    !!query.trim() &&
+    library.some((p) => p.year <= year) &&
+    !library.some((p) => p.year <= year && p.work)
+  const list = mode !== 'map' || onlyCandidates
   const items = useMemo(
     () =>
       list ? [...library].sort((a, b) => b.date.localeCompare(a.date)) : library.filter((p) => p.work),
     [library, list],
   )
-  const visible = items.filter((p) => p.year <= year)
+  const visible = items.filter((p) => p.year <= year || (year === maxYear && p.remote))
   const recent = [...visible].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
   const additional = library.filter((p) => !p.work && p.year <= year).length
   const running = active && playing && !chosen && year < maxYear
@@ -85,6 +118,7 @@ export default function Library({ inspect, select, queue, add, review, active, t
     return () => clearInterval(interval)
   }, [running])
   function stopAt(value) {
+    if (inspect) select(null)
     setPlaying(false)
     setYear(value)
   }
@@ -93,8 +127,10 @@ export default function Library({ inspect, select, queue, add, review, active, t
     select(id)
   }
   function filter(nextGroup, nextMode = mode) {
+    if (inspect) select(null)
     setPlaying(false)
     setZoom(1)
+    setLocal(null)
     setGroup(nextGroup)
     setMode(nextMode)
     setLimit(30)
@@ -104,6 +140,11 @@ export default function Library({ inspect, select, queue, add, review, active, t
     setYear(maxYear)
     setQuery('')
     setVersion((v) => v + 1)
+  }
+  function workspace() {
+    filter('', mode === 'saved' ? 'map' : 'saved')
+    setQuery('')
+    setYear(maxYear)
   }
   function edit(change) {
     const next = { ...saved }
@@ -121,13 +162,14 @@ export default function Library({ inspect, select, queue, add, review, active, t
       <div className="lab-tags">
         {queue.map((id) => (
           <button key={id} onClick={() => add(id)} title="移出复核">
-            {byId.get(id).name} −
+            {index.get(id).name} −
           </button>
         ))}
       </div>
+      <Compare items={queue.map((id) => index.get(id))} open={open} />
     </div>
   )
-  const archived = mode === 'saved' ? Object.entries(saved).filter(([id]) => !byId.has(id)) : []
+  const archived = mode === 'saved' ? Object.entries(saved).filter(([id]) => !index.has(id)) : []
   return (
     <div className="lab-workspace research">
       <div className="lab-stage">
@@ -138,9 +180,10 @@ export default function Library({ inspect, select, queue, add, review, active, t
               type="search"
               aria-label="筛选文献"
               placeholder="论文、作者、年份"
-              disabled={!!chosen}
               value={query}
               onChange={(e) => {
+                if (inspect) select(null)
+                setOnline(null)
                 setQuery(e.target.value)
                 setLimit(30)
                 setPlaying(false)
@@ -152,7 +195,7 @@ export default function Library({ inspect, select, queue, add, review, active, t
               <button
                 title="缩小图谱"
                 aria-label="缩小图谱"
-                disabled={zoom === 1}
+                disabled={zoom <= (group ? 1 : 0.75)}
                 onClick={() => setZoom(zoom - 0.25)}
               >
                 <LuZoomOut />
@@ -167,14 +210,13 @@ export default function Library({ inspect, select, queue, add, review, active, t
               </button>
             </>
           )}
-          <button title="重置图谱" aria-label="重置图谱" disabled={!!chosen} onClick={reset}>
+          <button title="重置图谱" aria-label="重置图谱" onClick={reset}>
             <LuRotateCcw />
           </button>
           <button
             title={list ? '精选图谱' : '全部文献'}
             aria-label={list ? '精选图谱' : '全部文献'}
-            disabled={!!chosen}
-            onClick={() => filter(group, list ? 'map' : 'all')}
+            onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
           >
             {list ? <LuNetwork /> : <LuList />}
           </button>
@@ -185,14 +227,15 @@ export default function Library({ inspect, select, queue, add, review, active, t
               <button
                 key={p.id}
                 aria-pressed={p === chosen}
-                style={{ '--ink': themes[p.group].color }}
+                style={{ '--ink': themes[p.group]?.color || 'var(--mint)' }}
                 onClick={() => open(p.id)}
               >
                 <small>
-                  {p.date}　{p.work ? '精选' : '候选'} · {p.group}
+                  {p.date}　{p.remote ? 'OpenAlex' : (p.work ? '精选' : '候选') + ' · ' + p.group}
                 </small>
                 <strong>{p.title}</strong>
                 <small>{p.author}</small>
+                {mode === 'saved' && saved[p.id]?.note && <em>{saved[p.id].note}</em>}
               </button>
             ))}
             {archived.map(([id, v]) => (
@@ -225,6 +268,9 @@ export default function Library({ inspect, select, queue, add, review, active, t
             group={group}
             setGroup={(g) => filter(g)}
             zoom={zoom}
+            setZoom={setZoom}
+            local={local}
+            setLocal={setLocal}
             year={year}
             saved={saved}
             queue={queue}
@@ -239,8 +285,8 @@ export default function Library({ inspect, select, queue, add, review, active, t
         <div className="sim-time atlas-time">
           <button
             aria-label={running ? '暂停演化' : '播放演化'}
-            disabled={!!chosen}
             onClick={() => {
+              if (inspect) select(null)
               if (year === maxYear) setYear(minYear)
               setPlaying(!running)
             }}
@@ -251,7 +297,6 @@ export default function Library({ inspect, select, queue, add, review, active, t
             <input
               type="range"
               aria-label="收录截至年份"
-              disabled={!!chosen}
               style={{ '--progress': ((year - minYear) / (maxYear - minYear)) * 100 + '%' }}
               min={minYear}
               max={maxYear}
@@ -260,12 +305,7 @@ export default function Library({ inspect, select, queue, add, review, active, t
             />
             <div>
               {years.map((n) => (
-                <button
-                  key={n}
-                  disabled={!!chosen}
-                  aria-current={year === n ? 'date' : undefined}
-                  onClick={() => stopAt(n)}
-                >
+                <button key={n} aria-current={year === n ? 'date' : undefined} onClick={() => stopAt(n)}>
                   {n}
                 </button>
               ))}
@@ -273,10 +313,41 @@ export default function Library({ inspect, select, queue, add, review, active, t
           </div>
         </div>
       </div>
-      <aside className="lab-side" key={inspect || 'library'}>
-        {chosen ? (
+      <LabSide back={back} detail={inspect != null} key={inspect || 'library'}>
+        {inspect && !chosen ? (
+          <>
+            <h2>这篇论文不在当前快照中</h2>
+            <a
+              className="lab-reference"
+              href={
+                (inspect.startsWith('W') ? 'https://openalex.org/' : 'https://arxiv.org/abs/') + inspect
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              查看原始来源 <LuArrowUpRight />
+            </a>
+            <button onClick={() => select(null)}>返回研究图谱</button>
+          </>
+        ) : chosen ? (
           <PaperDetails
             {...{ chosen, edit, open, town, error, queuePanel, year }}
+            relatedView={
+              !list &&
+              items.includes(chosen) &&
+              chosen.work && (
+                <button
+                  className="atlas-local"
+                  aria-pressed={local === inspect}
+                  onClick={() => {
+                    setZoom(Math.max(zoom, 1))
+                    setLocal(local === inspect ? null : inspect)
+                  }}
+                >
+                  {local === inspect ? '全部节点' : '仅看关联'}
+                </button>
+              )
+            }
             data={saved[chosen.id]}
             queued={queue.includes(chosen.id)}
             add={() => add(chosen.id)}
@@ -287,16 +358,16 @@ export default function Library({ inspect, select, queue, add, review, active, t
               <small>{updated} · 数据快照</small>
               <button
                 aria-label="收藏与批注"
-                title="收藏与批注"
+                title="研究工作台 · 收藏与批注"
                 aria-pressed={mode === 'saved'}
-                onClick={() => filter('', mode === 'saved' ? 'map' : 'saved')}
+                onClick={workspace}
               >
                 <LuBookmark />
               </button>
             </div>
             <h2>
               {mode === 'saved'
-                ? '收藏与批注'
+                ? '研究工作台'
                 : group
                   ? themes[group].label
                   : list
@@ -304,13 +375,35 @@ export default function Library({ inspect, select, queue, add, review, active, t
                     : '研究图谱'}
               <em aria-live="polite">{visible.length} 篇</em>
             </h2>
+            {mode === 'saved' && (
+              <Workbench
+                items={visible}
+                saved={saved}
+                decisions={decisions}
+                batch={batch}
+                open={open}
+                resume={resume}
+                recent={index.get(lastVisit('paper'))}
+              />
+            )}
             {group && (
               <button className="atlas-all" onClick={() => filter('')}>
                 ← 全部主题
               </button>
             )}
             {queuePanel}
-            {query.trim() && <OnlineSearch key={query} query={query.trim()} />}
+            {query.trim() && (
+              <OnlineSearch
+                key={query}
+                query={query.trim()}
+                cache={online}
+                save={setOnline}
+                onPick={(p) => {
+                  if (rememberSource?.(p) === false) setError(true)
+                  open(p.id)
+                }}
+              />
+            )}
             <div className="atlas-topics">
               {Object.entries(themes).map(([key, t]) => {
                 const count = visible.filter((p) => p.group === key).length
@@ -335,7 +428,10 @@ export default function Library({ inspect, select, queue, add, review, active, t
                 <span>被引量</span>
               </div>
             )}
-            <button className="atlas-catalog" onClick={() => filter(group, list ? 'map' : 'all')}>
+            <button
+              className="atlas-catalog"
+              onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
+            >
               {list ? (
                 <>
                   <LuNetwork />
@@ -377,12 +473,26 @@ export default function Library({ inspect, select, queue, add, review, active, t
             </details>
           </>
         )}
-      </aside>
+      </LabSide>
     </div>
   )
 }
 
-function PaperDetails({ chosen: p, edit, data, queued, add, town, error, open, queuePanel, year }) {
+function PaperDetails({
+  chosen: p,
+  edit,
+  data,
+  queued,
+  add,
+  town,
+  error,
+  open,
+  queuePanel,
+  year,
+  relatedView,
+}) {
+  const [copy, setCopy] = useState(null)
+  const shareUrl = p.remote ? p.url : projectLink({ project: 'article-mcp', lab: true, inspect: p.id })
   const edges = p.work
     ? connections(
         papers.filter((q) => q.year <= year),
@@ -393,8 +503,16 @@ function PaperDetails({ chosen: p, edit, data, queued, add, town, error, open, q
     <>
       <div className="atlas-kicker">
         <small>
-          {p.date} · {p.work ? '精选' : '候选'}
+          {p.date} · {p.remote ? '在线' : p.work ? '精选' : '候选'}
         </small>
+        <button
+          style={{ marginLeft: 'auto' }}
+          aria-label="复制论文链接"
+          title="复制论文链接"
+          onClick={async () => setCopy(await copyText(shareUrl))}
+        >
+          {copy ? <LuCheck /> : <LuLink />}
+        </button>
         <button
           aria-label="收藏论文"
           aria-pressed={!!data?.star}
@@ -403,9 +521,23 @@ function PaperDetails({ chosen: p, edit, data, queued, add, town, error, open, q
           <LuBookmark />
         </button>
       </div>
-      <h2>{p.work ? p.name : p.title}</h2>
+      {copy === false && (
+        <input aria-label="论文链接" value={shareUrl} readOnly onFocus={(e) => e.target.select()} />
+      )}
+      <div className="atlas-paper-title">
+        <h2>{p.work ? p.name : p.title}</h2>
+        {relatedView}
+      </div>
+      {!queued && (
+        <button className="lab-primary" onClick={add}>
+          <LuPlus />
+          加入复核
+        </button>
+      )}
+      {queuePanel}
       <small>
-        {p.author} · {themes[p.group].label}
+        {p.author}
+        {p.authors?.length > 1 ? ' 等' : ''} · {p.remote ? '在线检索' : themes[p.group].label}
       </small>
       {p.work && (
         <>
@@ -414,7 +546,7 @@ function PaperDetails({ chosen: p, edit, data, queued, add, town, error, open, q
         </>
       )}
       <a className="lab-reference" href={p.url} target="_blank" rel="noreferrer" title={p.title}>
-        arXiv {p.id} <LuArrowUpRight />
+        {p.remote ? 'OpenAlex' : 'arXiv'} {p.id} <LuArrowUpRight />
       </a>
       {p.work && (
         <a
@@ -427,13 +559,6 @@ function PaperDetails({ chosen: p, edit, data, queued, add, town, error, open, q
           OpenAlex · 被引 {p.cited.toLocaleString('en-US')} <LuArrowUpRight />
         </a>
       )}
-      {!queued && (
-        <button className="lab-primary" onClick={add}>
-          <LuPlus />
-          加入复核
-        </button>
-      )}
-      {queuePanel}
       {p.work && ['社会', '记忆'].includes(p.group) && (
         <button className="atlas-catalog" onClick={() => town(p.id)}>
           到小镇观察居民记忆 <LuArrowRight />

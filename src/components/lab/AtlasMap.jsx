@@ -4,10 +4,13 @@ import { connections, themes, maxYear } from './papers.js'
 
 // Reserve disjoint cells before placing each paper near its topic. Keep the
 // slots fixed during playback so existing nodes don't jump between years.
-function arrange(items, width, height, grouped) {
+function arrange(items, width, height, grouped, phone) {
   const count = items.length
   if (!count) return {}
-  const cols = Math.min(count, Math.max(1, Math.round(Math.sqrt((count * width) / height / 1.58))))
+  const cols =
+    phone && count <= 9
+      ? Math.min(count, 3)
+      : Math.min(count, Math.max(1, Math.round(Math.sqrt((count * width) / height / 1.58))))
   const rows = Math.ceil(count / cols)
   const dx = width / cols,
     dy = height / rows
@@ -15,14 +18,14 @@ function arrange(items, width, height, grouped) {
     const row = Math.floor(i / cols)
     return {
       x: ((i % cols) + 0.5) * dx + Math.sin(i * 7 + row * 5) * Math.max(0, (dx - 152) / 2),
-      y: (row + 0.5) * dy + Math.cos(i * 4) * Math.max(0, (dy - 88) / 2) - 10,
+      y: (row + 0.5) * dy + Math.cos(i * 4) * Math.max(0, (dy - 88) / 2) * (phone ? 0 : 1) - 10,
     }
   })
   const result = {}
   const sorted = [...items].sort((a, b) => b.cited - a.cited)
   for (const p of sorted) {
     const [x, y] = grouped ? themes[p.group].anchor : [0.5, 0.5]
-    const cost = (s) => (s.x / width - x) ** 2 + (s.y / height - y) ** 2
+    const cost = (s) => (s.x / width - x) ** 2 + ((s.y + 10) / height - y) ** 2
     slots.sort((a, b) => cost(a) - cost(b))
     result[p.id] = { ...slots.shift(), label: Math.floor(Math.min(146, dx - 6)) }
   }
@@ -37,12 +40,16 @@ export default function AtlasMap({
   group,
   setGroup,
   zoom,
+  setZoom,
+  local,
+  setLocal,
   queue,
   saved,
   reset,
 }) {
   const viewport = useRef(null)
   const drag = useRef(null)
+  const hold = useRef(null)
   const [size, setSize] = useState([980, 620])
   const [hover, setHover] = useState(null)
   const [points, setPoints] = useState({})
@@ -55,23 +62,85 @@ export default function AtlasMap({
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  const compact = !group && items.length > 9 && (size[0] < 660 || size[0] * size[1] < 333000)
-  const visible = items.filter((p) => p.year <= year)
-  const width = Math.max(size[0], compact ? 270 : items.length > 12 ? 740 : 312) * zoom
-  const height = Math.max(size[1], compact ? 224 : items.length > 12 ? 440 : 270) * zoom
-  const base = useMemo(() => arrange(items, width, height, !group), [items, width, height, group])
-  const coords = (p) =>
+  const narrow = size[0] < 660 || size[0] * size[1] < 333000
+  const neighborhood = local && chosen?.id === local && items.includes(chosen)
+  const compact =
+    !group &&
+    items.length > 1 &&
+    !neighborhood &&
+    (zoom < 1 || (narrow && zoom === 1 && items.length > 9 && !chosen?.work))
+  const nodes = useMemo(() => {
+    if (neighborhood) {
+      const nearby = new Set(connections(items, chosen).flatMap((e) => [e.from, e.to]))
+      return items.filter((p) => p === chosen || nearby.has(p))
+    }
+    if (narrow && zoom === 1 && !group && chosen?.work && items.length > 9 && items.includes(chosen))
+      return items.filter((p) => p.group === chosen.group)
+    return items
+  }, [items, chosen, group, narrow, zoom, neighborhood])
+  const visible = nodes.filter((p) => p.year <= year)
+  const width = Math.max(size[0], compact ? 270 : nodes.length > 12 ? 740 : 312) * Math.max(1, zoom)
+  const height = Math.max(size[1], compact ? 212 : nodes.length > 12 ? 460 : 224) * Math.max(1, zoom)
+  const base = useMemo(
+    () => arrange(nodes, width, height, !group && nodes === items, size[0] < 540),
+    [nodes, width, height, group, items, size],
+  )
+  const position = (p) =>
     points[p.id] ? { x: points[p.id][0] * width, y: points[p.id][1] * height } : base[p.id]
-  const focus = visible.find((p) => p.id === hover) || (visible.includes(chosen) && chosen)
+  const focus = !compact && (visible.find((p) => p.id === hover) || (visible.includes(chosen) && chosen))
+  function coords(p) {
+    const pos = position(p)
+    if (
+      !focus ||
+      p === focus ||
+      narrow ||
+      !hover ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return pos
+    const origin = position(focus)
+    const dx = pos.x - origin.x,
+      dy = pos.y - origin.y
+    const d = Math.hypot(dx, dy) || 1
+    const shift = Math.max(0, 1 - d / 240) * 10
+    return { x: pos.x + (dx / d) * shift, y: pos.y + (dy / d) * shift }
+  }
   const edges = connections(visible, focus)
   const lit = new Set(edges.flatMap((e) => [e.from, e.to]))
   useLayoutEffect(() => {
     const el = viewport.current
-    if (el.clientWidth) {
-      el.scrollLeft = width / 2 - el.clientWidth / 2
-      el.scrollTop = height / 2 - el.clientHeight / 2
+    if (!el.clientWidth) return
+    const target = chosen && base[chosen.id] && position(chosen)
+    const x = (target?.x ?? width / 2) - el.clientWidth / 2
+    const y = (target?.y ?? height / 2) - el.clientHeight / 2
+    if (el.scrollTo)
+      el.scrollTo({
+        left: x,
+        top: y,
+        behavior:
+          target && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'smooth'
+            : 'instant',
+      })
+  }, [width, height, chosen, neighborhood])
+  useLayoutEffect(() => {
+    const el = viewport.current
+    function wheel(e) {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY))
+        return
+      e.preventDefault()
+      const now = performance.now()
+      if (now - wheel.last < 160) return
+      wheel.last = now
+      setZoom((z) => Math.max(group ? 1 : 0.75, Math.min(2, z + (e.deltaY < 0 ? 0.25 : -0.25))))
     }
-  }, [width, height])
+    wheel.last = -Infinity
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => {
+      clearTimeout(hold.current)
+      el.removeEventListener('wheel', wheel)
+    }
+  }, [group, setZoom])
   function begin(e, p) {
     if (!e.isPrimary || e.button !== 0) return
     const el = viewport.current
@@ -84,15 +153,24 @@ export default function AtlasMap({
       y: e.clientY,
       at: p ? coords(p) : { x: el.scrollLeft, y: el.scrollTop },
     }
+    if (p)
+      hold.current = setTimeout(() => {
+        if (!drag.current || drag.current.moved) return
+        drag.current.moved = true
+        drag.current.held = true
+        setLocal(p.id)
+        select(p.id)
+      }, 520)
   }
   function move(e) {
     const state = drag.current
-    if (state?.pointer !== e.pointerId) return
+    if (state?.pointer !== e.pointerId || state.held) return
     const { p, at } = state
     const x = e.clientX - state.x,
       y = e.clientY - state.y
     if (!state.moved && Math.abs(x) + Math.abs(y) < 5) return
     state.moved = true
+    clearTimeout(hold.current)
     if (p) {
       const margin = base[p.id].label / 2
       setPoints((prev) => ({
@@ -111,14 +189,16 @@ export default function AtlasMap({
     <div className="atlas-clip" ref={viewport}>
       <div
         className="atlas"
-        data-pan={zoom > 1}
+        data-pan={width > size[0] || height > size[1]}
         style={{ width, height }}
         onPointerDown={(e) => begin(e, null)}
         onPointerMove={move}
         onPointerUp={() => {
+          clearTimeout(hold.current)
           if (drag.current) drag.current.pointer = null
         }}
         onPointerCancel={() => {
+          clearTimeout(hold.current)
           drag.current = null
         }}
         onPointerLeave={() => setHover(null)}
@@ -136,16 +216,20 @@ export default function AtlasMap({
                 const a = coords(from),
                   b = coords(to)
                 return (
-                  <line
-                    key={from.id + to.id}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke={themes[from.group].color}
-                    strokeDasharray={citation ? undefined : '3 6'}
-                    className={focus ? 'linked' : ''}
-                  />
+                  <g key={from.id + to.id}>
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={themes[from.group].color}
+                      strokeDasharray={citation ? undefined : '3 6'}
+                      className={focus ? 'linked' : ''}
+                    />
+                    {citation && focus && (
+                      <line className="atlas-flow" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                    )}
+                  </g>
                 )
               })}
             </svg>
@@ -167,7 +251,9 @@ export default function AtlasMap({
                     '--label': base[p.id].label + 'px',
                     opacity: focus && p !== focus && !lit.has(p) ? 0.25 : 1,
                   }}
-                  onPointerEnter={() => setHover(p.id)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === 'mouse') setHover(p.id)
+                  }}
                   onPointerLeave={() => setHover(null)}
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
@@ -178,7 +264,15 @@ export default function AtlasMap({
                   }}
                 >
                   <i>{queue.includes(p.id) ? <LuCheck /> : saved[p.id]?.star && <LuBookmark />}</i>
-                  <span>{p.name}</span>
+                  <span>
+                    {p.name}
+                    {zoom >= 1.5 && (
+                      <small>
+                        {p.author.split(' ').at(-1)} · {p.year}
+                        {zoom >= 1.75 && <b>被引 {p.cited.toLocaleString('en-US')}</b>}
+                      </small>
+                    )}
+                  </span>
                 </button>
               )
             })}
