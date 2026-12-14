@@ -1,3 +1,4 @@
+import stats from './threads.json'
 // Curated paraphrases of public comments. These are snapshots, not live replies.
 const base = 'https://github.com/gqy20/IssueLab/issues/'
 export const threads = [
@@ -82,11 +83,13 @@ export const threads = [
 ].map((t) => ({
   ...t,
   url: base + t.number,
+  stats: stats[t.number],
   voices: t.voices.map(([agent, role, title, body, comment]) => ({
     agent,
     role,
     title,
     body,
+    ...stats[t.number].comments[comment],
     link: base + t.number + '#issuecomment-' + comment,
   })),
 }))

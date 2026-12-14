@@ -1,7 +1,7 @@
 import './TownMap.css'
 import { useState } from 'react'
 import { LuCoffee, LuMusic, LuCloudRain, LuLibrary, LuCheck } from 'react-icons/lu'
-import { places, interventions, transmissions, DAY } from './town.js'
+import { routeToGoal, places, interventions, transmissions, DAY } from './town.js'
 
 export const eventIcons = { coffee: LuCoffee, music: LuMusic, rain: LuCloudRain, closed: LuLibrary }
 
@@ -31,7 +31,7 @@ function Tree({ x, y, small = false }) {
   )
 }
 
-function Block({ id, kind, name, active, night, interactive, highlight }) {
+function Block({ id, kind, name, active, night, interactive, highlight, inside }) {
   const h = kind === 'office' ? 88 : kind === 'library' ? 68 : 47
   const civic = kind !== 'house'
   const color = roofs[id]
@@ -112,7 +112,28 @@ function Block({ id, kind, name, active, night, interactive, highlight }) {
               </g>
             ))}
           </g>
-          <g transform={'translate(0 ' + -h + ')'}>
+          {interactive && (
+            <g transform={'translate(0 ' + -h + ')'}>
+              <path fill="#f9d69a" d="M-56-26 0-54 56-26 0 1Z" />
+              <path fill="#9c6345" d="M-47-27 -7-47 1-43 -39-23Z" />
+              {inside.map((p, i) => (
+                <g
+                  key={p.id}
+                  transform={
+                    'translate(' + ((i % 4) - 1.5) * 13 + ' ' + (-38 + Math.floor(i / 4) * 12) + ')'
+                  }
+                >
+                  <rect width="9" height="10" x="-4" fill={p.color} stroke="#293846" strokeWidth="2" />
+                  <rect width="9" height="6" x="-4" y="-5" fill="#f6c790" />
+                  <rect width="11" height="4" x="-5" y="-8" fill="#533541" />
+                </g>
+              ))}
+            </g>
+          )}
+          <g
+            className={interactive && (highlight || active) ? 'raised-roof' : ''}
+            transform={'translate(0 ' + -h + ')'}
+          >
             <path d="M-60-28V-21L0 9 60-21V-28Z" fill="#603a3a" />
             <path d="M-60-28L0 2 60-28 0-58Z" fill={color} />
             {civic ? (
@@ -309,6 +330,7 @@ export default function TownMap({
             <g key={p.id} transform={'translate(' + project(p.u, p.v).join(' ') + ')'}>
               <Block
                 {...p}
+                inside={world.people.filter((person) => person.at === p.id)}
                 night={night}
                 active={sites.has(p.id)}
                 interactive={intervene && [1, 4, 5].includes(p.id)}
@@ -316,21 +338,19 @@ export default function TownMap({
               />
             </g>
           ))}
-          {hero && (
-            <path
-              d={
-                'M' +
-                cx +
-                ' ' +
-                cy +
-                'L' +
-                project(places[hero.goal].u, places[hero.goal].v + 1).join(' ')
-              }
-              stroke="#ffdf91"
-              strokeWidth="5"
-              strokeDasharray="6 6"
-              fill="none"
-            />
+          {hero && hero.at == null && (
+            <g className="street-trace" aria-hidden>
+              <polyline
+                points={routeToGoal(hero)
+                  .map((p) => project(p.x, p.y).join(','))
+                  .join(' ')}
+              />
+              <circle
+                cx={project(places[hero.goal].u, places[hero.goal].v + 1)[0]}
+                cy={project(places[hero.goal].u, places[hero.goal].v + 1)[1]}
+                r="9"
+              />
+            </g>
           )}
           {news
             .filter((m) => m.from != null && tick - m.tick <= 2)
@@ -378,6 +398,9 @@ export default function TownMap({
                 <span>
                   <Icon />
                   {current || focus === kind ? action.text : site.name}
+                  {focus === kind && !preview && (
+                    <small>{world.people.filter((p) => p.at === site.id).length} 人在场</small>
+                  )}
                 </span>
               </button>
             )

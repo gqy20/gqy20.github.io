@@ -22,10 +22,30 @@ function arrange(items, width, height, grouped, phone) {
     }
   })
   const result = {}
+  const placed = []
   const sorted = [...items].sort((a, b) => b.cited - a.cited)
   for (const p of sorted) {
     const [x, y] = grouped ? themes[p.group].anchor : [0.5, 0.5]
-    const cost = (s) => (s.x / width - x) ** 2 + ((s.y + 10) / height - y) ** 2
+    // Weight available slots by topic and citation proximity without moving
+    // the existing papers as years are revealed.
+    const peers = grouped
+      ? placed.filter(
+          (q) =>
+            q.group === p.group &&
+            (q.refs.includes(p.id) ||
+              p.refs.includes(q.id) ||
+              q.tags.some((tag) => p.tags.includes(tag))),
+        )
+      : []
+    const distance = (s, a, b) => (s.x / width - a) ** 2 + ((s.y + 10) / height - b) ** 2
+    const cost = (s) =>
+      distance(s, x, y) +
+      peers.reduce(
+        (sum, q) =>
+          sum + (0.38 * distance(s, result[q.id].x / width, result[q.id].y / height)) / peers.length,
+        0,
+      )
+    placed.push(p)
     slots.sort((a, b) => cost(a) - cost(b))
     result[p.id] = { ...slots.shift(), label: Math.floor(Math.min(146, dx - 6)) }
   }

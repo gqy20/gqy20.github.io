@@ -48,7 +48,8 @@ function plan(person, tick) {
 }
 
 function choose(person, tick, known) {
-  let goal = plan(person, tick)
+  const planned = plan(person, tick)
+  let goal = planned
   let reason = '日程'
   if (known.has('coffee') && person.id % 3 !== 1) {
     goal = 5
@@ -66,7 +67,7 @@ function choose(person, tick, known) {
     goal = person.id % 2 ? 5 : person.home
     reason = '避雨'
   }
-  return { goal, reason }
+  return { planned, goal, reason }
 }
 
 function doorstep(place) {
@@ -83,6 +84,9 @@ function walk(position, goal) {
   if (x === to.x && y === to.y) return { x, y }
   if (y % 2 !== 0) return { x, y: y + dy * 0.5 }
   if (y !== to.y && x % 2 === 0) return { x, y: y + dy * 0.5 }
+  // When the destination is on another street, finish the turn at the
+  // intersection even if that means walking past the destination column.
+  if (dy && Math.abs(to.x - x) === 0.5) return { x: x - dx * 0.5, y }
   return { x: x + (dx || 1) * 0.5, y }
 }
 
@@ -93,6 +97,7 @@ export function worldAt(until, events = []) {
     goal: person.home,
     at: person.home,
     memory: [],
+    decisions: [],
     friends: new Set(),
     known: new Map(),
   }))
@@ -140,7 +145,17 @@ export function worldAt(until, events = []) {
     const groups = new Map()
     for (const p of people) {
       const known = new Set(active.filter((e) => p.known.get(e.kind) === e.tick).map((e) => e.kind))
-      const { goal, reason } = choose(p, now, known)
+      const choice = choose(p, now, known)
+      const { goal, reason } = choice
+      if (
+        !p.decision ||
+        goal !== p.goal ||
+        choice.planned !== p.decision.planned ||
+        reason !== p.decision.reason
+      ) {
+        p.decision = { ...choice, tick: now }
+        p.decisions.push(p.decision)
+      }
       if (goal !== p.goal) {
         p.memory.push({ tick: now, text: reason + ' · 前往' + places[goal].name })
         p.goal = goal
@@ -198,4 +213,16 @@ export function transmissions(world, event) {
       return m ? [{ from: m.origin, to: p.id, tick: m.tick }] : []
     })
     .sort((a, b) => a.tick - b.tick)
+}
+
+// Use the very same street walker as the simulation, without advancing time.
+export function routeToGoal(person) {
+  const end = doorstep(person.goal)
+  const points = [{ x: person.x, y: person.y }]
+  while (points.length <= 32) {
+    const current = points.at(-1)
+    if (current.x === end.x && current.y === end.y) break
+    points.push(walk(current, person.goal))
+  }
+  return points
 }

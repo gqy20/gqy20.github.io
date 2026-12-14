@@ -342,3 +342,23 @@
 .town-map .walker[data-fresh='true'] {
   z-index: 10 !important;
 }
+.town-map .raised-roof {
+  opacity: 0.18;
+  translate: 0 -24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .town-map g.raised-roof {
+    animation: roof-rise 0.25s ease-out;
+  }
+  @keyframes roof-rise {
+    from {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+@container (max-width:540px) {
+  .town-site small {
+    display: none;
+  }
+}

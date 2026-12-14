@@ -22,6 +22,27 @@ export default function Laboratory({ navigation, fromRun }) {
   const { desk, put, back } = navigation
   const project = desk.project
   const dialog = useRef(null)
+  const closing = useRef(null)
+  function transition(reverse) {
+    const frame = desk.scene?.frame
+    const node = dialog.current
+    if (!frame || !node?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return null
+    const x = Math.max(0, Math.min(1, frame.x))
+    const y = Math.max(0, Math.min(1, frame.y))
+    const w = Math.min(frame.width, 0.6) / 2,
+      h = Math.min(frame.height, 0.55) / 2
+    const inset = [y - h, 1 - x - w, 1 - y - h, x - w].map((v) => Math.max(v, 0) * 100 + '%').join(' ')
+    const frames = [
+      { clipPath: 'inset(' + inset + ' round 24px)', opacity: 0.35 },
+      { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 },
+    ]
+    return node.animate(reverse ? frames.reverse() : frames, {
+      duration: reverse ? 205 : 395,
+      easing: reverse ? 'ease-in' : 'cubic-bezier(.18,.77,.24,1)',
+      fill: 'both',
+    })
+  }
   const control = useRef(null)
   const previousFocus = useRef(null)
   const pendingTab = useRef(null)
@@ -55,11 +76,13 @@ export default function Laboratory({ navigation, fromRun }) {
     ? sections[project]
     : fromRun
       ? '演示'
-      : desk.labSource === 'drawer'
-        ? '抽屉'
-        : desk.trial != null
-          ? '模拟'
-          : '项目'
+      : desk.labSource === 'about'
+        ? '手记'
+        : desk.labSource === 'drawer'
+          ? '抽屉'
+          : desk.trial != null
+            ? '模拟'
+            : '项目'
 
   useLayoutEffect(() => {
     remember('queue', queue)
@@ -73,7 +96,13 @@ export default function Laboratory({ navigation, fromRun }) {
     const node = dialog.current
     node.showModal()
     node.focus({ preventScroll: true })
-    return () => node.close()
+    const entering = transition(false)
+    if (entering) entering.onfinish = () => entering.cancel()
+    return () => {
+      entering?.cancel()
+      closing.current?.cancel()
+      node.close()
+    }
   }, [])
   useLayoutEffect(() => {
     if (detail) {
@@ -144,20 +173,28 @@ export default function Laboratory({ navigation, fromRun }) {
     change('issuelab', true)
   }
   const showDiscussion = () => put({ ...desk, personal: false, inspect: null }, true)
-  const shared = { select, inspect: desk.inspect, record, back }
+  function leave() {
+    if (closing.current) return
+    const animation = !detail && !desk.labParent && !fromRun && transition(true)
+    if (!animation) return back()
+    closing.current = animation
+    animation.onfinish = back
+  }
+  const shared = { select, inspect: desk.inspect, record, back: leave }
   return (
     <dialog
       className="laboratory"
+      data-framed={!!desk.scene?.frame}
       aria-label="智能体实验室"
       ref={dialog}
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        back()
+        leave()
       }}
     >
       <header className="lab-header">
-        <BackControl label={landing ? sections[desk.labParent] : target} ref={control} onClick={back} />
+        <BackControl label={landing ? sections[desk.labParent] : target} ref={control} onClick={leave} />
         <nav aria-label="实验室">
           {featured.map(({ id, Icon, name }) => (
             <button
@@ -213,11 +250,11 @@ export default function Laboratory({ navigation, fromRun }) {
             />
           ) : (
             <Discussion
-              visible={project==='issuelab'}
+              visible={project === 'issuelab'}
               number={desk.issueNumber || 61}
               choose={(issueNumber) => put({ ...desk, issueNumber }, true)}
               scene={scene}
-              back={back}
+              back={leave}
               browse={() => change('article-mcp', true)}
               review={batch.length ? () => put({ ...desk, personal: true }, true) : null}
             />
@@ -226,6 +263,8 @@ export default function Laboratory({ navigation, fromRun }) {
       <div className="lab-room" hidden={project !== 'article-mcp'}>
         {visited('article-mcp') && (
           <Library
+            trail={desk.trail}
+            onTrail={(trail) => put({ ...desk, trail }, true)}
             scene={scene?.project === 'article-mcp' ? scene : null}
             reviewMode={mode}
             restore={({ workspace, remote }) => {

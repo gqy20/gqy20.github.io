@@ -476,3 +476,61 @@ it('协作请求引用可追溯的评论，同一个角色只邀请一次', asyn
     projectFromSearch(projectSearch({ project: 'issuelab', lab: true, issueNumber: 188 })).issueNumber,
   ).toBe(188)
 })
+
+it('居民改道记录对应当前时间，规划路线沿街道到达门口', async () => {
+  const { routeToGoal, places } = await import('../../src/components/lab/town.js')
+  const events = [{ kind: 'coffee', tick: 5 }]
+  const frame = worldAt(12, events)
+  const baseline = worldAt(12)
+  expect(frame.people.some((p) => p.goal !== p.decision.planned)).toBe(true)
+  for (const p of frame.people) {
+    expect(p.decision.planned).toBe(baseline.people[p.id].goal)
+    expect(p.decisions.every((d) => d.tick <= 12)).toBe(true)
+    const path = routeToGoal(p)
+    expect(path.at(-1)).toEqual({ x: places[p.goal].u, y: places[p.goal].v + 1 })
+    expect(path.every((point) => point.x % 2 === 0 || point.y % 2 === 0)).toBe(true)
+  }
+})
+
+it('阅读路径的每一跳都有实际引用，打开论文后能回到原处', async () => {
+  const { readingTrail } = await import('../../src/components/lab/ReadingTrail.jsx')
+  for (let i = 1; i < readingTrail.length; i++)
+    expect(readingTrail[i].paper.refs).toContain(readingTrail[i - 1].paper.id)
+  render(
+    <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1&tour=memory']}>
+      <Home page="study" />
+    </MemoryRouter>,
+  )
+  const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  fireEvent.click(d.querySelector('.trail-path button:nth-child(3)'))
+  fireEvent.click(d.querySelector('.reading-trail .lab-primary'))
+  expect(d.querySelector('.research h2').textContent).toContain('Mem0')
+  fireEvent.click(d.querySelector('.lab-header .back-control'))
+  expect(d.querySelector('.trail-caption').textContent).toContain('Mem0')
+})
+it('IssueLab 展示的评论时间与引用来源逐一匹配', async () => {
+  const { threads } = await import('../../src/components/lab/discussions.js')
+  for (const thread of threads) {
+    expect(thread.stats.days.reduce((sum, d) => sum + d.count, 0)).toBe(thread.stats.count)
+    for (const v of thread.voices) expect(v.date).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  }
+})
+
+it('每个街道半格都可以抵达任一建筑，不会在同一列的两个门口间反复折返', async () => {
+  const { routeToGoal, places } = await import('../../src/components/lab/town.js')
+  const invalid = []
+  for (let x = 0; x <= 6; x += 0.5)
+    for (let y = 0; y <= 6; y += 0.5) {
+      if (x % 2 && y % 2) continue
+      for (const p of places) {
+        const path = routeToGoal({ x, y, goal: p.id })
+        if (
+          path.at(-1).x !== p.u ||
+          path.at(-1).y !== p.v + 1 ||
+          new Set(path.map((point) => point.x + ',' + point.y)).size !== path.length
+        )
+          invalid.push({ x, y, id: p.id })
+      }
+    }
+  expect(invalid).toEqual([])
+})

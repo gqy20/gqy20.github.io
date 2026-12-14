@@ -25,6 +25,11 @@ jobs:
         run: |
           pipx install uv==0.12.17
           uv run --python 3.12 scripts/sync-atlas.py
+      - name: Refresh public IssueLab comment metadata
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/sync-discussions.sh
       - name: Check snapshot and interactions
         run: |
           npm ci
@@ -33,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git add src/components/lab/atlas.json
+          git add src/components/lab/atlas.json src/components/lab/threads.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'

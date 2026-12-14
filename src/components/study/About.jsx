@@ -13,6 +13,7 @@ import './About.css'
 const pages = [
   { id: '', label: '自述' },
   { id: 'work', label: '作品' },
+  { id: 'research', label: '研究' },
   { id: 'now', label: '近况' },
   { id: 'contact', label: '联系' },
 ]
@@ -100,7 +101,7 @@ export default function About({ navigation }) {
         )}
       </nav>
       <section className="note-page" key={section}>
-        {section === 'now' ? <Recent /> : section === 'work' ? <>
+        {section === 'now' ? <Recent /> : section === 'research' ? <Research navigation={navigation} /> : section === 'work' ? <>
           {featured.map(({ id, name, topic, Icon }) =>
             <button className="note-work" key={id} onClick={() => open(id)}>
               <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small><LuArrowRight aria-hidden />
@@ -121,5 +122,22 @@ export default function About({ navigation }) {
         </>}
       </section>
     </div>
+  </div>
+}
+
+function Research({navigation}){
+  const questions=[
+    ['article-mcp','记忆从哪里来？','沿引用阅读四篇论文',{trail:true}],
+    ['issuelab','记住一件事值得多少算力？','BudgetMem · Issue #61',{issue:61}],
+    ['trumanworld','一条消息如何改变日程？','咖啡馆 · 模拟实验',{event:'coffee'}],
+  ]
+  return <div className="note-research">
+    <h3>关于记忆的三个问题</h3>
+    {questions.map(([id,question,caption,options])=>{
+      const {Icon}=featured.find(p=>p.id===id)
+      return <button key={id} onClick={()=>navigation.laboratory(id,false,options)}>
+        <Icon/><span>{question}<small>{caption}</small></span><LuArrowRight/>
+      </button>
+    })}
   </div>
 }

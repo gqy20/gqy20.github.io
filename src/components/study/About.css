@@ -139,3 +139,8 @@
 .note-now time { font:13px var(--dt-font-mono); color:var(--signal); }
 .note-now span { flex:1;min-width:0; overflow-wrap:anywhere; font-weight:600; }
 .note-text nav { gap:clamp(6px,2vw,20px); }
+.note-research button{display:flex;width:100%;padding:12px 0;justify-content:flex-start;text-align:left;gap:14px;font:600 17px var(--dt-font-serif)}
+.note-research small{display:block;color:var(--signal);margin-top:6px}
+.note-research svg:first-child{font-size:24px;flex:none}
+.note-research svg:last-child{margin-left:auto}
+@media(max-width:420px){.note-text nav{gap:3px}.note-text nav button{font-size:14px;padding-inline:3px}}

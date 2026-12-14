@@ -54,6 +54,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
   const person = inspect == null ? null : world.people[inspect]
   const recent = events.filter((e) => e.tick <= tick).at(-1)
   const news = transmissions(world, recent)
+  const rerouted = world.people.filter((p) => p.goal !== p.decision.planned)
   const informed = news.length
   const own = news.find((m) => m.to === inspect)
   function replay(e) {
@@ -254,16 +255,39 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                 · {interventions[recent.kind].text}
               </button>
             )}
-            <p>
-              {person.at == null ? '正前往' : '正在'}
-              {places[person.goal].name}
-            </p>
-            {original && (
-              <p>
-                原线 · {places[original.people[person.id].goal].name}　干预线 ·{' '}
+            <div className="decision-track">
+              <small>
+                {person.at == null ? '前往' : '停留在'} · {timeLabel(person.decision.tick)}{' '}
+                {person.decision.reason}
+              </small>
+              <strong>
+                {person.goal !== person.decision.planned && (
+                  <>
+                    <s>{places[person.decision.planned].name}</s> →{' '}
+                  </>
+                )}
                 {places[person.goal].name}
-              </p>
-            )}
+              </strong>
+              {original && <small>无干预时 · {places[original.people[person.id].goal].name}</small>}
+            </div>
+            <details className="decision-archive">
+              <summary>决定记录 · {person.decisions.length}</summary>
+              {person.decisions
+                .slice()
+                .reverse()
+                .map((d) => (
+                  <button
+                    key={d.tick}
+                    onClick={() => {
+                      setPlaying(false)
+                      setTick(d.tick)
+                    }}
+                  >
+                    <time>{timeLabel(d.tick)}</time>
+                    {d.reason} → {places[d.goal].name}
+                  </button>
+                ))}
+            </details>
             <h3>相识 · {person.friends.size}</h3>
             <div className="lab-tags">
               {[...person.friends].map((id) => (
@@ -273,7 +297,13 @@ export default function Town({ active, inspect, select, record, paper, readPaper
               ))}
             </div>
             <h3>记忆</h3>
-            <Events entries={person.memory} />
+            <Events
+              entries={person.memory}
+              seek={(n) => {
+                setPlaying(false)
+                setTick(n)
+              }}
+            />
             {!paper && (
               <button className="atlas-catalog" onClick={readPaper}>
                 共享记忆 · Agentsensus ↗
@@ -362,6 +392,22 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                 ))}
               </div>
             )}
+            {recent && !network && (
+              <section className="route-changes" aria-label="当前改道">
+                <small>
+                  {rerouted.length ? rerouted.length + ' 人改变目的地' : '居民仍按原计划行动'}
+                </small>
+                {rerouted.map((p) => (
+                  <button key={p.id} onClick={() => follow(p.id)}>
+                    <b style={{ color: p.color }}>{p.name}</b>
+                    <span>
+                      {places[p.decision.planned].name} → {places[p.goal].name}
+                    </span>
+                    <small>{p.decision.reason}</small>
+                  </button>
+                ))}
+              </section>
+            )}
             <div className="lab-numbers">
               <span>
                 相遇 <b>{world.meetings}</b> 次
@@ -404,7 +450,13 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                 </button>
               )}
             </h3>
-            <Events entries={world.log} />
+            <Events
+              entries={world.log}
+              seek={(n) => {
+                setPlaying(false)
+                setTick(n)
+              }}
+            />
             <details>
               <summary>模拟规则</summary>
               <p>
@@ -418,7 +470,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
   )
 }
 
-function Events({ entries }) {
+function Events({ entries, seek }) {
   return (
     <ol className="town-log">
       {entries
@@ -426,7 +478,13 @@ function Events({ entries }) {
         .reverse()
         .map((entry, i) => (
           <li key={i}>
-            <time>{timeLabel(entry.tick)}</time>
+            <button
+              className="jump-tick"
+              aria-label={'回到 ' + timeLabel(entry.tick) + ' ' + entry.text}
+              onClick={() => seek(entry.tick)}
+            >
+              <time>{timeLabel(entry.tick)}</time>
+            </button>
             {entry.text}
           </li>
         ))}

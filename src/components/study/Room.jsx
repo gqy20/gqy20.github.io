@@ -119,7 +119,7 @@ function Rain() {
   </>
 }
 
-function Cat({ night, looking, toggle, asleep, perched, paused }) {
+function Cat({ night, looking, toggle, asleep, perched, paused, curious }) {
   const [pose, setPose] = useState('cat')
   const [near, setNear] = useState(false)
   const [hopping, setHopping] = useState(false)
@@ -150,7 +150,7 @@ function Cat({ night, looking, toggle, asleep, perched, paused }) {
     return () => timers.forEach(clearTimeout)
   }, [looking, paused, asleep])
   if (missing) return null
-  const sprite = asleep ? 'nap' : near && pose === 'cat' ? 'look' : pose
+  const sprite = asleep ? 'nap' : (near||curious) && pose === 'cat' ? 'look' : pose
   return <button className={'room-cat' + (perched ? ' perched' : '') + (hopping ? ' hopping' : '')}
     aria-label="轻唤窗边的小猫" aria-pressed={looking}
     onPointerEnter={e => setNear(e.pointerType === 'mouse')} onPointerLeave={() => setNear(false)}
@@ -230,6 +230,21 @@ export default function Room({ open, paused, ambience, exit }) {
   const [looking, setLooking] = useState(false)
   const [perched, setPerched] = useState(false)
   const { plants, water, splash } = usePlant()
+  const [flight,setFlight]=useState(false)
+  useEffect(()=>{
+    if(paused||idle||night||!ready)return
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer
+    function plan(delay){
+      timer=setTimeout(()=>{
+        if(document.hidden||motion.matches){plan(12000);return}
+        setFlight(true)
+        timer=setTimeout(()=>{setFlight(false);plan(31000)},5400)
+      },delay)
+    }
+    plan(6200)
+    return ()=>{clearTimeout(timer);setFlight(false)}
+  },[paused,idle,night,ready])
   const coffee = useCoffee()
   const brewing = coffee.phase === 'pouring'
   const fresh = coffee.phase === 'ready'
@@ -372,6 +387,7 @@ export default function Room({ open, paused, ambience, exit }) {
                 onError={() => setLamp(false)} />}
               {!paused && ['night', 'off'].includes(art.current.plate) && <Rain />}
               {!['night', 'off'].includes(art.current.plate) && <WindowAir paused={paused || idle} />}
+              {flight && <div className="window-flock" aria-hidden>{[0,1,2].map(i=><svg key={i} viewBox="0 0 32 16"><path d="M1 2h7v2h4v2h4v3h2V6h4V4h4V2h5v3h-5v2h-4v2h-3v4h-5V9h-3V7H7V5H1Z"/></svg>)}</div>}
               <div className="room-reflection" aria-hidden />
               <Garden plants={plants} onWater={pot => activate('plant', null, pot)} splash={splash} />
               {objects.map(({ id, name, action, label, Icon, extra }) => (
@@ -404,7 +420,7 @@ export default function Room({ open, paused, ambience, exit }) {
                 dismissCoffee()
                 open('coffee')
               }} />}
-              <Cat night={night} looking={looking} asleep={idle} perched={perched} paused={paused} toggle={() => activate('cat')} />
+              <Cat curious={flight||brewing||!!splash} night={night} looking={looking} asleep={idle} perched={perched} paused={paused} toggle={() => activate('cat')} />
             </>}
           </div>
         </div>

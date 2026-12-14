@@ -43,6 +43,17 @@ function DiscussionNotes({ thread, player, mask, back, review, browse, editing, 
     <LabSide detail back={back}>
       <div className="issue-history" aria-label="讨论记录">
         <small>讨论记录</small>
+        <div className="thread-days" aria-label="按 UTC 日期统计的评论量">
+          {thread.stats.days.map((day) => (
+            <i
+              key={day.day}
+              title={day.day + ' · ' + day.count + ' 条评论'}
+              style={{
+                height: 8 + (24 * day.count) / Math.max(...thread.stats.days.map((d) => d.count)) + 'px',
+              }}
+            />
+          ))}
+        </div>
         {thread.voices.map((v, i) => (
           <button
             key={v.link}
@@ -180,11 +191,17 @@ function Transcript({ thread, player }) {
               <i />
             </span>
             @{speaker.agent}
+            <time dateTime={speaker.date}>
+              {speaker.date.slice(5, 10)} {speaker.date.slice(11, 16)} UTC
+            </time>
           </>
         )}
       </small>
       <h2>{ended ? '还需要什么证据？' : speaker.title}</h2>
       <p>{ended ? thread.summary : speaker.body}</p>
+      {!ended && speaker.mentions.length > 0 && (
+        <div className="voice-mentions">提及 {speaker.mentions.join(' ')}</div>
+      )}
     </div>
   )
 }
@@ -208,7 +225,7 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
           <a className="issue-origin" href={thread.url} target="_blank" rel="noreferrer">
             <span>
               <LuMessagesSquare />
-              Issue #{thread.number} · 公开讨论节选 <LuArrowUpRight />
+              Issue #{thread.number} · {thread.stats.count} 条评论中的 4 条节选 <LuArrowUpRight />
             </span>
             <strong>{thread.title}</strong>
             <p>{thread.lead}</p>
@@ -249,6 +266,9 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
                 style={{ '--voice': colors[i] }}
                 aria-label={v.role + ' · ' + v.title}
                 aria-pressed={index === i}
+                data-mentioned={
+                  (thread.voices[index]?.mentions.includes('@' + v.agent) && i !== index) || undefined
+                }
                 className={i > furthest ? 'upcoming' : ''}
                 onClick={() => jump(i)}
               >

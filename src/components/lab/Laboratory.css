@@ -530,7 +530,7 @@ body:has(.laboratory[open]) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .laboratory[open] {
+  .laboratory[open]:not([data-framed=true]) {
     animation: lab-open 0.3s ease-out;
   }
   .walker {

@@ -89,8 +89,14 @@ export function useDesk() {
     else navigate(-1)
   }, [navigate, base, desk, put, state])
   function laboratory(project,research=false,options={}) {
-    const scene={project,...options}
-    put({ ...desk, panel:'projects', project, scene, issueNumber:options.issue, personal:false, research:research===true, lab:true, inspect:null, labSource:desk?.panel })
+    const target=document.querySelector('.study-sheet[open] .project-intro > :last-child')
+    const rect=target?.getBoundingClientRect()
+    const frame=rect?.width && rect?.height ? {
+      x:(rect.left+rect.width/2)/window.innerWidth, y:(rect.top+rect.height/2)/window.innerHeight,
+      width:rect.width/window.innerWidth,height:rect.height/window.innerHeight,
+    }:null
+    const scene={project,frame,...options}
+    put({ ...desk, panel:'projects', project, scene, trail:!!options.trail, issueNumber:options.issue, personal:false, research:research===true, lab:true, inspect:null, labSource:desk?.panel })
   }
   function replayInstead(project) {
     if (desk?.step != null) return back()

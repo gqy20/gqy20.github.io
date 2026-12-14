@@ -15,6 +15,7 @@ export function projectFromSearch(search) {
       if (params.get('issue') === '188') desk.issueNumber = 188
       if (params.get('view') === 'review') desk.personal = true
     }
+    if(id==='article-mcp' && params.get('tour')==='memory')desk.trail=true
     if (id === 'article-mcp' && params.get('view') === 'saved') desk.research = true
     const paper = params.get('paper')
     if (id === 'article-mcp' && validPaper(paper)) desk.inspect = paper
@@ -43,10 +44,12 @@ export function projectSearch({
   scene,
   issueNumber,
   personal,
+  trail,
 }) {
   const params = new URLSearchParams({ project })
   if (lab) {
     params.set('lab', '1')
+    if(project==='article-mcp' && trail)params.set('tour','memory')
     if (project === 'issuelab') {
       if (personal) params.set('view', 'review')
       else if (issueNumber === 188) params.set('issue', '188')

@@ -15,7 +15,8 @@ import './Home.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
 const RunMode = lazy(() => import('../RunMode.jsx'))
-const Laboratory = lazy(() => import('../lab/Laboratory.jsx'))
+const loadLaboratory=()=>import('../lab/Laboratory.jsx')
+const Laboratory = lazy(loadLaboratory)
 const planImage = document.getElementById('plan-image')
 
 function directProject() {
@@ -177,6 +178,11 @@ export default function Home({ page = 'plan' }) {
   const { desk, back } = navigation
   const [direct, setDirect] = useState(directProject)
   const run = desk?.run || direct
+  useEffect(()=>{
+    if(desk?.panel!=='projects' || desk.lab || navigator.connection?.saveData)return
+    const timer=setTimeout(()=>loadLaboratory().catch(()=>{}),300)
+    return ()=>clearTimeout(timer)
+  },[desk?.panel,desk?.lab])
   const closeRun = useCallback(() => {
     if (!direct) return back()
     setDirect(null)

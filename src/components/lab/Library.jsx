@@ -1,3 +1,4 @@
+import ReadingTrail from './ReadingTrail.jsx'
 import Transfer from './Transfer.jsx'
 import { comparePapers } from './research.js'
 import { simulate } from '../study/Experiment.jsx'
@@ -60,6 +61,8 @@ const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + 
 
 export default function Library({
   scene,
+  trail = false,
+  onTrail,
   inspect,
   select,
   queue,
@@ -79,6 +82,7 @@ export default function Library({
   resume,
 }) {
   const [query, setQuery] = useState(scene?.query || '')
+  const [chapter, setChapter] = useState(0)
   const [example, setExample] = useState(() =>
     scene?.mask ? simulate('article-mcp', scene.mask) : null,
   )
@@ -230,6 +234,16 @@ export default function Library({
       <Compare items={queue.map((id) => index.get(id))} open={open} />
     </div>
   )
+  if (trail && !inspect)
+    return (
+      <ReadingTrail
+        active={active}
+        step={chapter}
+        setStep={setChapter}
+        open={open}
+        exit={() => onTrail(false)}
+      />
+    )
   const archived = mode === 'saved' ? Object.entries(saved).filter(([id]) => !index.has(id)) : []
   return (
     <div className="lab-workspace research">
@@ -565,6 +579,18 @@ export default function Library({
                   }}
                 />
               </Workbench>
+            )}
+            {!list && !query && !group && !example && (
+              <button
+                className="atlas-catalog"
+                onClick={() => {
+                  setPlaying(false)
+                  onTrail(true)
+                }}
+              >
+                <LuPlay />
+                沿引用读懂记忆研究 <LuArrowRight />
+              </button>
             )}
             {group && (
               <button className="atlas-all" onClick={() => filter('')}>

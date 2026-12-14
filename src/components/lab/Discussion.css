@@ -493,3 +493,57 @@
     display: block;
   }
 }
+.voice-transcript time {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.voice-mentions {
+  color: var(--muted);
+  font: 12px/1.6 var(--dt-font-mono);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.thread-days {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  margin: 0 0 14px;
+}
+.thread-days i {
+  width: 16px;
+  background: #74c6b690;
+  border-radius: 4px 4px 0 0;
+}
+.thread-days i:hover {
+  background: var(--mint);
+}
+@media (max-width: 420px) {
+  .voice-transcript time {
+    font-size: 10px;
+  }
+  .voice-transcript small {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+.issue-voices button[data-mentioned='true'] .voice-mark {
+  box-shadow:
+    0 0 0 5px #102336,
+    0 0 0 6px var(--voice);
+  opacity: 1;
+  filter: none;
+}
+.issue-voices button[data-mentioned='true']::after {
+  content: '@';
+  position: absolute;
+  top: calc(var(--level) - var(--size) / 2);
+  left: calc(50% + var(--size) / 2);
+  z-index: 2;
+  translate: -50% -50%;
+  color: var(--navy);
+  background: var(--voice);
+  font: 700 13px/20px var(--dt-font-mono);
+  width: 20px;
+  border-radius: 50%;
+}

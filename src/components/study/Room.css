@@ -485,3 +485,13 @@
   body:has(.paper-about[open]) .room-world { --target:56% 68%; }
   body:has(.paper-coffee[open]) .room-world { --target:84% 80%; }
 }
+
+/* Birds stay behind the glass and never intercept the window hotspots. */
+.window-flock{position:absolute;inset:6% 57% 42% 0;overflow:hidden;pointer-events:none}
+.window-flock svg{position:absolute;left:-9%;top:54%;width:6%;fill:#233850;opacity:.82;animation:cross-window 4.5s linear both}
+.window-flock svg:nth-child(2){top:62%;width:5%;animation-delay:.47s}
+.window-flock svg:last-child{top:49%;width:4%;animation-delay:.8s}
+.window-flock path{transform-origin:50% 75%;animation:bird-beat .32s ease-in-out infinite alternate}
+@keyframes cross-window{to{left:108%;top:14%}}
+@keyframes bird-beat{to{transform:scaleY(-.55)}}
+@media(prefers-reduced-motion:reduce){.window-flock{display:none}}
