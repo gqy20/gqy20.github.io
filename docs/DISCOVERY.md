@@ -2,19 +2,26 @@
 
 首页用「葛庆宇 Qingyu Ge（gqy20）」串起个人主页、代码仓库与文章署名。分享内容时，尽量给读者与内容直接相关的链接。
 
-## 发布后接入搜索平台
+## 搜索平台与验证
 
-1. 使用站点所有者账号添加 `https://home.gqy20.top/`，选择 HTML 标签验证。平台入口有 [Google Search Console](https://search.google.com/search-console/)、[Bing Webmaster Tools](https://www.bing.com/webmasters/about) 和 [百度搜索资源平台](https://ziyuan.baidu.com/)。
-2. 在仓库 Settings → Secrets and variables → Actions → Variables 填入下表对应的值。只复制公开验证标签的 content 值。不要填写账号密码、API 密钥或整段 HTML。使用 DNS 验证时可以跳过这一步。
-3. 运行 Build and Deploy，确认线上首页源代码出现验证标签，再回到平台完成验证。验证后保留变量。
-4. 在支持站点地图的平台提交 [sitemap.xml](https://home.gqy20.top/sitemap.xml)。可用网址检查功能抽查首页、关于页、一个项目和一篇文章。记录首次提交日期、平台提示及未收录原因。
-5. 四周后按页面和查询词查看曝光、点击和点击率。将姓名、账号、项目名和主题词分开看。若有曝光但点击少，优先检查页面标题与摘要。若搜项目名只能找到仓库，先检查项目页链接和收录状态。
+1. [Google Search Console](https://search.google.com/search-console/)、[Bing Webmaster Tools](https://www.bing.com/webmasters/about) 和 [百度搜索资源平台](https://ziyuan.baidu.com/linksubmit/index) 使用站点地址 `https://home.gqy20.top/`。三个平台的文件验证材料已在 `public/`，请保留文件名与原始内容。验证结果以平台账号显示为准。若选择 HTML 标签验证，也可在 Actions Variables 填入对应的 GOOGLE_SITE_VERIFICATION、BING_SITE_VERIFICATION 或 BAIDU_SITE_VERIFICATION 公开验证值。
+2. 在支持站点地图的平台提交 [sitemap.xml](https://home.gqy20.top/sitemap.xml)。百度手动提交可复制 [urls.txt](https://home.gqy20.top/urls.txt) 的链接，每行一条。按后台剩余配额分批操作，已接收的链接无需重复提交。
+3. 四周后按页面和查询词查看曝光、点击和点击率。将姓名、账号、项目名和主题词分开看。若有曝光但点击少，优先检查页面标题与摘要。若搜项目名只能找到仓库，先检查项目页链接和收录状态。
 
-| 仓库变量 | 验证标签的 name |
-| --- | --- |
-| GOOGLE_SITE_VERIFICATION | google-site-verification |
-| BING_SITE_VERIFICATION | msvalidate.01 |
-| BAIDU_SITE_VERIFICATION | baidu-site-verification |
+## 增量推送
+
+在本地运行以下两条命令可以预览变化。预览只读取线上版本，不调用推送接口。
+
+```sh
+npm run build
+node scripts/notify-search.mjs preview
+```
+
+- `Build and Deploy` 在部署前对比线上和本地的 `search-revisions.json`。首次上线缺少清单时以站点地图全部地址为准。后续按标题、摘要、正文和链接识别变化。只更新样式、构建资源、验证文件或项目快照顺序时不会重复推送。移出站点地图的链接不再推送。
+- 主分支部署完成后，`verify-search` 检查每个待推送页面的 HTTP 状态、规范地址和内容版本，遇到重定向或旧缓存会重试读取。检查通过后，Actions 摘要列出本次链接。两个平台独立通知，网站部署不依赖通知结果。
+- [IndexNow](https://www.indexnow.org/documentation?hl=en) 通过 `public/indexnow.txt` 声明公开验证值。脚本核对线上文件后向 IndexNow 提交一批链接。HTTP 202 表示请求已接收、等待处理。
+- 百度推送需要在[仓库 Actions Secrets](https://github.com/gqy20/gqy20.github.io/settings/secrets/actions) 新建 `BAIDU_PUSH_TOKEN`。值为百度后台重置后的准入密钥。不要写入代码、聊天、公开变量或前端环境。缺少密钥时会跳过。只通过 HTTPS 请求，证书校验失败时请用摘要中的链接手动提交。注意百度 API 与手动提交共享当日配额。
+- 查看 [Actions](https://github.com/gqy20/gqy20.github.io/actions/workflows/deploy.yml) 中的接收数量、百度剩余配额与失败提示。若请求超时或部分成功，先核对平台反馈。确认没有接收且仍是当前版本时可单独重跑失败任务。比较基准是上次部署的内容，后续普通部署不会自动补交未接收的旧链接。密钥较晚配置时可使用 `urls.txt` 补交。
 
 ## 站外链接
 

@@ -3,8 +3,14 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch: # 允许手动触发
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
+    outputs:
+      pending: ${{ steps.search.outputs.pending }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
@@ -22,6 +28,10 @@ jobs:
         BAIDU_SITE_VERIFICATION: ${{ vars.BAIDU_SITE_VERIFICATION }}
     - name: Verify articles, feeds and share images
       run: node scripts/check-publish.mjs
+    - name: Compare public content with the previous deployment
+      id: search
+      continue-on-error: true
+      run: node scripts/notify-search.mjs plan
     - name: Upload artifact
       uses: actions/upload-pages-artifact@v5
       with:
@@ -41,3 +51,43 @@ jobs:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v5
+
+  verify-search:
+    needs: [build-and-deploy, deploy]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      urls: ${{ steps.verify.outputs.urls }}
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - name: Check live canonical URLs and content
+      id: verify
+      env:
+        SEARCH_PENDING: ${{ needs.build-and-deploy.outputs.pending }}
+      run: node scripts/notify-search.mjs verify
+
+  notify:
+    needs: verify-search
+    if: needs.verify-search.outputs.urls != '' && needs.verify-search.outputs.urls != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [indexnow, baidu]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - name: Notify search engine
+      env:
+        SEARCH_URLS: ${{ needs.verify-search.outputs.urls }}
+        BAIDU_PUSH_TOKEN: ${{ matrix.provider == 'baidu' && secrets.BAIDU_PUSH_TOKEN || '' }}
+      run: node scripts/notify-search.mjs ${{ matrix.provider }}

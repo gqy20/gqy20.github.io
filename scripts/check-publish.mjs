@@ -1,3 +1,4 @@
+import { revision } from './search-revisions.mjs'
 import { topics } from "../src/data/topics.js"
 import { showcases, showcasePath } from "../src/data/showcase.js"
 import assert from 'node:assert/strict'
@@ -56,10 +57,21 @@ function checkPage(file, url, post) {
   dom.window.close()
 }
 
+for (const file of fs.readdirSync("public").filter(name => /^(google.*\.html|baidu_verify.*\.html|BingSiteAuth\.xml)$/.test(name))) {
+  assert.equal(read(file), fs.readFileSync(path.join("public", file), "utf8"), file)
+}
 assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
 const sitemap = new JSDOM(read('sitemap.xml'), { contentType: 'text/xml' })
 const urls = [...sitemap.window.document.querySelectorAll('loc')].map(el => el.textContent)
 sitemap.window.close()
+const revisions = JSON.parse(read("search-revisions.json"))
+assert.deepEqual(Object.keys(revisions), urls)
+assert.deepEqual(read("urls.txt").trim().split("\n"), urls)
+assert.match(read("indexnow.txt").trim(), /^[a-zA-Z0-9-]{8,128}$/)
+for (const url of urls) {
+  const file = decodeURIComponent(new URL(url).pathname) + "index.html"
+  assert.equal(revisions[url], revision(read(file)), url)
+}
 const projects = JSON.parse(read('projects.json'))
 const publicPosts = JSON.parse(read('blog/index.json'))
 assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + '/blog/' + encodeURIComponent(p.slug) + '/'))

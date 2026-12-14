@@ -1,3 +1,4 @@
+import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { accounts, interests, introduction, tagline } from '../src/data/identity.js'
@@ -8,7 +9,6 @@ import { showcases, showcasePath } from '../src/data/showcase.js'
 import { timelineStages } from '../src/data/timeline.js'
 import { GIT_COURSE as course } from '../src/data/gitCourse.js'
 
-const site = 'https://home.gqy20.top'
 const siteName = '葛庆宇的交互书房'
 const person = {
   '@type': 'Person', '@id': site + '/about/#person', name: '葛庆宇',
@@ -64,6 +64,7 @@ export function publishPages(dir, posts, articles) {
   const assets = index.match(/<script id="site-theme">[\s\S]*?<\/script>|<script type="module"[^>]*src="[^"]+"[^>]*><\/script>|<link rel="(?:modulepreload|stylesheet|icon|alternate)"[^>]*>/g)
   const common = `<meta property="og:site_name" content="${siteName}"><meta property="og:locale" content="zh_CN">`
   const urls = [`<url><loc>${site}/</loc></url>`]
+  const revisions = {}
   const links = [`# 葛庆宇 Qingyu Ge (gqy20)\n\n> Turning curiosity into code. AI Agents · Developer Tools · Open Source\n\n${interests}\n`]
   function page(route, title, description, body, {
     type = 'CollectionPage', data = {}, parent, attr = 'data-page="true"', interactive = true,
@@ -83,7 +84,7 @@ export function publishPages(dir, posts, articles) {
       links.push(`- [${title}](${url}): ${description}`)
     }
     const label = esc(title + ' · 葛庆宇')
-    write(decodeURIComponent(route) + 'index.html', `<!doctype html>
+    const html = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${label}</title><meta name="description" content="${esc(description)}">
@@ -99,7 +100,9 @@ ${common}
 ${graph}
 ${assets.filter(tag => interactive || !/module/.test(tag)).join('\n')}
 ${style}
-</head><body><div id="root" ${attr}><main class="static-post">${nav}${body}</main></div></body></html>`)
+</head><body><div id="root" ${attr}><main class="static-post">${nav}${body}</main></div></body></html>`
+    write(decodeURIComponent(route) + 'index.html', html)
+    if (inSitemap) revisions[url] = revision(html)
   }
 
   const home = `<main class="blueprint">
@@ -109,8 +112,10 @@ ${style}
   <div class="plan-map"><a href="/#/study"><img src="/study/blueprint.webp" width="1254" height="1254" alt="进入书房"
   srcset="${index.match(/imagesrcset="([^"]+)"/)[1]}" sizes="${index.match(/imagesizes="([^"]+)"/)[1]}"></a></div></div>
   <section class="plan-index"><h2>精选项目</h2>${showcases.map(p => link(projectPath(p.name),p.name)).join(' ')}</section></main>`
-  write('index.html', index.replace('</head>', common + verification() + jsonLD([]) + '</head>')
-    .replace('<div id="home-preview"></div>', home))
+  const homepage = index.replace('</head>', common + verification() + jsonLD([]) + '</head>')
+    .replace('<div id="home-preview"></div>', home)
+  write('index.html', homepage)
+  revisions[site + '/'] = revision(homepage)
 
   page('/about/', '关于葛庆宇 Qingyu Ge（gqy20）', tagline + interests,
     `<h1>葛庆宇 Qingyu Ge</h1><p>gqy20 · Turning curiosity into code.</p><h2>关于好奇心</h2>
@@ -125,7 +130,7 @@ ${style}
       `<h2>${link(e.url,e.number + ' · ' + e.title)}</h2><p>${esc(e.description)}</p>`).join('') + link('/projects/vid-agent/', '课程制作工具 vid-agent'),
     { type:'Course', data:{ provider:author, hasPart:course.episodes.filter(e => e.url).map(e => ({ '@type':'VideoObject', name:e.title, url:e.url, description:e.description, thumbnailUrl:site+e.cover })) } })
   page('/blog/', '技术文章', 'AI 编程、Claude Agent SDK、检索与工具开发的实战笔记。', '<h1>技术文章</h1>' + postList(posts) + topicList)
-  page('/projects/', '开源项目', '探索智能体协作、MCP 工具、科研工作流与开发工具。', '<h1>开源项目</h1>' + projectList(projects.map(p => p.name)) + topicList)
+  page('/projects/', '开源项目', '探索智能体协作、MCP 工具、科研工作流与开发工具。', '<h1>开源项目</h1>' + projectList(projects.map(p => p.name).sort()) + topicList)
 
   links.push('\n## 专题\n')
   for (const t of topics) {
@@ -137,7 +142,7 @@ ${style}
   const mentions = (p,name) => p.projects?.some(id => id.toLowerCase() === name.toLowerCase())
   links.push('\n## 文章\n')
   for (const p of posts) {
-    const related = projects.filter(r => mentions(p,r.name))
+    const related = projects.filter(r => mentions(p,r.name)).sort((a,b) => a.name.localeCompare(b.name, 'en'))
     const {html, body, full} = articles.get(p.id)
     page(postPath(p), p.title, p.excerpt,
       `<article><h1>${esc(p.title)}</h1><p>${link('/about/', '葛庆宇')} · ${esc(p.date)}</p>${html}</article>` +
@@ -177,6 +182,8 @@ ${style}
   write('projects.json', JSON.stringify(catalog,null,2))
   write('blog/index.json', JSON.stringify(posts.map(({slug,title,excerpt,date,tags,id}) =>
     ({title,excerpt,date,tags,url:site+postPath({slug}), markdown:articles.get(id).full ? site+'/blog/'+slug+'.md' : undefined})),null,2))
+  write('urls.txt', Object.keys(revisions).join('\n') + '\n')
+  write('search-revisions.json', JSON.stringify(revisions))
   write('llms.txt', links.join('\n') + '\n')
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
