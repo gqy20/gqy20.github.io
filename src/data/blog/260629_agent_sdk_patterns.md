@@ -1,6 +1,6 @@
 ---
 id: "260629_agent_sdk_patterns"
-title: "我用 Claude Agent SDK 搭了 14 个项目,沉淀出 9 个反复出现的模式"
+title: "我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式"
 type: "survey"
 date: "2026-06-29"
 updated: "2026-06-29"
@@ -13,42 +13,24 @@ slug: "260629_agent_sdk_patterns"
 fullContent: true
 ---
 
-# 我用 Claude Agent SDK 搭了 14 个项目,沉淀出 9 个反复出现的模式
+# 我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式
 
-> 从单一 SDK 调用,到能稳定运行的 Agent 系统,中间隔着 9 个我反复重写过的工程模式。这篇不是 API 文档,是一份跨项目、跨语言、跨框架的骨架清单。
+> 一份跨项目、跨语言、跨框架的骨架清单:从单一 SDK 调用到能稳定运行的 Agent 系统,中间隔着这 9 个我反复重写过的工程模式。
 
 ## 1. 背景:为什么不是一篇"用法教程"
 
-打开 Claude Agent SDK 的官方文档,你会看到完整的方法签名、参数说明、几个 working example。然后你照着 example 写完第一个项目,提交,部署,跑通。**然后你开始做第二个项目,发现 60% 的代码是从第一个项目复制过来的。**
+打开 Claude Agent SDK 的官方文档,你会看到完整的方法签名、参数说明、几个 working example。然后你照着 example 写完第一个项目,提交,部署,跑通。然后你开始做第二个项目,发现 60% 的代码是从第一个项目复制过来的。
 
 这是我 2024 年到 2026 年真实的状态:
 
 - 第一个项目是 `biotools_agent`,照着 SDK 文档把 agent 跑起来,大概 3 天。
-- 第二个项目是 `zotero_cli`,想给 AI agent 提供一个能直接调用的 CLI,又花了 3 天 —— 但其中 2 天是在**重新发明 `biotools_agent` 里那个 LLM 抽象层**。
+- 第二个项目是 `zotero_cli`,想给 AI agent 提供一个能直接调用的 CLI,又花了 3 天 —— 但其中 2 天是在重新发明 `biotools_agent` 里那个 LLM 抽象层。
 - 第三个项目是 `cc-insights`,分析 Claude Code 历史数据,又花了 2 天把同样的事件系统写了一遍。
 - 第四个是 `manim-agent`,端到端视频生成。这一次我没从零写,把 `cc-insights` 的 event store 复制过来,做了 schema 化输出。
 
-到了第 14 个项目 (`werewolf-agents`,多 agent 狼人杀),我已经不再思考"这个项目要用 SDK 的哪个 API",而是直接打开一个 starter 仓库,把 9 个骨架文件复制过去再改业务。**单 SDK 的 API 学一周就够了,跨项目的不变骨架要两年才能看全。**
+到了第 14 个项目 (`werewolf-agents`,多 agent 狼人杀),我已经不再思考"这个项目要用 SDK 的哪个 API",而是直接打开一个 starter 仓库,把 9 个骨架文件复制过去再改业务。单 SDK 的 API 学一周就够了,跨项目的不变骨架要两年才能看全。
 
 网上不缺 Claude Agent SDK 的"怎么用"教程,缺的是 **"做过 N 个项目后哪些坑是通用的"** 那份清单。这篇就是后者。
-
-> 📊 **本文导览**
-
-| 章节 | 主旨 | 阅读时长 |
-|------|------|---------|
-| **1. 背景** | 为什么写这篇、不是什么 | 3 分钟 |
-| **2. 为什么是 Claude Agent SDK** | 框架定位 + 一句话选型依据 | 4 分钟 |
-| **3. 模式 1:别直接 import SDK** | LLM 抽象层是第一个分叉口 | 5 分钟 |
-| **4. 模式 2:JSON 是一等公民** | Agent 时代 CLI 的 I/O 契约 | 5 分钟 |
-| **5. 模式 3:Schema 即 Prompt** | Pydantic `Field(description=)` 双源合一 | 7 分钟 |
-| **6. 模式 4:工具设计三原则** | 单一职责 / 幂等 / 可逆 | 5 分钟 |
-| **7. 模式 5:多 agent 编排** | fan-out 并行 vs pipeline 串行 | 6 分钟 |
-| **8. 模式 6:事件先于功能** | 9-type EventType + JSONL EventStore | 7 分钟 |
-| **9. 模式 7:Trace/Span** | OpenTelemetry 风格的可观测上下文 | 6 分钟 |
-| **10. 模式 8:配置外置** | dev / CI / Actions 三态共存 | 4 分钟 |
-| **11. 模式 9:从项目到飞轮** | agent 产出数据 → 改 agent | 4 分钟 |
-| **12. 5 条军规** | 收尾 | 2 分钟 |
-| **13. 起步** | 复刻我的最小骨架 | 3 分钟 |
 
 ---
 
@@ -58,34 +40,34 @@ fullContent: true
 
 - `bx-claim-demo` 用过 **LangGraph**(车险理赔的强流程编排)
 - `gene-family-agent` 用过 **Agno**(多 agent 农学分析)
-- `TrumanWorld` / `werewolf` / `mind` / `IssueLab` 是**自研**多 agent 编排(asyncio + 自定义 message bus)
+- `TrumanWorld` / `werewolf` / `mind` / `IssueLab` 是自研多 agent 编排(asyncio + 自定义 message bus)
 - 其他 9 个是 **Claude Agent SDK**
 
-主力放在 SDK,不是因为它最强,而是因为它**最贴我 80% 的项目需求**:
+主力放在 SDK,不是因为它最强,而是因为它最贴我大多数项目的需求:
 
 > 💡 **为什么以 SDK 为主力**
 > 1. **声明式优先**:`AgentDef(description, prompt, tools, model)` 一个 dataclass 就把 agent 描述清楚,启动时直接 `to_dict()` 喂给 SDK —— 这跟 LangGraph 的「先画图」和 Agno 的「先装配 Team」形成对比
 > 2. **工具生态完整**:MCP 一等公民,Claude Code 同源,`@tool` 装饰器写一个函数就是工具,不用关心协议层
-> 3. **Hooks 是真的挂上了生命周期**:承接上一篇文章讲的范式迁移(详见 26028 钩子文 §4),SDK 的 `PreToolUse`/`PostToolUse` 是我看过的所有框架里**对 hook 暴露最干净**的
-> 4. **流式消息能拿全**:`StreamEvent` 把 thinking、tool_use、tool_result、text 全部结构化吐出来,这是后文 §6 事件总线的物质基础
+> 3. **Hooks 是真的挂上了生命周期**:承接上一篇文章讲的范式迁移(详见[钩子文](/blog/260628_git_claude_hooks)第 4 节),SDK 的 `PreToolUse`/`PostToolUse` 是我看过的所有框架里对 hook 暴露最干净的
+> 4. **流式消息能拿全**:`StreamEvent` 把 thinking、tool_use、tool_result、text 全部结构化吐出来,这是后文 §6 事件总线的数据来源
 
-当你有**强流程、强状态机**的需求(LangGraph 擅长),或者**有现成多 agent 模板要复用**(Agno 擅长),它们是更好的选择。**但当你想做的是"让 AI 真的去做一件事",Claude Agent SDK 90% 的情况下是最短路径。**
+当你有强流程、强状态机的需求(LangGraph 擅长),或者有现成多 agent 模板要复用(Agno 擅长),它们是更好的选择。但当你想做的是"让 AI 真的去做一件事",Claude Agent SDK 多数情况下是最短路径。
 
-本文后 9 个模式,**有 6 个框架无关**(在 LangGraph/Agno 里你也能用),有 3 个是 Claude Agent SDK 的特色(模式 3 的 `output_format`、模式 6 的 `StreamEvent`、模式 7 的 SDK 内建 trace ID)。我会标清楚。
+本文后 9 个模式,有 6 个框架无关(在 LangGraph/Agno 里你也能用),有 3 个是 Claude Agent SDK 的特色(模式 3 的 `output_format`、模式 6 的 `StreamEvent`、模式 7 的 SDK 内建 trace ID)。我会标清楚。
 
 ---
 
 ## 3. 模式 1:别直接 import SDK —— LLM 抽象层是第一个分叉口
 
-我见过的所有"写到一半想重写"的 agent 项目,**都栽在同一个坑**:业务代码里散落着 `import anthropic` 或 `import openai` 或 `from claude_agent_sdk import query, ClaudeAgentOptions`,直接调用 SDK。
+我见过的所有"写到一半想重写"的 agent 项目,都栽在同一个坑:业务代码里散落着 `import anthropic` 或 `import openai` 或 `from claude_agent_sdk import query, ClaudeAgentOptions`,直接调用 SDK。
 
 为什么不?
 
-- **测试性**:业务逻辑和 SDK 强耦合,unit test 必须 mock SDK,边际成本指数上升
+- **测试性**:业务逻辑和 SDK 强耦合,unit test 必须 mock SDK,成本迅速上升
 - **可替换性**:某天想从 Claude 切到 Qwen、Ollama、本地模型,要全项目 grep 替换
-- **可观测性**:SDK 的错误、retry、token 消耗你看不到,因为调用散在 17 个地方
+- **可观测性**:SDK 的错误、retry、token 消耗你看不到,因为调用散在项目各处
 
-正确的做法:**在 SDK 之上加一层 LLM 抽象**。`biotools_agent` 里的 `AIAnalyzer`(`ai_analyzer_adapter.py`)就是例子:
+正确的做法:在 SDK 之上加一层 LLM 抽象。`biotools_agent` 里的 `AIAnalyzer`(`ai_analyzer_adapter.py`)就是例子:
 
 ```python
 # biotools_agent/src/ai_analyzer_adapter.py
@@ -103,9 +85,9 @@ class AIAnalyzer:
         )
 ```
 
-整个项目里**只有 `AgentAIAnalyzer` 知道 SDK 的存在**。其他 12 个模块只跟 `AIAnalyzer` 打交道 —— 测试时换成一个 stub,生产时切到 SDK,改 model 改到 1 行。
+整个项目里只有 `AgentAIAnalyzer` 知道 SDK 的存在。其他 12 个模块只跟 `AIAnalyzer` 打交道 —— 测试时换成一个 stub,生产时切到 SDK,改 model 改到 1 行。
 
-> ⚠️ **第一性原理**:Agent 项目的可维护性,80% 取决于"换 LLM / 换 SDK 的成本"。这一层偷懒,后面所有模式(配置、事件、Trace)的成本都会翻倍。
+> ⚠️ Agent 项目的可维护性,很大程度上取决于"换 LLM / 换 SDK 的成本"。这一层偷懒,后面所有模式(配置、事件、Trace)的成本都会翻倍。
 
 ### 3.1 抽象层的最小契约
 
@@ -125,7 +107,7 @@ class AIAnalyzer:
 
 > 🔥 **常见错误**:`@claude_tool` 装饰器是不是就把工具注册好了?还需要 LLM 抽象层干嘛?
 
-需要。装饰器解决的是"**工具如何被 SDK 看到**"的问题,LLM 抽象层解决的是"**业务逻辑如何不依赖 SDK**"的问题。两者不是替代关系。
+需要。装饰器解决的是"工具如何被 SDK 看到"的问题,LLM 抽象层解决的是"业务逻辑如何不依赖 SDK"的问题。两者不是替代关系。
 
 我的项目里通常这样分层:
 
@@ -145,7 +127,7 @@ Claude Agent SDK / OpenAI SDK / 本地模型
 
 ## 4. 模式 2:JSON 是一等公民 —— Agent 时代 CLI 的 I/O 契约
 
-`zotero_cli` 是我做的最"硬核"的一个 CLI —— 它**同时面向两种用户**:人类(我自己在终端敲)和 AI agent(Claude Code 自动调)。这两种用户的 I/O 需求完全相反:
+`zotero_cli` 是我做的最"硬核"的一个 CLI —— 它同时面向两种用户:人类(我自己在终端敲)和 AI agent(Claude Code 自动调)。这两种用户的 I/O 需求完全相反:
 
 | 用户 | 输入偏好 | 输出偏好 |
 |------|---------|---------|
@@ -154,7 +136,7 @@ Claude Agent SDK / OpenAI SDK / 本地模型
 
 如果我写两份代码,噩梦。如果我写一份"人类友好"的代码,agent 拿到一堆 ANSI 颜色码要花 30 行代码 strip 掉。
 
-正确做法:**结构化数据是源头,人类友好的渲染是装饰层**。看 `zotero_cli` 的 find 命令怎么做的:
+正确做法:结构化数据是源头,人类友好的渲染是装饰层。看 `zotero_cli` 的 find 命令怎么做的:
 
 ```go
 // zotero_cli/internal/cli/parse_args_find.go
@@ -178,7 +160,7 @@ func parseFindArgs(args []string) (findParsedArgs, error) {
 }
 ```
 
-每一条命令都有 `--json` 开关。**默认输出是面向人类的(表格 + 颜色)**,**`--json` 一开,只输出结构化数据**:
+每一条命令都有 `--json` 开关。默认输出是面向人类的(表格 + 颜色),`--json` 一开,只输出结构化数据:
 
 ```bash
 # 人类用
@@ -196,21 +178,21 @@ $ zot find "CRISPR" --fulltext --json
 ]
 ```
 
-> 💡 面向人类的"漂亮"是**装饰**层,面向 agent 的"可解析"是**契约**层。装饰是给契约加注释,而不是相反。
+> 💡 面向人类的"漂亮"是装饰层,面向 agent 的"可解析"是契约层。先有契约,再谈装饰。
 
 ### 4.1 为什么这模式在 Claude Agent SDK 生态特别重要
 
-Claude Code(以及 Codex、Cursor)读你的 CLI 时,**第一步是把 stdout 喂给 LLM**。如果 stdout 是带 ANSI 颜色码的表格:
+Claude Code(以及 Codex、Cursor)读你的 CLI 时,第一步是把 stdout 喂给 LLM。如果 stdout 是带 ANSI 颜色码的表格:
 
 1. 你的 CLI 要先去掉颜色码(`strip-ansi`),否则 token 数翻 3 倍
 2. LLM 要花额外的 reasoning 理解表格结构,准确性下降
 3. 输出的 JSON 经常被表格渲染破坏 —— 你以为 schema 严格,实际上 `--json` 在某个分支没生效
 
-`--json` 一开,这些问题全消失。**`zotero_cli` 的 README 里我把这条放在"AI Agent 集成"小节第一条。**
+`--json` 一开,这些问题全消失。`zotero_cli` 的 README 里我把这条放在"AI Agent 集成"小节第一条。
 
 ### 4.2 一对相关 flag:`--snippet` 和 `--fulltext`
 
-为 agent 优化还要做一件事:**给 agent 提供"按需展开"的开关**,而不是一次性把全量数据倒给它。
+为 agent 优化还要做一件事:给 agent 提供"按需展开"的开关,而不是一次性把全量数据倒给它。
 
 ```bash
 # 第一步:只给标题和 key,让 agent 决定读哪些
@@ -222,17 +204,17 @@ $ zot show A1B --json --fulltext
 {"key":"A1B","title":"...","fulltext":"...30 KB..."}
 ```
 
-这两步的**总 token 比直接 `--full --json` 少一个数量级**。这是 agent 时代的"分页",传统 CLI 不会这么设计。
+这两步的总 token 远少于一次性拉全文。这是 agent 时代的"分页",传统 CLI 不会这么设计。
 
 ### 4.3 Skills 文档是对契约的补充
 
-最后说一句:`zotero_cli` 在 `.claude/skills/` 下放了 Skills 文档(自动发现机制),告诉 Claude Code 哪些命令支持 `--json`、哪些支持 `--fulltext`。**CLI 的契约 + Skills 的元数据 = agent 完整可消费。** 这是 SDK 生态的一个隐藏宝藏,后面会单独写一篇。
+最后说一句:`zotero_cli` 在 `.claude/skills/` 下放了 Skills 文档(自动发现机制),告诉 Claude Code 哪些命令支持 `--json`、哪些支持 `--fulltext`。CLI 的契约 + Skills 的元数据 = agent 完整可消费。 Skills 这块后面会单独写一篇。
 
 ---
 
 ## 5. 模式 3:Schema 即 Prompt —— 让 Pydantic `Field(description=)` 双源合一
 
-`manim-agent` 给我看到一个极其优雅的解法,值得所有 agent 项目抄作业。
+`manim-agent` 里有一个值得抄的解法。
 
 ### 5.1 传统做法:提示词和 schema 两套
 
@@ -263,7 +245,7 @@ def validate_output(raw_json: str) -> dict:
     return json.loads(raw_json)  # 只能相信 prompt
 ```
 
-**痛点**:如果 `beats` 字段名改成了 `sections`,提示词要改、schema 要改、文档要改、单元测试要改。**4 个地方,1 个改错就翻车。**
+**痛点**:如果 `beats` 字段名改成了 `sections`,提示词要改、schema 要改、文档要改、单元测试要改。4 个地方,1 个改错就翻车。
 
 ### 5.2 manim-agent 的解法:Field(description=) 一行字当两份用
 
@@ -289,7 +271,7 @@ class BuildSpecBeat(BaseModel):
 1. **Pydantic 的字段文档**(给开发者看的)
 2. **喂给 SDK 的 JSON Schema 的字段描述**(给 LLM 看的)
 
-怎么做到?因为 Claude Agent SDK 的 `output_format` 参数**直接收 Pydantic 模型**。看 `schemas/__init__.py` 里的注释:
+怎么做到?因为 Claude Agent SDK 的 `output_format` 参数直接收 Pydantic 模型。看 `schemas/__init__.py` 里的注释:
 
 > *"The installed claude_agent_sdk expects the schema at the top-level"*
 
@@ -319,7 +301,7 @@ class PhaseSchemaRegistry:
         return cls._SCHEMAS[phase]
 ```
 
-业务代码查这个注册中心就能拿到任何 phase 的 schema,**不用关心 schema 存在哪个文件**。同时这个 schema 既能:
+业务代码查这个注册中心就能拿到任何 phase 的 schema,不用关心 schema 存在哪个文件。同时这个 schema 既能:
 - 喂给 SDK 当 `output_format`
 - 在 dispatcher 里做运行时校验
 - 在前端用 ajv 校验返回的 JSON
@@ -343,13 +325,13 @@ class PhaseSchemaRegistry:
 
 > *"消费 Claude Agent SDK 消息流,提取结构化信息并输出实时日志。"*
 
-SDK 给的是 `StreamEvent`,里面嵌着 `ToolUseBlock`、`TextBlock`、`ThinkingBlock`,需要**根据 phase 的 schema 把内容解析成强类型**。`Field(description=)` 让这一步零成本。
+SDK 给的是 `StreamEvent`,里面嵌着 `ToolUseBlock`、`TextBlock`、`ThinkingBlock`,需要根据 phase 的 schema 把内容解析成强类型。`Field(description=)` 让这一步零成本。
 
 ### 5.5 这模式的可移植性
 
-Schema 即 Prompt 在 Claude Agent SDK 上是**一等公民**(SDK 的 `output_format` 原生支持)。在 LangGraph / Agno 上**也能用**,但需要自己写一个"把 Pydantic 转成 provider-specific schema"的小适配器 —— 通常 30 行代码搞定,但要做一次。
+Schema 即 Prompt 在 Claude Agent SDK 上是一等公民(SDK 的 `output_format` 原生支持)。在 LangGraph / Agno 上也能用,但需要自己写一个"把 Pydantic 转成 provider-specific schema"的小适配器 —— 通常 30 行代码搞定,但要做一次。
 
-> 🎯 如果你的 agent 项目里,提示词和输出 schema 在两个地方维护,**那就是反模式**。无论用什么 SDK,都应该用这个模式把两份合一份。
+> 🎯 如果你的 agent 项目里,提示词和输出 schema 在两个地方维护,那就是反模式。无论用什么 SDK,都应该用这个模式把两份合一份。
 
 ---
 
@@ -379,13 +361,13 @@ def run_security_scan(url: str) -> SecurityReport: ...
 def run_quality_analysis(url: str) -> QualityReport: ...
 ```
 
-为什么?Agent 决定"我下一步要不要看 security"时,**输入越窄它越准**。给它一个返回 17 个字段的大对象,LLM 经常忘记某个字段存在;给它一个返回 3 个字段的小对象,它每次都看完整。
+为什么?Agent 决定"我下一步要不要看 security"时,输入越窄它越准。给它一个返回十几个字段的大对象,LLM 经常忘记某个字段存在;给它一个返回 3 个字段的小对象,它每次都看完整。
 
 > 💡 如果一个工具的 docstring 包含"和"、"以及"、"或者",它大概率违反单一职责。
 
 ### 6.2 幂等:Agent 会反复调,工具要能扛住
 
-Agent 跑长任务时,**重复调用是常态**:网络超时重试、Agent 自己 forgot 上下文、人为 retry。`zotero_cli` 的 `add-tag` 工具第一版设计:
+Agent 跑长任务时,重复调用是常态:网络超时重试、Agent 自己 forgot 上下文、人为 retry。`zotero_cli` 的 `add-tag` 工具第一版设计:
 
 ```bash
 # 第一版:zot add-tag --items K1 --tag "to-read"
@@ -409,20 +391,20 @@ func AddTag(items []string, tag string) error {
 }
 ```
 
-调用一次、调用十次,结果一致。**Agent 写错了循环、写了 retry,都不用你担心。**
+调用一次、调用十次,结果一致。Agent 写错了循环、写了 retry,都不用你担心。
 
 > ⚠️ **幂等检查清单**:
 > - 工具读操作:天然幂等
 > - 工具写操作:必须有 `ON CONFLICT` / `WHERE NOT EXISTS` / 版本号检查
-> - 工具发外部副作用(发邮件、扣款、调外部 API):**没法幂等就别暴露给 agent**
+> - 工具发外部副作用(发邮件、扣款、调外部 API):没法幂等就别暴露给 agent
 
 ### 6.3 可逆:写操作默认禁删,版本号乐观锁
 
 最后一条最关键 —— 也是 agent 时代独有的新规则。
 
-传统 API 设计的金科玉律是"CRUD 全开"。但当**调用方是 LLM 而不是人**时,`DELETE` 是定时炸弹。LLM 看到一条记录,觉得它"应该被删",就调了 `DELETE` —— 它不知道这条记录有 7 个外键关联。
+传统 API 设计的金科玉律是"CRUD 全开"。但当调用方是 LLM 而不是人时,`DELETE` 是定时炸弹。LLM 看到一条记录,觉得它"应该被删",就调了 `DELETE` —— 它不知道这条记录有 7 个外键关联。
 
-`zotero_cli` 的处理是**写操作分层**:
+`zotero_cli` 的处理是写操作分层:
 - **读操作**:`find` / `show` / `export` —— 全开,无限制
 - **增量写**:`add-tag` / `update` —— 允许,但带版本号乐观锁
 - **危险写**:`delete` / `remove-tag` / `move` —— **默认关闭**,需要显式 `--allow-destructive` 才生效
@@ -457,7 +439,7 @@ def update_item(key: str, fields: dict, expected_version: int) -> Result:
 
 **Agent 拿到 `version_conflict` 错误,正确的行为是重读 + 重试,不会盲目覆盖**。
 
-> 🔥 **军规**:任何写操作,先问自己三遍:"LLM 调错了我能 undo 吗?Agent 写错了循环我能发现吗?并发跑两个 agent 互相覆盖了我能侦测吗?"任何一个答否,这个工具就不该暴露给 agent。
+> ⚠️ **写操作三问**:"LLM 调错了我能 undo 吗?Agent 写错了循环我能发现吗?并发跑两个 agent 互相覆盖了我能侦测吗?"任何一个答否,这个工具就不该暴露给 agent。
 
 ---
 
@@ -529,11 +511,11 @@ async def run_pipeline(self, user_input: str) -> Video:
 | **适合场景** | 模拟、评审、并行尝试 | 流程化生产、ETL |
 | **典型项目** | TrumanWorld, werewolf | manim-agent, gearbox |
 
-**混合使用是常态**。`manim-agent` 的 phase3 渲染审查里,内部就是 fan-out:同时跑 "美学评估 agent" + "技术正确性 agent" + "可读性 agent",汇总成 `FrameAnalysis`。**外层 pipeline,内层 fan-out** —— 这是经典组合。
+**混合使用是常态**。`manim-agent` 的 phase3 渲染审查里,内部就是 fan-out:同时跑 "美学评估 agent" + "技术正确性 agent" + "可读性 agent",汇总成 `FrameAnalysis`。外层 pipeline,内层 fan-out —— 这是经典组合。
 
 ### 7.4 SDK 内的"轻量多 agent"
 
-如果你不需要 TrumanWorld 那种强模拟,只想"让一个 agent 委派子任务给另一个",Claude Agent SDK 的 `Task` 工具是**最轻量的解法**:
+如果你不需要 TrumanWorld 那种强模拟,只想"让一个 agent 委派子任务给另一个",Claude Agent SDK 的 `Task` 工具是最轻量的解法:
 
 ```python
 # SDK 内的委派(伪代码)
@@ -554,9 +536,9 @@ async def delegate_research(topic: str) -> str:
 
 ## 8. 模式 6:事件先于功能 —— 9-type EventType + JSONL EventStore
 
-`manim-agent` 上线第 2 周,我加了 `LogViewer` 前端组件,想"实时显示 agent 在做什么"。然后发现:agent 的 `StreamEvent` 流里有 thinking、tool_use、tool_result、text、error 各种类型,**如果直接转发给前端,前端要写一堆 `if/else` 分支,改一个事件类型要同步前后端**。
+`manim-agent` 上线第 2 周,我加了 `LogViewer` 前端组件,想"实时显示 agent 在做什么"。然后发现:agent 的 `StreamEvent` 流里有 thinking、tool_use、tool_result、text、error 各种类型,如果直接转发给前端,前端要写一堆 `if/else` 分支,改一个事件类型要同步前后端。
 
-我**花了 3 天**把整个事件系统重构。
+我花了 3 天把整个事件系统重构。
 
 ### 8.1 9 个事件类型,1 个枚举,1 个 payload 模型
 
@@ -574,9 +556,9 @@ class EventType(str, Enum):
     PHASE_BOUNDARY = "phase_boundary"  # Phase 边界
 ```
 
-**9 个不多不少**。少了:会有事件类型被勉强归到 "LOG" 里变模糊;多了:前端 switch case 写到手抽筋。
+枚举刻意保持小:太少,会有事件被勉强归进 "LOG" 里变模糊;太多,前端 switch case 写到手抽筋。
 
-每个类型有它**专属的 Pydantic payload 模型**:
+每个类型有它专属的 Pydantic payload 模型:
 
 ```python
 class ToolStartPayload(BaseModel):
@@ -601,7 +583,7 @@ class ProgressPayload(BaseModel):
     # ... 各种 token / cost 字段
 ```
 
-`PipelineEvent` 是**统一的包装**,所有事件都走同一条数据通路:
+`PipelineEvent` 是统一的包装,所有事件都走同一条数据通路:
 
 ```python
 class PipelineEvent(BaseModel):
@@ -617,7 +599,7 @@ class PipelineEvent(BaseModel):
 
 ### 8.2 JSONL append-only 持久化
 
-事件不能只活在内存里 —— agent 跑完一个长任务,前端断开、用户刷新,**所有上下文就丢了**。`manim-agent` 的 `EventStore` 把每个事件追加到 `{task_id}.jsonl` 文件:
+事件不能只活在内存里 —— agent 跑完一个长任务,前端断开、用户刷新,所有上下文就丢了。`manim-agent` 的 `EventStore` 把每个事件追加到 `{task_id}.jsonl` 文件:
 
 ```python
 # manim-agent/src/manim_agent/event_store.py
@@ -643,7 +625,7 @@ class EventStore:
 - **跨语言友好**:任何语言都能读 JSONL,SQLite 还要 driver
 - **天然支持 tail**:前端的 LogViewer 用 SSE 或长轮询,服务端 `tail -f` 即可
 
-**3 个项目以后**,我所有 agent 项目都用这个模式。**事件文件**成了 agent 的"事实日志",比 SDK 自己的 transcript 干净 10 倍。
+3 个项目以后,我所有 agent 项目都用这个模式。事件文件成了 agent 的"事实日志",比 SDK 自己的 transcript 干净得多。
 
 ### 8.3 dispatcher:把 SDK 流翻译成内部事件
 
@@ -686,17 +668,17 @@ async def dispatch_message(self, msg: Message, task_id: str):
 
 ### 8.4 这模式为什么是 Claude Agent SDK 特色
 
-`StreamEvent` 把 thinking、tool_use、tool_result、text 全部结构化吐出来 —— 这是 Claude Agent SDK 相对 LangGraph / Agno 的关键差异化优势。其他框架要么只给 final result(没过程可观测),要么要你装额外的 tracing 库。**SDK 协议层 + dispatcher + 9-type 事件 + JSONL 持久化 = 开箱即用的可观测性**。
+`StreamEvent` 把 thinking、tool_use、tool_result、text 全部结构化吐出来 —— 这是 Claude Agent SDK 相对 LangGraph / Agno 的关键差异化优势。其他框架要么只给 final result(没过程可观测),要么要你装额外的 tracing 库。SDK 协议层 + dispatcher + 9-type 事件 + JSONL 持久化 = 开箱即用的可观测性。
 
 ---
 
 ## 9. 模式 7:Trace/Span 让 Agent 透明 —— OpenTelemetry 风格
 
-模式 6 解决了"agent 在做什么"的细粒度可观测。模式 7 解决"**哪些步骤是同一个请求**"和"**调用链长什么样**"的粗粒度可观测。
+模式 6 解决了"agent 在做什么"的细粒度可观测。模式 7 解决"哪些步骤是同一个请求"和"调用链长什么样"的粗粒度可观测。
 
 ### 9.1 为什么需要 trace 模型
 
-`manim-agent` 的 pipeline 有 5 个 phase,每个 phase 内部又跑 10+ 个 tool call。**出问题时用户问:"我的视频生成任务卡哪了?"** 如果只有事件流,你看到一个 `TOOL_START: Write` 后面什么都没有 —— 不知道这是 phase2 还是 phase3,不知道是不是 phase1 的计划被搞砸了,不知道根因在哪儿。
+`manim-agent` 的 pipeline 有 5 个 phase,每个 phase 内部又跑 10+ 个 tool call。出问题时用户问:"我的视频生成任务卡哪了?" 如果只有事件流,你看到一个 `TOOL_START: Write` 后面什么都没有 —— 不知道这是 phase2 还是 phase3,不知道是不是 phase1 的计划被搞砸了,不知道根因在哪儿。
 
 `manim-agent` 引入了 OpenTelemetry 风格的 trace/span 模型:
 
@@ -733,7 +715,7 @@ with span_context(trace_id=trace_id, name="phase1_planning", phase="phase1") as 
 # span 自动 close,自动发射 TRACE_SPAN 事件
 ```
 
-**背后机制**:基于 `ContextVar` 而不是全局变量,**协程/异步任务安全**:
+**背后机制**:基于 `ContextVar` 而不是全局变量,协程/异步任务安全:
 
 ```python
 # pipeline_trace.py
@@ -778,7 +760,7 @@ with span_context(trace_id=trace, name="phase3_render_review", phase="phase3") a
 
 ### 9.3 前端一棵树,后端一棵树
 
-Trace 数据通过 EventStore 持久化,前端 LogViewer 拿到后能渲染成**可折叠的树**:
+Trace 数据通过 EventStore 持久化,前端 LogViewer 拿到后能渲染成可折叠的树:
 
 ```
 ▼ phase1_planning (1.2s, ok)
@@ -792,15 +774,15 @@ Trace 数据通过 EventStore 持久化,前端 LogViewer 拿到后能渲染成**
 ▶ phase3_render_review (in progress)
 ```
 
-**用户问"卡哪儿了"**,看树就知道:phase3 在跑,前两个 phase 都 ok,**问题在 phase3 内部**,继续点开 phase3 树。
+**用户问"卡哪儿了"**,看树就知道:phase3 在跑,前两个 phase 都 ok,问题在 phase3 内部,继续点开 phase3 树。
 
 ### 9.4 跟上一篇文章的关系
 
-这个 trace 模型跟 26028 钩子文讲的 `PreToolUse` / `PostToolUse` 是**互补的**:
-- **钩子**(26028) → 拦截/改写 SDK 行为
+这个 trace 模型跟[钩子文](/blog/260628_git_claude_hooks)讲的 `PreToolUse` / `PostToolUse` 是互补的:
+- **钩子**(上一篇) → 拦截/改写 SDK 行为
 - **Trace**(本篇) → 观测 SDK 行为
 
-`manim-agent` 的钩子层(详见 `hooks.py`)就是从 `claude_agent_sdk.types` 导入 `PreToolUseHookSpecificOutput` 等,**配合 trace 一起工作**:钩子拦截到危险命令时,既 deny SDK,又发一个 `TRACE_SPAN` 事件(`status=ERROR, tags={"reason": "dangerous_command"}`)。**这是 SDK 给的"组合拳"**,大部分框架没有这么干净的对接。
+`manim-agent` 的钩子层(详见 `hooks.py`)就是从 `claude_agent_sdk.types` 导入 `PreToolUseHookSpecificOutput` 等,配合 trace 一起工作:钩子拦截到危险命令时,既 deny SDK,又发一个 `TRACE_SPAN` 事件(`status=ERROR, tags={"reason": "dangerous_command"}`)。SDK 把这两层接得很顺,大部分框架没有这么干净的对接。
 
 ---
 
@@ -876,11 +858,11 @@ def test_github_analyzer(monkeypatch):
     ...
 ```
 
-**5 个项目以后**,我的标准 starter 模板里这三种环境配置是 default include 的——**新项目第一周就在正确轨道上。**
+**5 个项目以后**,我的标准 starter 模板里这三种环境配置是 default include 的——新项目第一周就在正确轨道上。
 
 ### 10.3 一句话:配置跟随代码,但 values 跟随环境
 
-> 🎯 **军规延伸**:`.env.example` 跟随代码 commit,`.env` 永远不进 git,**环境之间的差异(模型/超时/批量)显式写在 config 而不是散在 if 分支里**。
+> 💡 `.env.example` 跟随代码 commit,`.env` 永远不进 git,环境之间的差异(模型/超时/批量)显式写在 config 而不是散在 if 分支里。
 
 ---
 
@@ -890,26 +872,13 @@ def test_github_analyzer(monkeypatch):
 
 ### 11.1 gearbox 的设计思想
 
-`gearbox` 是我 2025 年初做的项目,核心想法:
+`gearbox` 是我 2025 年初做的项目,核心想法是一个循环:GitHub Issue/PR → Agent 执行 → 运行数据 / 反馈信号 → 改进 Agent 本身 → 再执行。
 
-```
-                    ┌──────────────┐
-                    │              │
-                    ↓              │
-       GitHub Issue/PR  →  Agent 跑数据
-                    │              │
-                    ↓              │
-              训练数据 / 反馈信号  │
-                    │              │
-                    ↓              │
-              改进 Agent 本身  ────┘
-```
-
-**agent 的运行数据**(成功的 PR、失败的 review、用户反馈)回流成训练数据,**改 agent 本身**。这是 OpenAI Devin / Claude Code / Codex 这类 AI Coding 工具的隐性壁垒——不只是模型强,是数据飞轮强。
+**agent 的运行数据(成功的 PR、失败的 review、用户反馈)回流成训练数据,改 agent 本身**。这是 Cognition Devin / Claude Code / Codex 这类 AI Coding 工具的隐性壁垒——不只是模型强,是数据飞轮强。
 
 ### 11.2 在我的项目里,这模式怎么落地
 
-不是每个项目都需要完整飞轮。但**简化的飞轮**任何项目都能做:
+不是每个项目都需要完整飞轮。但简化的飞轮任何项目都能做:
 
 **环节 1:留痕**
 - `cc-insights` 收集 Claude Code 的所有 tool call,做成本/质量分析 → **数据留下来**
@@ -922,48 +891,39 @@ def test_github_analyzer(monkeypatch):
 - `manim-agent` 可以看"哪个 phase 最常 timeout" → 识别工程瓶颈
 
 **环节 3:反馈**
-- 把分析结论**写进 agent 的 prompt**(`biotools_agent` 实际有根据反馈微调过 `BIOTOOLS_ANALYZER_AGENT` 的 prompt)
-- 把分析结论**写进工具集**(`zotero_cli` 早期没有 `find --fulltext`,从用户使用模式里发现需求才加的)
+- 把分析结论写进 agent 的 prompt(`biotools_agent` 实际有根据反馈微调过 `BIOTOOLS_ANALYZER_AGENT` 的 prompt)
+- 把分析结论写进工具集(`zotero_cli` 早期没有 `find --fulltext`,从用户使用模式里发现需求才加的)
 
 **环节 4:循环**
 - agent 跑新数据 → 产生新留痕 → 新分析 → 新反馈 → agent 更好
 
 ### 11.3 飞轮的最小可行实现
 
-如果你刚开始一个新项目,**第一天就做这两件事**:
+如果你刚开始一个新项目,第一天就做这两件事:
 1. **每个 agent 运行都生成 event log**(就是模式 6)
 2. **每周花 1 小时看 event log**,找规律
 
-> 🔥 **大多数 agent 项目死在第 6 个月,是因为开发者从来没看过自己 agent 的运行数据。** 你不观察它,它就观察不了你,改进无从谈起。
+> ⚠️ 很多 agent 项目后期停滞,是因为开发者从来没看过自己 agent 的运行数据。不观察运行数据,改进无从谈起。
 
 ---
 
-## 12. 5 条军规
+## 12. 5 条原则
 
-写完 9 个模式,最后 5 条军规收尾。这 5 条不是从框架里推出来的,是从 14 个项目里**踩坑踩出来**的:
+写完 9 个模式,5 条原则收尾,都是从 14 个项目里踩坑踩出来的:
 
-> **1. Agent 的每个决策点都要可观测。**
-> LLM 决定调哪个工具、传什么参数、放弃还是继续 —— 这些决策**不能只活在 LLM 的 context 里**。
->
-> **2. 任何写操作都要可逆或可审。**
-> Agent 写文件、调 API、改数据库 —— 写之前想清楚能不能 undo,不能 undo 就要留 audit log(谁、何时、什么内容、为什么)。
->
-> **3. 工具宁可少而精,不要多而杂。**
-> 17 个返回大对象的工具,LLM 永远学不会用;3 个返回窄对象的工具,LLM 第一次就懂。**每加一个工具,你都在替 LLM 加重上下文负担**。
->
-> **4. 配置文件跟随代码,不要反过来。**
-> 代码改了配置不改,12 个环境里 11 个跑挂 —— 这是 agent 项目的头号杀手。
->
-> **5. 把"用户"和"Agent"当成两个独立消费者。**
-> 同一段输出,人类要好看、Agent 要好解析。**默认输出给人类,`--json` 给 agent**。
+1. **Agent 的每个决策点都要可观测**——调哪个工具、传什么参数、放弃还是继续,不能只活在 LLM 的 context 里。
+2. **任何写操作都要可逆或可审**——不能 undo 就留 audit log(谁、何时、什么内容、为什么)。
+3. **工具宁可少而精,不要多而杂**——每加一个工具,你都在替 LLM 加重上下文负担。
+4. **配置文件跟随代码**——代码改了配置不改,是 agent 项目的头号杀手。
+5. **"用户"和"Agent"是两个独立消费者**——默认输出给人类,`--json` 给 agent。
 
-**14 个项目里,这 5 条我至少在 8 个项目里违反过,每次违反都付出 2-3 周代价**。如果你只能记住一件事,记住第 1 条:**没观测,就没改进。**
+这 5 条我在多个项目里违反过,代价都不小。如果你只能记住一件事,记住第 1 条:没观测,就没改进。
 
 ---
 
 ## 13. 起步:复刻我的最小骨架
 
-如果你想从零开始一个 agent 项目,这是我 14 个项目沉淀出来的**最小可工作骨架**(9 个模式各对应 1-2 个文件):
+如果你想从零开始一个 agent 项目,这是我 14 个项目提炼出的最小可工作骨架(9 个模式各对应 1-2 个文件):
 
 ```
 my-agent-project/
@@ -993,26 +953,11 @@ my-agent-project/
 └── README.md
 ```
 
-**约 1500-2000 行代码,这就是 14 个项目里我提炼的最小骨架。**
+约 1500-2000 行代码。
 
 ### 起步路径
 
-如果你想动手,推荐这个顺序(我带新人的标准流程):
-
-1. **第 1 天**:搭 `llm/adapter.py` + 一个最简单的 `claude_agent_sdk.query()` 调用,跑通 hello world
-2. **第 2 天**:加 `events/event_types.py` + `event_store.py`,把第 1 天的调用包成事件
-3. **第 3 天**:加 `schemas/`,做一个 `Field(description=)` 模型 + `output_format` 参数,让 LLM 输出受 schema 约束
-4. **第 4 天**:加 `trace/span.py`,用 `span_context()` 包住第 3 天的逻辑
-5. **第 5 天**:加 `cli/main.py`,写一个命令支持 `--json`
-6. **第 6-7 天**:加第一个 `tools/*.py`,把它接到 CLI
-7. **第 2 周开始**:加 `pipeline/orchestrator.py`,做多阶段/多 agent
-8. **第 2 周后**:看 event log,找改进点,启动飞轮(模式 9)
-
-**7 天一个最小可工作 demo,2 周一个可投产的 v0.1。** 这套节奏我在 4 个项目上验证过。
-
-### 起步骨架的开源计划
-
-我会把这套骨架抽成一个独立的 starter repo,叫 `agent-starter`(暂定名),预计 7 月初开源。届时本文会更新链接。**本站已上线 RSS,订阅即可第一时间收到通知**(详见 [从 git hooks 到 Claude Code hooks 的范式迁移](/blog/260628_git_claude_hooks))。
+顺序建议:先搭 `llm/adapter.py` + 一个最简单的 `claude_agent_sdk.query()` 调用跑通 hello world;再依次加事件(`event_types` + `event_store`)、schema(`Field(description=)` + `output_format`)、trace(`span_context()`)、CLI(`--json`)、第一个工具;多阶段/多 agent 编排放在最后。从第一天就留 event log,跑两周后开始看日志找改进点(模式 9)。
 
 ---
 
@@ -1044,4 +989,4 @@ my-agent-project/
 - [Claude Agent SDK 官方文档](https://docs.claude.com/en/api/agent-sdk/overview) —— API 真相之源
 - [OpenTelemetry Trace/Span 模型](https://opentelemetry.io/docs/concepts/signals/traces/) —— 模式 7 的设计参照
 - [Pydantic Field](https://docs.pydantic.dev/latest/concepts/fields/) —— 模式 3 的双源合一基石
-- [本文 RSS / Atom feed](/rss.xml) —— 后续 `agent-starter` 开源时第一时间通知
+- [本文 RSS / Atom feed](/rss.xml) —— 订阅本站更新
