@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "core": {
     "2005.11401": {
       "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
@@ -20,7 +20,7 @@
       ],
       "date": "2020-05-22",
       "work": "W3098425262",
-      "cited": 31080,
+      "cited": 31182,
       "refs": []
     },
     "2104.07567": {
@@ -35,7 +35,7 @@
       ],
       "date": "2021-04-15",
       "work": "W3211582110",
-      "cited": 506,
+      "cited": 507,
       "refs": [
         "2005.11401"
       ]
@@ -56,7 +56,7 @@
       ],
       "date": "2022-01-28",
       "work": "W7133224126",
-      "cited": 41096,
+      "cited": 41163,
       "refs": []
     },
     "2210.03629": {
@@ -73,7 +73,7 @@
       ],
       "date": "2022-10-06",
       "work": "W4304195432",
-      "cited": 15493,
+      "cited": 15595,
       "refs": [
         "2005.11401",
         "2201.11903"
@@ -92,7 +92,7 @@
       ],
       "date": "2023-03-20",
       "work": "W7133222210",
-      "cited": 10729,
+      "cited": 10747,
       "refs": [
         "2201.11903",
         "2304.03442"
@@ -110,7 +110,7 @@
       ],
       "date": "2023-03-31",
       "work": "W7133220405",
-      "cited": 2999,
+      "cited": 3006,
       "refs": [
         "2201.11903",
         "2210.03629",
@@ -130,7 +130,7 @@
       ],
       "date": "2023-04-07",
       "work": "W4387835442",
-      "cited": 9046,
+      "cited": 9057,
       "refs": [
         "2201.11903"
       ]
@@ -149,7 +149,7 @@
       ],
       "date": "2023-05-17",
       "work": "W7133209886",
-      "cited": 8992,
+      "cited": 9004,
       "refs": [
         "2201.11903",
         "2210.03629"
@@ -170,7 +170,7 @@
       ],
       "date": "2023-05-25",
       "work": "W4378505261",
-      "cited": 4581,
+      "cited": 4588,
       "refs": [
         "2201.11903",
         "2210.03629",
@@ -198,7 +198,7 @@
       ],
       "date": "2023-08-16",
       "work": "W4385965642",
-      "cited": 4709,
+      "cited": 4716,
       "refs": [
         "2005.11401",
         "2210.03629",
@@ -220,7 +220,7 @@
       ],
       "date": "2023-10-12",
       "work": "W4387636003",
-      "cited": 3062,
+      "cited": 3065,
       "refs": [
         "2005.11401",
         "2201.11903",
@@ -241,7 +241,7 @@
       ],
       "date": "2024-02-27",
       "work": "W4402684150",
-      "cited": 1517,
+      "cited": 1519,
       "refs": [
         "2304.03442"
       ]
@@ -263,7 +263,7 @@
       ],
       "date": "2024-04-24",
       "work": "W4395686609",
-      "cited": 3966,
+      "cited": 3976,
       "refs": [
         "2005.11401",
         "2303.11366"
@@ -282,7 +282,7 @@
       ],
       "date": "2024-10-14",
       "work": "W4403571340",
-      "cited": 1172,
+      "cited": 1173,
       "refs": [
         "2402.17753"
       ]
@@ -330,7 +330,7 @@
       ],
       "date": "2025-02-12",
       "work": "W4407570917",
-      "cited": 414,
+      "cited": 415,
       "refs": [
         "2201.11903",
         "2303.17760",
@@ -350,7 +350,7 @@
       ],
       "date": "2025-02-17",
       "work": "W4407759090",
-      "cited": 1856,
+      "cited": 1857,
       "refs": [
         "2005.11401",
         "2310.08560",
@@ -748,6 +748,19 @@
     }
   },
   "more": {
+    "2612.18117": {
+      "title": "Beyond Recall: A Fine-Grained Multimodal Benchmark for Agent Memory across Images, Videos, and Documents",
+      "author": "Chenyu Wang",
+      "authors": [
+        "Chenyu Wang",
+        "Junkai Chen",
+        "Zhongkai Xue",
+        "Zhetao Guo",
+        "Shu Wu"
+      ],
+      "date": "2026-12-11",
+      "group": "记忆"
+    },
     "2612.16981": {
       "title": "Concordia Island: A Sandbox World for Evaluating Psychology with Generative Agents",
       "author": "Logan Cross",
@@ -771,8 +784,7 @@
       "author": "Ehsan Qader",
       "authors": [
         "Ehsan Qader",
-        "Mikhail Lazarev",
-        "Denis Derkach"
+        "Mikhail Lazarev"
       ],
       "date": "2026-12-10",
       "group": "检索"
@@ -3714,19 +3726,6 @@
       "date": "2026-10-05",
       "group": "记忆"
     },
-    "2610.07309": {
-      "title": "The Right Memory in the Wrong Context: Verifying Retrieval Admissibility in Long-Term Agent Memory",
-      "author": "Zi Wang",
-      "authors": [
-        "Zi Wang",
-        "Xingqiao Wang",
-        "Emmanuel Addai",
-        "Devika Ambekar",
-        "Xiaowei Xu"
-      ],
-      "date": "2026-10-05",
-      "group": "记忆"
-    },
     "2610.06322": {
       "title": "Agentic schema-guided extraction of materials process knowledge from scientific literature",
       "author": "Sameer Sadruddin",
@@ -5214,21 +5213,6 @@
       ],
       "date": "2026-07-09",
       "group": "社会"
-    },
-    "2607.26491": {
-      "title": "LLMET: Enabling Cross-Layer Evaluation of Emerging M3D Memories for Energy-Efficient LLM Serving",
-      "author": "Ming-Yen Lee",
-      "authors": [
-        "Ming-Yen Lee",
-        "Hanchen Yang",
-        "Faaiq Waqar",
-        "Harsono Simka",
-        "Tushar Krishna",
-        "Muhammed Ahosan Ul Karim",
-        "Shimeng Yu"
-      ],
-      "date": "2026-07-29",
-      "group": "评测"
     },
     "2607.24649": {
       "title": "Reason-Mediated Behavioral Models for Auditing LLM Social Simulators",
