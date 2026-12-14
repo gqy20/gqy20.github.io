@@ -95,7 +95,6 @@ body:has(.study-sheet[open]) { overflow: hidden; }
 }
 .sheet-row small,.sheet-row svg { flex: none; }
 .sheet-row > span { flex: 1; min-width: 0; }
-.sheet-row > svg { color: var(--signal); font-size: 20px; }
 .study-sheet a.sheet-row:is(:hover,:focus-visible) { background: #ed742010; }
 
 /* Project sheets keep the picture, heading and controls in fixed places. */
@@ -178,7 +177,7 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   border-left: 8px double var(--ink);
 }
 .episodes { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 3.5%; }
-.episodes .sheet-row { font-size: clamp(16px,1.45vw,20px); font-weight: 650; gap: 16px; padding-inline: 4px; }
+.episodes .sheet-row { position: relative; font-size: clamp(16px,1.45vw,20px); font-weight: 650; gap: 16px; padding-inline: 4px; }
 .episodes .sheet-row small { display: block; font-size: 13px; margin-bottom: 4px; color: var(--signal); }
 .episodes .sheet-row :is(img,.course-cover-text) {
   width: 34%;
@@ -251,7 +250,6 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   .sheet-heading { padding: 0 0 14px; gap: 6px; }
   .sheet-heading a { font-size: 14px; }
   .study-sheet .sheet-row { gap: 10px; font-size: 16px; padding: 12px 4px; }
-  .sheet-row > svg { font-size:16px; }
   .note-cover { width: 44px; font-size:24px; }
   .study-sheet .ink-action { font-size: 15px; min-width: 120px; }
   .sheet-actions { padding-top: 12px; }
@@ -293,8 +291,7 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   .study-sheet .ink-action { min-width: auto; font-size:14px; padding: 6px 10px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .sheet-steps button i,.board-notes a,.sheet-row > svg,.note-cover,.episodes img { transition: transform .22s ease-out,filter .22s; }
-  .sheet-row:is(:hover,:focus-visible) > svg { transform: translateX(3px); }
+  .sheet-steps button i,.board-notes a,.note-cover,.episodes img { transition: transform .22s ease-out,filter .22s; }
   a.sheet-row:is(:hover,:focus-visible) :is(.note-cover,img) { transform: translateY(-3px) rotate(-3deg); }
   .board-notes a:is(:hover,:focus-visible) { transform: translateY(-4px); }
 }

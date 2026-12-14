@@ -1,6 +1,6 @@
 import { remotePaper } from './remote.js'
 import { useEffect, useRef, useState } from 'react'
-import { LuArrowUpRight, LuGlobe } from 'react-icons/lu'
+import { LuGlobe } from 'react-icons/lu'
 
 // Only send an explicit search to OpenAlex. Local filtering and notes never
 // require a network connection. Keep remote matches outside the curated graph.
@@ -42,7 +42,6 @@ export default function OnlineSearch({ query, onPick, cache, save }) {
           {result.map((p) => (
             <button key={p.id} onClick={() => onPick(p)}>
               {p.title} · {p.date}
-              <LuArrowUpRight />
             </button>
           ))}
         </>

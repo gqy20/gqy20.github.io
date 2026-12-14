@@ -249,7 +249,7 @@ export default function AgentWorkflow() {
             <path className="agent-workflow__result-mark" d="M697 113 l5 5 10 -12" />
           </g>
         </svg>
-        <p className="agent-workflow__scroll-hint" aria-hidden="true">横向滑动查看完整流程 →</p>
+        <p className="agent-workflow__scroll-hint" aria-hidden="true">横向滑动查看完整流程</p>
         <div className="agent-workflow__legend" aria-hidden="true"><span>01 理解</span><span>02 调用</span><span>03 验证</span></div>
       </div>
     </figure>

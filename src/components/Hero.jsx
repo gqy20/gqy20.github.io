@@ -276,7 +276,7 @@ export default function Hero({ onRun }) {
             })}
           </div>
           <p className="home-work-more">
-            <a href="#/projects">查看全部 {projectData?.totalProjects} 个项目 →</a>
+            <a href="#/projects">查看全部 {projectData?.totalProjects} 个项目</a>
           </p>
         </SectionShell>
 
@@ -289,7 +289,7 @@ export default function Hero({ onRun }) {
               <span className="home-course-feature__label">{GIT_COURSE.episodes.length} 集 · {GIT_COURSE.totalDuration} · 4K</span>
               <h3>看得见的 Git</h3>
               <p>从对象、暂存区和 commit 开始，一路画到 branch、HEAD、merge、rebase 与撤销。</p>
-              <span className="home-course-feature__link">进入课程 →</span>
+              <span className="home-course-feature__link">进入课程</span>
             </div>
           </a>
         </SectionShell>
@@ -394,7 +394,6 @@ function WorkCard({ project }) {
       <div className="work-card__meta">
         <span className="work-card__lang"><LanguageIcon language={project.language} /></span>
         <span className="work-card__category">{project.category}</span>
-        <span className="work-card__arrow" aria-hidden="true">↗</span>
       </div>
     </a>
   )

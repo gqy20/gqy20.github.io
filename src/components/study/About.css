@@ -96,7 +96,7 @@
 }
 .note-work strong { font: 600 clamp(17px,1.5vw,21px) var(--dt-font-display); }
 .note-work svg:first-child { font-size: 28px; }
-.note-work small, .note-socials svg:last-child { margin-left: auto; }
+.note-work small { margin-left: auto; }
 .note-email { display:flex; justify-content: space-between; flex-wrap:wrap; }
 .note-email a { user-select: text; font: 500 clamp(14px,1.5vw,18px) var(--dt-font-mono); }
 .note-email button { width:44px; }
@@ -126,8 +126,6 @@
   .photo-window { animation: develop-photo .32s ease-out; }
   .paper-about .note-photo { transition: rotate .25s,translate .25s; }
   .note-photo:is(:hover,:focus-visible) { rotate: -1deg; translate: 0 -4px; }
-  .note-page svg:last-child { transition: translate .18s; }
-  .note-page :is(a,button):hover svg:last-child { translate: 3px; }
   @keyframes develop-photo { from { opacity: .58; filter: sepia(.45); } }
 }
 @media(max-height:510px) {
@@ -142,5 +140,4 @@
 .note-research button{display:flex;width:100%;padding:12px 0;justify-content:flex-start;text-align:left;gap:14px;font:600 17px var(--dt-font-serif)}
 .note-research small{display:block;color:var(--signal);margin-top:6px}
 .note-research svg:first-child{font-size:24px;flex:none}
-.note-research svg:last-child{margin-left:auto}
 @media(max-width:420px){.note-text nav{gap:3px}.note-text nav button{font-size:14px;padding-inline:3px}}

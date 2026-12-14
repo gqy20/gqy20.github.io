@@ -1,13 +1,11 @@
 import { useCatalog } from '../hooks/useCatalog.js'
 import blogData from '../data/blog/index.json'
-import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { FaArrowRight, FaCalendar, FaClock, FaCode, FaFileAlt, FaFolder, FaRss, FaSync, FaTag } from 'react-icons/fa'
+import { FaCalendar, FaClock, FaCode, FaFileAlt, FaFolder, FaRss, FaSync, FaTag } from 'react-icons/fa'
 import Badge from './Badge'
-import BlogVisual from './BlogVisual'
+import { BlogVisual } from './DeferredVisuals'
 import './Blog.css'
 import PageHeader from './PageHeader'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js'
 
 const POST_TYPES = [
   { key: 'all', label: '全部' },
@@ -21,25 +19,6 @@ const Blog = () => {
   const { root: rootRef, params, update } = useCatalog()
   const activeType = POST_TYPES.find(t => t.key === params.get('type'))?.key || 'all'
 
-  // 文章卡片:ScrollTrigger.batch 入场(替代手写 delay stagger)
-  useGSAP(() => {
-    const mm = gsap.matchMedia()
-    mm.add({
-      isReduce: '(prefers-reduced-motion: reduce)',
-      isNormal: '(prefers-reduced-motion: no-preference)'
-    }, ({ conditions }) => {
-      const { isReduce } = conditions
-      if (isReduce) return
-      gsap.set('.blog-item', { opacity: 0, y: 18 })
-      ScrollTrigger.batch('.blog-item', {
-        start: 'top 85%',
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.38, stagger: 0.06, ease: 'power2.out', overwrite: true }),
-        onLeaveBack: (batch) => gsap.set(batch, { opacity: 0, y: 18, overwrite: true })
-      })
-    })
-    return () => mm.revert()
-  }, { scope: rootRef, dependencies: [activeType] })
-
   const posts = blogData.posts
   const filteredPosts = activeType === 'all' ? posts : posts.filter(p => p.type === activeType)
 
@@ -48,18 +27,13 @@ const Blog = () => {
       <PageHeader num="03" title="BLOG" />
       <div className="blog-shell">
         {/* Inline hero */}
-        <motion.div
-          className="blog-hero"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
+        <div className="blog-hero">
           <h1>技术笔记</h1>
           <div className="blog-hero-copy">
             <span>智能体与开发工具 · {filteredPosts.length} 篇</span>
-            <a href="#/projects">项目 <FaArrowRight /></a>
+            <a href="#/projects">项目</a>
           </div>
-        </motion.div>
+        </div>
         <div className="blog-toolbar">
           <nav className="blog-type-tabs" aria-label="文章类型">
             {POST_TYPES.map(t => (
@@ -137,22 +111,16 @@ const Blog = () => {
                   <BlogVisual postId={post.id} />
                 </div>
 
-                <span className="blog-link"><FaArrowRight aria-hidden /></span>
               </article>
             </Link>
           ))}
         </div>
 
-        <motion.div
-          className="blog-footer"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
+        <div className="blog-footer">
           <p className="last-updated">
             更新于 {blogData.lastUpdated?.slice(0, 10)}
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

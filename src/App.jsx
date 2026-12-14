@@ -1,31 +1,28 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { pageReady } from './components/study/turnPage.js'
 import { projectFromSearch } from './components/study/links.js'
 import { featured } from './components/study/featured.js'
 import index from './data/blog/index.json'
-import { lazy, Suspense } from 'react'
 import { BrowserRouter, HashRouter, Routes, Route, useLocation } from 'react-router-dom'
 import './styles/fonts.css'
 import Home from './components/study/Home'
-import { RecoveryBoundary, RoutePending, MissingPage } from './components/Recovery'
+import { RecoveryBoundary, Pending, MissingPage } from './components/Recovery'
 import ScrollToTopButton from './components/ScrollToTopButton.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import SiteSearch from './components/ui/SiteSearch.jsx'
+import Projects from './components/Projects'
+import Blog from './components/Blog'
+import BlogPost from './components/BlogPost'
+import Journey from './components/Journey'
+import GitCourse from './components/GitCourse'
 import './App.css'
 
-// 路由级懒加载，首屏只加载图纸首页
-// (BlogPost 的 markdown + katex + prism 栈只在进博客时才加载)
-const Projects = lazy(() => import('./components/Projects'))
-const Blog = lazy(() => import('./components/Blog'))
-const BlogPost = lazy(() => import('./components/BlogPost.jsx'))
-const Journey = lazy(() => import('./components/Journey.jsx'))
-const GitCourse = lazy(() => import('./components/GitCourse.jsx'))
 const ComponentTest = lazy(() => import('./components/ComponentTest.jsx'))
 
-export default function App({ Article }) {
-  const Router = Article ? BrowserRouter : HashRouter
+export default function App({ standalone }) {
+  const Router = standalone ? BrowserRouter : HashRouter
   return (
-    <Router><Site Article={Article || BlogPost} /></Router>
+    <Router><Site /></Router>
   )
 }
 
@@ -53,7 +50,7 @@ function PageTitle() {
   return null
 }
 
-function Site({ Article }) {
+function Site() {
   const { pathname, key } = useLocation()
   useLayoutEffect(pageReady, [key])
   return (
@@ -63,7 +60,7 @@ function Site({ Article }) {
         <main className="main-content">
           <div className="page-content" data-section={pathname.split('/')[1] || 'plan'}>
             <RecoveryBoundary path={pathname}>
-              <Suspense fallback={<RoutePending />}>
+              <Suspense fallback={<Pending label="正在打开页面…" />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/study" element={<Home page="study" />} />
@@ -71,7 +68,7 @@ function Site({ Article }) {
                   <Route path="/archive" element={<Home key="archive" page="archive" />} />
                   <Route path="/projects" element={<Projects />} />
                   <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:slug" element={<Article />} />
+                  <Route path="/blog/:slug" element={<BlogPost />} />
                   <Route path="/journey" element={<Journey />} />
                   <Route path="/courses" element={<GitCourse />} />
                   <Route path="/courses/git" element={<GitCourse />} />

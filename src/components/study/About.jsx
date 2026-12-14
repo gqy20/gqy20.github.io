@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LuArrowRight, LuArrowUpRight, LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
+import { LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
 import { SOCIAL_LINKS } from '../../data/social.js'
 import { copyText } from '../../utils/clipboard.js'
 import { readStudy, sceneAt, scenes } from './ambience.js'
@@ -32,11 +32,11 @@ function Recent() {
     {projects.map(p =>
       <StudyLink key={p.id} to={'/projects?view=all&q=' + encodeURIComponent(p.name)}>
         <time dateTime={p.updatedAt}>{p.updatedAt.slice(5,10)}</time>
-        <span>{p.name}</span><LuArrowRight />
+        <span>{p.name}</span>
       </StudyLink>)}
     {post && <>
       <h3>最新笔记</h3>
-      <StudyLink post={post}><span>{readingNote(post)[0]}</span><LuArrowRight /></StudyLink>
+      <StudyLink post={post}><span>{readingNote(post)[0]}</span></StudyLink>
     </>}
   </div>
 }
@@ -72,7 +72,7 @@ function Contact() {
       {SOCIAL_LINKS.filter(item => item !== mail).map(({ name, icon, url }) => {
         const Icon = icon === 'modelscope' ? LuLayers : icon
         return <a key={name} href={url} target="_blank" rel="noreferrer">
-          <Icon aria-hidden />{name}<LuArrowUpRight aria-hidden />
+          <Icon aria-hidden />{name}
         </a>
       })}
     </div>
@@ -104,20 +104,20 @@ export default function About({ navigation }) {
         {section === 'now' ? <Recent /> : section === 'research' ? <Research navigation={navigation} /> : section === 'work' ? <>
           {featured.map(({ id, name, topic, Icon }) =>
             <button className="note-work" key={id} onClick={() => open(id)}>
-              <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small><LuArrowRight aria-hidden />
+              <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small>
             </button>
           )}
           <div className="note-more">
-            <StudyLink to="/projects?view=all">全部项目 <LuArrowRight /></StudyLink>
-            <StudyLink to="/archive">工程档案 <LuArrowRight /></StudyLink>
+            <StudyLink to="/projects?view=all">全部项目</StudyLink>
+            <StudyLink to="/archive">工程档案</StudyLink>
           </div>
         </> : section === 'contact' ? <Contact /> : <>
           <h3>从一篇论文开始</h3>
           <p>做生物信息学时，我把找论文、去重写成了工具。后来，我让几个智能体一起筛选文献。</p>
           <p>同一篇论文，支持者和质疑者会注意到什么？我把他们的讨论保存在 IssueLab 里。</p>
           <div className="note-more">
-            <button onClick={() => open('issuelab')}>查看讨论 <LuArrowRight /></button>
-            <StudyLink to="/journey">成长历程 <LuArrowRight /></StudyLink>
+            <button onClick={() => open('issuelab')}>查看讨论</button>
+            <StudyLink to="/journey">成长历程</StudyLink>
           </div>
         </>}
       </section>
@@ -136,7 +136,7 @@ function Research({navigation}){
     {questions.map(([id,question,caption,options])=>{
       const {Icon}=featured.find(p=>p.id===id)
       return <button key={id} onClick={()=>navigation.laboratory(id,false,options)}>
-        <Icon/><span>{question}<small>{caption}</small></span><LuArrowRight/>
+        <Icon/><span>{question}<small>{caption}</small></span>
       </button>
     })}
   </div>

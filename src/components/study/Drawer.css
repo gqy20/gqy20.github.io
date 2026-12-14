@@ -43,7 +43,6 @@ body:has(.paper-drawer[open]) .drawer-front {
   .obj-drawer .drawer-front { display:none; }
   .obj-drawer .room-marker { left: 25%; }
 }
-body:has(.paper-drawer[open]) .room-world { --target:80% 93%; }
 .study-sheet.paper-drawer {
   width:min(94vw, 970px);
   height:min(84dvh, 574px);

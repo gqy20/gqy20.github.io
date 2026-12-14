@@ -1,10 +1,11 @@
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import CourseCover from '../CourseCover.jsx'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { RecoveryBoundary } from '../Recovery.jsx'
 import { useLocation } from 'react-router-dom'
 import {
-  LuArrowRight, LuArrowUpRight, LuPlay, LuGithub, LuClock,
+  LuPlay, LuGithub, LuClock,
   LuEllipsis, LuMessagesSquare, LuPackage, LuCoffee, LuFilm, LuLayers, LuGitFork, LuLibrary, LuShuffle, LuPin,
   LuBookmark, LuLink2, LuCheck, LuFiles, LuFileSearch, LuClipboardCheck,
   LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter,
@@ -29,6 +30,7 @@ import Drawer from './Drawer.jsx'
 import { simulate, TrialPreview, townFrame } from './Experiment.jsx'
 import StudyLink, { PaperLinks } from './StudyLink.jsx'
 import './Folio.css'
+import StudioFrame from './studio/Frame.jsx'
 import ProjectScene from './ProjectScene.jsx'
 import './ProjectScene.css'
 
@@ -84,6 +86,9 @@ const fallbackIcons = {
   'article-mcp': [LuSearch, LuDatabase, LuListFilter, LuFiles],
 }
 
+const loadStudio = () => import('./studio/Studio.jsx')
+const Studio = lazy(loadStudio)
+
 function Workbench({ navigation }) {
   const { data } = useProjectsData()
   const { desk, changeProject, selectStep, run, back } = navigation
@@ -109,6 +114,7 @@ function Workbench({ navigation }) {
   return <div className="bench">
     <div className="bench-top">
       {(playing || trial) && <BackControl label="项目" onClick={back} />}
+      {desk.fromStudio && !playing && !trial && <BackControl label="工作站" onClick={back} />}
       <nav aria-label="精选项目" className="bench-nav">
         {featured.map(({ name, id: tab, topic, Icon }) => (
           <button key={tab} aria-label={name + ' ' + topic} aria-pressed={id === tab}
@@ -128,7 +134,7 @@ function Workbench({ navigation }) {
           <h2 id="sheet-title" tabIndex={-1}>{heading}</h2>
           <p key={id + step}>{body}</p>
           <div className="project-actions">
-            <button className="ink-action" data-lab title={support === "secure-context" ? "完整演示需 HTTPS，可在此体验" : action} onClick={() => navigation.laboratory(id,false,scene)}>{action}<LuArrowRight aria-hidden /></button>
+            <button className="ink-action" data-lab title={support === "secure-context" ? "完整演示需 HTTPS，可在此体验" : action} onClick={() => navigation.laboratory(id,false,scene)}>{action}</button>
             {!playing && !support && <button className="watch-demo" data-run onClick={() => run(id)}><LuPlay aria-hidden />观看演示</button>}
           </div>
         </div>
@@ -147,7 +153,7 @@ function Workbench({ navigation }) {
         </div>}
       </>}
     </div>
-    {trial && <button className="ink-action trial-continue" data-lab onClick={() => navigation.laboratory(id,false,{mask:desk.trial})}>{action}<LuArrowRight /></button>}
+    {trial && <button className="ink-action trial-continue" data-lab onClick={() => navigation.laboratory(id,false,{mask:desk.trial})}>{action}</button>}
   </div>
 }
 
@@ -161,7 +167,7 @@ function Shelf({ book }) {
   return <>
     <div className="sheet-heading">
       <h2 id="sheet-title" tabIndex={-1}>技术笔记</h2>
-      <StudyLink to="/blog">全部文章 <LuArrowRight aria-hidden /></StudyLink>
+      <StudyLink to="/blog">全部文章</StudyLink>
     </div>
     <div className="sheet-scroll shelf-list">
       {blog.posts.map(post => {
@@ -173,7 +179,7 @@ function Shelf({ book }) {
             {last === post.slug && <LuBookmark className="last-mark" aria-label="上次阅读" fill="currentColor" />}
           </i>
           <span>{readingNote(post)[0]}</span>
-          <small>{progress ? '续读 ' + progress.percent + '%' : post.readTime}</small><LuArrowRight aria-hidden />
+          <small>{progress ? '续读 ' + progress.percent + '%' : post.readTime}</small>
         </StudyLink>
       })}
     </div>
@@ -184,7 +190,7 @@ function Corkboard() {
   return <>
     <div className="sheet-heading">
       <h2 id="sheet-title" tabIndex={-1}>成长历程</h2>
-      <StudyLink to="/journey">完整时间线 <LuArrowRight aria-hidden /></StudyLink>
+      <StudyLink to="/journey">完整时间线</StudyLink>
     </div>
     <div className="sheet-scroll board-notes">
       {timelineStages.map((stage, i) => (
@@ -208,7 +214,7 @@ function Notebook() {
   return <>
     <div className="sheet-heading">
       <h2 id="sheet-title" tabIndex={-1}>{GIT_COURSE.title}</h2>
-      <StudyLink to="/courses/git">进入课程 <LuArrowRight aria-hidden /></StudyLink>
+      <StudyLink to="/courses/git">进入课程</StudyLink>
     </div>
     <div className="sheet-scroll episodes">
       {GIT_COURSE.episodes.map(ep => ep.url ?
@@ -216,7 +222,6 @@ function Notebook() {
           aria-label={'第 ' + ep.number + ' 集，' + ep.title + '，' + ep.duration}>
           <CourseCover episode={ep} />
           <span><small>{ep.number}　·　{ep.duration}</small>{lessons[ep.number] || ep.title}</span>
-          <LuArrowUpRight aria-hidden />
         </a> : <div className="sheet-row pending" key={ep.number}><CourseCover episode={ep} /><span><small>{ep.number}　·　待发布</small>{lessons[ep.number] || ep.title}</span></div>)}
     </div>
   </>
@@ -238,7 +243,7 @@ function Coffee({ navigation }) {
       <p>{teaser}</p>
     </div>
     <div className="sheet-actions">
-      <StudyLink post={post} className="ink-action">开始阅读 <LuArrowRight aria-hidden /></StudyLink>
+      <StudyLink post={post} className="ink-action">开始阅读</StudyLink>
       <button onClick={shuffle} disabled={blog.posts.length < 2}><LuShuffle aria-hidden />换一篇</button>
     </div>
   </>
@@ -247,6 +252,11 @@ function Coffee({ navigation }) {
 // Hold the last paper briefly on history POP, so browser Back also animates out.
 export default function FolioLayer({ navigation, ...props }) {
   const active = !!navigation.desk?.panel
+  useEffect(() => {
+    if (navigation.inside && !active && !navigator.connection?.saveData) {
+      loadStudio().catch(() => {}) // Opening the computer will retry.
+    }
+  }, [navigation.inside, active])
   const [previous, setPrevious] = useState(null)
   useLayoutEffect(() => {
     if (active) {
@@ -266,7 +276,7 @@ export default function FolioLayer({ navigation, ...props }) {
     if (!current) navigation.restoreFocus()
   }, [current, navigation.restoreFocus])
   if (!current) return null
-  return <Folio key={current.desk.panel} navigation={current} leaving={!active} {...props} />
+  return <Folio key={current.desk.fromStudio ? 'studio' : current.desk.panel} navigation={current} leaving={!active} {...props} />
 }
 
 function Folio({ navigation, visible, leaving, ambience }) {
@@ -299,6 +309,26 @@ function Folio({ navigation, visible, leaving, ambience }) {
   }, [visible])
 
   function content() {
+    if (panel === 'studio' || desk.fromStudio) {
+      const projects = () => navigation.open('projects')
+      const fallback = (failed) => desk.fromStudio ? null : <StudioFrame back={back} projects={projects}>
+        <div className="st-loading" role={failed ? "alert" : "status"}>
+          {failed ? "工作站未能打开，可先浏览精选项目。" : "›_"}
+        </div>
+      </StudioFrame>
+      // The project panel is available even while the optional games are loading.
+      return <>
+        <RecoveryBoundary path={panel} local={fallback(true) || <></>}>
+          <Suspense fallback={fallback(false)}>
+            <Studio back={back} projects={projects} app={desk.fromStudio ? 'projects' : desk.app || 'desktop'}
+              overlayMode={desk.overlay}
+              navigateOverlay={overlay => navigation.put({ ...desk, overlay }, !!desk.overlay)}
+              navigateApp={app => navigation.put({ ...desk, app, overlay: null }, !!desk.app)} />
+          </Suspense>
+        </RecoveryBoundary>
+        {desk.fromStudio && <Workbench navigation={navigation} />}
+      </>
+    }
     if (panel === 'projects') return <Workbench navigation={navigation} />
     if (panel === 'articles') return <Shelf book={desk.book} />
     if (panel === 'history') return <Corkboard />
@@ -310,13 +340,19 @@ function Folio({ navigation, visible, leaving, ambience }) {
   }
 
   return (
-    <dialog className={'study-sheet paper-' + panel + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
-      style={origin && { '--ox': origin.x + 'px', '--oy': origin.y + 'px' }}
-      onCancel={e => { e.preventDefault(); if (!leaving) back() }}
+    <dialog className={'study-sheet paper-' + panel + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
+      style={origin && { '--ox': origin.x + 'px', '--oy': origin.y + 'px', '--monitor-w':origin.width ? origin.width / window.innerWidth : .12, '--monitor-h':origin.height ? origin.height / window.innerHeight : .12 }}
+      onCancel={e => {
+        e.preventDefault()
+        if (leaving) return
+        const overlay = dialog.current.querySelector('[data-drop-close]')
+        if (overlay) overlay.click()
+        else back()
+      }}
       onClick={e => { if (!leaving && e.target === e.currentTarget) close() }}>
       <div className="sheet-paper" ref={paper}>
         <div className="paper-light" data-light aria-hidden />
-        <SheetGrip onDismiss={back} />
+        {panel!=='studio' && <SheetGrip onDismiss={back} />}
         <PaperLinks active={visible && !leaving}>{content()}</PaperLinks>
       </div>
     </dialog>

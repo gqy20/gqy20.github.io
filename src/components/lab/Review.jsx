@@ -2,7 +2,7 @@ import { Export } from './Workbench.jsx'
 import { useState } from 'react'
 import { lastVisit } from '../study/visits.js'
 import LabSide from './LabSide.jsx'
-import { LuArrowUpRight, LuCheck, LuFileSearch, LuNetwork, LuUsersRound } from 'react-icons/lu'
+import { LuCheck, LuFileSearch, LuNetwork, LuUsersRound } from 'react-icons/lu'
 
 export default function Review({
   items,
@@ -96,7 +96,7 @@ export default function Review({
                 </small>
                 <strong>{p.name}</strong>
                 <span>{status.checked ? p.tags.join(' · ') : p.author + ' 等 · ' + p.year}</span>
-                <b data-decision={status[mode]}>{status[mode] || '查看证据 →'}</b>
+                <b data-decision={status[mode]}>{status[mode] || '查看证据'}</b>
               </button>
             )
           })}
@@ -188,7 +188,7 @@ export default function Review({
               </button>
             )}
             <a className="lab-reference" href={chosen.url} target="_blank" rel="noreferrer">
-              打开原始来源 <LuArrowUpRight />
+              打开原始来源
             </a>
             {mode === 'cross' && !data.checked && <small>先核对记录，证据不足可暂存待定。</small>}
             {(data.checked || mode === 'solo' || data[mode] === '待定') && (
@@ -210,7 +210,7 @@ export default function Review({
             )}
             {data[mode] && next && (
               <button className="lab-primary" onClick={() => select(next.id)}>
-                {remaining.length ? '下一篇' : '回看待定'} →
+                {remaining.length ? '下一篇' : '回看待定'}
               </button>
             )}
           </>
@@ -221,14 +221,14 @@ export default function Review({
             <p>根据论文简介与原文给出你的判断。</p>
             {next && (
               <button className="lab-primary" onClick={() => select(next.id)}>
-                查看下一份 →
+                查看下一份
               </button>
             )}
           </>
         )}
         {(!chosen || final || (!next && pending.length > 0)) && (
           <button className="atlas-catalog" onClick={browse}>
-            {pending.length ? '去图谱补充证据' : '从文献图谱选取'} →
+            {pending.length ? '去图谱补充证据' : '从文献图谱选取'}
           </button>
         )}
         <Export items={items} notes={notes} decisions={decisions} />
@@ -245,7 +245,7 @@ export default function Review({
         )}
         {!chosen && (
           <button className="lab-reset" onClick={discussion}>
-            查看 Issue 讨论 →
+            查看 Issue 讨论
           </button>
         )}
       </LabSide>

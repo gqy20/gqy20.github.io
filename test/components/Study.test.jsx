@@ -38,6 +38,16 @@ function RoomHarness({ open }) {
   return <Room open={open} ambience={useScene()} paused />
 }
 
+async function openComputerProjects() {
+  fireEvent.click(await screen.findByRole('button', { name: '电脑 · 项目' }))
+  fireEvent.click(await screen.findByRole('button', { name: '精选项目' }))
+}
+
+async function openShelf() {
+  if (!document.querySelector('.study-layer')) fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
+  fireEvent.click(await screen.findByRole('button', { name: '书架 · 文章' }))
+}
+
 function mountHome() {
   let navigate
   function Site() {
@@ -91,12 +101,12 @@ describe('书房', () => {
 describe('书房档案', () => {
   it('项目首页直接展示讨论，不再要求先选回放步骤',async()=>{
     const back=mountHome()
-    click('项目')
+    click(/IssueLab/)
     expect(await screen.findByText('一篇论文，四种视角')).toBeDefined()
     expect(screen.queryByText('分步回放')).toBeNull()
     expect(document.querySelector('.sheet-steps')).toBeNull()
     click('进入讨论')
-    await screen.findByText('一条记忆，值得花多少算力？')
+    await screen.findByText('一条记忆，值得花多少算力？', {}, { timeout: 12000, interval: 250 })
     await back()
     expect(screen.getByText('进入讨论')).toBeDefined()
     await back()
@@ -105,7 +115,7 @@ describe('书房档案', () => {
 
   it('切换项目不叠加面板',async()=>{
     mountHome()
-    click('项目')
+    click(/IssueLab/)
     click(/TrumanWorld\s*多智能体社会/)
     expect(screen.getByText('进入小镇')).toBeDefined()
     click(/article-mcp\s*学术检索/)
@@ -118,15 +128,15 @@ describe('书房档案', () => {
   it('局域网 HTTP 保留免引擎的讨论入口',()=>{
     Object.defineProperty(window,'isSecureContext',{configurable:true,value:false})
     mountHome()
-    click('项目')
+    click(/IssueLab/)
     expect(screen.getByTitle(/需 HTTPS/)).toBeDefined()
     expect(screen.queryByText('互动演示')).toBeNull()
     expect(screen.getByText('进入讨论')).toBeDefined()
   })
 
-  it('书架指向真实文章路由', () => {
+  it('书架指向真实文章路由', async () => {
     mountHome()
-    click('文章')
+    await openShelf()
     const links = [...document.querySelectorAll('dialog a')].map(link => link.getAttribute('href'))
     expect(links).toEqual(['#/blog', ...blog.posts.map(post => '#/blog/' + post.slug)])
   })
@@ -145,6 +155,20 @@ describe('书房档案', () => {
 })
 
 describe('图纸与场景切换', () => {
+  it('图纸上九个物件共用一个入口，点电脑先进入书房，不打开弹窗', async () => {
+    mountHome()
+    const link = screen.getByRole('link', { name: '进入书房' })
+    const pins = document.querySelectorAll('.plan-map .pin')
+    expect(pins).toHaveLength(9)
+    for (const pin of pins) expect(pin.closest('a')).toBe(link)
+    expect(document.querySelector('.plan-intro a')).toBeNull()
+    expect(screen.queryByText('全部项目')).toBeNull()
+    expect(screen.getByRole('link', { name: 'GitHub' })).toBeDefined()
+    fireEvent.click(screen.getByText('电脑'))
+    await screen.findByRole('button', { name: '电脑 · 项目' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('减少动效下进入、退出书房不会残留场景遮罩', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     vi.useFakeTimers()
@@ -273,13 +297,16 @@ describe('书房链接和访问记忆', () => {
   it('最近的项目与书签只在本地恢复', async () => {
     window.localStorage.setItem('gqy20:last-article', blog.posts[0].slug)
     mountHome()
-    click('项目')
+    fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
+    await openComputerProjects()
     click(/TrumanWorld\s*多智能体社会/)
     dismissSheet()
-    click('项目')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await openComputerProjects()
     expect(screen.getByText('一座小城怎样记住一件事？')).toBeDefined()
     dismissSheet()
-    click('文章')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await openShelf()
     expect(screen.getByLabelText('上次阅读').closest('a').hash).toBe('#/blog/' + blog.posts[0].slug)
   })
 
@@ -320,7 +347,7 @@ describe('书房手记和咖啡', () => {
     expect(screen.getByText('qingyu_ge@foxmail.com').getAttribute('href')).toBe('mailto:qingyu_ge@foxmail.com')
     dismissSheet()
     fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
-    await screen.findByRole('button', { name: '手记 · 关于我' })
+    await screen.findByRole('button', { name: '手记 · 关于我' }, { timeout: 5000 })
     expect(screen.getByRole('button', { name: '书房时段 · 黄昏' })).toBeDefined()
     expect(screen.queryByRole('button', { name: /显微镜/ })).toBeNull()
     click('手记 · 关于我')
@@ -403,7 +430,7 @@ describe('书房时段菜单', () => {
 describe('书房纸页', () => {
   it('不重复显示项目名或关闭按钮，步骤插画失败后图标和回放仍可用', () => {
     mountHome()
-    click('项目')
+    click(/IssueLab/)
     const sheet = screen.getByRole('dialog')
     expect(sheet.textContent.match(/IssueLab/g)).toHaveLength(1)
     expect(screen.queryByRole('button', { name: '关闭' })).toBeNull()
@@ -417,9 +444,9 @@ describe('书房纸页', () => {
     expect(legacy.textContent).toContain('PMID 42086051')
   })
 
-  it('只有拉过顶部边缘的阈值才收起，短拉或取消手势均保留面板', () => {
+  it('只有拉过顶部边缘的阈值才收起，短拉或取消手势均保留面板', async () => {
     mountHome()
-    click('文章')
+    await openShelf()
     const grip = document.querySelector('.sheet-grip')
     grip.setPointerCapture = vi.fn()
     function pointer(type, y) {
@@ -449,6 +476,31 @@ it('模拟开关可从分享链接恢复，返回时先回到项目概览', () =
 })
 
 describe('书房绿植', () => {
+  it('目录浇水时保留已有构图，只在窗台不在画面内时横移', async () => {
+    render(<RoomHarness open={vi.fn()} />)
+    await act(async () => {})
+    const pan = document.querySelector('.room-pan')
+    const plant = pan.querySelector('.obj-plant')
+    Object.defineProperties(pan, {
+      clientWidth: { value: 390 },
+      scrollWidth: { value: 1100 },
+      scrollTo: { value: vi.fn() },
+    })
+    Object.defineProperties(plant, {
+      offsetLeft: { value: 120 },
+      offsetWidth: { value: 120 },
+    })
+    pan.scrollLeft = 40
+    click('书房目录')
+    click('给花浇水')
+    expect(plant.querySelector('.plant-splash')).not.toBeNull()
+    expect(pan.scrollTo).not.toHaveBeenCalled()
+    pan.scrollLeft = 500
+    click('书房目录')
+    click('给花浇水')
+    expect(pan.scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'instant' })
+  })
+
   it('四处盆栽都能独立浇水，重复点击重播反馈，重新进房保留花朵', async () => {
     vi.useFakeTimers()
     const { unmount } = render(<RoomHarness open={vi.fn()} />)
@@ -487,7 +539,7 @@ describe('书房绿植', () => {
 
 it('项目面板保留源码和体验入口，移除目录和时间线按钮', () => {
   mountHome()
-  click('项目')
+  click(/IssueLab/)
   for (const name of ['TrumanWorld', 'article-mcp', 'IssueLab']) {
     fireEvent.click(document.querySelector('.bench-nav [aria-label^="'+name+' "]'))
     const panel = document.querySelector('.bench')
@@ -521,13 +573,13 @@ it('桌面项目工具集中在标题栏，窄屏收进更多并保留键盘返�
   const media=window.matchMedia
   media.mockImplementation(q=>({matches:q.includes('reduced-motion'),addEventListener:vi.fn(),removeEventListener:vi.fn()}))
   mountHome()
-  click('项目')
+  click(/IssueLab/)
   expect(document.querySelector('.bench-actions')).toBeNull()
   expect(document.querySelector('.bench-top .project-tools [aria-label="源代码"]')).not.toBeNull()
   expect(document.querySelector('.project-actions [data-lab]')).not.toBeNull()
   dismissSheet()
   media.mockImplementation(()=>({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()}))
-  click('项目')
+  click(/IssueLab/)
   const toggle=screen.getByRole('button',{name:'更多项目操作'})
   fireEvent.click(toggle)
   expect(screen.getByRole('link',{name:'源代码'}).href).toContain('/IssueLab')

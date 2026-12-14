@@ -71,6 +71,8 @@ export function usePanorama(ready) {
     const target = pan.current.querySelector(selector)
     if (!target) return
     const { offsetLeft, offsetWidth } = target
+    const { scrollLeft, clientWidth } = pan.current
+    if (offsetLeft >= scrollLeft && offsetLeft + offsetWidth <= scrollLeft + clientWidth) return
     const extent = pan.current.scrollWidth - pan.current.clientWidth
     if (extent > 1) travel((offsetLeft + offsetWidth / 2 - pan.current.clientWidth / 2) / extent)
   }

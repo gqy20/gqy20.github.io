@@ -22,7 +22,10 @@ export function useCatalog(ready = true) {
 
   useLayoutEffect(() => { entry.current = key }, [key])
   useLayoutEffect(() => {
-    if (!ready) return
+    if (!ready) {
+      window.scrollTo(0, 0)
+      return
+    }
     const el = root.current
     const saved = readStudy('catalog:' + pathname + entry.current)
     const items = () => [...el.querySelectorAll('a, button, input')]

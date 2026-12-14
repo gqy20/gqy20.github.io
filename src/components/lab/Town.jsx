@@ -306,7 +306,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
             />
             {!paper && (
               <button className="atlas-catalog" onClick={readPaper}>
-                共享记忆 · Agentsensus ↗
+                共享记忆 · Agentsensus
               </button>
             )}
           </>

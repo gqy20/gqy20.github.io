@@ -38,7 +38,7 @@
 }
 .obj-coffee.brewing .steam, .obj-coffee:is(.brewing,.fresh) .room-marker,
 .room-object.obj-coffee:is(.brewing,.fresh)::after { display: none; }
-.room-world .obj-coffee.fresh .steam { animation-duration: 1.35s; border-left-width: 4px; }
+.room-world .obj-coffee.fresh .steam { border-left-width: 4px; }
 .coffee-note {
   width:max-content;white-space:nowrap;
   position: absolute;

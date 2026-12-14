@@ -1,7 +1,7 @@
 import { useDiscussion } from './useDiscussion.js'
 import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu'
 import { useState } from 'react'
-import { LuArrowUpRight, LuMessagesSquare, LuCheck, LuCopy, LuPlus, LuNotebookPen } from 'react-icons/lu'
+import { LuMessagesSquare, LuCheck, LuCopy, LuPlus, LuNotebookPen } from 'react-icons/lu'
 import { threads, issueDraft } from './discussions.js'
 import { copyText } from '../../utils/clipboard.js'
 import { readStudy, remember } from '../study/ambience.js'
@@ -93,7 +93,7 @@ function DiscussionNotes({ thread, player, mask, back, review, browse, editing, 
               {included ? '已引用' : '引用观点'}
             </button>
             <a href={speaker.link} target="_blank" rel="noreferrer">
-              原评论 <LuArrowUpRight />
+              原评论
             </a>
           </div>
         )}
@@ -158,11 +158,11 @@ function DiscussionNotes({ thread, player, mask, back, review, browse, editing, 
       )}
       {review && (
         <button className="atlas-catalog" onClick={review}>
-          我的复核清单 →
+          我的复核清单
         </button>
       )}
       <button className="atlas-catalog" onClick={browse}>
-        去图谱找证据 →
+        去图谱找证据
       </button>
     </LabSide>
   )
@@ -225,7 +225,7 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
           <a className="issue-origin" href={thread.url} target="_blank" rel="noreferrer">
             <span>
               <LuMessagesSquare />
-              Issue #{thread.number} · {thread.stats.count} 条评论中的 4 条节选 <LuArrowUpRight />
+              Issue #{thread.number} · {thread.stats.count} 条评论中的 4 条节选
             </span>
             <strong>{thread.title}</strong>
             <p>{thread.lead}</p>

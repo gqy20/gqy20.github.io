@@ -22,15 +22,6 @@
 .project-intro .bench-copy p {
   font-size: clamp(16px, 1.4vw, 19px);
 }
-.project-intro .ink-action {
-  gap: 12px;
-}
-.project-intro .ink-action svg {
-  transition: translate 0.22s;
-}
-.project-intro .ink-action:hover svg {
-  translate: 4px 0;
-}
 .paper-projects .bench-body:not(.in-trial) {
   gap: 12px;
   padding: 10px 0 16px;

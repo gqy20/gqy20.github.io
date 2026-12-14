@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  LuArrowUpRight, LuBookOpen, LuCheck, LuLink2, LuNetwork,
+  LuBookOpen, LuCheck, LuLink2, LuNetwork,
   LuPause, LuPlay, LuRotateCcw, LuCircleAlert, LuFlaskConical,
 } from 'react-icons/lu'
 import { featured } from './study/featured.js'
@@ -124,7 +124,7 @@ function Evidence({ project, onClose }) {
       {visual.type === 'terminal' && <pre><code>{visual.lines.join('\n')}</code></pre>}
       <nav>{links.map(link =>
         <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
-          {link.label}<LuArrowUpRight aria-hidden />
+          {link.label}
         </a>)}</nav>
     </div>
   </dialog>
@@ -413,13 +413,13 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
           setError(getRuntimeSupportIssue())
           setAttempt(n => n + 1)
         }}><LuRotateCcw aria-hidden />重试</button>}
-        {onLab && current.action && <button onClick={()=>onLab(project)}>{current.action} →</button>}
+        {onLab && current.action && <button onClick={()=>onLab(project)}>{current.action}</button>}
         {onReplay && (slow || error) && <button onClick={onReplay}><LuPlay aria-hidden />查看轻量图解</button>}
       </div>
     </div> : trial ? <footer className="trace-trial">
       <output aria-live="polite">{trial.result}</output>
       <TrialControls trial={trial} toggle={toggleBranch} />
-      {onLab && <button type="button" onClick={() => onLab(project,false,{mask})}>{current.action || "进入实验室"} →</button>}
+      {onLab && <button type="button" onClick={() => onLab(project,false,{mask})}>{current.action || "进入实验室"}</button>}
     </footer> : <footer className="trace-controls">
       <button ref={play} className="trace-play" title={playLabel} aria-label={playLabel} onClick={toggle}>
         <PlayIcon aria-hidden />

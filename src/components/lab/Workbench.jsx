@@ -1,5 +1,5 @@
 import { papers } from './papers.js'
-import { LuDownload, LuArrowRight } from 'react-icons/lu'
+import { LuDownload } from 'react-icons/lu'
 import { bibtex, report, comparePapers, download } from './research.js'
 
 export function Export({ items, notes, decisions }) {
@@ -35,7 +35,7 @@ export function Compare({ items, open, expanded, year = Infinity }) {
       {items.map((p) => (
         <section key={p.id}>
           <button onClick={() => open(p.id)}>
-            {p.name} <LuArrowRight />
+            {p.name}
           </button>
           <small>
             {p.date}
@@ -81,13 +81,11 @@ export default function Workbench({ items, saved, decisions, batch, open, resume
       {batch.length > 0 && (
         <button className="atlas-catalog" onClick={resume}>
           {done.length === batch.length ? '查看复核' : '继续复核'} · {done.length} / {batch.length}
-          <LuArrowRight />
         </button>
       )}
       {recent && (
         <button className="atlas-catalog" onClick={() => open(recent.id)}>
           上次阅读 · {recent.name}
-          <LuArrowRight />
         </button>
       )}
       <Export {...{ items, notes: saved, decisions }} />

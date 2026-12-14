@@ -1103,19 +1103,6 @@
   position: relative;
 }
 
-.work-card__arrow {
-  margin-left: auto;
-  color: var(--dim);
-  font-size: 0.9rem;
-  transition: color var(--dt-duration-fast) var(--dt-ease-out), transform var(--dt-duration-base) var(--dt-ease-out);
-}
-
-.work-card:hover .work-card__arrow,
-.work-card:focus-visible .work-card__arrow {
-  color: var(--accent);
-  transform: translate(3px, -3px);
-}
-
 .work-card:active {
   transform: translateY(0);
 }
