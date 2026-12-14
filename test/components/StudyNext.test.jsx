@@ -86,12 +86,12 @@ it('空白、损坏和未知时段的收藏不影响打开抽屉', () => {
   expect(getStamps()).toEqual({})
 })
 
-it('传播按接收人去重，文献按标识符合并，只有核对过的候选才出结论', () => {
+it('传播按接收人去重，文献按标识符合并，讨论选项邀请角色而非预定裁决', () => {
   expect([0,1,2,3].map(mask => simulate('trumanworld',mask).count)).toEqual([0,3,4,6])
   expect([0,1,2,3].map(mask => simulate('article-mcp',mask).count)).toEqual([0,4,3,5])
-  expect(simulate('issuelab',0).result).toBe('2 篇待核')
-  expect(simulate('issuelab',2).result).toBe('B 排除 · 1 篇待核')
-  expect(simulate('issuelab',3).result).toBe('A 保留 · B 排除')
+  expect(simulate('issuelab',0).result).toBe('选择评审角色')
+  expect(simulate('issuelab',2).result).toBe('1 位评审参与')
+  expect(simulate('issuelab',3).result).toBe('2 位评审参与')
 })
 
 it('慢转场在上限内释放，仍执行一次导航', async () => {

@@ -1,5 +1,9 @@
+import './TownMap.css'
 import { useState } from 'react'
-import { places, interventions } from './town.js'
+import { LuCoffee, LuMusic, LuCloudRain, LuLibrary, LuCheck } from 'react-icons/lu'
+import { places, interventions, transmissions, DAY } from './town.js'
+
+export const eventIcons = { coffee: LuCoffee, music: LuMusic, rain: LuCloudRain, closed: LuLibrary }
 
 const project = (x, y) => [500 + (x - y) * 71, 131 + (x + y) * 35.5]
 const road = [0, 2, 4, 6]
@@ -27,7 +31,7 @@ function Tree({ x, y, small = false }) {
   )
 }
 
-function Block({ id, kind, name, active, night }) {
+function Block({ id, kind, name, active, night, interactive, highlight }) {
   const h = kind === 'office' ? 88 : kind === 'library' ? 68 : 47
   const civic = kind !== 'house'
   const color = roofs[id]
@@ -144,7 +148,10 @@ function Block({ id, kind, name, active, night }) {
           </g>
         </g>
       )}
-      {civic && (
+      {highlight && (
+        <path d="M-108 0L0-54 108 0 0 54Z" fill="#ffe89733" stroke="#ffdf92" strokeWidth="4" />
+      )}
+      {civic && !interactive && (
         <g transform={'translate(0 ' + (kind === 'park' ? -86 : -h - 64) + ')'}>
           <rect
             x="-45"
@@ -170,18 +177,21 @@ function Block({ id, kind, name, active, night }) {
   )
 }
 
-function Walker({ person, offset, select, picked, muted, moving }) {
+function Walker({ person, offset, select, picked, muted, moving, heard, fresh, event }) {
   const [x, y] = project(person.x, person.y)
+  const Icon = eventIcons[event]
   return (
     <button
       type="button"
       className={'walker' + (moving ? ' walking' : '')}
       aria-label={person.name + ' · ' + person.role}
       aria-pressed={picked}
+      data-heard={heard}
+      data-fresh={fresh}
       onClick={() => select(person.id)}
       style={{
         left: x / 10 + '%',
-        marginLeft: offset * 22 + 'px',
+        marginLeft: offset * 2.5 + '%',
         top: (y + Math.abs(offset) * 3) / 6.3 + '%',
         '--jacket': person.color,
         zIndex: picked ? 20 : 3,
@@ -197,16 +207,41 @@ function Walker({ person, offset, select, picked, muted, moving }) {
         <path d="M15 15h2v3h-2zm7 0h2v3h-2z" fill="#231d33" />
         {person.id % 2 === 0 && <path d="M4 6h22v3h4v3H4Z" fill="var(--jacket)" />}
       </svg>
-      <span>{person.name}</span>
+      {fresh && Icon && (
+        <i className="walker-news" aria-hidden>
+          <Icon />
+        </i>
+      )}
+      <span>
+        {person.name} · {person.at == null ? '去' : ''}
+        {places[person.goal].name}
+      </span>
     </button>
   )
 }
 
-export default function TownMap({ world, select, person, tick, running, name, dim }) {
+export default function TownMap({
+  world,
+  select,
+  person,
+  tick,
+  running,
+  name,
+  dim,
+  preview,
+  intervene,
+  recent,
+  dragKind,
+}) {
   const [zoom, setZoom] = useState(false)
+  const [over, setOver] = useState(null)
+  const focus = dragKind || over
+  const news = transmissions(world, recent)
   const hero = person != null && world.people[person]
   const rain = world.active.some((e) => e.kind === 'rain')
-  const sites = new Set(world.active.map((e) => interventions[e.kind].site))
+  const sites = new Set(
+    world.active.filter((e) => e.kind !== 'rain').map((e) => interventions[e.kind].site),
+  )
   const night = tick >= 106
   const [cx, cy] = hero ? project(hero.x, hero.y) : [500, 315]
   const positions = new Map()
@@ -218,6 +253,7 @@ export default function TownMap({ world, select, person, tick, running, name, di
   return (
     <section
       className={'town-view' + (night ? ' town-night' : '') + (rain ? ' town-rain' : '')}
+      data-hour={tick < 18 ? 'morning' : tick < 88 ? 'day' : night ? 'night' : 'sunset'}
       aria-label={name}
     >
       <div
@@ -271,7 +307,13 @@ export default function TownMap({ world, select, person, tick, running, name, di
           )}
           {places.map((p) => (
             <g key={p.id} transform={'translate(' + project(p.u, p.v).join(' ') + ')'}>
-              <Block {...p} night={night} active={sites.has(p.id)} />
+              <Block
+                {...p}
+                night={night}
+                active={sites.has(p.id)}
+                interactive={intervene && [1, 4, 5].includes(p.id)}
+                highlight={focus && focus !== 'rain' && interventions[focus].site === p.id}
+              />
             </g>
           ))}
           {hero && (
@@ -290,7 +332,56 @@ export default function TownMap({ world, select, person, tick, running, name, di
               fill="none"
             />
           )}
+          {news
+            .filter((m) => m.from != null && tick - m.tick <= 2)
+            .map((m) => {
+              const from = world.people[m.from],
+                to = world.people[m.to]
+              const [a, b] = project(from.x, from.y),
+                [c, d] = project(to.x, to.y)
+              return (
+                <path
+                  className="town-delivery"
+                  key={m.to + '-' + m.tick}
+                  d={`M${a} ${b - 16} Q${(a + c) / 2} ${Math.min(b, d) - 100} ${c} ${d - 16}`}
+                />
+              )
+            })}
         </svg>
+        {intervene &&
+          ['closed', 'coffee', 'music'].map((kind) => {
+            const action = interventions[kind],
+              site = places[action.site]
+            const [x, y] = project(site.u, site.v)
+            const current = sites.has(site.id)
+            const Icon = current && !preview ? LuCheck : eventIcons[kind]
+            return (
+              <button
+                type="button"
+                key={kind}
+                className="town-site"
+                data-site={kind}
+                aria-label={site.name + ' · ' + action.text}
+                aria-pressed={current}
+                data-hint={focus === kind}
+                disabled={!preview && (current || tick === DAY)}
+                style={{ left: x / 10 + '%', top: (y - (kind === 'music' ? 24 : 42)) / 6.3 + '%' }}
+                onPointerEnter={() => setOver(kind)}
+                onPointerLeave={() => setOver(null)}
+                onFocus={() => setOver(kind)}
+                onBlur={() => setOver(null)}
+                onClick={() => {
+                  setOver(null)
+                  intervene(kind)
+                }}
+              >
+                <span>
+                  <Icon />
+                  {current || focus === kind ? action.text : site.name}
+                </span>
+              </button>
+            )
+          })}
         {world.people.map((p) => {
           const peers = positions.get(p.x + ',' + p.y)
           return (
@@ -298,6 +389,9 @@ export default function TownMap({ world, select, person, tick, running, name, di
               key={p.id}
               person={p}
               offset={peers.indexOf(p) - (peers.length - 1) / 2}
+              heard={news.some((m) => m.to === p.id)}
+              fresh={news.some((m) => m.to === p.id && tick - m.tick <= 2)}
+              event={recent?.kind}
               picked={person === p.id}
               select={(id) => {
                 setZoom(false)
@@ -309,14 +403,30 @@ export default function TownMap({ world, select, person, tick, running, name, di
           )
         })}
       </div>
-      <button
-        type="button"
-        className="town-lens"
-        aria-label={zoom ? '还原地图' : '放大地图'}
-        onClick={() => setZoom(!zoom)}
-      >
-        {zoom ? '−' : '＋'}
-      </button>
+      {!preview && (
+        <button
+          type="button"
+          className="town-lens"
+          aria-label={zoom ? '还原地图' : '放大地图'}
+          onClick={() => setZoom(!zoom)}
+        >
+          {zoom ? '−' : '＋'}
+        </button>
+      )}
+      {intervene && !preview && (
+        <button
+          className="town-weather"
+          data-site="rain"
+          data-hint={focus === 'rain'}
+          title="阵雨"
+          aria-label="天空 · 阵雨"
+          aria-pressed={rain}
+          disabled={rain || tick === DAY}
+          onClick={() => intervene('rain')}
+        >
+          <LuCloudRain />
+        </button>
+      )}
       {dim && <small className="town-side">{name}</small>}
     </section>
   )

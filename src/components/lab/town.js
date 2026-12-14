@@ -117,6 +117,12 @@ export function worldAt(until, events = []) {
     for (const e of active) {
       const event = interventions[e.kind]
       if (now === e.tick) log.push({ tick: now, text: event.text })
+      // The first frame of a handoff reproduces the exact audience of the
+      // two overlapping channels in the short demonstration.
+      if (e.audience && now === e.tick) {
+        for (const id of e.audience) learn(people[id], e)
+        continue
+      }
       const witnesses = people.filter((p) => p.at === event.site)
       if (!witnesses.length) witnesses.push(people.find((p) => p.job === event.site))
       for (const p of e.kind === 'rain' ? people : witnesses) learn(p, e)
@@ -149,6 +155,7 @@ export function worldAt(until, events = []) {
     const next = new Set()
     for (const [site, group] of groups) {
       for (const e of active) {
+        if (e.audience && now === e.tick) continue
         const source = group.find((p) => p.known.get(e.kind) === e.tick)
         if (source) group.forEach((p) => learn(p, e, source))
       }

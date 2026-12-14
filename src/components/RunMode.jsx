@@ -27,10 +27,10 @@ const scenes = {
     ['账本', '关系的变化被记入时间线'],
   ],
   issuelab: [
-    ['检索', '两篇候选论文进入讨论'],
-    ['审核', '两篇摘要都显示为空'],
-    ['复核', '原始记录里，两篇摘要都在'],
-    ['结论', '保留相关的一篇，排除另一篇'],
+    ['发起', '一篇 BudgetMem 论文进入讨论'],
+    ['主持', '主持人建议启动同行评审'],
+    ['评审', '正向评审看到价值，批判评审追问成本'],
+    ['协作', '数字分身补充了实际部署的难点'],
   ],
   'article-mcp': [
     ['提问', '把问题拆成关键词和检索条件'],
@@ -54,19 +54,19 @@ const PROJECT_EVIDENCE = {
     ],
   },
   issuelab: {
-    title: '第 188 号讨论',
+    title: '第 61 号讨论',
     visual: {
       type: 'thread',
       items: [
-        { role: 'moderator', action: '摘要为空，关键词未命中' },
-        { role: 'pubmed_observer', action: '回查原始记录，确认摘要完整' },
-        { role: 'observer', action: '停止重复请求，等待人工确认' },
-        { role: '结论', action: '保留 PMID 42086051，排除另一篇' },
+        { role: 'moderator', action: '资料齐备，建议邀请同行评审' },
+        { role: 'reviewer_a', action: '支持按查询分配记忆预算' },
+        { role: 'reviewer_b', action: '质疑分档依据与实验对照' },
+        { role: 'gqy22', action: '补充路由器训练与部署成本' },
       ],
     },
     links: [
-      { label: '打开完整讨论', href: 'https://github.com/gqy20/IssueLab/issues/188' },
-      { label: '查看独立复核', href: 'https://github.com/gqy20/IssueLab/issues/188#issuecomment-4701168292' },
+      { label: '打开完整讨论', href: 'https://github.com/gqy20/IssueLab/issues/61' },
+      { label: '查看批判评审', href: 'https://github.com/gqy20/IssueLab/issues/61#issuecomment-3863855231' },
     ],
   },
   'article-mcp': {
@@ -405,7 +405,7 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
       {!error && <progress aria-label="演示资源下载" value={bytes ? progress.loaded : undefined} max={progress?.total || 1} />}
       <p role={error ? 'alert' : 'status'}>{error ? getErrorCopy(error) : bytes
         ? Math.floor(100 * progress.loaded / progress.total) + '%'
-        : slow ? '启动较慢，可先看回放' : progress ? '启动场景…' : '首次加载约 38 MiB'}</p>
+        : slow ? '启动较慢，可先看图解' : progress ? '启动场景…' : '首次加载约 38 MiB'}</p>
       <div>
         {error && <button aria-label="重新加载运行时" onClick={() => {
           setProgress(null)
@@ -413,12 +413,13 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
           setError(getRuntimeSupportIssue())
           setAttempt(n => n + 1)
         }}><LuRotateCcw aria-hidden />重试</button>}
-        {onReplay && <button onClick={onReplay}><LuPlay aria-hidden />查看分步回放</button>}
+        {onLab && current.action && <button onClick={()=>onLab(project)}>{current.action} →</button>}
+        {onReplay && (slow || error) && <button onClick={onReplay}><LuPlay aria-hidden />查看轻量图解</button>}
       </div>
     </div> : trial ? <footer className="trace-trial">
       <output aria-live="polite">{trial.result}</output>
       <TrialControls trial={trial} toggle={toggleBranch} />
-      {onLab && <button type="button" onClick={() => onLab(project)}>进入实验室</button>}
+      {onLab && <button type="button" onClick={() => onLab(project,false,{mask})}>{current.action || "进入实验室"} →</button>}
     </footer> : <footer className="trace-controls">
       <button ref={play} className="trace-play" title={playLabel} aria-label={playLabel} onClick={toggle}>
         <PlayIcon aria-hidden />

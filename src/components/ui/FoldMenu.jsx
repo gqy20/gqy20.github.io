@@ -55,6 +55,7 @@ export default function FoldMenu({ id, label, trigger, children, className = '' 
   }, [open])
 
   function move(event) {
+    if (event.target.matches('input,textarea')) return
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
     if (!open) setOpen(true)
@@ -62,7 +63,7 @@ export default function FoldMenu({ id, label, trigger, children, className = '' 
     const target = event.target
     requestAnimationFrame(() => {
       if (!panel.current || panel.current.inert) return
-      const buttons = [...panel.current.querySelectorAll('button')]
+      const buttons = [...panel.current.querySelectorAll('button, a[href]')]
       const index = buttons.indexOf(target)
       const last = buttons.length - 1
       const next = key === 'Home' ? 0 : key === 'End' ? last

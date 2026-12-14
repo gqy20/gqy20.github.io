@@ -20,8 +20,12 @@ export function usePanorama(ready) {
   const [selected, setSelected] = useState(1)
 
   useLayoutEffect(() => {
-    if (!ready) return
     const node = pan.current
+    if (!ready) {
+      // Match the first full-resolution frame even when returning to a saved pan.
+      node.scrollLeft = position.current * (node.firstElementChild.offsetWidth - node.clientWidth)
+      return
+    }
     const slider = range.current
     let save
     function sync() {

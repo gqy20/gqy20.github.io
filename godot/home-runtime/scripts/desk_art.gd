@@ -148,40 +148,29 @@ func town(index: int, beat: float, time: float) -> void:
 			for i in range(4):
 				draw_circle(p + Vector2(-23 + i * 15, 4), 4, GOLD if i == 3 else MINT)
 
-func review(index: int, beat: float, time: float) -> void:
+func discussion(index: int, beat: float, time: float) -> void:
 	match index:
 		0:
-			sheet(Vector2(-9, -21), ICE, SKY.darkened(0.4))
-			sheet(Vector2(-42, -5) + Vector2(18,-12) * (1 - smoothstep(0.0,0.38,time)), PAPER, CORAL)
-			draw_circle(Vector2(18, -24), 14, INK)
-			draw_circle(Vector2(18, -24), 11, GOLD)
-			stroke(Vector2(12, -24), Vector2(24, -24), INK, 3)
-			stroke(Vector2(18, -30), Vector2(18, -18), INK, 3)
+			sheet(Vector2(-30, -14), PAPER, CORAL)
+			draw_circle(Vector2(24, -36), 12, GOLD)
+			stroke(Vector2(18, -36), Vector2(30, -36), INK, 3)
+			stroke(Vector2(24, -42), Vector2(24, -30), INK, 3)
 		1:
-			sheet(Vector2(-21, -16), PAPER, CORAL, true)
-			robot(-10, 22, SKY, beat * 4)
-			var p := Vector2(44, -59 + beat * 4)
-			face([p + Vector2.UP * 19, p + Vector2(18, 12), p + Vector2(-18,12)], GOLD)
-			stroke(p + Vector2.UP * 6, p + Vector2.DOWN * 3, INK, 3)
-			draw_circle(p + Vector2.DOWN * 7, 1.7, INK)
+			robot(0, -7, SKY, beat * 4)
+			for x in [-32, 32]:
+				stroke(Vector2(0, -50), Vector2(x, -70), SKY, 2)
+				draw_circle(Vector2(x, -70), 6, MINT if x < 0 else GOLD)
 		2:
-			archive(-38, -33, 4, LILAC)
-			sheet(Vector2(-39, -3), PAPER, MINT.darkened(0.4))
-			var scan := Vector2(14, -32).lerp(Vector2(-14, -41), beat)
-			magnifier(scan, GOLD)
+			robot(-30, -10, MINT, beat * 3)
+			robot(30, -10, GOLD, -beat * 3)
 			for i in range(3):
-				stroke(scan + Vector2(-6, i * 5 - 4), scan + Vector2(7 - i * 2, i * 5 - 4), PAPER, 1.5)
+				draw_circle(Vector2(-9 + 9*i, -68), 3, ICE)
 		3:
-			sheet(Vector2(-8, -20), ICE, SKY.darkened(0.3))
-			sheet(Vector2(-45, -4), PAPER, MINT.darkened(0.3))
-			var p := Vector2(9, -21 - 24 * (1 - smoothstep(0.0,0.19,time)))
-			draw_circle(p, 19, INK)
-			draw_circle(p, 16, MINT)
-			tick(p, INK, 9)
-			var q := Vector2(44, -58 - 21 * (1 - smoothstep(0.21,0.4,time)))
-			draw_circle(q, 12, CORAL)
-			stroke(q - Vector2(5,5), q + Vector2(5,5), INK, 3)
-			stroke(q - Vector2(5,-5), q + Vector2(5,-5), INK, 3)
+			sheet(Vector2(-24, -22), PAPER, LILAC)
+			robot(28, -2, LILAC, beat * 4)
+			for i in range(3):
+				var p := Vector2(-32, -54 + 12 * i)
+				stroke(p, p + Vector2(32 * smoothstep(0.0, 0.5, time), 0), INK, 3)
 
 func library(index: int, beat: float, time: float) -> void:
 	match index:
@@ -214,11 +203,11 @@ func library(index: int, beat: float, time: float) -> void:
 func model(project: String, index: int, beat: float, time: float) -> void:
 	match project:
 		"trumanworld": town(index, beat, time)
-		"issuelab": review(index, beat, time)
+		"issuelab": discussion(index, beat, time)
 		"article-mcp": library(index, beat, time)
 		_:
 			match index:
-				0: review(0, beat, time)
+				0: discussion(0, beat, time)
 				1: archive(-25, -20, 4, SKY)
 				2: robot(0, 0, LILAC, 20 + beat * 4)
-				3: review(3, beat, time)
+				3: discussion(3, beat, time)

@@ -339,3 +339,140 @@ it('从图谱进入工作台可按复核依据查找未收藏的记录，私人�
   expect(d.querySelector('.atlas-list strong').textContent).toContain('MemGPT')
   expect(d.querySelector('.atlas-remote')).toBeNull()
 })
+
+describe('项目场景', () => {
+  it('从模拟继续时首帧保留每一位接收者，之后才在镇上传播', async () => {
+    const { simulate } = await import('../../src/components/study/Experiment.jsx')
+    const { transmissions } = await import('../../src/components/lab/town.js')
+    for (const mask of [1, 2, 3]) {
+      const trial = simulate('trumanworld', mask)
+      const event = { tick: 5, kind: 'coffee', audience: trial.ids.map((n) => n - 1) }
+      expect(transmissions(worldAt(5, [event]), event).map((m) => m.to)).toEqual(event.audience)
+      expect(transmissions(worldAt(15, [event]), event).length).toBeGreaterThan(trial.count)
+      const params = projectSearch({
+        project: 'trumanworld',
+        lab: true,
+        scene: { project: 'trumanworld', mask },
+      })
+      expect(projectFromSearch(params).scene.mask).toBe(mask)
+    }
+  })
+  it('用建筑触发事件，演示分支不覆盖已有自由探索进度', async () => {
+    window.sessionStorage.setItem('study:town-clock', '36')
+    render(
+      <MemoryRouter initialEntries={['/study?project=trumanworld&lab=1&trial=2']}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+    const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+    expect(d.querySelector('.town-status').textContent).toContain('4/10')
+    expect(d.querySelectorAll('.walker[data-heard=true]')).toHaveLength(4)
+    expect(d.querySelector('[data-site=coffee]').disabled).toBe(true)
+    fireEvent.click(d.querySelector('[data-site=music]'))
+    expect(d.querySelector('.town-status').textContent).toContain('公园音乐会')
+    fireEvent.click(within(d).getByText('回到自由探索'))
+    expect(d.querySelector('.town-status').textContent).toContain('11:00')
+  })
+  it('两来源示例带入去重后的论文，比较后仍可独立选择要送审的论文', async () => {
+    render(
+      <MemoryRouter initialEntries={['/study?project=article-mcp&lab=1&trial=3']}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+    const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+    const pick = (id) => fireEvent.click(d.querySelector('[aria-label^="' + id + ' ·"]'))
+    expect(d.querySelectorAll('.atlas-paper')).toHaveLength(5)
+    pick('MemGPT')
+    fireEvent.click(within(d).getByText('对比'))
+    pick('MemCtrl')
+    expect(d.querySelector('.paper-path').textContent).toContain('←')
+    expect(d.querySelector('.atlas-queue')).toBeNull()
+  })
+  it('直接查看真实分歧，按选中的公开评论整理本地协作请求', async () => {
+    render(
+      <MemoryRouter initialEntries={['/study?project=issuelab']}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /补齐摘要后/ }))
+    const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+    expect(d.querySelector('.review-slip')).toBeNull()
+    expect(d.querySelector('.voice-actions a').href).toContain('188#issuecomment-4701168292')
+    fireEvent.click(d.querySelector('.voice-actions button'))
+    fireEvent.click(d.querySelector('.issue-voices button:last-child'))
+    expect(d.querySelector('.voice-actions a').href).toContain('188#issuecomment-4701177834')
+    fireEvent.click(d.querySelector('.voice-actions button'))
+    expect(d.textContent).toContain('协作草稿 · 2')
+    fireEvent.click(d.querySelector('.issue-switch button:first-child'))
+    expect(d.textContent).toContain('正向评审')
+    expect(d.textContent).toContain('数字分身')
+    expect(d.textContent).toContain('协作草稿 · 0')
+  })
+  it('私人复核保留待定与证据，不在讨论中误写裁决', async () => {
+    window.localStorage.setItem(
+      'gqy20:last-workspace',
+      JSON.stringify({ batch: ['2310.08560'], queue: [], decisions: {} }),
+    )
+    render(
+      <MemoryRouter initialEntries={['/study?project=issuelab&lab=1&view=review']}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+    const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+    fireEvent.click(d.querySelector('.review-slip'))
+    fireEvent.click(within(d).getByRole('button', { name: '待定' }))
+    expect(d.textContent).not.toContain('本轮完成')
+    fireEvent.click(within(d).getByText('核对记录'))
+    expect(d.textContent).toContain('有限的上下文')
+  })
+  it('项目入口能用中文问题启动检索，又不丢弃未知关键词', async () => {
+    render(
+      <MemoryRouter initialEntries={['/study?project=article-mcp']}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+    const input = await screen.findByLabelText('检索研究主题')
+    fireEvent.change(input, { target: { value: '智能体如何选择性遗忘？' } })
+    fireEvent.submit(input.form)
+    const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+    expect(d.querySelector('.atlas-bar input').value).toBe('智能体如何选择性遗忘？')
+    expect(d.querySelector('.atlas').textContent).toContain('Memora')
+    fireEvent.change(d.querySelector('.atlas-bar input'), { target: { value: '不可能存在的论文12345' } })
+    expect(d.querySelector('.atlas-empty')).not.toBeNull()
+    expect(d.querySelector('.atlas-topics')).toBeNull()
+  })
+})
+
+it('从记忆回放接续小镇当前事件，从图谱主按钮接续输入', async () => {
+  const mount = (id) =>
+    render(
+      <MemoryRouter initialEntries={['/study?project=' + id]}>
+        <Home page="study" />
+      </MemoryRouter>,
+    )
+  const first = mount('trumanworld&step=2')
+  fireEvent.click(document.querySelector('.project-intro [data-lab]'))
+  const d = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  expect(d.querySelector('.town-status').textContent).toContain('08:35')
+  expect(d.querySelector('.town-status').textContent).toContain('咖啡免费')
+  first.unmount()
+  mount('article-mcp')
+  fireEvent.change(screen.getByLabelText('检索研究主题'), { target: { value: 'MemGPT' } })
+  fireEvent.click(document.querySelector('.project-intro [data-lab]'))
+  const atlas = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  expect(atlas.querySelector('.atlas-bar input').value).toBe('MemGPT')
+})
+
+it('协作请求引用可追溯的评论，同一个角色只邀请一次', async () => {
+  const { threads, issueDraft } = await import('../../src/components/lab/discussions.js')
+  const thread = threads.find((t) => t.number === 188)
+  const links = [thread.voices[1].link, thread.voices[3].link]
+  const draft = issueDraft(thread, links, '两个建议差在哪里？')
+  expect(draft).toContain('#issuecomment-4701168292')
+  expect(draft).toContain('#issuecomment-4701177834')
+  expect(draft.match(/@pubmed_observer/g)).toHaveLength(1)
+  expect(draft.endsWith('相关人员: @pubmed_observer')).toBe(true)
+  expect(
+    projectFromSearch(projectSearch({ project: 'issuelab', lab: true, issueNumber: 188 })).issueNumber,
+  ).toBe(188)
+})

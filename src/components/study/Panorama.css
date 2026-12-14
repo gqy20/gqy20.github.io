@@ -1,8 +1,28 @@
 .room-pan { position: absolute; inset: 0; overflow: clip; }
 .panorama-bar,.panorama-wait { display: none; }
-.room-preparing .room-placeholder { background-position: 68% center; }
+.room-preparing .room-pan {pointer-events:none; background:#10192f}
+.room-preparing .room-world {filter:blur(1.4px) saturate(.92)}
+.room-arrival {
+  position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;padding-bottom:clamp(66px,11cqh,110px);
+  background:linear-gradient(transparent 35%,#0a172536 60%,#08132bce);
+  color:#ffe2af;
+}
+.arrival-light {width:clamp(80px,8cqw,112px);filter:drop-shadow(0 2px 4px #14101db0)}
+.arrival-light svg {display:block;width:100%}
+.lamp-cone {opacity:.35}
+.room-arrival button {
+  position:absolute;bottom:clamp(10px,calc(11cqh - 54px),56px);display:inline-flex;align-items:center;gap:6px;
+  background:#0c1836bb;border-radius:24px;padding-inline:17px;font:15px var(--dt-font-sans);
+}
+.room-arrival button:hover {background:#0c1836}
 @media(prefers-reduced-motion:no-preference) {
-  .room-preparing .room-placeholder > div { animation: paper-wait .16s .3s backwards; }
+  .room-arrival {animation:paper-wait .25s .38s backwards}
+  .lamp-cone {animation:lamp-pulse 1.6s ease-in-out infinite alternate}
+  .arrival-page {transform-origin:47px 34px;animation:turn-leaf 2s ease-in-out infinite}
+  .room-arrival button {animation:paper-wait .25s ease-out}
+  @keyframes lamp-pulse {to {opacity:.68}}
+  @keyframes turn-leaf {0%,18%{rotate:0deg} 72%,100%{rotate:-135deg}}
 }
 
 @media (aspect-ratio <= 6/5) {

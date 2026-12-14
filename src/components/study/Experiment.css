@@ -16,11 +16,6 @@
 .trial-result { font-weight:650; font-size:clamp(18px,2vw,27px); color:var(--signal); }
 .bench-body.in-trial { text-align:center; gap:clamp(10px,2.2vh,24px); }
 .in-trial .bench-copy small { display:block;letter-spacing:.15em;color:var(--signal);margin-bottom:8px; }
-.bench-actions .trial-start { color:var(--signal); }
-@media (max-width:760px) {
-  .bench-play .trial-start { font-size:14px; }
-  .bench-play .ink-action { min-width:0;padding-inline:12px; }
-}
 @media(max-height:520px) {
   .in-trial .trial-images { display:none; }
 }

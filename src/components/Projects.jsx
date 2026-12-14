@@ -347,8 +347,8 @@ const ProjectShowcase = ({ project, index }) => {
           {narrative.built.slice(0, isLead ? 5 : 3).map(item => <span key={item}>{item}</span>)}
         </div>
         <div className="featured-showcase__actions">
-          {demo && <Link to={'/study?project=' + demo.id} state={{ fromCatalog: true }} className="featured-replay">
-            <demo.Icon aria-hidden />探索流程
+          {demo && <Link to={'/study?project=' + demo.id + '&lab=1'} state={{ fromCatalog: true }} className="featured-replay">
+            <demo.Icon aria-hidden />{demo.action}
           </Link>}
           <a
             className="featured-showcase__primary"

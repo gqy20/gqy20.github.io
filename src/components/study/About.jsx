@@ -113,9 +113,9 @@ export default function About({ navigation }) {
         </> : section === 'contact' ? <Contact /> : <>
           <h3>从一篇论文开始</h3>
           <p>做生物信息学时，我把找论文、去重写成了工具。后来，我让几个智能体一起筛选文献。</p>
-          <p>有一次，两篇摘要都显示为空。回查原文，摘要却都在。那次复核，我记在了 IssueLab 里。</p>
+          <p>同一篇论文，支持者和质疑者会注意到什么？我把他们的讨论保存在 IssueLab 里。</p>
           <div className="note-more">
-            <button onClick={() => open('issuelab')}>看一次复核 <LuArrowRight /></button>
+            <button onClick={() => open('issuelab')}>查看讨论 <LuArrowRight /></button>
             <StudyLink to="/journey">成长历程 <LuArrowRight /></StudyLink>
           </div>
         </>}

@@ -6,13 +6,15 @@ import { lastVisit, saveVisit } from '../study/visits.js'
 import { packRemote, restoreRemote } from './remote.js'
 import { readWorkspace } from './research.js'
 import { readStudy, remember } from '../study/ambience.js'
-import { byId, sample } from './papers.js'
+import Discussion from './Discussion.jsx'
+import { byId } from './papers.js'
 import Town from './Town.jsx'
 import Library from './Library.jsx'
 import Review from './Review.jsx'
 import './Laboratory.css'
 import './Library.css'
 import './Interaction.css'
+import './Discussion.css'
 
 const sections = { trumanworld: '小镇', issuelab: '工作台', 'article-mcp': '图谱' }
 
@@ -40,6 +42,8 @@ export default function Laboratory({ navigation, fromRun }) {
   const [storageError, setStorageError] = useState(false)
   const [queue, setQueue] = useState(() => restoreIds('queue', index, workspace))
   const [batch, setBatch] = useState(() => restoreIds('batch', index, workspace))
+  const scene = desk.scene
+  const personal = desk.personal && batch.length > 0
   const [decisions, setDecisions] = useState(() => workspace?.decisions ?? readStudy('review', {}))
   const [mode, setMode] = useState(() =>
     (workspace?.mode ?? readStudy('review-mode')) === 'solo' ? 'solo' : 'cross',
@@ -90,6 +94,15 @@ export default function Laboratory({ navigation, fromRun }) {
     if (!detail) previousFocus.current = document.activeElement
     put({ ...desk, inspect: id }, detail)
   }
+  const launched = useRef(false)
+  useLayoutEffect(() => {
+    if (launched.current) return
+    launched.current = true
+    if (!detail && scene?.project === project) {
+      const id = scene.resident
+      if (id != null) select(id)
+    }
+  }, [])
   useLayoutEffect(() => {
     if (detail || !pendingTab.current) return
     const id = pendingTab.current
@@ -102,7 +115,7 @@ export default function Laboratory({ navigation, fromRun }) {
     previousFocus.current = null
     // Tabs share a history entry. Sending work between projects is a real
     // handoff: Back should reopen the original selection and zoom level.
-    if (id === desk.labParent && landing) return back()
+    if (id === desk.labParent && landing && !(handoff && id === 'issuelab')) return back()
     if (handoff) {
       const paperLanding = id === 'article-mcp' && !!paperId
       put({
@@ -110,6 +123,7 @@ export default function Laboratory({ navigation, fromRun }) {
         project: id,
         inspect: paperLanding ? paperId : null,
         labParent: project,
+        personal: id === 'issuelab',
         paperId,
         paperLanding,
       })
@@ -124,15 +138,12 @@ export default function Laboratory({ navigation, fromRun }) {
   }
   function sendToReview() {
     const ids = queue.slice()
+
     record('送审 ' + ids.length + ' 篇文献')
     setBatch(ids)
     change('issuelab', true)
   }
-  function reset() {
-    setBatch([])
-    setDecisions((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => index.has(id))))
-    setReceipt('')
-  }
+  const showDiscussion = () => put({ ...desk, personal: false, inspect: null }, true)
   const shared = { select, inspect: desk.inspect, record, back }
   return (
     <dialog
@@ -174,6 +185,7 @@ export default function Laboratory({ navigation, fromRun }) {
         {visited('trumanworld') && (
           <Town
             {...shared}
+            scene={scene?.project === 'trumanworld' ? scene : null}
             active={project === 'trumanworld'}
             paper={byId.get(desk.paperId)}
             readPaper={() => change('article-mcp', true, '2609.32297')}
@@ -182,24 +194,39 @@ export default function Laboratory({ navigation, fromRun }) {
         )}
       </div>
       <div className="lab-room" hidden={project !== 'issuelab'}>
-        {visited('issuelab') && (
-          <Review
-            {...shared}
-            items={batch.length ? batch.map((id) => index.get(id)) : sample}
-            mode={mode}
-            setMode={setMode}
-            decisions={decisions}
-            reset={reset}
-            browse={() => change('article-mcp', true)}
-            update={(id, patch) =>
-              setDecisions((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }))
-            }
-          />
-        )}
+        {visited('issuelab') &&
+          (personal ? (
+            <Review
+              {...shared}
+              items={batch.map((id) => index.get(id))}
+              mode={mode}
+              setMode={setMode}
+              decisions={decisions}
+              discussion={showDiscussion}
+              browse={() => change('article-mcp', true)}
+              update={(id, patch) =>
+                setDecisions((prev) => ({
+                  ...prev,
+                  [id]: { ...prev[id], ...patch },
+                }))
+              }
+            />
+          ) : (
+            <Discussion
+              visible={project==='issuelab'}
+              number={desk.issueNumber || 61}
+              choose={(issueNumber) => put({ ...desk, issueNumber }, true)}
+              scene={scene}
+              back={back}
+              browse={() => change('article-mcp', true)}
+              review={batch.length ? () => put({ ...desk, personal: true }, true) : null}
+            />
+          ))}
       </div>
       <div className="lab-room" hidden={project !== 'article-mcp'}>
         {visited('article-mcp') && (
           <Library
+            scene={scene?.project === 'article-mcp' ? scene : null}
             reviewMode={mode}
             restore={({ workspace, remote }) => {
               setRemote(remote)
@@ -212,7 +239,9 @@ export default function Laboratory({ navigation, fromRun }) {
             changeView={(research) => put({ ...desk, research }, true)}
             decisions={decisions}
             batch={batch}
-            resume={() => change('issuelab', true)}
+            resume={() => {
+              change('issuelab', true)
+            }}
             index={index}
             rememberSource={(p) => {
               if (!p.remote || index.has(p.id)) return true

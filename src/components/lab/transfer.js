@@ -66,7 +66,7 @@ export function parseBackup(source) {
       for (const [key, value] of Object.entries(d)) {
         if (key === 'checked') check(typeof value === 'boolean')
         else if (key === 'evidence') check(text(value, 1200))
-        else check(['solo', 'cross'].includes(key) && ['保留', '排除'].includes(value))
+        else check(['solo', 'cross'].includes(key) && ['保留','排除','待定'].includes(value))
         clean[key] = value
       }
       decisions[id] = clean

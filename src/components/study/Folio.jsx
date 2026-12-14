@@ -5,9 +5,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   LuArrowRight, LuArrowUpRight, LuPlay, LuGithub, LuClock,
-  LuCoffee, LuFilm, LuLayers, LuGitFork, LuLibrary, LuShuffle, LuPin,
+  LuEllipsis, LuMessagesSquare, LuPackage, LuCoffee, LuFilm, LuLayers, LuGitFork, LuLibrary, LuShuffle, LuPin,
   LuBookmark, LuLink2, LuCheck, LuFiles, LuFileSearch, LuClipboardCheck,
-  LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter, LuFlaskConical,
+  LuUserRound, LuNetwork, LuBookOpen, LuDatabase, LuSearch, LuListFilter,
 } from 'react-icons/lu'
 import { copyText } from '../../utils/clipboard.js'
 import { projectLink } from './links.js'
@@ -20,16 +20,26 @@ import { GITHUB_URL } from '../../data/social.js'
 import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { readStudy } from './ambience.js'
 import { featured } from './featured.js'
+import FoldMenu from '../ui/FoldMenu.jsx'
 import SheetGrip from './SheetGrip.jsx'
 import BackControl from '../ui/BackControl.jsx'
 import { readingNote } from './readingNotes.js'
 import About from './About.jsx'
 import Drawer from './Drawer.jsx'
-import { simulate, TrialPreview } from './Experiment.jsx'
+import { simulate, TrialPreview, townFrame } from './Experiment.jsx'
 import StudyLink, { PaperLinks } from './StudyLink.jsx'
 import './Folio.css'
+import ProjectScene from './ProjectScene.jsx'
+import './ProjectScene.css'
 
-function ShareProject({ desk }) {
+function ProjectTools({ desk, repo, evidence, href, EvidenceIcon }) {
+  const [compact,setCompact] = useState(()=>window.matchMedia('(max-width: 900px)').matches)
+  useEffect(()=>{
+    const media=window.matchMedia('(max-width: 900px)')
+    const resize=()=>setCompact(media.matches)
+    media.addEventListener('change',resize)
+    return ()=>media.removeEventListener('change',resize)
+  },[])
   const [status, setStatus] = useState('')
   const label = desk.trial != null ? '复制模拟结果链接' : desk.step == null ? '复制项目链接' : '复制当前步骤链接'
   const url = projectLink(desk)
@@ -38,21 +48,34 @@ function ShareProject({ desk }) {
     const timer = setTimeout(() => setStatus(''), 1800)
     return () => clearTimeout(timer)
   }, [status])
-  return <div className="project-share">
-    <button type="button" title={label} aria-label={label}
-      onClick={async () => setStatus(await copyText(url) ? 'copied' : 'manual')}>
-      {status === 'copied' ? <LuCheck /> : <LuLink2 />}
-    </button>
-    <span role="status">{status === 'copied' ? '已复制' : ''}</span>
-    {status === 'manual' && <input aria-label="手动复制链接" autoFocus readOnly
-      onFocus={e => e.currentTarget.select()} value={url} onBlur={() => setStatus('')} />}
-  </div>
+  function links(close){
+    return <>
+      <a href={repo} onClick={close} target="_blank" rel="noreferrer" title="GitHub 源代码" aria-label="源代码">
+        <LuGithub aria-hidden />{compact && 'GitHub 源码'}
+      </a>
+      {href && <a href={href} aria-label={evidence} title={evidence} onClick={close} target="_blank" rel="noreferrer">
+        <EvidenceIcon aria-hidden />{compact && evidence}
+      </a>}
+      <div className="project-share">
+        <button type="button" title={label} aria-label={label}
+          onClick={async () => setStatus(await copyText(url) ? 'copied' : 'manual')}>
+          {status === 'copied' ? <LuCheck aria-hidden/> : <LuLink2 aria-hidden/>}
+          {compact && status!=='copied' && label}
+          <span role="status">{status==='copied'?'已复制':''}</span>
+        </button>
+        {status === 'manual' && <input aria-label="手动复制链接" autoFocus readOnly
+          onFocus={e => e.currentTarget.select()} value={url} onBlur={() => setStatus('')} />}
+      </div>
+    </>
+  }
+  return compact ? <FoldMenu className="project-more" id="project-options" label="更多项目操作"
+    trigger={<LuEllipsis aria-hidden />}>{links}</FoldMenu>
+    : <div className="project-tools" role="group" aria-label="项目资源">{links()}</div>
 }
 
 const sources = {
-  trumanworld: ['时间线', GITHUB_URL + '/TrumanWorld/blob/main/docs/images/event-timeline.png'],
-  issuelab: ['讨论 #188', GITHUB_URL + '/IssueLab/issues/188'],
-  'article-mcp': ['PyPI', 'https://pypi.org/project/article-mcp/'],
+  issuelab: [LuMessagesSquare, '讨论 #61', GITHUB_URL + '/IssueLab/issues/61'],
+  'article-mcp': [LuPackage, 'PyPI', 'https://pypi.org/project/article-mcp/'],
 }
 
 const fallbackIcons = {
@@ -66,17 +89,21 @@ function Workbench({ navigation }) {
   const { desk, changeProject, selectStep, run, back } = navigation
   const { project: id, step } = desk
   const support = desk.issue || getRuntimeSupportIssue({ probe: false })
-  const { name, question, text } = featured.find(item => item.id === id)
+  const { name, question, text, action, topic } = featured.find(item => item.id === id)
   const url = data?.allProjects?.find(item => item.name === name)?.url || GITHUB_URL + '/' + name
-  const [evidence, href] = sources[id]
+  const [EvidenceIcon, evidence, href] = step != null && id === 'issuelab'
+    ? [LuMessagesSquare, '讨论 #188', GITHUB_URL + '/IssueLab/issues/188']
+    : sources[id] || []
   const steps = PROJECT_TRACES[id]
+  const [searchTerm, setSearchTerm]=useState('')
   const [missingArt, setMissingArt] = useState(false)
   const [, heading, body] = steps[step] || [null, question, text]
   const playing = step != null
   const trial = desk.trial != null && simulate(id, desk.trial)
-  const end = step === steps.length - 1
   const scroll = useRef(null)
   const experimenting = !!trial
+  const scene = id === 'article-mcp' ? {query:searchTerm.trim()}
+    : id === 'trumanworld' && playing ? townFrame(step) : playing && id==='issuelab' ? {issue:188} : {}
   useLayoutEffect(() => { scroll.current.scrollTop = 0 }, [id, step, experimenting])
 
   return <div className="bench">
@@ -90,16 +117,24 @@ function Workbench({ navigation }) {
           </button>
         ))}
       </nav>
-      <ShareProject key={id + ':' + step + ':' + desk.trial} desk={desk} />
+      <ProjectTools key={id + ':' + step + ':' + desk.trial} desk={desk} repo={url} {...{evidence,href,EvidenceIcon}}/>
     </div>
     <div className={'sheet-scroll bench-body' + (trial ? ' in-trial' : '')} ref={scroll}>
       {trial ? <TrialPreview project={id} trial={trial}
         toggle={i => navigation.put({ ...desk, trial: desk.trial ^ (1 << i) }, true)} /> : <>
+        <div className="project-intro" key={id}>
         <div className="bench-copy" aria-live="polite">
+          <small>{playing ? String(step+1).padStart(2,"0")+" / 04" : topic}</small>
           <h2 id="sheet-title" tabIndex={-1}>{heading}</h2>
           <p key={id + step}>{body}</p>
+          <div className="project-actions">
+            <button className="ink-action" data-lab title={support === "secure-context" ? "完整演示需 HTTPS，可在此体验" : action} onClick={() => navigation.laboratory(id,false,scene)}>{action}<LuArrowRight aria-hidden /></button>
+            {!playing && !support && <button className="watch-demo" data-run onClick={() => run(id)}><LuPlay aria-hidden />观看演示</button>}
+          </div>
         </div>
-        <div className={'sheet-steps steps-' + id} role="group" aria-label="项目步骤">
+        <ProjectScene project={id} term={searchTerm} setTerm={setSearchTerm} step={step} active={!desk.lab && !desk.run} launch={(options)=>navigation.laboratory(id,false,options)}/>
+        </div>
+        {playing && <div className={'sheet-steps steps-' + id} role="group" aria-label="项目步骤">
           {steps.map(([label], i) => {
             const Icon = fallbackIcons[id][i]
             return <button key={i} aria-current={step === i ? 'step' : undefined}
@@ -109,27 +144,10 @@ function Workbench({ navigation }) {
               <span>{label}</span>
             </button>
           })}
-        </div>
+        </div>}
       </>}
     </div>
-    <div className="bench-actions">
-      <div className="bench-links">
-        <StudyLink to="/projects?view=all">全部项目<LuArrowRight aria-hidden /></StudyLink>
-        <a href={href} target="_blank" rel="noreferrer">{evidence}<LuArrowUpRight aria-hidden /></a>
-        <a href={url} target="_blank" rel="noreferrer" title="源代码" aria-label="源代码"><LuGithub aria-hidden /></a>
-      </div>
-      {trial ? <button className="ink-action" data-lab onClick={() => navigation.laboratory(id)}>进入实验室<LuArrowRight /></button> :
-      <div className="bench-play">
-        {!playing && <button className="trial-start" title={support === 'secure-context' ? '完整演示需 HTTPS，可在此模拟' : '进入实验室'}
-          data-lab onClick={() => navigation.laboratory(id)}>
-          <LuFlaskConical aria-hidden />实验室
-        </button>}
-        {!playing && !support && <button data-run onClick={() => run(id)}><LuPlay aria-hidden />互动演示</button>}
-        <button className="ink-action" onClick={() => selectStep(playing && !end ? step + 1 : 0)}>
-          {end ? '重新回放' : playing ? '下一步' : '分步回放'}<LuArrowRight aria-hidden />
-        </button>
-      </div>}
-    </div>
+    {trial && <button className="ink-action trial-continue" data-lab onClick={() => navigation.laboratory(id,false,{mask:desk.trial})}>{action}<LuArrowRight /></button>}
   </div>
 }
 

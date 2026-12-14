@@ -49,6 +49,22 @@ const translations = {
   evaluation: '评测',
 }
 
+// Only simplify recognizable question patterns. Keep names, identifiers,
+// unrecognized words and the original online query intact.
+export function queryTerms(input) {
+  const plain = input.trim().replace(/[？?。！!]+$/, '')
+  const compact = plain
+    .replace(/^(请问|帮我找一下|帮我找|有哪些|关于)/, '')
+    .replace(/(有哪些|如何|怎样|怎么|是否可以|为什么|可以|能够|实现|进行|选择性|有关的|相关的)/g, ' ')
+    .replace(/(的论文|的研究|的文献|吗|呢)$/, '')
+    .replace(/多智能体/g, '智能体')
+    .replace(/长期记忆/g, '记忆')
+    .replace(/忘掉|忘记/g, '遗忘')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return compact || plain || input.trim()
+}
+
 export function filterPapers(term, year = maxYear, source = papers, extraText) {
   const words = term.trim().toLowerCase().split(/\s+/)
   return source.filter(
@@ -90,22 +106,3 @@ export function connections(items, focus) {
       return related(p, focus).length ? [{ from: focus, to: p, citation: false }] : []
     })
 }
-
-export const sample = [
-  {
-    id: 'A',
-    name: '候选 A',
-    title: 'PMID 42086051',
-    url: 'https://github.com/gqy20/IssueLab/issues/188',
-    summary: '独立复核确认原始摘要存在，内容符合研究主题。',
-    verdict: '保留',
-  },
-  {
-    id: 'B',
-    name: '候选 B',
-    title: '字面匹配的候选',
-    url: 'https://github.com/gqy20/IssueLab/issues/188',
-    summary: '摘要存在，但只有字面匹配，研究主题不符。',
-    verdict: '排除',
-  },
-]

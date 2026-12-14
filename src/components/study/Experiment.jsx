@@ -5,20 +5,20 @@ import './Experiment.css'
 // Repeated identifiers model overlap between channels and between sources.
 const trials = {
   trumanworld: {
-    question: '一条消息能传给几个人？',
+    question: '咖啡免费的消息能传给几个人？',
     options: ['邻里转告', '广场广播'],
     groups: [[1, 2, 3], [3, 4, 5, 6]],
     unit: '人收到消息',
   },
   issuelab: {
-    question: '空白摘要，先复核哪一篇？',
-    options: ['复核 A', '复核 B'],
-    groups: [['keep'], ['drop']],
+    question: '邀请谁参与 BudgetMem 的讨论？',
+    options: ['正向评审', '批判评审'],
+    groups: [['reviewer_a'], ['reviewer_b']],
   },
   'article-mcp': {
     question: '两个来源有多少篇不同的论文？',
     options: ['PubMed', 'Crossref'],
-    groups: [['a','b','c','d'], ['c','d','e']],
+    groups: [['2304.03442','2310.08560','2402.17753','2504.19413'], ['2402.17753','2504.19413','2612.16892']],
     unit: '篇不同文献',
   },
 }
@@ -31,9 +31,9 @@ export function simulate(project, mask) {
   const count = unique.size
   const overlap = entries.length - count
   const result = project === 'issuelab'
-    ? [unique.has('keep') && 'A 保留', unique.has('drop') && 'B 排除', count < 2 && (2 - count) + ' 篇待核'].filter(Boolean).join(' · ')
+    ? (count ? count + ' 位评审参与' : '选择评审角色')
     : count + ' ' + trial.unit + (overlap ? ' · 重叠 ' + overlap : '')
-  return { ...trial, enabled, count, result }
+  return { ...trial, enabled, count, result, ids:[...unique] }
 }
 
 export function TrialControls({ trial, toggle }) {
@@ -61,4 +61,8 @@ export function TrialPreview({ project, trial, toggle }) {
     <TrialControls trial={trial} toggle={toggle} />
     <output className="trial-result" aria-live="polite">{trial.result}</output>
   </>
+}
+
+export function townFrame(step) {
+  return {tick:[5,7,11,15][step],events:[{kind:'coffee',tick:5}]}
 }

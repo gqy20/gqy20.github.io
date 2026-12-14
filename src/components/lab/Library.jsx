@@ -1,4 +1,6 @@
 import Transfer from './Transfer.jsx'
+import { comparePapers } from './research.js'
+import { simulate } from '../study/Experiment.jsx'
 import LabSide from './LabSide.jsx'
 import Workbench, { Compare } from './Workbench.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -26,6 +28,7 @@ import {
   themes,
   connections,
   filterPapers,
+  queryTerms,
   maxYear,
   minYear,
   updated,
@@ -56,6 +59,7 @@ function readNotes() {
 const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i)
 
 export default function Library({
+  scene,
   inspect,
   select,
   queue,
@@ -74,11 +78,15 @@ export default function Library({
   batch = [],
   resume,
 }) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(scene?.query || '')
+  const [example, setExample] = useState(() =>
+    scene?.mask ? simulate('article-mcp', scene.mask) : null,
+  )
   const [group, setGroup] = useState('')
   const [year, setYear] = useState(maxYear)
   const [playing, setPlaying] = useState(false)
   const [mode, setMode] = useState(startSaved ? 'saved' : 'map')
+  const terms = mode === 'saved' ? query : queryTerms(query)
   const [scope, setScope] = useState('全部')
   useEffect(() => {
     setMode(startSaved ? 'saved' : 'map')
@@ -92,6 +100,20 @@ export default function Library({
   const [error, setError] = useState(false)
   const [online, setOnline] = useState(null)
   const chosen = index.get(inspect)
+  const [pair, setPair] = useState([])
+  const comparing = pair.length === 2 && chosen === pair[1]
+  const route = comparing
+    ? comparePapers(
+        ...pair,
+        papers.filter((p) => p.year <= year),
+      ).path
+    : []
+  function compare(a, b) {
+    setPlaying(false)
+    setLocal(null)
+    setPair([a, b])
+    select(b.id)
+  }
   useEffect(() => {
     if (chosen && active) saveVisit('paper', chosen.id)
   }, [chosen, active])
@@ -100,8 +122,10 @@ export default function Library({
       全部: (p) => saved[p.id] || batch.includes(p.id) || queue.includes(p.id) || decisions[p.id],
       收藏: (p) => saved[p.id]?.star,
       批注: (p) => saved[p.id]?.note,
-      待审: (p) => (batch.includes(p.id) || queue.includes(p.id)) && !decisions[p.id]?.[reviewMode],
-      已审: (p) => decisions[p.id]?.cross || decisions[p.id]?.solo,
+      待审: (p) =>
+        (batch.includes(p.id) || queue.includes(p.id)) &&
+        !['保留', '排除'].includes(decisions[p.id]?.[reviewMode]),
+      已审: (p) => ['保留', '排除'].includes(decisions[p.id]?.[reviewMode]),
     }),
     [saved, batch, queue, decisions, reviewMode],
   )
@@ -109,12 +133,12 @@ export default function Library({
   const library = useMemo(
     () =>
       filterPapers(
-        query,
+        terms,
         mode === 'saved' ? Infinity : maxYear,
-        mode === 'saved' ? records : catalog,
+        mode === 'saved' ? records : example ? example.ids.map((id) => byId.get(id)) : catalog,
         mode === 'saved' ? (p) => [saved[p.id]?.note, decisions[p.id]?.evidence].join(' ') : undefined,
       ).filter((p) => (!group || p.group === group) && (mode !== 'saved' || filters[scope](p))),
-    [query, group, mode, records, scope, filters, saved, decisions],
+    [terms, example, group, mode, records, scope, filters, saved, decisions],
   )
   const onlyCandidates =
     mode === 'map' &&
@@ -139,15 +163,20 @@ export default function Library({
     return () => clearInterval(interval)
   }, [running])
   function stopAt(value) {
+    setPair([])
     if (inspect) select(null)
     setPlaying(false)
     setYear(value)
   }
   function open(id) {
     setPlaying(false)
+    if (pair.length === 1 && pair[0].id !== id && index.get(id)?.work)
+      return compare(pair[0], index.get(id))
+    setPair([])
     select(id)
   }
   function filter(nextGroup, nextMode = mode) {
+    setPair([])
     if (inspect) select(null)
     else if ((nextMode === 'saved') !== startSaved) changeView?.(nextMode === 'saved')
     setPlaying(false)
@@ -159,12 +188,14 @@ export default function Library({
     setLimit(30)
   }
   function reset() {
+    setExample(null)
     filter('', 'map')
     setYear(maxYear)
     setQuery('')
     setVersion((v) => v + 1)
   }
   function workspace() {
+    setExample(null)
     filter('', mode === 'saved' ? 'map' : 'saved')
     setQuery('')
     setYear(maxYear)
@@ -213,6 +244,8 @@ export default function Library({
               value={query}
               onChange={(e) => {
                 if (inspect) select(null)
+                setPair([])
+                setExample(null)
                 setOnline(null)
                 setQuery(e.target.value)
                 setLimit(30)
@@ -251,6 +284,30 @@ export default function Library({
             {list ? <LuNetwork /> : <LuList />}
           </button>
         </div>
+        {example && (
+          <div className="query-chips">
+            <span>
+              模拟分组 · {example.options.filter((_, i) => example.enabled[i]).join(' + ')} ·{' '}
+              {example.result}
+            </span>
+            <button onClick={reset}>全部文献</button>
+          </div>
+        )}
+        {pair.length === 1 && (
+          <div className="query-chips">
+            <span>与 {pair[0].name} 对比 · 选另一篇</span>
+            <button onClick={() => setPair([])}>取消</button>
+          </div>
+        )}
+        {terms !== query.trim() && !chosen && mode !== 'saved' && (
+          <div className="query-chips" aria-label="提取的关键词">
+            {terms.split(' ').map((word, i, parts) => (
+              <button key={i} onClick={() => setQuery(parts.filter((_, j) => i !== j).join(' '))}>
+                {word} ×
+              </button>
+            ))}
+          </div>
+        )}
         {mode === 'saved' && (
           <div className="workspace-filter" role="group" aria-label="研究记录筛选">
             {Object.entries(filters).map(([label, match]) => (
@@ -348,6 +405,9 @@ export default function Library({
           </div>
         ) : (
           <AtlasMap
+            compare={compare}
+            pair={comparing ? pair : null}
+            route={route}
             key={version}
             items={items}
             chosen={chosen}
@@ -416,6 +476,13 @@ export default function Library({
             </a>
             <button onClick={() => select(null)}>返回研究图谱</button>
           </>
+        ) : comparing ? (
+          <div className="pair-result">
+            <button className="atlas-catalog" onClick={() => setPair([])}>
+              回到 {chosen.name}
+            </button>
+            <Compare items={pair} open={open} expanded year={year} />
+          </div>
         ) : chosen ? (
           <PaperDetails
             {...{ chosen, edit, open, town, error, queuePanel, year }}
@@ -423,16 +490,28 @@ export default function Library({
               !list &&
               items.includes(chosen) &&
               chosen.work && (
-                <button
-                  className="atlas-local"
-                  aria-pressed={local === inspect}
-                  onClick={() => {
-                    setZoom(Math.max(zoom, 1))
-                    setLocal(local === inspect ? null : inspect)
-                  }}
-                >
-                  {local === inspect ? '全部节点' : '仅看关联'}
-                </button>
+                <>
+                  <button
+                    className="atlas-local"
+                    aria-pressed={local === inspect}
+                    onClick={() => {
+                      setZoom(Math.max(zoom, 1))
+                      setLocal(local === inspect ? null : inspect)
+                    }}
+                  >
+                    {local === inspect ? '全部节点' : '仅看关联'}
+                  </button>
+                  <button
+                    className="atlas-local"
+                    onClick={() => {
+                      setLocal(null)
+                      setPair([chosen])
+                      select(null)
+                    }}
+                  >
+                    对比
+                  </button>
+                </>
               )
             }
             data={saved[chosen.id]}
@@ -505,48 +584,68 @@ export default function Library({
                 }}
               />
             )}
-            <div className="atlas-topics">
-              {Object.entries(themes).map(([key, t]) => {
-                const count = visible.filter((p) => p.group === key).length
-                if (mode === 'saved' && !records.some((p) => p.group === key)) return null
-                return (
+            {visible.length === 0 && mode !== 'saved' && (
+              <div className="query-chips">
+                {['遗忘', '社会', '记忆'].map((t) => (
                   <button
-                    key={key}
-                    style={{ '--ink': t.color }}
-                    aria-pressed={key === group}
-                    onClick={() => filter(group === key ? '' : key)}
+                    key={t}
+                    onClick={() => {
+                      reset()
+                      setQuery(t)
+                    }}
                   >
-                    <i />
-                    {t.label}
-                    <span>{group && key !== group ? '→' : count}</span>
+                    {t}
                   </button>
-                )
-              })}
-            </div>
-            {!list && (
+                ))}
+              </div>
+            )}
+            {visible.length > 0 && (
+              <div className="atlas-topics">
+                {Object.entries(themes).map(([key, t]) => {
+                  const count = visible.filter((p) => p.group === key).length
+                  if (query.trim() && !count && !group) return null
+                  if (mode === 'saved' && !records.some((p) => p.group === key)) return null
+                  return (
+                    <button
+                      key={key}
+                      style={{ '--ink': t.color }}
+                      aria-pressed={key === group}
+                      onClick={() => filter(group === key ? '' : key)}
+                    >
+                      <i />
+                      {t.label}
+                      <span>{group && key !== group ? '→' : count}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {!list && visible.length > 0 && (
               <div className="atlas-key">
                 <span>引用</span>
                 <span>共同主题</span>
                 <span>被引量</span>
               </div>
             )}
-            <button
-              className="atlas-catalog"
-              onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
-            >
-              {list ? (
-                <>
-                  <LuNetwork />
-                  精选图谱
-                </>
-              ) : (
-                <>
-                  <LuList />
-                  扩展至文献库 · {library.filter((p) => p.year <= year).length}
-                </>
-              )}
-              <LuArrowRight />
-            </button>
+            {(list || additional > 0 || (!query.trim() && visible.length > 0)) && (
+              <button
+                className="atlas-catalog"
+                onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
+              >
+                {list ? (
+                  <>
+                    <LuNetwork />
+                    精选图谱
+                  </>
+                ) : (
+                  <>
+                    <LuList />
+                    扩展至文献库 · {library.filter((p) => p.year <= year).length}
+                  </>
+                )}
+                <LuArrowRight />
+              </button>
+            )}
             {!list && !query && recent.length > 0 && (
               <div className="atlas-latest">
                 <h3>近期收录</h3>

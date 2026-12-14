@@ -26,6 +26,14 @@ function directProject() {
 function Blueprint({ open, enterRoom, screen, plate }) {
   const [missing, setMissing] = useState(false)
   const paper = usePointerLight(true, '.pin')
+  const warmed = useRef(null)
+  function warmRoom() {
+    if (warmed.current?.plate === plate || navigator.connection?.saveData) return
+    const image = new Image()
+    image.src = '/study/' + plate + '.webp'
+    warmed.current = { plate, image }
+  }
+  const intent = { onPointerEnter: warmRoom, onFocus: warmRoom, onPointerDown: warmRoom }
   function enter(event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -55,12 +63,12 @@ function Blueprint({ open, enterRoom, screen, plate }) {
           <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1>
           <p>从生物信息学走向智能体工程。<br />探索 Agent 的记忆、工具与协作。</p>
           <div className="plan-actions">
-            <a href="#/study" onClick={enter}>进入书房 <LuArrowRight /></a>
+            <a href="#/study" {...intent} onClick={enter}>进入书房 <LuArrowRight /></a>
             <a href="#/projects?view=all">全部项目 <LuArrowUpRight /></a>
           </div>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
-          <a href="#/study" aria-label="从书房图纸进入像素场景" onClick={enter}>
+          <a href="#/study" aria-label="从书房图纸进入像素场景" {...intent} onClick={enter}>
             {missing ? '打开书房目录 →' :
               <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
                 sizes={planImage?.getAttribute('imagesizes')} alt="窗边的猫、电脑和藏书架组成的书房线稿"

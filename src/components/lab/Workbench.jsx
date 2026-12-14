@@ -1,3 +1,4 @@
+import { papers } from './papers.js'
 import { LuDownload, LuArrowRight } from 'react-icons/lu'
 import { bibtex, report, comparePapers, download } from './research.js'
 
@@ -20,12 +21,16 @@ export function Export({ items, notes, decisions }) {
   )
 }
 
-export function Compare({ items, open }) {
+export function Compare({ items, open, expanded, year = Infinity }) {
   if (items.length !== 2) return null
   const [a, b] = items
-  const { path, common, shared } = comparePapers(a, b)
+  const { path, common, shared } = comparePapers(
+    a,
+    b,
+    papers.filter((p) => p.year <= year),
+  )
   return (
-    <details className="compare-papers">
+    <details className="compare-papers" open={expanded}>
       <summary>对比两篇论文</summary>
       {items.map((p) => (
         <section key={p.id}>
@@ -68,7 +73,9 @@ export function Compare({ items, open }) {
 }
 
 export default function Workbench({ items, saved, decisions, batch, open, resume, recent, children }) {
-  const done = batch.filter((id) => decisions[id]?.cross || decisions[id]?.solo)
+  const done = batch.filter((id) =>
+    ['保留', '排除'].includes(decisions[id]?.cross || decisions[id]?.solo),
+  )
   return (
     <div className="research-desk">
       {batch.length > 0 && (

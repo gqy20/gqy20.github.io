@@ -278,3 +278,4 @@ body.run-mode-open { overflow: hidden; }
 }
 @media(min-width:761px) { .trace-head { grid-template-columns: 100px 1fr 100px; } }
 .trace-head .trace-share { justify-self:end; }
+.trace-wait > div {flex-wrap:wrap;justify-content:center}

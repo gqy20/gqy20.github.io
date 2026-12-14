@@ -1,32 +1,34 @@
 import MemoryMap from './MemoryMap.jsx'
 import { LuNetwork, LuMap, LuHistory } from 'react-icons/lu'
 import LabSide from './LabSide.jsx'
-import { useEffect, useMemo, useState } from 'react'
-import {
-  LuCloudRain,
-  LuCoffee,
-  LuLibrary,
-  LuPlay,
-  LuPause,
-  LuColumns2,
-  LuUndo2,
-  LuMusic,
-  LuRotateCcw,
-} from 'react-icons/lu'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { LuPlay, LuPause, LuColumns2, LuUndo2, LuRotateCcw } from 'react-icons/lu'
 import { transmissions, DAY, interventions, places, worldAt, timeLabel } from './town.js'
-import TownMap from './TownMap.jsx'
+import TownMap, { eventIcons as icons } from './TownMap.jsx'
+import { simulate } from '../study/Experiment.jsx'
 import { readStudy, remember } from '../study/ambience.js'
 
-const icons = { closed: LuLibrary, coffee: LuCoffee, rain: LuCloudRain, music: LuMusic }
 const speeds = [1, 2, 4]
 
-export default function Town({ active, inspect, select, record, paper, readPaper, back }) {
+export default function Town({ active, inspect, select, record, paper, readPaper, back, scene }) {
+  const trial = scene?.mask ? simulate('trumanworld', scene.mask) : null
+  const [branch, setBranch] = useState(!!(trial || scene?.event || scene?.events))
+  const opening = scene?.tick ?? 5
+  const [drag, setDrag] = useState(null)
+  const pointer = useRef(null)
+  const [highlight, setHighlight] = useState(null)
+  const [savedTick] = useState(() => readStudy('town-clock'))
+  const [savedEvents] = useState(() => readStudy('town-events'))
   const [tick, setTick] = useState(() => {
-    const n = readStudy('town-clock')
+    if (branch) return opening
+    const n = savedTick
     return Number.isInteger(n) && n >= 0 && n <= DAY ? n : 5
   })
   const [events, setEvents] = useState(() => {
-    const saved = readStudy('town-events')
+    if (trial) return [{ kind: 'coffee', tick: opening, audience: trial.ids.map((n) => n - 1) }]
+    if (scene?.event) return [{ kind: scene.event, tick: opening }]
+    if (scene?.events) return scene.events
+    const saved = savedEvents
     return Array.isArray(saved)
       ? saved.filter(
           (e) =>
@@ -38,7 +40,10 @@ export default function Town({ active, inspect, select, record, paper, readPaper
       : []
   })
   const [playing, setPlaying] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      !trial &&
+      scene?.resident == null &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [speed, setSpeed] = useState(0)
   const [compare, setCompare] = useState(false)
@@ -70,19 +75,20 @@ export default function Town({ active, inspect, select, record, paper, readPaper
     return () => clearInterval(timer)
   }, [running, speed])
   useEffect(() => {
-    remember('town-clock', tick)
-  }, [tick])
+    if (!branch) remember('town-clock', tick)
+  }, [tick, branch])
   useEffect(() => {
-    remember('town-events', events)
-  }, [events])
+    if (!branch) remember('town-events', events)
+  }, [events, branch])
 
   function intervene(kind) {
+    if (tick === DAY || world.active.some((e) => e.kind === kind)) return
     const next = [
       ...events.filter((e) => e.tick <= tick && !(e.tick === tick && e.kind === kind)),
       { kind, tick },
     ]
     setEvents(next)
-    setPlaying(true)
+    setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     record(timeLabel(tick) + ' · ' + interventions[kind].text)
   }
 
@@ -94,8 +100,48 @@ export default function Town({ active, inspect, select, record, paper, readPaper
     setCompare(false)
   }
 
+  function dragStart(e, kind) {
+    if (!e.isPrimary || e.button !== 0 || network) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointer.current = { kind, x: e.clientX, y: e.clientY, id: e.pointerId }
+  }
+  function dragMove(e) {
+    const p = pointer.current
+    if (!p || e.pointerId !== p.id) return
+    if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 7) return
+    p.moved = true
+    const node = document.elementFromPoint(e.clientX, e.clientY)
+    p.valid =
+      p.kind === 'rain'
+        ? !!node?.closest('.town-view:last-child')
+        : node?.closest('[data-site]')?.dataset.site === p.kind
+    setDrag({ kind: p.kind, x: e.clientX, y: e.clientY, valid: p.valid })
+  }
+  function dragEnd(e) {
+    const p = pointer.current
+    if (!p || p.id !== e.pointerId) return
+    if (p.moved && p.valid && e.type === 'pointerup') intervene(p.kind)
+    p.id = null
+    setDrag(null)
+    setHighlight(null)
+  }
+
   return (
-    <div className="lab-workspace town-space" style={{ '--pace': 940 / speeds[speed] + 'ms' }}>
+    <div
+      className="lab-workspace town-space"
+      data-drag={!!drag}
+      style={{ '--pace': 940 / speeds[speed] + 'ms' }}
+    >
+      {drag && (
+        <span
+          className="event-ghost"
+          aria-hidden
+          data-valid={drag.valid}
+          style={{ left: drag.x, top: drag.y }}
+        >
+          {interventions[drag.kind].text}
+        </span>
+      )}
       <div className="lab-stage">
         <div className="town-status">
           <strong>{timeLabel(tick)}</strong>
@@ -144,6 +190,9 @@ export default function Town({ active, inspect, select, record, paper, readPaper
             )}
             <TownMap
               world={world}
+              recent={recent}
+              intervene={intervene}
+              dragKind={drag?.kind || highlight}
               name={'干预线 · 相遇 ' + world.meetings}
               dim={compare}
               tick={tick}
@@ -233,7 +282,14 @@ export default function Town({ active, inspect, select, record, paper, readPaper
           </>
         ) : (
           <>
-            <small>本地规则模拟 · 10 位居民</small>
+            <small>
+              {branch && trial
+                ? trial.options.filter((_, i) => trial.enabled[i]).join(' + ') +
+                  ' · 起始 ' +
+                  trial.count +
+                  ' 人'
+                : '本地规则模拟 · 10 位居民'}
+            </small>
             <h2>{paper ? '消息如何传开' : '改变这一天'}</h2>
             {paper && <small>{paper.name} · 选一件事，再查看居民记忆</small>}
             <div className="event-buttons">
@@ -241,13 +297,49 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                 const Icon = icons[kind]
                 const inPlay = world.active.some((item) => item.kind === kind)
                 return (
-                  <button key={kind} disabled={tick === DAY || inPlay} onClick={() => intervene(kind)}>
+                  <button
+                    key={kind}
+                    disabled={tick === DAY || inPlay}
+                    onPointerEnter={() => setHighlight(kind)}
+                    onPointerLeave={() => setHighlight(null)}
+                    onFocus={() => setHighlight(kind)}
+                    onBlur={() => setHighlight(null)}
+                    onPointerDown={(e) => dragStart(e, kind)}
+                    onPointerMove={dragMove}
+                    onPointerUp={dragEnd}
+                    onPointerCancel={dragEnd}
+                    onLostPointerCapture={dragEnd}
+                    onClick={(e) => {
+                      if (!e.detail || !pointer.current?.moved) intervene(kind)
+                      pointer.current = null
+                      setHighlight(null)
+                    }}
+                  >
                     <Icon />
                     {event.text}
                   </button>
                 )
               })}
             </div>
+            {branch && (
+              <button
+                className="source-event"
+                onClick={() => {
+                  reset()
+                  const n = savedTick
+                  if (Number.isInteger(n) && n >= 0 && n <= DAY) setTick(n)
+                  if (Array.isArray(savedEvents))
+                    setEvents(
+                      savedEvents.filter(
+                        (e) => Number.isInteger(e?.tick) && Object.hasOwn(interventions, e.kind),
+                      ),
+                    )
+                  setBranch(false)
+                }}
+              >
+                回到自由探索
+              </button>
+            )}
             {recent && (
               <button className="source-event" onClick={() => replay(recent)}>
                 <LuHistory />
@@ -284,11 +376,11 @@ export default function Town({ active, inspect, select, record, paper, readPaper
                   <i
                     style={{
                       background: p.color,
-                      opacity: paper && recent && p.known.get(recent.kind) !== recent.tick ? 0.16 : 1,
+                      opacity: recent && p.known.get(recent.kind) !== recent.tick ? 0.16 : 1,
                     }}
                   />
                   {p.name}
-                  {paper && recent && p.known.get(recent.kind) === recent.tick && (
+                  {recent && p.known.get(recent.kind) === recent.tick && (
                     <span aria-label="已知晓">✓</span>
                   )}
                 </button>

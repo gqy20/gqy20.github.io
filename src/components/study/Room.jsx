@@ -220,7 +220,7 @@ export default function Room({ open, paused, ambience, exit }) {
   const art = useRoomArt(plate)
   const [simple, setSimple] = useState(false)
   const ready = !!art.current && !simple
-  const preparing = !ready && !simple && !art.failed && !art.slow
+  const preparing = !ready && !simple && !art.failed
   const camera = usePanorama(ready)
   const idle = useIdleRoom(ready && !paused)
   const recent = featured.find(item => item.id === lastVisit('project'))
@@ -229,8 +229,7 @@ export default function Room({ open, paused, ambience, exit }) {
   const [labels, setLabels] = useState(() => readStudy('clues', false))
   const [looking, setLooking] = useState(false)
   const [perched, setPerched] = useState(false)
-  const { plant, water } = usePlant()
-  const [watering, setWatering] = useState(0)
+  const { plants, water, splash } = usePlant()
   const coffee = useCoffee()
   const brewing = coffee.phase === 'pouring'
   const fresh = coffee.phase === 'ready'
@@ -294,7 +293,7 @@ export default function Room({ open, paused, ambience, exit }) {
     }
   }
 
-  function activate(id, trigger) {
+  function activate(id, trigger, pot) {
     if (id === 'coffee') {
       if (!ready) open('coffee')
       else if (!brewing) {
@@ -309,8 +308,7 @@ export default function Room({ open, paused, ambience, exit }) {
       if (looking || perched) setPerched(!perched)
       setLooking(!looking)
     } else if (id === 'plant') {
-      water()
-      setWatering(n => n + 1)
+      water(pot)
     } else {
       trigger?.focus({ preventScroll: true })
       open(id)
@@ -345,16 +343,29 @@ export default function Room({ open, paused, ambience, exit }) {
         toggleLabels={() => setLabels(!labels)} />
       <div className={'room-scene' + (labels ? ' show-clues' : '') + (idle ? ' room-idle' : '')} ref={sceneRef}
         style={{ '--plate': art.current ? 'url(' + art.current.src + ')' : undefined }}>
-        {!ready && <div className="room-placeholder" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
+        {preparing && <div className="room-arrival">
+          <span className="sr-only" role="status">正在打开书房</span>
+          <div className="arrival-light" aria-hidden>
+            <svg viewBox="0 0 76 44" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+              <path d="M3 39h70M9 38v-4h16v4M17 34 8 18 27 6l5 6"/>
+              <path fill="#e49046" d="m23 17 6-6 10 2 6 8H23z"/>
+              <path className="lamp-cone" fill="#ffce72" stroke="none" d="M24 22h20l12 16H17Z"/>
+              <path fill="#ffcb79" d="M31 22a3 3 0 0 0 6 0Z"/>
+              <path d="M36 38v-6l11 2 11-2v6m-11-4v4M63 38V20h5v18m3-13v13"/>
+              <path className="arrival-page" fill="#fff2cc" d="M47 34q4-6 10-6l-1 4z"/>
+            </svg>
+          </div>
+          {art.slow && <button onClick={() => setSimple(true)}>先看目录 <LuChevronRight aria-hidden /></button>}
+        </div>}
+        {!ready && !preparing && <div className="room-placeholder" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
           <div>
-            <strong role="status">{simple ? '文字目录' : art.failed ? '插图暂时无法加载' : '正在布置书房…'}</strong>
+            <strong role="status">{simple ? '文字目录' : '插图暂时无法加载'}</strong>
             {simple ? <button onClick={() => setSimple(false)}>显示场景</button> :
-              art.failed ? <button onClick={art.retry}><LuRotateCw />重试插图</button> :
-                <button onClick={() => setSimple(true)}>切换到目录</button>}
+              <button onClick={art.retry}><LuRotateCw />重试插图</button>}
           </div>
         </div>}
         <div className="room-pan" ref={camera.pan} {...camera.gestures}>
-          <div className="room-world" style={ready ? { backgroundImage: 'url(/study/preview/' + art.current.plate + '.webp)' } : undefined}>
+          <div className="room-world" style={{ backgroundImage: 'url(/study/preview/' + (art.current?.plate || plate) + '.webp)' }}>
             {ready && <>
               <img className="room-art" key={art.current.src} src={art.current.src} alt="" />
               {art.current.plate === plate && !night && lamp && <img className="room-art room-lit" src="/study/sunlit.webp" alt=""
@@ -362,7 +373,7 @@ export default function Room({ open, paused, ambience, exit }) {
               {!paused && ['night', 'off'].includes(art.current.plate) && <Rain />}
               {!['night', 'off'].includes(art.current.plate) && <WindowAir paused={paused || idle} />}
               <div className="room-reflection" aria-hidden />
-              <Garden plant={plant} onWater={() => activate('plant')} splash={watering} />
+              <Garden plants={plants} onWater={pot => activate('plant', null, pot)} splash={splash} />
               {objects.map(({ id, name, action, label, Icon, extra }) => (
                 <button key={id} className={'room-object obj-' + id + (extra ? ' secondary' : '')
                   + (id === 'coffee' ? (brewing ? ' brewing' : fresh ? ' fresh' : '') : '')}

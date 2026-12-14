@@ -176,13 +176,7 @@ func _draw_trial(size: Vector2) -> void:
 			if project == "issuelab":
 				for j in range(2):
 					if branches[j]:
-						var p := Vector2(-23 + 46 * j, -27)
-						draw_circle(p, 19, MINT if j == 0 else CORAL)
-						if j == 0:
-							tick(p, INK, 9)
-						else:
-							stroke(p - Vector2(7,7), p + Vector2(7,7), INK, 3)
-							stroke(p - Vector2(7,-7), p + Vector2(7,-7), INK, 3)
+						robot(-23 + 46 * j, -22, COLORS[j + 1], lifted * 3)
 			elif project == "trumanworld":
 				for j in range(outcome):
 					robot((j % 3 - 1) * 30, -20 if j < 3 else 14, MINT if j < 3 else GOLD, 0)

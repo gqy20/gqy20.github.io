@@ -33,6 +33,9 @@ function arrange(items, width, height, grouped, phone) {
 }
 
 export default function AtlasMap({
+  pair,
+  compare,
+  route = [],
   items,
   year,
   chosen,
@@ -52,6 +55,7 @@ export default function AtlasMap({
   const hold = useRef(null)
   const [size, setSize] = useState([980, 620])
   const [hover, setHover] = useState(null)
+  const [drop, setDrop] = useState(null)
   const [points, setPoints] = useState({})
   useLayoutEffect(() => {
     const el = viewport.current
@@ -66,10 +70,12 @@ export default function AtlasMap({
   const neighborhood = local && chosen?.id === local && items.includes(chosen)
   const compact =
     !group &&
+    !pair &&
     items.length > 1 &&
     !neighborhood &&
     (zoom < 1 || (narrow && zoom === 1 && items.length > 9 && !chosen?.work))
   const nodes = useMemo(() => {
+    if (pair) return [...new Set([...pair, ...route])]
     if (neighborhood) {
       const nearby = new Set(connections(items, chosen).flatMap((e) => [e.from, e.to]))
       return items.filter((p) => p === chosen || nearby.has(p))
@@ -77,7 +83,7 @@ export default function AtlasMap({
     if (narrow && zoom === 1 && !group && chosen?.work && items.length > 9 && items.includes(chosen))
       return items.filter((p) => p.group === chosen.group)
     return items
-  }, [items, chosen, group, narrow, zoom, neighborhood])
+  }, [items, chosen, group, narrow, zoom, neighborhood, pair, route])
   const visible = nodes.filter((p) => p.year <= year)
   const width = Math.max(size[0], compact ? 270 : nodes.length > 12 ? 740 : 312) * Math.max(1, zoom)
   const height = Math.max(size[1], compact ? 212 : nodes.length > 12 ? 460 : 224) * Math.max(1, zoom)
@@ -105,7 +111,15 @@ export default function AtlasMap({
     const shift = Math.max(0, 1 - d / 240) * 10
     return { x: pos.x + (dx / d) * shift, y: pos.y + (dy / d) * shift }
   }
-  const edges = connections(visible, focus)
+  const edges =
+    route.length > 1
+      ? route.slice(1).map((q, i) => {
+          const p = route[i]
+          return p.refs.includes(q.id)
+            ? { from: p, to: q, citation: true }
+            : { from: q, to: p, citation: true }
+        })
+      : connections(visible, focus)
   const lit = new Set(edges.flatMap((e) => [e.from, e.to]))
   useLayoutEffect(() => {
     const el = viewport.current
@@ -152,6 +166,7 @@ export default function AtlasMap({
       x: e.clientX,
       y: e.clientY,
       at: p ? coords(p) : { x: el.scrollLeft, y: el.scrollTop },
+      original: p ? points[p.id] : null,
     }
     if (p)
       hold.current = setTimeout(() => {
@@ -172,6 +187,13 @@ export default function AtlasMap({
     state.moved = true
     clearTimeout(hold.current)
     if (p) {
+      const box = viewport.current.getBoundingClientRect()
+      const left = e.clientX - box.left + viewport.current.scrollLeft
+      const top = e.clientY - box.top + viewport.current.scrollTop
+      state.target = visible.find(
+        (q) => q !== p && Math.hypot(position(q).x - left, position(q).y - top) < 32,
+      )
+      setDrop(state.target)
       const margin = base[p.id].label / 2
       setPoints((prev) => ({
         ...prev,
@@ -185,6 +207,18 @@ export default function AtlasMap({
       viewport.current.scrollTop = at.y - y
     }
   }
+  function finish(e) {
+    const state = drag.current
+    if (state?.pointer !== e.pointerId) return
+    clearTimeout(hold.current)
+    state.pointer = null
+    setDrop(null)
+    if (!state.p || !state.moved || state.held) return
+    if (state.target || e.type === 'pointercancel') {
+      setPoints((prev) => ({ ...prev, [state.p.id]: state.original }))
+      if (e.type === 'pointerup') compare(state.p, state.target)
+    }
+  }
   return (
     <div className="atlas-clip" ref={viewport}>
       <div
@@ -193,14 +227,8 @@ export default function AtlasMap({
         style={{ width, height }}
         onPointerDown={(e) => begin(e, null)}
         onPointerMove={move}
-        onPointerUp={() => {
-          clearTimeout(hold.current)
-          if (drag.current) drag.current.pointer = null
-        }}
-        onPointerCancel={() => {
-          clearTimeout(hold.current)
-          drag.current = null
-        }}
+        onPointerUp={finish}
+        onPointerCancel={finish}
         onPointerLeave={() => setHover(null)}
       >
         {!visible.length ? (
@@ -241,6 +269,7 @@ export default function AtlasMap({
                   title={p.name + ' · ' + p.year}
                   aria-label={p.name + ' · ' + p.year}
                   className="atlas-paper"
+                  data-drop={p === drop}
                   data-new={p.year === maxYear}
                   aria-pressed={p === chosen}
                   style={{
@@ -266,7 +295,7 @@ export default function AtlasMap({
                   <i>{queue.includes(p.id) ? <LuCheck /> : saved[p.id]?.star && <LuBookmark />}</i>
                   <span>
                     {p.name}
-                    {zoom >= 1.5 && (
+                    {(zoom >= 1.5 || (visible.length <= 6 && !narrow)) && (
                       <small>
                         {p.author.split(' ').at(-1)} · {p.year}
                         {zoom >= 1.75 && <b>被引 {p.cited.toLocaleString('en-US')}</b>}
