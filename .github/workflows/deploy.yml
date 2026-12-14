@@ -16,6 +16,10 @@ jobs:
     - name: Test site and interactions
       run: npm test
     - run: npm run build
+      env:
+        GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+        BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
+        BAIDU_SITE_VERIFICATION: ${{ vars.BAIDU_SITE_VERIFICATION }}
     - name: Verify articles, feeds and share images
       run: node scripts/check-publish.mjs
     - name: Upload artifact

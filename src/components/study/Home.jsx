@@ -1,3 +1,4 @@
+import { tagline, interests } from '../../data/identity.js'
 import { useRoomCamera } from "./useRoomCamera.js"
 import { usePageSound } from "../Soundscape.jsx"
 import { soundScene } from "../soundscape.js"
@@ -101,9 +102,9 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
       <PageHeader open={open} onLogo={() => surpriseWith({ name: 'orbit' })} />
       <div className="plan-hero">
         <div className="plan-intro">
-          <span className="plan-id">AGENT LAB</span>
+          <span className="plan-id">Turning curiosity into code.</span>
           <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1>
-          <p>从生物信息学走向智能体工程。<br />探索 Agent 的记忆、工具与协作。</p>
+          <p>{tagline}<br />{interests}</p>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
           <a href="#/study" {...intent} onClick={enter}>

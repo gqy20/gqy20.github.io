@@ -1,3 +1,4 @@
+import { tagline, interests } from '../data/identity.js'
 import { Link } from "react-router-dom"
 import { projectPath } from "../utils/findContent.js"
 import { ChapterIndex } from './ui/FoldMenu.jsx'
@@ -42,7 +43,7 @@ const SELECTED_WORK = [
 
 const NOW_DESC = {
   'TrumanWorld': 'AI 居民拥有记忆、关系和自由意志的社会模拟',
-  'biotools_agent': '基于 Claude Agent SDK 的生物信息学仓库分析 Agent',
+  'biotools_agent': '基于 Claude Agent SDK 的科研代码仓库分析 Agent',
   'IssueLab':    '让数字分身在 GitHub Issues 中协作的多智能体网络',
 }
 
@@ -192,7 +193,7 @@ export default function Hero() {
         <ChapterIndex id="archive-chapters" activeId={activeSection} onSelect={selectSection} items={SECTIONS} />
         <SectionShell id="about" num="01" label="ABOUT" delay={0.05}>
           <p>
-            从生物信息学到智能体工程，我用 MCP 和 Claude Agent SDK 开发文献检索与多智能体协作工具。
+            {tagline}{interests}
             {projectData && <>目前有 <em className="js-stat">{projectData.totalProjects}</em> 个项目，
             收获 <em className="js-stat">{projectData.totalStars}</em> 颗 stars。</>}
           </p>

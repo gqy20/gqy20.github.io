@@ -1,3 +1,4 @@
+import { topics } from "../src/data/topics.js"
 import { showcases, showcasePath } from "../src/data/showcase.js"
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -24,9 +25,17 @@ function checkPage(file, url, post) {
   assert.ok(cover, 'Missing cover for ' + url)
   assert.equal(doc.querySelector('meta[name="twitter:image"]')?.content, cover)
   checkAsset(cover)
-  assert.ok(doc.querySelector('script[type=module][src]'), 'Missing app entry for ' + url)
+  if (!doc.querySelector('#root[data-topic]')) assert.ok(doc.querySelector('script[type=module][src]'), 'Missing app entry for ' + url)
   for (const el of doc.querySelectorAll('script[src], img[src], link[rel=stylesheet]')) {
     checkAsset(el.src || el.href)
+  }
+  const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@graph"]
+  assert.ok(graph.some(item => item["@type"] === "Person" && item.name === "葛庆宇"))
+  assert.ok(graph.some(item => item.url === url), url)
+  assert.ok(doc.querySelector("main h1")?.textContent, url)
+  assert.ok(doc.querySelector("meta[name=description]")?.content, url)
+  for (const a of doc.querySelectorAll("main a[href^='/']")) {
+    if (a.pathname.endsWith("/")) checkAsset(a.pathname + "index.html")
   }
   if (post) {
     assert.doesNotMatch(doc.querySelector('meta[name=robots]')?.content || '', /noindex/i)
@@ -37,9 +46,9 @@ function checkPage(file, url, post) {
     const name = doc.querySelector("h1").textContent
     assert.ok(doc.title.includes(name) && doc.querySelector("main p").textContent)
     assert.ok(doc.querySelector("meta[property=\"og:image:alt\"]")?.content)
-    assert.equal(doc.querySelector("main img").src, cover)
-    assert.equal(doc.querySelector("a").href,"https://github.com/gqy20/"+name)
-  } else {
+    if (showcases.some(p => p.name === name)) assert.equal(doc.querySelector("main img").src, cover)
+    assert.equal(doc.querySelector('a[href^="https://github.com/"]').href,"https://github.com/gqy20/"+name)
+  } else if (url === origin + "/") {
     const candidates = doc.querySelector('#plan-image')?.getAttribute('imagesrcset')
     assert.ok(candidates, 'Missing responsive homepage images')
     for (const image of candidates.split(',')) checkAsset(image.trim().split(/\s/)[0])
@@ -51,13 +60,25 @@ assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
 const sitemap = new JSDOM(read('sitemap.xml'), { contentType: 'text/xml' })
 const urls = [...sitemap.window.document.querySelectorAll('loc')].map(el => el.textContent)
 sitemap.window.close()
-assert.deepEqual(urls, [origin + '/', ...posts.map(post => origin + '/blog/' + encodeURIComponent(post.slug) + "/"), ...showcases.map(p=>origin+showcasePath(p.id))])
-checkPage('index.html', urls[0])
-for (const {id} of showcases) checkPage("projects/"+id+"/index.html", origin+showcasePath(id))
-for (const [i, post] of posts.entries()) checkPage('blog/' + post.slug + '/index.html', urls[i + 1], post)
+const projects = JSON.parse(read('projects.json'))
+const publicPosts = JSON.parse(read('blog/index.json'))
+assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + '/blog/' + encodeURIComponent(p.slug) + '/'))
+assert.equal(new Set(urls).size, urls.length)
+const required = ['/', '/about/', '/projects/', '/blog/', '/journey/', '/courses/git/',
+  ...topics.map(t => '/topics/' + t.slug + '/'), ...showcases.map(p => showcasePath(p.id))]
+for (const route of required) assert.ok(urls.includes(origin + route), route)
+for (const post of publicPosts) {
+  assert.ok(urls.includes(post.url))
+  if (post.markdown) checkAsset(post.markdown)
+}
+for (const url of new Set([...urls, ...projects.map(p => p.url)])) {
+  assert.ok(url.startsWith(origin + '/') && url.endsWith('/') && !/[?#]/.test(url), url)
+  checkPage(decodeURIComponent(new URL(url).pathname) + 'index.html', url, posts[publicPosts.findIndex(p => p.url === url)])
+}
+assert.ok(read('llms.txt').includes(origin + '/about/'))
 for (const [filename, item] of [['rss.xml', 'item'], ['atom.xml', 'entry']]) {
   const feed = new JSDOM(read(filename), { contentType: 'text/xml' })
   assert.equal(feed.window.document.querySelectorAll(item).length, posts.length)
   feed.window.close()
 }
-console.log('Verified homepage, ' + showcases.length + ' project covers, ' + posts.length + ' articles, share images, sitemap and feeds.')
+console.log("Verified", urls.length, "sitemap entries,", projects.length, "projects,", posts.length, "articles and feeds.")

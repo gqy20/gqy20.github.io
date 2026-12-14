@@ -1,6 +1,7 @@
+import { topics } from '../data/topics.js'
 import { useCatalog } from '../hooks/useCatalog.js'
 import blogData from '../data/blog/index.json'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { FaCalendar, FaClock, FaCode, FaFileAlt, FaFolder, FaRss, FaSync, FaTag } from 'react-icons/fa'
 import Badge from './Badge'
 import { BlogVisual } from './DeferredVisuals'
@@ -16,10 +17,11 @@ const POST_TYPES = [
 const TYPE_LABEL = { survey: '调研', tutorial: '实操' }
 
 const Blog = () => {
+  const navigate = useNavigate()
   const { root: rootRef, params, update } = useCatalog()
   const activeType = POST_TYPES.find(t => t.key === params.get('type'))?.key || 'all'
 
-  const posts = blogData.posts
+  const posts = blogData.posts.filter(p => p.published !== false)
   const filteredPosts = activeType === 'all' ? posts : posts.filter(p => p.type === activeType)
 
   return (
@@ -62,11 +64,15 @@ const Blog = () => {
           {filteredPosts.length === 0 ? (
             <div className="blog-empty">{TYPE_LABEL[activeType] || ''}类暂无文章</div>
           ) : filteredPosts.map((post, index) => (
-            <Link
+            <a
               key={post.id}
-              to={`/blog/${post.slug}`}
+              href={`/blog/${post.slug}/`}
               className="blog-item-link"
-              state={{ sourcePanel: 'blog', sourcePath: '/blog' + (activeType === 'all' ? '' : '?type=' + activeType) }}
+              onClick={event => {
+                if (window.location.pathname !== '/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                navigate('/blog/' + post.slug, { state: { sourcePanel: 'blog', sourcePath: '/blog' + (activeType === 'all' ? '' : '?type=' + activeType) } })
+              }}
               aria-label={post.title}
             >
               <article className="blog-item">
@@ -111,11 +117,14 @@ const Blog = () => {
                 </div>
 
               </article>
-            </Link>
+            </a>
           ))}
         </div>
 
         <div className="blog-footer">
+          <nav className="blog-topics" aria-label="按主题阅读">
+            {topics.map(t => <a key={t.slug} href={'/topics/' + t.slug + '/'}>{t.title}</a>)}
+          </nav>
           <p className="last-updated">
             更新于 {blogData.lastUpdated?.slice(0, 10)}
           </p>

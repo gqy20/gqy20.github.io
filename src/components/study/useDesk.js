@@ -9,7 +9,8 @@ import { lastVisit, saveVisit } from './visits.js'
 // A panel and its laboratory are history entries. Tabs replace
 // the current entry, so a single Back always leaves the entire sequence.
 export function useDesk() {
-  const { pathname, state, search } = useLocation()
+  const { pathname: route, state, search } = useLocation()
+  const pathname = route.replace(/\/$/, '') || '/'
   const navigate = useNavigate()
   const inside = pathname === '/study' || (pathname === '/about' && state?.inside === true)
   const base = pathname === '/about' ? (inside ? '/study' : '/') : pathname

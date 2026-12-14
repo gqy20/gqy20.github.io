@@ -370,10 +370,10 @@ function ProjectLink({ name, className, children }) {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const path = projectPath(name)
-  return <Link to={path} className={className} data-project-link={name + ':' + (className || 'title')} onClick={event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+  return <a href={path.toLowerCase() + "/"} className={className} data-project-link={name + ':' + (className || 'title')} onClick={event => {
+    if (window.location.pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
     event.currentTarget.setAttribute('data-project-origin', '')
     turnPage('out', () => navigate(path, { state:{ sourcePanel:'catalog', sourcePath:pathname + search } }))
-  }}>{children || name}</Link>
+  }}>{children || name}</a>
 }

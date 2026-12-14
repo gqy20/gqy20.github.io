@@ -18,6 +18,17 @@ try {
     assert.ok(await staticPage.locator('main img').evaluate(img=>img.naturalWidth===1200))
   }
   await staticPage.close()
+  await go('/about/')
+  await page.locator('.note-page').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('.plan-terminal').waitFor()
+  await page.locator('.site-masthead a[href="/blog/"]').click()
+  await page.locator('.blog-item-link').first().click()
+  await page.locator('.author-info').waitFor()
+  await go('/projects/cc_plugins/')
+  await page.locator('.profile-notes a').first().click()
+  await page.locator('.author-info a[href="/projects/cc_plugins/"]').click()
+  await page.locator('.profile-notes').waitFor()
   await go('/#/study?project=trumanworld&lab=1&trial=3')
   await button('保存实验票根').click()
   const saved = await ticket()
@@ -70,5 +81,5 @@ try {
     assert.deepEqual(failures,[])
   }
   assert.deepEqual(errors,[])
-  console.log('Passed static covers, ticket restoration, zoom, terminal and '+allProjects.length+' project routes in two themes')
+  console.log('Passed article and project links, static covers, ticket restoration, zoom, terminal and '+allProjects.length+' project routes in two themes')
 } finally { await browser.close() }

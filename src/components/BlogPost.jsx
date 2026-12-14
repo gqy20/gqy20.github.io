@@ -1,3 +1,5 @@
+import { profiles } from "../data/projectProfiles.js"
+import { tagline, interests } from '../data/identity.js'
 import { copyText } from '../utils/clipboard.js'
 import { InlineNotice, MissingPage, Pending, RecoveryBoundary } from './Recovery.jsx'
 import { useState, useLayoutEffect, useEffect, useRef, useMemo, useCallback, memo } from 'react'
@@ -26,22 +28,23 @@ import PageHeader from './PageHeader.jsx'
 import BackControl from './ui/BackControl.jsx'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 
+const allPosts = blogIndex.posts.filter(p => p.published !== false)
 const standalone = !!document.getElementById('root')?.dataset.post
 function ArticleLink({ to, ...props }) {
-  if (standalone) return <a href={to === '/blog' ? '/#/blog' : to + '/'} {...props} />
+  if (standalone) return <a href={to === '/blog' ? '/blog/' : to + '/'} {...props} />
   return <Link to={to} {...props} />
 }
 
 function BackToBlog({ className }) {
-  if (standalone) return <BackControl icon={LuBookOpen} as="a" href="/#/blog" className={className} label="笔记列表" />
+  if (standalone) return <BackControl icon={LuBookOpen} as="a" href="/blog/" className={className} label="笔记列表" />
   return <ReturnLink to="/blog" label="笔记列表" className={className} />
 }
 
 const BlogPost = () => {
   const { slug } = useParams()
   const { state } = useLocation()
-  const allPosts = blogIndex.posts
   const post = allPosts.find(item => item.slug === slug)
+  const related = Object.keys(profiles).filter(name => post?.projects?.includes(name.toLowerCase()))
   const [current, setCurrent] = useState(null)
   const article = post && (current?.id === post.id ? current : loadedArticle(post.id))
   const content = article?.text
@@ -345,9 +348,11 @@ const BlogPost = () => {
                   </a>
                 </div>
                 <p>
-                  我是Qingyu Ge，一名在读硕士研究生，专注于AI辅助科研工具开发。
-                  热衷于分享技术经验和学习心得。
+                  <a href="/about/">葛庆宇 Qingyu Ge</a> · {tagline}{interests}
                 </p>
+                {related.length > 0 && <p>相关项目　{related.map(name =>
+                  <a key={name} href={'/projects/' + encodeURIComponent(name.toLowerCase()) + '/'}>{name}　</a>
+                )}</p>}
               </div>
 
               <div className="article-navigation">

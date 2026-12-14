@@ -25,7 +25,7 @@ import './ProjectDetail.css'
 function DetailBack() {
   const { state } = useLocation()
   const navigate = useNavigate()
-  if (document.querySelector("#root[data-project]")) return <BackControl as="a" href="/#/projects?view=all" icon={LuLayers} label="项目目录" />
+  if (document.querySelector("#root[data-project]")) return <BackControl as="a" href="/projects/?view=all" icon={LuLayers} label="项目目录" />
   const search = state?.sourcePanel === 'search'
   if (['about', 'archive', 'terminal'].includes(state?.sourcePanel)) return <ReturnLink className="page-header__home" />
   const from = search || state?.sourcePanel === 'catalog'
@@ -61,7 +61,7 @@ function Profile({ project }) {
   const profile = profiles[name]
   const { key, pathname } = useLocation()
   const heading = useRef(null)
-  const posts = blog.posts.filter(post => post.projects?.includes(name.toLowerCase()))
+  const posts = blog.posts.filter(post => post.published !== false && post.projects?.includes(name.toLowerCase()))
   const summary = profile?.summary || (!project.description?.includes('暂无描述') && project.description)
   useLayoutEffect(() => {
     window.scrollTo(0, readStudy('profile:' + key, 0))

@@ -47,7 +47,7 @@
   padding: 1vh 0;
 }
 .plan-intro { padding-left: 1.5vw; }
-.plan-id { font: 500 clamp(12px,1.1vw,18px) var(--dt-font-mono); letter-spacing: .36em; }
+.plan-id { font: 500 clamp(12px,1.1vw,18px) var(--dt-font-mono); letter-spacing: .035em; }
 .plan-intro h1 {
   font-weight: 800;
   font-size: clamp(68px, min(8.3vw,14vh),146px);
@@ -60,6 +60,7 @@
   margin-top: .18em;
 }
 .plan-intro p {
+  text-wrap: balance;
   font-size: clamp(15px,1.55vw,25px);
   line-height: 1.8;
   font-weight: 500;

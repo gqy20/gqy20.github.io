@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qingyu Ge (gqy20) - AI Agent、MCP 与 Claude Agent SDK 工程实践</title>
-    <meta name="description" content="Qingyu Ge，构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
-    <meta name="keywords" content="Qingyu Ge, gqy20, AI, AI Agent, MCP, Claude Agent SDK, AI workflow, AI coding, automation, Python">
-    <meta name="author" content="Qingyu Ge">
+    <title>葛庆宇 Qingyu Ge（gqy20）｜AI Agent 与开源实践</title>
+    <meta name="description" content="葛庆宇（Qingyu Ge）的个人主页。探索 AI Agent、MCP、智能体记忆与多智能体协作，分享开源项目、开发工具、技术文章和交互实验。">
+    <meta name="author" content="葛庆宇 Qingyu Ge">
     <link rel="canonical" href="https://home.gqy20.top/">
     <link id="plan-image" as="image" type="image/webp" fetchpriority="high"
           imagesrcset="/study/blueprint-480.webp 480w, /study/blueprint-660.webp 660w, /study/blueprint-720.webp 720w, /study/blueprint-960.webp 960w, /study/blueprint.webp 1254w"
@@ -20,8 +19,8 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://home.gqy20.top/">
-    <meta property="og:title" content="Qingyu Ge - AI Agent、MCP 与 Claude Agent SDK 工程实践">
-    <meta property="og:description" content="构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
+    <meta property="og:title" content="葛庆宇 Qingyu Ge（gqy20）｜AI Agent 与开源实践">
+    <meta property="og:description" content="葛庆宇（Qingyu Ge）的个人主页。探索 AI Agent、MCP、智能体记忆与多智能体协作，分享开源项目、开发工具、技术文章和交互实验。">
     <meta property="og:image" content="https://home.gqy20.top/study/share.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -30,8 +29,8 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://home.gqy20.top/">
-    <meta name="twitter:title" content="Qingyu Ge - AI Agent、MCP 与 Claude Agent SDK 工程实践">
-    <meta name="twitter:description" content="构建基于 MCP、Claude Agent SDK 和多智能体协作的 AI Agent 系统，让 AI 进入真实工作流。">
+    <meta name="twitter:title" content="葛庆宇 Qingyu Ge（gqy20）｜AI Agent 与开源实践">
+    <meta name="twitter:description" content="葛庆宇（Qingyu Ge）的个人主页。探索 AI Agent、MCP、智能体记忆与多智能体协作，分享开源项目、开发工具、技术文章和交互实验。">
     <meta name="twitter:image" content="https://home.gqy20.top/study/share.jpg">
 
     <!-- Favicon -->
@@ -64,6 +63,7 @@
     <div id="root">
       <style>
         body { margin: 0; }
+        .blueprint + .boot { display:none; }
         .boot { display:grid; place-content:center; justify-items:center; min-height:100dvh; background:#fff9ef; color:#b93d1c; }
         [data-theme=dark] .boot, .boot.study { background:#10192f; color:#ffc076; }
         .boot::before { content:""; width:10px; height:10px; border-radius:50%; background:currentColor; box-shadow:0 0 16px currentColor; }
@@ -73,6 +73,7 @@
           @keyframes warm-lamp { from { opacity:.35; } }
         }
       </style>
+      <div id="home-preview"></div>
       <main class="boot" aria-label="正在打开页面">
         <noscript>交互书房需要 JavaScript。</noscript>
         <button hidden type="button" onclick="location.reload()">重新加载</button>
@@ -80,6 +81,10 @@
     </div>
     <script>
       const boot = document.querySelector('.boot')
+      const preview = boot.previousElementSibling
+      if (preview.classList.contains("blueprint") && (!location.hash || location.hash === "#/")) {
+        boot.remove()
+      } else preview.remove()
       if (/^#\/study(?:[/?]|$)/.test(location.hash)) boot.classList.add('study')
       setTimeout(() => {
         if (boot.isConnected) boot.querySelector('button').hidden = false

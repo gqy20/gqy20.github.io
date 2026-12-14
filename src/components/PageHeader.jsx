@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { LuGithub, LuTerminal } from 'react-icons/lu'
 import { PiGraphLight } from 'react-icons/pi'
 import { GITHUB_URL } from '../data/social.js'
@@ -17,8 +17,8 @@ const links = [
 export default function PageHeader({ open, onLogo, returnControl }) {
   const { pathname, state } = useLocation()
   const section = pathname.split('/')[1]
-  // Prerendered articles use real paths. Their navigation targets the SPA.
-  const prefix = document.getElementById('root')?.dataset.post ? '/#/' : '#/'
+  const navigate = useNavigate()
+  const standalone = window.location.pathname !== '/'
   const home = !!open
   function handle(event, action) {
     if (!action || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -31,7 +31,7 @@ export default function PageHeader({ open, onLogo, returnControl }) {
       <div className="masthead-origin">
         <a
           className="plan-logo"
-          href={prefix}
+          href={standalone ? "/" : "#/"}
           aria-label={home ? 'gqy20' : '返回首页'}
           onClick={(e) => handle(e, onLogo)}
         >
@@ -44,10 +44,10 @@ export default function PageHeader({ open, onLogo, returnControl }) {
         {links.map(([path, label]) => (
           <a
             key={path}
-            href={prefix + path}
+            href={'/' + path + '/'}
             aria-current={section === path.split('/')[0] ? 'page' : undefined}
             aria-haspopup={path === 'about' ? 'dialog' : undefined}
-            onClick={path === 'about' && home ? (e) => handle(e, () => open('about')) : undefined}
+            onClick={e => handle(e, path === 'about' && home ? () => open('about') : standalone ? null : () => navigate('/' + path))}
           >
             {label}
           </a>

@@ -24,7 +24,7 @@ const library = [
   { name:'科研讨论室', type:'实验室', path:'/study?project=issuelab&lab=1', keys:'证据 讨论 复核 数字分身 IssueLab' },
   { name:'文献图谱', type:'实验室', path:'/study?project=article-mcp&lab=1', keys:'研究图谱 文献库 论文 记忆 评测 article-mcp arXiv OpenAlex' },
   ...featured.map(p => ({ name: p.name, publicPath: showcasePath(p.id), path: projectPath(p.name), keys: [p.topic, p.question, profiles[p.name]?.summary].join(' '), type:'项目', summary:p.caption })),
-  ...index.posts.map(p => ({ name: readingNote(p)[0], path: '/blog/' + p.slug, summary:readingNote(p)[1], keys: [p.title,p.excerpt,...p.tags,...(p.projects || [])].join(' '), type: '笔记' })),
+  ...index.posts.filter(p => p.published !== false).map(p => ({ name: readingNote(p)[0], publicPath: '/blog/' + p.slug + '/', path: '/blog/' + p.slug, summary:readingNote(p)[1], keys: [p.title,p.excerpt,...p.tags,...(p.projects || [])].join(' '), type: '笔记' })),
   ...GIT_COURSE.episodes.map(e => ({ name: e.title, path: '/courses/git?episode=' + e.number, keys: 'Git 课程 ' + e.topic, type: '课程' })),
 ]
 
@@ -33,7 +33,7 @@ export function findContent(query, projects = []) {
   const terms = query.trim().toLowerCase().split(/\s+/)
   if (!terms[0]) return places
   const more = projects.filter(p => !featured.some(f => f.name === p.name)).map(p => ({
-    name: p.name, type: '项目', path: projectPath(p.name), summary: profiles[p.name]?.title || p.description,
+    name: p.name, type: '项目', publicPath: showcasePath(p.name.toLowerCase()), path: projectPath(p.name), summary: profiles[p.name]?.title || p.description,
     keys: [profiles[p.name]?.title,profiles[p.name]?.summary,p.description, p.language, p.category, ...(p.tags || [])].join(' '),
   }))
   return [...places, ...library, ...more].map(item => {

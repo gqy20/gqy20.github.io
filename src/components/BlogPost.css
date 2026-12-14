@@ -830,3 +830,10 @@
 .blog-post-main .chapter-placeholder { min-height: 65px; }
 .blog-post-actions button:disabled { opacity: .55; cursor: wait; }
 .blog-post-content .pending-state { min-height: 55vh; }
+
+.author-info p a {
+  display: inline-block;
+  color: var(--dt-accent);
+  text-underline-offset: .25em;
+}
+.author-info p a:hover { text-decoration: underline; }

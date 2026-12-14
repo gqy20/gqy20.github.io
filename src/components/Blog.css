@@ -430,3 +430,14 @@
   .blog .blog-type-tab,.blog .blog-rss-link { padding-inline:9px; }
   .blog .blog-type-tabs { gap:4px; }
 }
+
+.blog-topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.25rem;
+  margin-bottom: 1.2rem;
+  font: 0.9rem/1.8 var(--dt-font-serif);
+}
+.blog-topics a { color: var(--dt-muted, inherit); }
+.blog-topics a:hover { color: var(--dt-accent); text-decoration: underline; text-underline-offset: .3em; }

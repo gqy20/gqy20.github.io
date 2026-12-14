@@ -36,10 +36,12 @@ const pageTitles = {
   blog: '技术笔记', courses: '看得见的 Git', components: '组件预览',
 }
 const homepageTitle = document.title
+const entryPath = window.location.pathname
 
 function PageTitle() {
   const { pathname, search } = useLocation()
   useEffect(() => {
+    if (entryPath !== '/') return
     const [, page, slug] = pathname.split('/')
     const preview = projectFromSearch(search)
     let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
@@ -55,8 +57,20 @@ function PageTitle() {
 }
 
 function Site() {
-  const { pathname, key } = useLocation()
+  const { pathname, key, search } = useLocation()
+  // Direct entries have their own document metadata. Keep in-page controls
+  // local, and resolve any new document before rendering the next screen.
+  const leaving = entryPath !== '/' && pathname.replace(/\/$/, '') !== entryPath.replace(/\/$/, '')
+  useLayoutEffect(() => {
+    if (!leaving) return
+    const path = pathname.replace(/\/$/, '')
+    const interactive = (!path && search) || ['/study', '/archive'].includes(path)
+    const target = interactive ? '/#' + (path || '/')
+      : (path.startsWith('/projects/') ? path.toLowerCase() : path) + '/'
+    window.location.replace(target + search)
+  }, [leaving, pathname, search])
   useLayoutEffect(pageReady, [key])
+  if (leaving) return null
   return (
     <div className="app">
       <ThemePlacement>

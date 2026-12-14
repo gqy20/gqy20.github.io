@@ -1,3 +1,4 @@
+import { introduction } from '../../data/identity.js'
 import { projectPath } from "../../utils/findContent.js"
 import { useEffect, useState } from 'react'
 import { LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
@@ -124,9 +125,8 @@ export default function About({ navigation }) {
             <StudyLink to="/archive">工程档案</StudyLink>
           </div>
         </> : section === 'contact' ? <Contact /> : <>
-          <h3>从一篇论文开始</h3>
-          <p>做生物信息学时，我把找论文、去重写成了工具。后来，我让几个智能体一起筛选文献。</p>
-          <p>同一篇论文，支持者和质疑者会注意到什么？我把他们的讨论保存在 IssueLab 里。</p>
+          <h3>关于好奇心</h3>
+          {introduction.map(line => <p key={line}>{line}</p>)}
           <div className="note-more">
             <button onClick={() => open('issuelab')}>查看讨论</button>
             <StudyLink to="/journey">成长历程</StudyLink>

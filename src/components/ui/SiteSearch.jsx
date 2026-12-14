@@ -37,7 +37,7 @@ export default function SiteSearch() {
   }, [location.key])
   function visit(event, result, snapshot) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
-    if (document.querySelector('#root[data-post],#root[data-project]')) return
+    if (document.querySelector('#root[data-post],#root[data-project],#root[data-page]')) return
     event.preventDefault()
     const sourcePath = location.pathname + location.search
     if (sourcePath === result.path) return dismiss()

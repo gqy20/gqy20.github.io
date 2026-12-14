@@ -1,6 +1,10 @@
 # 葛庆宇的交互书房
 
-[访问首页](https://home.gqy20.top/) · [项目目录](https://home.gqy20.top/#/projects?view=all) · [技术笔记](https://home.gqy20.top/#/blog) · [Git 课程](https://home.gqy20.top/#/courses/git) · [路线图](docs/ROADMAP.md)
+[访问首页](https://home.gqy20.top/) · [项目目录](https://home.gqy20.top/projects/) · [技术笔记](https://home.gqy20.top/blog/) · [Git 课程](https://home.gqy20.top/courses/git/) · [路线图](docs/ROADMAP.md)
+
+[葛庆宇 Qingyu Ge（gqy20）](https://home.gqy20.top/about/) · 我喜欢把好奇心写成代码。
+
+[AI Agent 与多智能体协作](https://home.gqy20.top/topics/ai-agents/) · [AI 科研工具与 MCP](https://home.gqy20.top/topics/ai-research/) · [Claude Code](https://home.gqy20.top/topics/claude-code/) · [智能体记忆](https://home.gqy20.top/topics/agent-memory/)
 
 从首页的线稿进入书房，点电脑打开工作站，点书架读文章，点抽屉继续上次实验。也可以按 **Ctrl / ⌘ + K** 直接搜索项目、文章或课程。
 
@@ -64,6 +68,8 @@ node scripts/measure-flows.mjs
 - **文章**：复制[模板](src/data/blog/_TEMPLATE.md)编写 Markdown，执行 `npm run sync-blog` 更新索引。构建会生成可直接阅读的静态正文、[RSS](https://home.gqy20.top/rss.xml)、[Atom](https://home.gqy20.top/atom.xml) 和 sitemap。
 
 ## 发布
+
+站点地图、搜索平台验证和站外链接的维护方式见[检索与收录](docs/DISCOVERY.md)。
 
 直接在 `main` 开发。推送后，[部署工作流](.github/workflows/deploy.yml)安装依赖、运行测试、构建并检查发布文件，再把 `dist/` 部署到 GitHub Pages。仓库 Pages 的发布源选择 GitHub Actions。域名配置见 [CNAME](CNAME)。
 
