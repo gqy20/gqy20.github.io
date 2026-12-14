@@ -141,7 +141,6 @@
   }
   .panorama-menu .room-shortcuts button { gap:9px; font-size:14px; padding:0 6px; justify-content: flex-start; }
   .panorama-menu .room-shortcuts svg { color:var(--gold); }
-  .panorama-menu .room-shortcuts button svg:nth-child(2) { display: none; }
   .panorama-menu .room-shortcuts button svg:first-child { margin:0; color:var(--gold); }
 }
 @media (aspect-ratio <= 6/5) and (pointer:fine) {

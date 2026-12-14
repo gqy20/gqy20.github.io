@@ -1,6 +1,6 @@
 import { RecoveryBoundary } from '../Recovery.jsx'
 import { lazy, Suspense, useState, useEffect } from 'react'
-import { LuArrowUpRight, LuSearch, LuArrowRight } from 'react-icons/lu'
+import { LuSearch, LuArrowRight } from 'react-icons/lu'
 
 import { threads } from '../lab/discussions.js'
 import { VoiceMark } from './VoiceMark.jsx'
@@ -23,7 +23,6 @@ function DiscussionPreview({ active, launch }) {
           <button key={thread.number} onClick={() => launch({ issue: thread.number })}>
             <small>
               #{thread.number} · {thread.topic}
-              <LuArrowUpRight />
             </small>
             <strong>{title}</strong>
             <span key={turn} aria-hidden className="scene-response">
@@ -44,7 +43,7 @@ export default function ProjectScene({ project, step, active, launch, term, setT
     return (
       <div className="scene-town">
         <RecoveryBoundary
-          local={<button onClick={() => launch({ event: 'coffee' })}>从咖啡馆开始 →</button>}
+          local={<button onClick={() => launch({ event: 'coffee' })}>从咖啡馆开始</button>}
         >
           <Suspense
             fallback={

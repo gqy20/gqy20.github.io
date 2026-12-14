@@ -1,0 +1,96 @@
+.st-terminal {
+  flex:1;
+  min-height:0;
+  padding:max(16px,env(safe-area-inset-top)) clamp(18px,3vw,56px) max(26px,env(safe-area-inset-bottom));
+  cursor:text;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#425b65 transparent;
+}
+.st-terminal pre,.st-log > div {
+  margin:0;
+  background:none;
+  padding:0;
+  font:inherit;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.st-terminal pre { color:#c0d2d7; margin-bottom:.5em; }
+.sh-prompt { font-weight:600; color:#8addc4; }
+.sh-prompt span { color:#97b9da; }
+.sh-prompt em { color:#f4bf91; font-style:normal; }
+.sh-hints { display:flex; gap:1.35em; flex-wrap:wrap; color:#98b0b9; }
+.st-terminal button {
+  color:#98b0b9; font:inherit; font-size:.9em; border-radius:0; min-height:38px; padding:0;
+}
+.st-terminal button:enabled:hover { color:var(--signal); background:none; text-decoration:underline; text-underline-offset:.3em; }
+.st-terminal .sh-art {
+  width:min(100%, 820px, 120dvh);
+  font-family:monospace;
+  font-size:min(1.8vw,18px,1.76dvh);
+  line-height:1.1;
+  color:#94ecd7;
+  white-space:pre;
+  margin:12px 0 0;
+  cursor:crosshair;
+  touch-action:none;
+}
+.sh-art.cat { color:#fec494; }
+.sh-art.rain { color:#7fcbf8; }
+.sh-job button { min-width:44px; justify-content:flex-start; }
+@media(max-width:590px) {
+  .st-terminal { padding-inline:14px; }
+  .sh-hints { gap:1em; }
+  .st-terminal .sh-art { font-size:min(3.75vw,18px,3.3dvh); }
+}
+.sh-art.cat { height: calc(36 * 1.1em); }
+.sh-art.sl { color:#e8c58c; }
+.st-terminal { outline:none; padding-right:clamp(18px,3vw,56px); }
+.sh-prompt { display:block; font-size:.85em; font-weight:500; color:#a2d6c8; }
+.sh-prompt em { font-style:normal; }
+.sh-command:not([hidden]) { display:grid; grid-template-columns:2ch minmax(0,1fr); margin:0; color:#ecf1ec; }
+.sh-command > :first-child { color:var(--signal); }
+.sh-command > :last-child,.sh-editor > * {
+  font:inherit; text-align:left; white-space:pre-wrap; word-break:break-all;
+  overflow-wrap:anywhere; tab-size:4; letter-spacing:normal;
+}
+.sh-editor { display:grid; position:relative; min-width:0; }
+.sh-editor > * { grid-area:1/1; min-width:0; margin:0; border:0; padding:0; width:100%; }
+.sh-editor textarea {
+  color:inherit; background:transparent; resize:none; outline:none; overflow:hidden;
+  height:100%; caret-color:var(--signal); border-radius:0;
+}
+.sh-size,.sh-ghost span { visibility:hidden; }
+.sh-ghost { pointer-events:none; color:#78949e; position:absolute; inset:0; overflow:hidden; }
+.sh-editor:focus-within:has(textarea:placeholder-shown)::after {
+  content:''; position:absolute; top:.24em; width:.6em; height:1.14em;
+  background:var(--signal); pointer-events:none;
+}
+.sh-editor textarea:placeholder-shown { caret-color:transparent; }
+@media(prefers-reduced-motion:no-preference) {
+  .sh-editor:focus-within::after { animation:sh-caret 1.15s steps(1) infinite; }
+  @keyframes sh-caret { 65% { opacity:.1; } }
+}
+.st-log > div { margin-bottom:.72em; white-space:normal; }
+.st-terminal pre:not(.sh-art) { white-space:pre-wrap; padding-inline-start:2ch; max-width:100%; }
+.st-terminal .sh-art { margin-left:2ch; max-width:calc(100% - 2ch); }
+@media(max-width:590px) {
+  .sh-art.cat { height:calc(18 * 1.1em); }
+}
+.sh-prompt small { color:#e6b585; font:inherit; }
+.sh-continuations { position:absolute; inset:0; color:transparent; pointer-events:none; }
+.sh-continuations div { position:relative; }
+.sh-continuations div+div::before { content:'>'; position:absolute; left:-2ch; color:#84aaae; }
+.sh-sandbox { width:min(100%,900px); margin:12px 0 0; }
+.sh-sandbox canvas {
+  display:block; width:100%; aspect-ratio:800/420; touch-action:none;
+  background:radial-gradient(ellipse at 44% 52%,#163245,#08151f 78%);
+  cursor:crosshair; border-radius:8px;
+}
+.sh-sandbox > div { display:flex; gap:4px 18px; flex-wrap:wrap; }
+.sh-sandbox button { min-height:42px; color:var(--signal); }
+.sh-sandbox small { color:var(--muted); font-size:12px; }
+.sh-job:has(.sh-sandbox) { margin-left:2ch; }
+.is-drop .sh-sandbox { width:min(100%,max(260px,40dvh)); }
+.sh-prompt.sh-ai { color:#efc18b; }

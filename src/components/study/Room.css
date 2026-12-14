@@ -31,7 +31,7 @@
   overflow: clip;
   isolation: isolate;
 }
-/* Scale the artwork, rain and hit areas together, anchored to the right
+/* Keep the camera fixed during interactions. Scale the artwork, rain and hit areas together, anchored to the right
    wall. Keep the bottom of the desk visible on wide screens. */
 .room-world {
   background-size: 100% 100%;
@@ -144,7 +144,6 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .steam { animation: coffee-steam 2.9s ease-out infinite; }
-  .obj-coffee:hover .steam { animation-duration: 1.6s; }
   @keyframes coffee-steam {
     from { transform: translateY(6px) rotate(-16deg); opacity: 0; }
     35% { opacity: .85; }
@@ -251,7 +250,6 @@
 }
 
 .room-cat span { bottom: 104%; left: 50%; translate: -50%; }
-.room-shortcuts button svg:last-child { margin-left: auto; color: #b9c7e1; }
 .room-placeholder { background-size: cover; background-position: center; }
 .room-placeholder button { display: inline-flex; align-items: center; gap: 6px; }
 .room-notice { display: flex; align-items: center; gap: .7em; min-height: 44px; }
@@ -303,7 +301,12 @@
   color: var(--cream);
   box-shadow: 0 0 0 1px #ffdeaa,2px 4px #0c102679;
 }
-.room-world .room-object:focus-visible,
+/* The transparent hit area is larger than the artwork. Focus belongs on its marker. */
+.room-world button.room-object:focus-visible { outline: none; box-shadow: none; }
+.room-world .room-object:focus-visible .room-marker {
+  outline: 2px solid #fff2ca;
+  outline-offset: 2px;
+}
 .room-world .room-cat:focus-visible { outline: 2px dashed #fff2ca; box-shadow: 0 0 0 2px #112342; }
 .room-object:active .room-marker { background: #ffb85f; }
 @media (hover:none), (aspect-ratio <= 6/5) {
@@ -331,7 +334,7 @@
 }
 .room-light.active { opacity: 1; }
 @media (prefers-reduced-motion:no-preference) {
-  .room-marker { transition: translate .19s ease-out, opacity .15s, background-color .15s; }
+  .room-marker { transition: scale .15s ease-out, translate .19s ease-out, opacity .15s, background-color .15s; }
   .room-object:active .room-marker { scale: .95; }
   .room-object::after { transition: opacity .14s; }
   .room-cat img {
@@ -475,16 +478,6 @@
 @media(max-width:345px) {
   .room-bar .fold-trigger > svg:first-child { display:none; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .room-world { transform-origin: var(--target,50% 50%); transition: scale .32s cubic-bezier(.2,.72,.3,1); }
-  body:has(.study-sheet[open]:not(.closing)) .room-world { scale:1.048; }
-  body:has(.paper-projects[open]) .room-world { --target:72% 63%; }
-  body:has(.paper-history[open]) .room-world { --target:89% 48%; }
-  body:has(.paper-articles[open]) .room-world { --target:76% 25%; }
-  body:has(.paper-course[open]) .room-world { --target:53% 82%; }
-  body:has(.paper-about[open]) .room-world { --target:56% 68%; }
-  body:has(.paper-coffee[open]) .room-world { --target:84% 80%; }
-}
 
 /* Birds stay behind the glass and never intercept the window hotspots. */
 .window-flock{position:absolute;inset:6% 57% 42% 0;overflow:hidden;pointer-events:none}
@@ -495,3 +488,10 @@
 @keyframes cross-window{to{left:108%;top:14%}}
 @keyframes bird-beat{to{transform:scaleY(-.55)}}
 @media(prefers-reduced-motion:reduce){.window-flock{display:none}}
+
+.studio-prompt { font: 600 3cqw var(--dt-font-mono); color:#91e2ca; }
+body:has(.paper-studio[open]) .obj-projects::before { opacity: 1; }
+@media (prefers-reduced-motion:no-preference) {
+  .studio-prompt { animation: terminal-glow 2.4s ease-in-out infinite alternate; }
+  @keyframes terminal-glow { to { opacity:.62; text-shadow:0 0 .6em currentColor; } }
+}

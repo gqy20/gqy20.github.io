@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  LuLampDesk, LuVolume2, LuVolumeX, LuChevronRight, LuCat,
+  LuLampDesk, LuVolume2, LuVolumeX, LuCat,
   LuCoffee, LuNotebookPen, LuMonitor, LuPin, LuLibrary, LuBookMarked,
   LuEye, LuEyeOff, LuSunrise, LuSunset, LuSun, LuCloudRain, LuClock, LuCheck,
   LuRotateCw, LuCircleAlert, LuMoon, LuDroplets, LuMailOpen,
@@ -19,7 +19,7 @@ import { BookSpines, BoardPhoto } from './Collection.jsx'
 import './Room.css'
 
 const objects = [
-  { id: 'projects', name: '电脑', action: '项目', label: '精选项目', Icon: LuMonitor },
+  { id: 'projects', name: '电脑', action: '项目', label: '工作站 · 精选项目', Icon: LuMonitor },
   { id: 'articles', name: '书架', action: '文章', label: '技术笔记', Icon: LuLibrary },
   { id: 'history', name: '软木板', action: '历程', label: '成长历程', Icon: LuPin },
   { id: 'course', name: '笔记本', action: '课程', label: '看得见的 Git', Icon: LuNotebookPen, extra: true },
@@ -340,10 +340,10 @@ export default function Room({ open, paused, ambience, exit }) {
     return <nav className="room-shortcuts" aria-label="书房物品">
       {objects.filter(item => item.id !== 'lamp' && (item.id !== 'drawer' || labels || !ready)).map(({ id, Icon, label }) =>
         <button key={id} onClick={event => choose(id, event)} aria-disabled={id === 'coffee' && brewing || undefined}>
-          <Icon aria-hidden />{id === 'coffee' && !ready ? '随便读读' : label}<LuChevronRight aria-hidden />
+          <Icon aria-hidden />{id === 'coffee' && !ready ? '随便读读' : label}
         </button>
       )}
-      {ready && <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫<LuChevronRight aria-hidden /></button>}
+      {ready && <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫</button>}
       {ready && <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />给花浇水</button>}
     </nav>
   }
@@ -370,7 +370,7 @@ export default function Room({ open, paused, ambience, exit }) {
               <path className="arrival-page" fill="#fff2cc" d="M47 34q4-6 10-6l-1 4z"/>
             </svg>
           </div>
-          {art.slow && <button onClick={() => setSimple(true)}>先看目录 <LuChevronRight aria-hidden /></button>}
+          {art.slow && <button onClick={() => setSimple(true)}>先看目录</button>}
         </div>}
         {!ready && !preparing && <div className="room-placeholder" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
           <div>
@@ -407,8 +407,8 @@ export default function Room({ open, paused, ambience, exit }) {
                   {id === 'about' && <i className="note-ribbon" aria-hidden />}
                   {id === 'articles' && <BookSpines />}
                   {id === 'history' && <BoardPhoto />}
-                  {id === 'projects' && (recent || idle) && <i className="screen-memory" aria-hidden>
-                    {idle ? <LuMoon /> : <><recent.Icon />{recent.name}</>}
+                  {id === 'projects' && <i className="screen-memory" aria-hidden>
+                    {idle ? <LuMoon /> : recent ? <><recent.Icon />{recent.name}</> : <b className="studio-prompt">›_</b>}
                   </i>}
                   <span className="room-marker" aria-hidden>
                     <Icon /><span>{id === 'lamp' ? (lamp ? '关灯' : '开灯') : label}</span>

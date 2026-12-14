@@ -1140,3 +1140,9 @@
   .featured-replay svg { transition:transform .22s ease-out; }
   .featured-replay:hover svg { transform:translateY(-2px) rotate(-12deg); }
 }
+
+.projects .paper-lines i:first-child { width: 35%; height: 16px; }
+.directory-placeholder { padding: 2rem .8rem; }
+.capability-filter span { display: inline-block; min-width: 2ch; }
+.project-visual.visual-paper { height: auto; }
+.project-visual.visual-paper::before { width: 100%; aspect-ratio: 640 / 300; border: 0; box-shadow: none; background: radial-gradient(circle closest-side, var(--dt-accent-soft) 36%, transparent 37%); }

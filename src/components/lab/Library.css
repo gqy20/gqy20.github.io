@@ -253,8 +253,7 @@
   color: var(--ink);
 }
 .atlas-topics span,
-.atlas-relation small,
-.atlas-catalog svg:last-child {
+.atlas-relation small {
   margin-left: auto;
   white-space: nowrap;
 }

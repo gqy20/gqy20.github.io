@@ -306,7 +306,7 @@ body > div, body > div > div, body > div > div > main {
     linear-gradient(90deg,#83643608 1px,transparent 1px) 0 0 / 24px 24px,var(--dt-bg);
 }
 @media(prefers-reduced-motion:no-preference) {
-  .page-content > :is(.blog-post,.projects,.git-course-page,.blog,.page-journey,.home) {
+  .page-content > .home {
     animation: page-appear .22s ease-out;
   }
   @keyframes page-appear { from { opacity: .35; } }

@@ -1,11 +1,12 @@
 import { useLocation } from 'react-router-dom'
-import { useEffect, useState, useMemo, useRef } from 'react'
+import { lazy, Suspense, useLayoutEffect, useEffect, useState, useMemo, useRef } from 'react'
 import ReturnLink from './study/ReturnLink.jsx'
-import { motion } from 'motion/react'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import { timelineStages } from '../data/timeline.js'
-import { gsap, SplitText, useGSAP } from '../lib/gsap.js'
+import { RecoveryBoundary } from './Recovery.jsx'
 import './TimelineSection.css'
+
+const TimelineMotion = lazy(() => import('./TimelineMotion.jsx'))
 
 /* show featured items if any are flagged, otherwise fall back to first 3 */
 function pickFeatured(arr) {
@@ -19,79 +20,14 @@ export default function TimelineSection() {
   const [activeStage, setActiveStage] = useState(timelineStages[0]?.id)
   const sectionRef = useRef(null)
   const { search } = useLocation()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const id = new URLSearchParams(search).get('stage')
-    if (!timelineStages.some(s => s.id === id)) return
+    if (!timelineStages.some(s => s.id === id)) {
+      window.scrollTo(0, 0)
+      return
+    }
     document.getElementById('stage-' + id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
   }, [search])
-
-  // dial 进度条:随时间线滚动连续填充(桌面端;reduced-motion 直接填满)
-  useGSAP(() => {
-    const mm = gsap.matchMedia()
-    mm.add({
-      isDesktop: '(min-width: 761px)',
-      isReduce: '(prefers-reduced-motion: reduce)'
-    }, ({ conditions }) => {
-      const { isDesktop, isReduce } = conditions
-      if (!isDesktop) return
-      if (isReduce) {
-        gsap.set('.tl-dial__progress', { scaleY: 1 })
-        return
-      }
-      gsap.fromTo('.tl-dial__progress',
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.tl-section',
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.4
-          }
-        }
-      )
-
-      // 巨型编号景深:随 panel 滚过视口,小→大→小 + 视差位移
-      gsap.utils.toArray('.tl-panel__anchor-num').forEach((num) => {
-        const panel = num.closest('.tl-panel')
-        gsap.fromTo(num,
-          { scale: 0.7, opacity: 0.15, y: 60 },
-          {
-            keyframes: [
-              { scale: 1.15, opacity: 0.85, y: 0 },
-              { scale: 0.7, opacity: 0.15, y: -60 }
-            ],
-            ease: 'none',
-            scrollTrigger: {
-              trigger: panel,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.3
-            }
-          }
-        )
-      })
-
-      // insight 金句:行遮罩揭示(进视口时行从下方滑入)
-      gsap.utils.toArray('.tl-panel__insight').forEach((insight) => {
-        const split = SplitText.create(insight, { type: 'lines', mask: 'lines' })
-        gsap.from(split.lines, {
-          yPercent: 100,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: insight,
-            start: 'top bottom',
-            once: true
-          }
-        })
-      })
-    })
-    return () => mm.revert()
-  }, { scope: sectionRef })
 
   const projectsByName = useMemo(() => {
     const projects = projectData?.allProjects || []
@@ -128,6 +64,9 @@ export default function TimelineSection() {
 
   return (
     <section className="tl-section" id="timeline" ref={sectionRef}>
+      <RecoveryBoundary local={<></>}>
+        <Suspense fallback={null}><TimelineMotion sectionRef={sectionRef} /></Suspense>
+      </RecoveryBoundary>
       {/* Vertical dial — sticky, aligned with panel content */}
       <aside className="tl-dial-col" aria-label="阶段导航">
         <nav className="tl-dial">
@@ -178,14 +117,10 @@ function TimelinePanel({ stage, index, getProject }) {
   const projects = useMemo(() => pickFeatured(stage.projects), [stage])
 
   return (
-    <motion.article
+    <article
       className="tl-panel"
       id={`stage-${stage.id}`}
       data-stagenum={String(index + 1).padStart(2, '0')}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-15%' }}
-      transition={{ duration: 0.55 }}
     >
       {/* ── Left Anchor ── */}
       <div className="tl-panel__anchor">
@@ -263,6 +198,6 @@ function TimelinePanel({ stage, index, getProject }) {
           <p className="tl-panel__insight">{stage.stageInsight}</p>
         )}
       </div>
-    </motion.article>
+    </article>
   )
 }

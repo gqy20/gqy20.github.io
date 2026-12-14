@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { LuPlay, LuPause, LuArrowRight, LuRotateCcw } from 'react-icons/lu'
+import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu'
 import { byId, updated } from './papers.js'
 import LabSide from './LabSide.jsx'
 
@@ -85,7 +85,7 @@ export default function ReadingTrail({ active, step, setStep, open, exit }) {
         <h2>{paper.name}</h2>
         <p lang="en">{paper.title}</p>
         <button className="lab-primary" onClick={() => open(paper.id)}>
-          查看论文 <LuArrowRight />
+          查看论文
         </button>
         <h3>路径中的引用</h3>
         {readingTrail.slice(1).map(({ paper: p }, i) => {

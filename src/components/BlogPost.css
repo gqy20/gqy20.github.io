@@ -832,3 +832,7 @@
 .reading-controls button:hover {color:var(--dt-accent);}
 .reading-controls button:disabled {opacity:.4;cursor:default;}
 .reading-controls button:last-child {border-left:1px solid var(--dt-line);}
+
+.blog-post-main .chapter-placeholder { min-height: 65px; }
+.blog-post-actions button:disabled { opacity: .55; cursor: wait; }
+.blog-post-content .pending-state { min-height: 55vh; }

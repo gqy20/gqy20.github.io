@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LuSunrise, LuSun, LuSunset, LuCloudRain, LuRotateCw, LuCheck, LuArrowRight } from 'react-icons/lu'
+import { LuSunrise, LuSun, LuSunset, LuCloudRain, LuRotateCw, LuCheck } from 'react-icons/lu'
 import { scenes } from './ambience.js'
 import { lastVisit, latestExperiment, saveVisit } from './visits.js'
 import { featured } from './featured.js'
@@ -59,9 +59,9 @@ export default function Drawer({ ambience, close, openLab }) {
       </div>
       <small role="status">{localOnly ? '暂存至关闭抽屉' : Object.keys(stamps).length === 4
         ? '四时集齐 · 给你的一天' : '已收藏 ' + Object.keys(stamps).length + ' / 4'}</small>
-      {openLab && <button className="drawer-ticket" onClick={()=>openLab('article-mcp',true)}><strong>研究工作台 ↗</strong><span>收藏 · 批注 · 复核</span></button>}
+      {openLab && <button className="drawer-ticket" onClick={()=>openLab('article-mcp',true)}><strong>研究工作台</strong><span>收藏 · 批注 · 复核</span></button>}
       {receipt && openLab && <button className="drawer-ticket" data-lab onClick={()=>openLab(receipt.project)}>
-        <strong>{featured.find(p=>p.id===receipt.project).name} ↗</strong>
+        <strong>{featured.find(p=>p.id===receipt.project).name}</strong>
         <span>{receipt.text}</span>
       </button>}
     </div>
@@ -84,7 +84,7 @@ export default function Drawer({ ambience, close, openLab }) {
         {date && <span className="postmark" key={date}><Icon />{date}</span>}
       </button>
       <div className="drawer-actions">
-        {!current && <button type="button" onClick={() => { ambience.setMode(selected); close() }}>去看{scenes[selected]} <LuArrowRight /></button>}
+        {!current && <button type="button" onClick={() => { ambience.setMode(selected); close() }}>去看{scenes[selected]}</button>}
         {current && !date && <button type="button" onClick={collect}>盖章收藏 <Icon /></button>}
         {current && date && <span role="status"><LuCheck /> 已盖章</span>}
       </div>

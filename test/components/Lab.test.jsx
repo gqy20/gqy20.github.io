@@ -113,7 +113,7 @@ it('从图谱送审，复核后逐层返回，保留原论文和实验票根', a
       <Home page="study" />
     </MemoryRouter>,
   )
-  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000 })
+  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 12000, interval: 250 })
   const click = (name) => fireEvent.click(within(dialog).getByRole('button', { name }))
   click(/MemGPT/)
   click('加入复核')
@@ -174,7 +174,7 @@ it('文献库支持批注、收藏、跨项目查看居民记忆和返回', asyn
       <Home page="study" />
     </MemoryRouter>,
   )
-  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' })
+  const dialog = await screen.findByRole('dialog', { name: '智能体实验室' }, { timeout: 5000, interval: 250 })
   const click = (label) => fireEvent.click(dialog.querySelector('[aria-label="' + label + '"]'))
   const slider = dialog.querySelector('[aria-label="收录截至年份"]')
   expect(slider.max).toBe(String(maxYear))

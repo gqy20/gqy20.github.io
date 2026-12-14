@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LuArrowRight, LuArrowUpRight, LuGithub, LuRotateCw, LuCircleAlert } from 'react-icons/lu'
+import { LuGithub, LuRotateCw, LuCircleAlert } from 'react-icons/lu'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { PiGraphLight } from 'react-icons/pi'
 import { GITHUB_URL } from '../../data/social.js'
@@ -23,6 +23,13 @@ function directProject() {
   const id = new URLSearchParams(window.location.search).get('run')
   return featured.some(project => project.id === id) ? id : null
 }
+
+// Positions are percentages of the square blueprint, independent of the room panorama.
+const planPins = [
+  ['窗边的猫', 25, 52], ['台灯', 51, 42], ['书架', 66, 26],
+  ['软木板', 86, 44], ['电脑', 65, 50], ['咖啡杯', 79, 62],
+  ['笔记本', 49, 60], ['抽屉', 72, 75], ['绿植', 89, 70],
+]
 
 function Blueprint({ open, enterRoom, screen, plate }) {
   const [missing, setMissing] = useState(false)
@@ -63,29 +70,30 @@ function Blueprint({ open, enterRoom, screen, plate }) {
           <span className="plan-id">AGENT LAB</span>
           <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1>
           <p>从生物信息学走向智能体工程。<br />探索 Agent 的记忆、工具与协作。</p>
-          <div className="plan-actions">
-            <a href="#/study" {...intent} onClick={enter}>进入书房 <LuArrowRight /></a>
-            <a href="#/projects?view=all">全部项目 <LuArrowUpRight /></a>
-          </div>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
-          <a href="#/study" aria-label="从书房图纸进入像素场景" {...intent} onClick={enter}>
-            {missing ? '打开书房目录 →' :
+          <a href="#/study" aria-label="进入书房" {...intent} onClick={enter}>
+            {missing ? '进入书房' :
               <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
                 sizes={planImage?.getAttribute('imagesizes')} alt="窗边的猫、电脑和藏书架组成的书房线稿"
                 width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
             <span ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }} />
+            {!missing && <>
+              {planPins.map(([label, x, y]) => (
+                <span className="pin" key={label} aria-hidden="true" style={{ left: x + '%', top: y + '%' }}>
+                  <span>{label}</span>
+                </span>
+              ))}
+              <span className="plan-enter" aria-hidden="true">进入书房</span>
+            </>}
           </a>
-          <button className="pin books-pin" onClick={() => open('articles')} aria-label="文章"><i aria-hidden /><span>文章</span></button>
-          <button className="pin board-pin" onClick={() => open('history')} aria-label="成长历程"><i aria-hidden /><span>历程</span></button>
-          <button className="pin pc-pin" onClick={() => open('projects')} aria-label="项目"><i aria-hidden /><span>项目</span></button>
         </div>
       </div>
       <section className="plan-index" aria-label="精选项目">
         <h2>精选项目</h2>
         {featured.map(({ name, id, Icon }, i) => (
           <button key={id} onClick={() => open(id)}>
-            <Icon aria-hidden /><i>0{i + 1}</i>{name}<LuArrowRight aria-hidden />
+            <Icon aria-hidden /><i>0{i + 1}</i>{name}
           </button>
         ))}
       </section>

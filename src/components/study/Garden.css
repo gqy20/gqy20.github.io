@@ -319,9 +319,6 @@
       rotate: 3deg;
     }
   }
-  .garden-pot[data-highlight] .new-growth {
-    animation-duration: 1s;
-  }
   .room-cat {
     transition: translate 0.64s cubic-bezier(0.35, 0, 0.2, 1);
   }
@@ -350,9 +347,6 @@
   }
   .room-scene:has(.room-object[data-highlight]) .room-light::after {
     scale: 1.3;
-  }
-  .room-scene:has(.room-object:active) .room-world {
-    scale: 1.012;
   }
 }
 .room-world .room-cat.perched {

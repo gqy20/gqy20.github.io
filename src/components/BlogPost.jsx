@@ -1,28 +1,24 @@
 import { copyText } from '../utils/clipboard.js'
 import { InlineNotice, MissingPage, Pending, RecoveryBoundary } from './Recovery.jsx'
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
-import { motion } from 'motion/react'
+import { useState, useLayoutEffect, useEffect, useRef, useMemo, useCallback, memo } from 'react'
 import { useLocation, useParams, Link } from 'react-router-dom'
 import {
   FaCalendar,
   FaClock,
   FaUser,
   FaTag,
-  FaArrowRight,
   FaGithub,
   FaShare,
   FaFileAlt,
   FaSync
 } from 'react-icons/fa'
 import Badge from './Badge'
-import BlogVisual from './BlogVisual'
-import MarkdownRenderer from './MarkdownRenderer'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js'
+import { BlogVisual } from './DeferredVisuals'
 import { GITHUB_URL } from '../data/social.js'
 import './BlogPost.css'
 
 import blogIndex from '../data/blog/index.json'
-import { loadedText, prepareText } from '../utils/reading.js'
+import { loadedArticle, prepareArticle } from '../utils/reading.js'
 import { LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
 import { useReadingPlace } from '../hooks/useReadingPlace.js'
 import ReturnLink from './study/ReturnLink.jsx'
@@ -46,7 +42,9 @@ const BlogPost = () => {
   const allPosts = blogIndex.posts
   const post = allPosts.find(item => item.slug === slug)
   const [current, setCurrent] = useState(null)
-  const content = post && (current?.id === post.id ? current.text : loadedText(post.id))
+  const article = post && (current?.id === post.id ? current : loadedArticle(post.id))
+  const content = article?.text
+  const MarkdownRenderer = article?.Renderer
   const loading = !!post && content === undefined
   const [error, setError] = useState(null)
   const [toc, setToc] = useState([])
@@ -60,43 +58,43 @@ const BlogPost = () => {
   const [indexed, setIndexed] = useState(null)
   const reader = useReadingPlace(articleRef, slug, !!content && indexed === slug, !!state?.sourcePanel)
 
-  useEffect(() => {
-    let active = true
+  useLayoutEffect(() => {
     setToc([])
     setActiveId('')
     setError(null)
+    if (!standalone) window.scrollTo(0, 0)
+  }, [slug])
+
+  useEffect(() => {
+    let active = true
     if (post && content === undefined) {
-      prepareText(post.id).then(text => {
-        if (active) setCurrent({ id: post.id, text })
+      prepareArticle(post.id).then(value => {
+        if (active) setCurrent(value)
       }).catch(() => { if (active) setError('加载文章失败') })
     }
     return () => { active = false }
-  }, [post, attempt])
+  }, [post, attempt, content])
 
-  // 提取 H2/H3 → 注入 id → 构建 TOC（scroll-spy 改由 GSAP ScrollTrigger 处理，见下方 useGSAP）
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!content) return
-    const timer = setTimeout(() => {
-      const root = articleRef.current
-      if (!root) return
-      const heads = Array.from(root.querySelectorAll('h2, h3'))
-      const seen = new Set()
-      const items = heads.map((h, i) => {
-        let id = h.id || `bp-heading-${i}`
-        if (!h.id) h.id = id
-        if (seen.has(id)) { id = `${id}-${i}`; h.id = id }
-        seen.add(id)
-        return {
-          id,
-          text: (h.textContent || '').replace(/[#*`]/g, '').trim(),
-          level: h.tagName.toLowerCase()
-        }
-      })
-      setToc(items)
-      setIndexed(slug)
-      if (items.length) setActiveId(items[0].id)
-    }, 120)
-    return () => clearTimeout(timer)
+    const root = articleRef.current
+    if (!root) return
+    const heads = Array.from(root.querySelectorAll('h2, h3'))
+    const seen = new Set()
+    const items = heads.map((h, i) => {
+      let id = h.id || `bp-heading-${i}`
+      if (!h.id) h.id = id
+      if (seen.has(id)) { id = `${id}-${i}`; h.id = id }
+      seen.add(id)
+      return {
+        id,
+        text: (h.textContent || '').replace(/[#*`]/g, '').trim(),
+        level: h.tagName.toLowerCase()
+      }
+    })
+    setToc(items)
+    setIndexed(slug)
+    if (items.length) setActiveId(items[0].id)
   }, [content, slug])
 
   // cursor 指示条对齐 active 标题;active 项离开侧栏可视区时手动滚 aside(用 scrollTop,
@@ -126,17 +124,17 @@ const BlogPost = () => {
 
   // TOC scroll-spy:scroll + rAF 调度 + 范围模式遍历(标题越线后保持高亮,直到下一个越线)。
   // 渲染轻量靠 TocItem 的 memo(activeId 变化只重渲染 2 项),故可直接 setActiveId 保证连续。
-  // 文末哨兵 IO 兜底——哨兵进入视口 → 锁定最后一个标题。
   useEffect(() => {
-    if (!toc.length) return
-    const heads = toc.map(t => document.getElementById(t.id)).filter(Boolean)
-    if (!heads.length) return
+    if (!content) return
+    const bar = rootRef.current.querySelector('.reading-progress')
 
     const OFFSET = 130
     let scrollRafId = 0
     const compute = () => {
       scrollRafId = 0
-      const liveHeads = Array.from(document.querySelectorAll('.blog-post-content h2, .blog-post-content h3'))
+      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, window.scrollY / range)) + ')'
+      const liveHeads = articleRef.current.querySelectorAll('h2, h3')
       let current = liveHeads[0]?.id || ''
       for (const h of liveHeads) {
         if (h.getBoundingClientRect().top <= OFFSET) current = h.id
@@ -149,38 +147,17 @@ const BlogPost = () => {
     }
     window.addEventListener('scroll', onScroll, { passive: true })
 
+    const observer = new ResizeObserver(onScroll)
+    observer.observe(rootRef.current)
+    window.addEventListener('resize', onScroll)
     compute()
     return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', onScroll)
       window.removeEventListener('scroll', onScroll)
       if (scrollRafId) cancelAnimationFrame(scrollRafId)
     }
-  }, [toc])
-
-  // GSAP:仅保留阅读进度条 scrub(scroll-spy 已改用 IntersectionObserver)
-  useGSAP(() => {
-    if (!rootRef.current) return
-    const mm = gsap.matchMedia()
-    mm.add({
-      isReduce: '(prefers-reduced-motion: reduce)',
-      isNormal: '(prefers-reduced-motion: no-preference)'
-    }, () => {
-      gsap.fromTo('.reading-progress',
-        { scaleX: 0 },
-        {
-          scaleX: 1, ease: 'none',
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: 'top top',
-            end: 'max',
-            scrub: 0.2
-          }
-        }
-      )
-      // NOTE: TOC 侧栏进度线(.toc-progress)的 scaleY 改由下方 scroll-spy 的 compute
-      // 直接设,与 active 高亮同帧同步(比独立 ScrollTrigger 稳,避开 rerun 时序竞态)
-    })
-    return () => mm.revert()
-  }, { scope: rootRef, dependencies: [toc, reader.focused, reader.size], revertOnUpdate: true })
+  }, [toc, content])
 
   const formatDate = (dateString) => {
     const date = new Date(dateString)
@@ -245,7 +222,7 @@ const BlogPost = () => {
           ))}
         </ul>
         <ArticleLink to="/blog" className="more-all">
-          查看全部 <FaArrowRight />
+          查看全部
         </ArticleLink>
       </div>
     )
@@ -266,22 +243,12 @@ const BlogPost = () => {
         {/* ── 主栏：正文 ── */}
         <div className="blog-post-main">
           {/* 返回按钮 */}
-          <motion.div
-            className="blog-post-nav"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-          >
+          <div className="blog-post-nav">
             <BackToBlog className="back-button" />
-          </motion.div>
+          </div>
 
           {/* 文章头部 */}
-          <motion.header
-            className="blog-post-header"
-            initial={standalone || state?.sourcePanel ? false : { opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
+          <header className="blog-post-header">
             <p className="post-eyebrow">{post.category}</p>
 
             <div className="blog-post-cover blog-post-cover--visual">
@@ -329,16 +296,17 @@ const BlogPost = () => {
 
             {/* 操作按钮 */}
             <div className="blog-post-actions">
-              {content && <button className="action-button" aria-pressed={reader.focused} onClick={reader.toggle}>
+              <button disabled={!content} className="action-button" aria-pressed={reader.focused} onClick={reader.toggle}>
                 <LuGlasses aria-hidden />专注阅读
-              </button>}
+              </button>
               {manualLink && <input aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
               <button className="action-button" onClick={handleShare}>
                 <FaShare aria-hidden /> 分享
               </button>
             </div>
-          </motion.header>
+          </header>
 
+          {loading && !error && <div aria-hidden className="chapter-index chapter-placeholder" />}
           {content && <ChapterIndex id="post-chapters" items={toc} activeId={activeId} onSelect={handleSelect}>
             {reader.focused && <div className="reading-controls" role="group" aria-label="专注阅读">
               <button onClick={() => reader.resize(-2)} disabled={reader.size <= 16} aria-label="减小字号"><LuMinus /></button>
@@ -348,12 +316,9 @@ const BlogPost = () => {
             </div>}
           </ChapterIndex>}
           {/* 文章内容 */}
-          <motion.article
+          <article
             ref={articleRef}
             className="blog-post-content"
-            initial={standalone || state?.sourcePanel ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
           >
             {error ? <InlineNotice title="正文未能加载" action="重试正文"
               onRetry={() => { setError(null); setAttempt(n => n + 1) }}>
@@ -362,18 +327,13 @@ const BlogPost = () => {
               <RecoveryBoundary path={slug} local={<p role="alert">正文无法显示，请刷新。</p>}>
                 <MarkdownRenderer content={content} />
               </RecoveryBoundary>}
-          </motion.article>
+          </article>
 
           {/* 窄屏：内联的更多文章（宽屏由右侧栏承接，CSS 控制显隐） */}
-          {renderMoreArticles('inline')}
+          {content && renderMoreArticles('inline')}
 
           {/* 文章底部 */}
-          <motion.footer
-            className="blog-post-footer"
-            initial={standalone || state?.sourcePanel ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-          >
+          {content && <footer className="blog-post-footer">
             <div className="footer-content">
               <div className="author-info">
                 <div className="author-info__head">
@@ -397,12 +357,16 @@ const BlogPost = () => {
                 <BackToBlog className="back-at-end" />
               </div>
             </div>
-          </motion.footer>
+          </footer>}
         </div>
 
         {/* ── 右侧栏：TOC + 更多文章（宽屏 sticky） ── */}
         <aside className="blog-post-aside">
           <div className="aside-inner">
+            {loading && !error && <div aria-hidden className="toc">
+              <h4 className="aside-label">ON THIS PAGE</h4>
+              <div className="paper-lines"><i /><i /><i /></div>
+            </div>}
             {toc.length > 0 && (
               <nav className="toc" aria-label="文章目录">
                 <h4 className="aside-label">ON THIS PAGE</h4>
@@ -419,7 +383,7 @@ const BlogPost = () => {
                 </ul>
               </nav>
             )}
-            {renderMoreArticles('aside')}
+            {content && renderMoreArticles('aside')}
           </div>
         </aside>
       </div>

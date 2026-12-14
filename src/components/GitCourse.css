@@ -302,9 +302,15 @@
   background: transparent;
 }
 
+.course-cover-text + img {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
 .git-course-episode__poster img {
   object-fit: cover;
-  transition: transform 500ms var(--dt-ease-out), filter 300ms var(--dt-ease-out);
+  transition: opacity 180ms ease-out, transform 500ms var(--dt-ease-out), filter 300ms var(--dt-ease-out);
 }
 
 .git-course-episode__poster::after {
@@ -559,13 +565,13 @@
   text-align: left;
   padding: 5%;
   height: 100%;
-  color: #fff8eb;
-  background-color: #102039;
-  background-image: linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);
+  color: #192638;
+  background-color: #f5eed9;
+  background-image: linear-gradient(#82622c10 1px,transparent 1px),linear-gradient(90deg,#82622c10 1px,transparent 1px);
   background-size: 18px 18px;
 }
-.course-cover-text small { color: #ffb46e; font-family: var(--dt-font-mono); }
-.course-cover-text strong { font: 600 clamp(17px,2vw,26px) var(--dt-font-display); }
+.git-course-episode__poster .course-cover-text small { color: #944223; font-family: var(--dt-font-mono); }
+.git-course-episode__poster .course-cover-text strong { font: 600 clamp(17px,2vw,26px) var(--dt-font-display); }
 
 /* Keep the video free of controls, including when its own toolbar appears. */
 #episodes { scroll-margin-top: 44px; }

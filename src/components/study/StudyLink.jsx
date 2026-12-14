@@ -1,17 +1,9 @@
 import { LuCircleAlert, LuRotateCw, LuLoaderCircle } from 'react-icons/lu'
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { prepareText } from '../../utils/reading.js'
+import { prepareArticle } from '../../utils/reading.js'
 import { remember } from './ambience.js'
 import { turnPage } from './turnPage.js'
-
-const loaders = {
-  '/courses/git': () => import('../GitCourse'),
-  '/projects': () => import('../Projects'),
-  '/blog': () => import('../Blog'),
-  '/journey': () => import('../Journey'),
-  '/archive': () => import('../Hero'),
-}
 
 const Visit = createContext(null)
 
@@ -52,11 +44,10 @@ export function PaperLinks({ children, active }) {
       if (current()) setMessage({ text: '加载较慢…' })
     }, 2200)
     try {
-      const page = post ? import('../BlogPost') : loaders[path.split('?')[0]]()
-      const body = post ? prepareText(post.id).catch(() => null) : null
-      const [, text] = await Promise.all([page, body])
+      if (path.split('?')[0] === '/archive') await import('../Hero')
+      const article = post && await prepareArticle(post.id).catch(() => null)
       if (!current()) return
-      if (post && !text) {
+      if (post && !article) {
         setMessage({ text: '正文未能加载', retry: () => visit(path, post, top) })
         return
       }

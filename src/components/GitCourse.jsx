@@ -1,8 +1,7 @@
 import CourseCover from './CourseCover.jsx'
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { FaArrowDown, FaExternalLinkAlt, FaPlay } from 'react-icons/fa'
+import { FaPlay } from 'react-icons/fa'
 import { LuPanelTopClose, LuRotateCw } from 'react-icons/lu'
 import PageHeader from './PageHeader.jsx'
 import GitCourseGraph from './GitCourseGraph.jsx'
@@ -12,9 +11,12 @@ import './GitCourse.css'
 
 export default function GitCourse() {
   const { search } = useLocation()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const episode = new URLSearchParams(search).get('episode')
-    if (!GIT_COURSE.episodes.some(item => item.number === episode)) return
+    if (!GIT_COURSE.episodes.some(item => item.number === episode)) {
+      window.scrollTo(0, 0)
+      return
+    }
     document.getElementById('player-' + episode)?.scrollIntoView({ block: 'center' })
   }, [search])
   const [playingEpisode, setPlayingEpisode] = useState(null)
@@ -36,12 +38,7 @@ export default function GitCourse() {
       <PageHeader num="04" title="COURSES" />
 
       <div className="git-course-shell">
-        <motion.header
-          className="git-course-hero"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <header className="git-course-hero">
           <div className="git-course-hero__copy">
             <h1><span className="git-course-title-text">看得见的</span> <GitCourseTitleMark /></h1>
             <p className="git-course-hero__lede">{GIT_COURSE.description}</p>
@@ -52,14 +49,14 @@ export default function GitCourse() {
               <li>中文讲解</li>
             </ul>
             <button type="button" className="git-course-jump" onClick={scrollToEpisodes}>
-              浏览课程 <FaArrowDown aria-hidden="true" />
+              浏览课程
             </button>
           </div>
 
           <div className="git-course-hero__visual">
             <GitCourseGraph />
           </div>
-        </motion.header>
+        </header>
 
 
         <ol id="episodes" className="git-course-episodes">
@@ -73,16 +70,12 @@ export default function GitCourse() {
             }
 
             return (
-              <motion.li
+              <li
                 key={episode.number}
                 onKeyDown={event => {
                   if (event.key === 'Escape' && isPlaying) collapse()
                 }}
                 className={`git-course-episode ${isPlaying ? 'is-playing' : ''} ${isPublished ? '' : 'is-pending'}`}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-64px' }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="git-course-episode__media" id={mediaId}>
                   {isPlaying ? (
@@ -139,7 +132,7 @@ export default function GitCourse() {
                           {isPlaying ? '收起' : '播放'}
                         </button>
                         <a href={episode.url} target="_blank" rel="noopener noreferrer">
-                          B 站观看 <FaExternalLinkAlt aria-hidden="true" />
+                          B 站观看
                         </a>
                         {isPlaying && <button type="button" className="player-retry" title="重新加载播放器"
                           aria-label="重新加载播放器" onClick={() => play(episode.number)}><LuRotateCw aria-hidden /></button>}
@@ -149,7 +142,7 @@ export default function GitCourse() {
                     )}
                   </div>
                 </div>
-              </motion.li>
+              </li>
             )
           })}
         </ol>

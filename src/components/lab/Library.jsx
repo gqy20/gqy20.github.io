@@ -6,7 +6,6 @@ import LabSide from './LabSide.jsx'
 import Workbench, { Compare } from './Workbench.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
-  LuArrowUpRight,
   LuZoomIn,
   LuZoomOut,
   LuRotateCcw,
@@ -17,7 +16,6 @@ import {
   LuPause,
   LuList,
   LuNetwork,
-  LuArrowRight,
   LuNotebookPen,
   LuLink,
   LuCheck,
@@ -221,7 +219,7 @@ export default function Library({
         <small>当前复核清单</small>
       ) : (
         <button className="lab-primary" onClick={review}>
-          送到 IssueLab · {queue.length} <LuArrowRight />
+          送到 IssueLab · {queue.length}
         </button>
       )}
       <div className="lab-tags">
@@ -381,7 +379,6 @@ export default function Library({
                 <small>已离开候选库</small>
                 <a href={'https://arxiv.org/abs/' + id} target="_blank" rel="noreferrer">
                   {typeof v.title === 'string' ? v.title : id}
-                  <LuArrowUpRight />
                 </a>
                 <p>{v.note}</p>
               </div>
@@ -405,7 +402,7 @@ export default function Library({
                       setGroup('')
                     }}
                   >
-                    {records.length ? '清除筛选' : '浏览研究图谱'} <LuArrowRight />
+                    {records.length ? '清除筛选' : '浏览研究图谱'}
                   </button>
                 </div>
               ) : (
@@ -440,7 +437,7 @@ export default function Library({
         )}
         {!list && !chosen && query && additional > 0 && (
           <button className="atlas-more" onClick={() => filter(group, 'all')}>
-            另有 {additional} 篇候选 <LuArrowRight />
+            另有 {additional} 篇候选
           </button>
         )}
         <div className="sim-time atlas-time">
@@ -486,7 +483,7 @@ export default function Library({
               target="_blank"
               rel="noreferrer"
             >
-              查看原始来源 <LuArrowUpRight />
+              查看原始来源
             </a>
             <button onClick={() => select(null)}>返回研究图谱</button>
           </>
@@ -589,7 +586,7 @@ export default function Library({
                 }}
               >
                 <LuPlay />
-                沿引用读懂记忆研究 <LuArrowRight />
+                沿引用读懂记忆研究
               </button>
             )}
             {group && (
@@ -669,7 +666,6 @@ export default function Library({
                     扩展至文献库 · {library.filter((p) => p.year <= year).length}
                   </>
                 )}
-                <LuArrowRight />
               </button>
             )}
             {!list && !query && recent.length > 0 && (
@@ -775,7 +771,7 @@ function PaperDetails({
         </>
       )}
       <a className="lab-reference" href={p.url} target="_blank" rel="noreferrer" title={p.title}>
-        {p.remote ? 'OpenAlex' : 'arXiv'} {p.id} <LuArrowUpRight />
+        {p.remote ? 'OpenAlex' : 'arXiv'} {p.id}
       </a>
       {p.work && (
         <a
@@ -785,12 +781,12 @@ function PaperDetails({
           rel="noreferrer"
           title={updated + ' · 被引量'}
         >
-          OpenAlex · 被引 {p.cited.toLocaleString('en-US')} <LuArrowUpRight />
+          OpenAlex · 被引 {p.cited.toLocaleString('en-US')}
         </a>
       )}
       {p.work && ['社会', '记忆'].includes(p.group) && (
         <button className="atlas-catalog" onClick={() => town(p.id)}>
-          到小镇观察居民记忆 <LuArrowRight />
+          到小镇观察居民记忆
         </button>
       )}
       <details className="atlas-note" open={!!data?.note || undefined}>
@@ -815,7 +811,7 @@ function PaperDetails({
             return (
               <button key={q.id} className="atlas-relation" onClick={() => open(q.id)}>
                 <span>{q.name}</span>
-                <small>{!citation ? '同主题' : from === p ? '引用 ↗' : '被引 ↙'}</small>
+                <small>{!citation ? '同主题' : from === p ? '引用' : '被引'}</small>
               </button>
             )
           })}

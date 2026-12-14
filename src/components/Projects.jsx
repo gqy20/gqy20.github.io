@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useCatalog } from '../hooks/useCatalog.js'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
 import { LuChevronDown } from 'react-icons/lu'
 import './ui/FoldMenu.css'
 import {
@@ -27,7 +26,7 @@ import {
 } from 'react-icons/si'
 import './Projects.css'
 import PageHeader from './PageHeader'
-import ProjectVisual from './ProjectVisual'
+import { ProjectVisual } from './DeferredVisuals'
 import { getProjectViewModel, PORTFOLIO_TRACKS } from '../utils/portfolioProjects'
 import { getExternalLinkIcon, getLinkText, normalizeDescription } from '../utils/projectUtils'
 import { useProjectsData } from '../hooks/useProjectsData.js'
@@ -71,42 +70,31 @@ const Projects = () => {
     update({ open: [...next].join(',') })
   }
 
-  if (!projectsData) {
-    return <section className="projects">
-      <PageHeader num="02" title="PROJECTS" />
-      <div className="projects-shell">
-        <h1 className="page-header__heading">精选项目</h1>
-        <div className="directory-preview">
-          {featured.map(({ name, topic, Icon }) => (
-            <a key={name} href={GITHUB_URL + "/" + name} target="_blank" rel="noreferrer">
-              <Icon aria-hidden /><strong>{name}</strong><span>{topic} ↗</span>
-            </a>
-          ))}
-        </div>
-        {loading && <Pending label="正在读取完整目录…" slow="加载较慢，可先看精选项目。" skeleton />}
-        {error && <InlineNotice title="完整目录未能加载" onRetry={retry} action="重试目录" />}
+  const totalProjects = projectsData?.totalProjects ?? projectsData?.allProjects.length
+  const pending = loading ? <ProjectPlaceholder directory={directory} /> : error && (
+    <>
+      <InlineNotice title="完整目录未能加载" onRetry={retry} action="重试目录" />
+      <div className="directory-preview">
+        {featured.map(({ name, topic, Icon }) => (
+          <a key={name} href={GITHUB_URL + "/" + name} target="_blank" rel="noreferrer">
+            <Icon aria-hidden /><strong>{name}</strong><span>{topic}</span>
+          </a>
+        ))}
       </div>
-    </section>
-  }
-
-  const totalProjects = projectsData.totalProjects ?? projectsData.allProjects.length
+    </>
+  )
 
   return (
     <section className="projects" ref={root}>
       <PageHeader num="02" title="PROJECTS" />
       <div className="projects-shell">
         {/* Inline hero */}
-        <motion.div
-          className="projects-hero"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
+        <div className="projects-hero">
           <h1 className="page-header__heading">开源项目</h1>
           <p className="page-header__lede">
-            智能体、科研工具与自动化 · {totalProjects} 个项目
+            智能体、科研工具与自动化 · {totalProjects ?? '…'} 个项目
           </p>
-        </motion.div>
+        </div>
 
         <div className="catalog-tools">
           <div className="catalog-tabs">
@@ -124,7 +112,7 @@ const Projects = () => {
 
         {!directory ? (
         <section className="featured-projects" aria-label="精选项目">
-          <div className="featured-grid">
+          {pending || <div className="featured-grid">
             {viewModel.featured.slice(0, 4).map((project, index) => (
               <ProjectShowcase
                 key={project.id}
@@ -132,7 +120,7 @@ const Projects = () => {
                 index={index}
               />
             ))}
-          </div>
+          </div>}
         </section>
         ) : (
         <section className="project-browser" aria-label="项目目录">
@@ -151,9 +139,9 @@ const Projects = () => {
               aria-pressed={selectedTrack === 'all'}
               onClick={() => filter({ track: null, view: 'all' })}
             >
-              全部 <span>{viewModel.trackCounts.reduce((sum, track) => sum + track.count, 0)}</span>
+              全部 <span>{!projectsData ? '…' : viewModel.trackCounts.reduce((sum, track) => sum + track.count, 0)}</span>
             </button>
-            {viewModel.trackCounts.filter(track => track.count > 0 || selectedTrack === track.id).map(track => (
+            {viewModel.trackCounts.filter(track => !projectsData || track.count > 0 || selectedTrack === track.id).map(track => (
               <button
                 type="button"
                 key={track.id}
@@ -161,12 +149,12 @@ const Projects = () => {
                 aria-pressed={selectedTrack === track.id}
                 onClick={() => filter({ track: track.id, view: 'all' })}
               >
-                {track.shortLabel} <span>{track.count}</span>
+                {track.shortLabel} <span>{projectsData ? track.count : '…'}</span>
               </button>
             ))}
           </div>
 
-          {groups.length > 0 ? (
+          {pending || (groups.length > 0 ? (
             <>
               <div className="directory-summary" aria-live="polite">
                 显示 {visible} / {total} 个项目
@@ -189,16 +177,33 @@ const Projects = () => {
               <h3>没有匹配的项目</h3>
               <button onClick={() => filter({ q: null, track: null, sort: null, view: 'all' })}>重置筛选</button>
             </div>
-          )}
+          ))}
         </section>
         )}
 
-        {projectsData.lastUpdated && <footer className="data-footer">
+        {projectsData?.lastUpdated && <footer className="data-footer">
           数据最后更新：{new Date(projectsData.lastUpdated).toLocaleString('zh-CN')}
         </footer>}
       </div>
     </section>
   )
+}
+
+function ProjectPlaceholder({ directory }) {
+  const lines = <div aria-hidden className="paper-lines"><i /><i /><i /></div>
+  return <>
+    <Pending label="正在读取完整目录…" quiet />
+    {directory ? (
+      <div className="directory-list directory-placeholder">{lines}{lines}</div>
+    ) : (
+      <div className="featured-grid" aria-hidden>
+        <div className="featured-showcase featured-showcase--lead">
+          <div className="featured-showcase__content">{lines}</div>
+          <div className="project-visual visual-paper" />
+        </div>
+      </div>
+    )}
+  </>
 }
 
 function DirectoryGroup({ group, previewSize, expanded, toggle }) {
@@ -356,7 +361,7 @@ const ProjectShowcase = ({ project, index }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {primaryLabel} <FaExternalLinkAlt />
+            {primaryLabel}
           </a>
           {project.homepage && (
             <a
