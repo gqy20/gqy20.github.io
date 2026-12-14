@@ -1,21 +1,78 @@
+import { useLocation } from 'react-router-dom'
+import { LuGithub, LuTerminal } from 'react-icons/lu'
+import { PiGraphLight } from 'react-icons/pi'
+import { GITHUB_URL } from '../data/social.js'
 import ReturnLink from './study/ReturnLink.jsx'
 import { SearchButton } from './ui/SiteSearch.jsx'
+import { ThemeSlot } from './ThemeToggle.jsx'
 import './PageHeader.css'
 
-// Keep the return destination first on every catalog page.
-const PageHeader = ({ num, title, homeLabel = '返回首页', children }) => (
-  <header className="page-header">
-    <div className="page-header__inner">
-      <div className="page-header__head">
-        <ReturnLink label={homeLabel} className="page-header__home" />
-        {num && <span className="page-header__num">{num}</span>}
-        {title && <span className="page-header__title">{title}</span>}
-        <span className="page-header__rule" />
-        <SearchButton />
-      </div>
-      {children && <div className="page-header__body">{children}</div>}
-    </div>
-  </header>
-)
+const links = [
+  ['projects', '项目'],
+  ['blog', '文章'],
+  ['courses/git', '课程'],
+  ['about', '关于'],
+]
 
-export default PageHeader
+export default function PageHeader({ open, onLogo, returnControl }) {
+  const { pathname, state } = useLocation()
+  const section = pathname.split('/')[1]
+  // Prerendered articles use real paths. Their navigation targets the SPA.
+  const prefix = document.getElementById('root')?.dataset.post ? '/#/' : '#/'
+  const home = !!open
+  function handle(event, action) {
+    if (!action || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    action()
+  }
+
+  return (
+    <header className={'site-masthead ' + (home ? 'plan-header' : 'page-header')}>
+      <div className="masthead-origin">
+        <a
+          className="plan-logo"
+          href={prefix}
+          aria-label={home ? 'gqy20' : '返回首页'}
+          onClick={(e) => handle(e, onLogo)}
+        >
+          <PiGraphLight aria-hidden />
+          gqy20
+        </a>
+        {returnControl || (!home && state?.sourcePanel && <ReturnLink className="page-header__home" />)}
+      </div>
+      <nav aria-label={home ? '首页导航' : '主导航'}>
+        {links.map(([path, label]) => (
+          <a
+            key={path}
+            href={prefix + path}
+            aria-current={section === path.split('/')[0] ? 'page' : undefined}
+            aria-haspopup={path === 'about' ? 'dialog' : undefined}
+            onClick={path === 'about' && home ? (e) => handle(e, () => open('about')) : undefined}
+          >
+            {label}
+          </a>
+        ))}
+        <div className="masthead-tools" role="group" aria-label="快捷操作">
+          {home && (
+            <button
+              className="plan-terminal"
+              type="button"
+              aria-label="快捷终端"
+              data-tip="终端" data-key="`"
+              aria-keyshortcuts="`"
+              aria-haspopup="dialog"
+              onClick={() => open('quick-terminal')}
+            >
+              <LuTerminal aria-hidden />
+            </button>
+          )}
+          <SearchButton />
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" data-tip="GitHub">
+            <LuGithub aria-hidden />
+          </a>
+        </div>
+      </nav>
+      <ThemeSlot />
+    </header>
+  )
+}

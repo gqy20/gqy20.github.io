@@ -52,14 +52,14 @@ function ProjectTools({ desk, repo, evidence, href, EvidenceIcon }) {
   }, [status])
   function links(close){
     return <>
-      <a href={repo} onClick={close} target="_blank" rel="noreferrer" title="GitHub 源代码" aria-label="源代码">
+      <a href={repo} onClick={close} target="_blank" rel="noreferrer" data-tip={compact ? undefined : 'GitHub 源码'} aria-label="源代码">
         <LuGithub aria-hidden />{compact && 'GitHub 源码'}
       </a>
-      {href && <a href={href} aria-label={evidence} title={evidence} onClick={close} target="_blank" rel="noreferrer">
+      {href && <a href={href} aria-label={evidence} data-tip={compact ? undefined : evidence} onClick={close} target="_blank" rel="noreferrer">
         <EvidenceIcon aria-hidden />{compact && evidence}
       </a>}
       <div className="project-share">
-        <button type="button" title={label} aria-label={label}
+        <button type="button" data-tip={compact || status ? undefined : label} data-copied={status === 'copied' || undefined} aria-label={label}
           onClick={async () => setStatus(await copyText(url) ? 'copied' : 'manual')}>
           {status === 'copied' ? <LuCheck aria-hidden/> : <LuLink2 aria-hidden/>}
           {compact && status!=='copied' && label}
@@ -134,7 +134,7 @@ function Workbench({ navigation }) {
           <h2 id="sheet-title" tabIndex={-1}>{heading}</h2>
           <p key={id + step}>{body}</p>
           <div className="project-actions">
-            <button className="ink-action" data-lab title={support === "secure-context" ? "完整演示需 HTTPS，可在此体验" : action} onClick={() => navigation.laboratory(id,false,scene)}>{action}</button>
+            <button className="ink-action" data-lab data-tip={support === "secure-context" ? "完整演示需 HTTPS，可在此体验" : undefined} onClick={() => navigation.laboratory(id,false,scene)}>{action}</button>
             {!playing && !support && <button className="watch-demo" data-run onClick={() => run(id)}><LuPlay aria-hidden />观看演示</button>}
           </div>
         </div>
@@ -310,7 +310,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
 
   function content() {
     if (panel === 'studio' || desk.fromStudio) {
-      const projects = () => navigation.open('projects')
+      const projects = () => desk.quick ? navigation.terminalRoute('projects') : navigation.open('projects')
       const fallback = (failed) => desk.fromStudio ? null : <StudioFrame back={back} projects={projects}>
         <div className="st-loading" role={failed ? "alert" : "status"}>
           {failed ? "工作站未能打开，可先浏览精选项目。" : "›_"}
@@ -321,9 +321,13 @@ function Folio({ navigation, visible, leaving, ambience }) {
         <RecoveryBoundary path={panel} local={fallback(true) || <></>}>
           <Suspense fallback={fallback(false)}>
             <Studio back={back} projects={projects} app={desk.fromStudio ? 'projects' : desk.app || 'desktop'}
+              onRoute={navigation.terminalRoute}
+              quick={desk.quick}
+              toggleQuick={() => navigation.put({...desk, expanded:!desk.expanded},true)}
+              expanded={desk.expanded}
               overlayMode={desk.overlay}
               navigateOverlay={overlay => navigation.put({ ...desk, overlay }, !!desk.overlay)}
-              navigateApp={app => navigation.put({ ...desk, app, overlay: null }, !!desk.app)} />
+              navigateApp={app => navigation.put({ ...desk, app, quick:false, overlay: null }, !!desk.app)} />
           </Suspense>
         </RecoveryBoundary>
         {desk.fromStudio && <Workbench navigation={navigation} />}
@@ -340,7 +344,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
   }
 
   return (
-    <dialog className={'study-sheet paper-' + panel + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
+    <dialog className={'study-sheet paper-' + panel + (desk.quick ? ' home-console' + (desk.expanded ? ' expanded':'') : '') + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
       style={origin && { '--ox': origin.x + 'px', '--oy': origin.y + 'px', '--monitor-w':origin.width ? origin.width / window.innerWidth : .12, '--monitor-h':origin.height ? origin.height / window.innerHeight : .12 }}
       onCancel={e => {
         e.preventDefault()

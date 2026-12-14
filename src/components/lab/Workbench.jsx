@@ -7,13 +7,13 @@ export function Export({ items, notes, decisions }) {
   return (
     <div className="research-files">
       <button
-        title="导出含批注与复核记录的 Markdown"
+        data-tip="导出含批注与复核记录的 Markdown"
         onClick={() => download('research-records.md', report(items, notes, decisions))}
       >
         <LuDownload />
         研究记录
       </button>
-      <button title="导出 BibTeX 书目" onClick={() => download('atlas.bib', bibtex(items))}>
+      <button data-tip="导出 BibTeX 书目" onClick={() => download('atlas.bib', bibtex(items))}>
         <LuDownload />
         BibTeX
       </button>

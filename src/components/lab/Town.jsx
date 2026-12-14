@@ -153,7 +153,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
           )}
           <button
             className="network-mode"
-            title={network ? '回到地图' : '记忆网络'}
+            data-tip={network ? '回到地图' : '记忆网络'}
             aria-label={network ? '回到地图' : '记忆网络'}
             aria-pressed={network}
             onClick={() => {
@@ -225,10 +225,10 @@ export default function Town({ active, inspect, select, record, paper, readPaper
               setTick(Number(e.target.value))
             }}
           />
-          <button title="播放速度" onClick={() => setSpeed((speed + 1) % speeds.length)}>
+          <button data-tip="播放速度" onClick={() => setSpeed((speed + 1) % speeds.length)}>
             {speeds[speed]}×
           </button>
-          <button aria-label="重置小镇" title="重置小镇" onClick={reset}>
+          <button aria-label="重置小镇" data-tip="重置小镇" onClick={reset}>
             <LuRotateCcw />
           </button>
         </div>
@@ -442,7 +442,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
               时间线
               {events.length > 0 && (
                 <button
-                  title="撤销上次事件"
+                  data-tip="撤销上次事件"
                   aria-label="撤销上次事件"
                   onClick={() => setEvents(events.slice(0, -1))}
                 >

@@ -598,3 +598,17 @@
   .git-course-episode__actions .player-retry:hover svg { rotate: 45deg; transition: rotate .2s; }
   @keyframes player-reveal { from { opacity:.45; translate:0 3px; } }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  button.git-course-episode__poster:is(:hover,:focus-visible) .git-course-episode__play::after {
+    content:""; position:absolute; inset:-1px; border:2px solid #fffdf2;
+    border-radius:50%; animation:play-ring .6s .22s ease-out both;
+  }
+  @keyframes play-ring { from { scale:.95; } to { scale:1.42; opacity:0; } }
+  button.git-course-episode__poster:active .git-course-episode__play { transform:translate(-50%,-50%) scale(.96); }
+}
+@media (prefers-reduced-motion:reduce) {
+  button.git-course-episode__poster:is(:hover,:focus-visible) .git-course-episode__play {
+    transform:translate(-50%,-50%); transition:none;
+  }
+}

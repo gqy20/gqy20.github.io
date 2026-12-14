@@ -441,7 +441,7 @@ export default function TownMap({
           className="town-weather"
           data-site="rain"
           data-hint={focus === 'rain'}
-          title="阵雨"
+          data-tip="阵雨"
           aria-label="天空 · 阵雨"
           aria-pressed={rain}
           disabled={rain || tick === DAY}

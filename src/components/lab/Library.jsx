@@ -224,7 +224,7 @@ export default function Library({
       )}
       <div className="lab-tags">
         {queue.map((id) => (
-          <button key={id} onClick={() => add(id)} title="移出复核">
+          <button key={id} onClick={() => add(id)} data-tip="移出复核">
             {index.get(id).name} −
           </button>
         ))}
@@ -268,7 +268,7 @@ export default function Library({
           {!list && (
             <>
               <button
-                title="缩小图谱"
+                data-tip="缩小图谱"
                 aria-label="缩小图谱"
                 disabled={zoom <= (group ? 1 : 0.75)}
                 onClick={() => setZoom(zoom - 0.25)}
@@ -276,7 +276,7 @@ export default function Library({
                 <LuZoomOut />
               </button>
               <button
-                title="放大图谱"
+                data-tip="放大图谱"
                 aria-label="放大图谱"
                 disabled={zoom === 2}
                 onClick={() => setZoom(zoom + 0.25)}
@@ -285,11 +285,11 @@ export default function Library({
               </button>
             </>
           )}
-          <button title="重置图谱" aria-label="重置图谱" onClick={reset}>
+          <button data-tip="重置图谱" aria-label="重置图谱" onClick={reset}>
             <LuRotateCcw />
           </button>
           <button
-            title={list ? '精选图谱' : '全部文献'}
+            data-tip={list ? '精选图谱' : '全部文献'}
             aria-label={list ? '精选图谱' : '全部文献'}
             onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
           >
@@ -535,7 +535,7 @@ export default function Library({
               <small>{updated} · 数据快照</small>
               <button
                 aria-label="收藏与批注"
-                title="研究工作台 · 收藏与批注"
+                data-tip="研究工作台 · 收藏与批注"
                 aria-pressed={mode === 'saved'}
                 onClick={workspace}
               >
@@ -715,6 +715,11 @@ function PaperDetails({
   relatedView,
 }) {
   const [copy, setCopy] = useState(null)
+  useEffect(() => {
+    if (!copy) return
+    const timer = setTimeout(() => setCopy(null), 1800)
+    return () => clearTimeout(timer)
+  }, [copy])
   const shareUrl =
     p.remote || p.archived ? p.url : projectLink({ project: 'article-mcp', lab: true, inspect: p.id })
   const edges = p.work
@@ -732,13 +737,14 @@ function PaperDetails({
         <button
           style={{ marginLeft: 'auto' }}
           aria-label="复制论文链接"
-          title="复制论文链接"
+          data-tip={copy ? undefined : '复制论文链接'} data-copied={copy || undefined}
           onClick={async () => setCopy(await copyText(shareUrl))}
         >
           {copy ? <LuCheck /> : <LuLink />}
         </button>
         <button
           aria-label="收藏论文"
+          data-tip={data?.star ? '取消收藏' : '收藏论文'}
           aria-pressed={!!data?.star}
           onClick={() => edit({ star: !data?.star })}
         >
@@ -770,7 +776,7 @@ function PaperDetails({
           <small lang="en">{p.title}</small>
         </>
       )}
-      <a className="lab-reference" href={p.url} target="_blank" rel="noreferrer" title={p.title}>
+      <a className="lab-reference" href={p.url} target="_blank" rel="noreferrer" data-tip={p.title}>
         {p.remote ? 'OpenAlex' : 'arXiv'} {p.id}
       </a>
       {p.work && (
@@ -779,7 +785,7 @@ function PaperDetails({
           href={'https://openalex.org/' + p.work}
           target="_blank"
           rel="noreferrer"
-          title={updated + ' · 被引量'}
+          data-tip={updated + ' · 被引量'}
         >
           OpenAlex · 被引 {p.cited.toLocaleString('en-US')}
         </a>

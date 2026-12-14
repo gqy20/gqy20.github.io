@@ -78,6 +78,7 @@ export function Garden({ plants, onWater, splash }) {
             data-wet={wet || undefined}
           >
             {id === 'vine' && <span className="vine-trail" aria-hidden />}
+            {!wet && <i className="leaf-dew" aria-hidden />}
             <Flowers level={plants[id].level} />
             {wet && <Sprinkle key={splash.count} />}
             <span className="room-marker" aria-hidden>

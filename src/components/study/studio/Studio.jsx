@@ -27,13 +27,24 @@ const blankShell = { lines: [], history: [], cwd: '/' }
 
 function IconButton({ icon: Icon, label, ...props }) {
   return (
-    <button title={label} aria-label={label} {...props}>
+    <button data-tip={label} aria-label={label} {...props}>
       <Icon aria-hidden />
     </button>
   )
 }
 
-export default function Studio({ back, projects, app, navigateApp, overlayMode, navigateOverlay }) {
+export default function Studio({
+  back,
+  projects,
+  app,
+  navigateApp,
+  overlayMode,
+  navigateOverlay,
+  onRoute,
+  quick,
+  expanded,
+  toggleQuick,
+}) {
   const [localApp, setLocalApp] = useState('desktop')
   const view = app ?? localApp
   const [localOverlay, setLocalOverlay] = useState(null)
@@ -79,6 +90,14 @@ export default function Studio({ back, projects, app, navigateApp, overlayMode, 
           ...events.map((e) => (e.frame / 100).toFixed(2) + 's  ' + e.text),
         ],
   )
+  // Save only display state. The thumbnail never gets terminal input or output.
+  useEffect(() => {
+    if (view === 'pool') {
+      remember('monitor', { app: view, balls: stage === 'done' ? shot.frames.at(-1) : table })
+    } else if (view === 'wolf') {
+      remember('monitor', { app: view, count: wolf.count, pick: wolf.pick })
+    } else if (view === 'terminal') remember('monitor', { app: view })
+  }, [view, stage, shot, table, wolf.count, wolf.pick])
   const complete = wolf.count === 5
   const solving = wolf.started && wolf.running && !complete
   const answer = deduction.shared[0]
@@ -171,6 +190,12 @@ export default function Studio({ back, projects, app, navigateApp, overlayMode, 
     setPool({ ...pool, selected: i, stage: scores[i] == null ? 'ready' : 'done' })
   }
   function action(cmd) {
+    if (['study', 'about', 'blog', 'courses'].includes(cmd)) return onRoute?.(cmd)
+    if (quick && (cmd === 'coffee' || cmd === 'pet')) {
+      window.dispatchEvent(new CustomEvent('plan-surprise', { detail: cmd }))
+      return leave()
+    }
+    if (cmd === 'coffee') return onRoute?.('coffee')
     if (cmd === 'projects') return switchView('projects')
     if (cmd === 'exit') return leave()
     if (cmd === 'pet') {
@@ -231,7 +256,19 @@ export default function Studio({ back, projects, app, navigateApp, overlayMode, 
 
   return (
     <Frame
-      {...{ view, terminal, terminalButton, projects, overlay, setOverlay, leave, switchView }}
+      {...{
+        view,
+        quick,
+        expanded,
+        toggleQuick,
+        terminal,
+        terminalButton,
+        projects,
+        overlay,
+        setOverlay,
+        leave,
+        switchView,
+      }}
       poolActive={moving}
       wolfActive={wolf.started && !wolf.revealed}
       shell={

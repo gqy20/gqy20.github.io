@@ -52,15 +52,17 @@ export function useDesk() {
       const search =
         next.panel === 'projects'
           ? projectSearch(next)
-          : next.panel === 'studio'
-            ? next.app
-              ? '?studio=' + next.app
-              : '?studio'
-            : about && next.section
-              ? '?section=' + next.section
-              : ''
+          : next.quick
+            ? ''
+            : next.panel === 'studio'
+              ? next.app
+                ? '?studio=' + next.app
+                : '?studio'
+              : about && next.section
+                ? '?section=' + next.section
+                : ''
       navigate(
-        { pathname: about ? '/about' : base, search },
+        { pathname: about ? '/about' : desk?.quick && !next.quick ? '/study' : base, search },
         {
           replace,
           state: { ...state, inside, desk: { ...next, depth } },
@@ -77,43 +79,50 @@ export function useDesk() {
     if (desk?.panel === 'studio') put(next, true)
   }, [desk, put])
 
-  function open(id, book) {
-    const el = document.activeElement
-    if (!desk) {
-      opener.current = el
-      returnLabel.current = el?.getAttribute('aria-label')
-    }
-    const rect = el?.getBoundingClientRect()
-    const origin = rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
-    if (inside && id === 'projects' && !desk) {
-      const screen = document.querySelector('.room-world .screen-memory')?.getBoundingClientRect()
-      const monitor =
-        screen?.width && screen.right > 0 && screen.left < innerWidth
-          ? {
-              x: screen.left + screen.width / 2,
-              y: screen.top + screen.height / 2,
-              width: screen.width,
-              height: screen.height,
-            }
-          : origin
-      put({ panel: 'studio', opener: returnLabel.current, origin: monitor })
-      return
-    }
-    const previous = lastVisit('project')
-    const project = featured.find((p) => p.id === (id === 'projects' ? previous : id))
-    put(
-      {
-        book,
-        opener: returnLabel.current,
-        pick: id === 'coffee' ? Math.floor(Math.random() * blog.posts.length) : undefined,
-        panel: project ? 'projects' : id,
-        fromStudio: desk?.panel === 'studio',
-        project: project?.id || 'issuelab',
-        origin,
-      },
-      desk?.panel === 'studio' && !!desk.app && desk.depth > 0,
-    )
-  }
+  const open = useCallback(
+    (id, book) => {
+      const el = document.activeElement
+      if (!desk) {
+        opener.current = el
+        returnLabel.current = el?.getAttribute('aria-label')
+      }
+      const rect = el?.getBoundingClientRect()
+      const origin = rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+      if (id === 'quick-terminal') {
+        put({ panel: 'studio', app: 'terminal', quick: true, opener: returnLabel.current })
+        return
+      }
+      if (inside && id === 'projects' && !desk) {
+        const screen = document.querySelector('.room-world .screen-memory')?.getBoundingClientRect()
+        const monitor =
+          screen?.width && screen.right > 0 && screen.left < innerWidth
+            ? {
+                x: screen.left + screen.width / 2,
+                y: screen.top + screen.height / 2,
+                width: screen.width,
+                height: screen.height,
+              }
+            : origin
+        put({ panel: 'studio', opener: returnLabel.current, origin: monitor })
+        return
+      }
+      const previous = lastVisit('project')
+      const project = featured.find((p) => p.id === (id === 'projects' ? previous : id))
+      put(
+        {
+          book,
+          opener: returnLabel.current,
+          pick: id === 'coffee' ? Math.floor(Math.random() * blog.posts.length) : undefined,
+          panel: project ? 'projects' : id,
+          fromStudio: desk?.panel === 'studio' && !!project,
+          project: project?.id || 'issuelab',
+          origin,
+        },
+        desk?.panel === 'studio' && !!desk.app && desk.depth > 0,
+      )
+    },
+    [desk, inside, put],
+  )
 
   function changeProject(project) {
     if (desk.step != null || desk.trial != null) {
@@ -137,7 +146,7 @@ export function useDesk() {
   }
 
   const back = useCallback(() => {
-    if (desk?.panel === 'studio' && desk.app && desk.depth === 0)
+    if (desk?.panel === 'studio' && !desk.quick && desk.app && desk.depth === 0)
       return put({ ...desk, app: undefined }, true)
     if (desk?.lab && desk.depth === 0 && state?.fromCatalog && desk.inspect == null) {
       navigate(-1)
@@ -215,6 +224,24 @@ export function useDesk() {
     returnLabel.current = null
   }, [])
 
+  function terminalRoute(command) {
+    if (command === 'coffee') return open('coffee')
+    const paths = {
+      study: '/study',
+      projects: '/projects',
+      about: '/about',
+      blog: '/blog',
+      courses: '/courses/git',
+    }
+    const target = paths[command]
+    if (!target) return
+    if (desk?.quick) {
+      remember('planScroll', window.scrollY)
+      navigate(target, { replace: true, state: { fromPlan: true } })
+    } else if (command === 'study') close()
+    else navigate(target)
+  }
+
   function enter() {
     remember('planScroll', window.scrollY)
     navigate('/study', { state: { fromPlan: true } })
@@ -239,6 +266,7 @@ export function useDesk() {
     put,
     replayInstead,
     restoreFocus,
+    terminalRoute,
     laboratory,
   }
 }

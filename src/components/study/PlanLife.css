@@ -1,0 +1,88 @@
+/* The time tint belongs to the paper and window. Keep the visitor's theme. */
+.blueprint {
+  --window-ink:#75beea;
+  --leaf-ink:#86ad82;
+  --wash:#fff3c0;
+  --light-level:.03;
+  background-image:radial-gradient(ellipse at 70% 31%,color-mix(in srgb,var(--wash) 19%,transparent),transparent 58%),
+    linear-gradient(var(--ruling) 1px, transparent 1px), linear-gradient(90deg,var(--ruling) 1px,transparent 1px);
+  background-size:100% 100%,16px 16px,16px 16px;
+}
+.blueprint[data-time=day] { --window-ink:#fdb865; --wash:#ffe4ab; }
+.blueprint[data-time=dusk] { --window-ink:#ff9967; --wash:#ffbc8e; --light-level:.12; }
+.blueprint[data-time=night] { --window-ink:#416eb1; --wash:#97b4dd; }
+.blueprint[data-lit] { --light-level:.56; }
+[data-theme=dark] .blueprint { --leaf-ink:#85c1aa; }
+[data-theme=dark] .blueprint[data-time=night] { --wash:#234477; }
+.plan-life,.plan-monitor {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+.plan-monitor { height:86%; }
+.plan-life { color:var(--pen); }
+.plan-lamp { opacity:var(--light-level); }
+.plan-night-lights,.plan-face,.plan-bitcat { opacity:0; }
+.plan-leaves { opacity:.26; transform-origin:714px 588px; }
+.plan-steam { opacity:.32; }
+.plan-tail { transform-origin:226px 475px; }
+.plan-eyes { transform-origin:206px 399px; }
+.blueprint[data-time=night] .plan-night-lights { opacity:.95; }
+.blueprint[data-time=dusk] .plan-night-lights { opacity:.56; }
+.blueprint[data-surprise=coffee] .plan-steam,
+.plan-map:has([data-object=cup][data-highlight]) .plan-steam { opacity:.95; color:var(--red); }
+.plan-map:has([data-object=lamp][data-highlight]) .plan-lamp { opacity:1; }
+.plan-map:has([data-object=plant][data-highlight]) .plan-leaves { opacity:.92; }
+.plan-map:has([data-object=cat][data-highlight]) .plan-face { opacity:1; }
+.blueprint[data-surprise=pet] .plan-bitcat,
+.plan-map:has([data-object=pc][data-highlight]) .plan-bitcat { opacity:1; }
+.blueprint[data-surprise=orbit] .plan-logo svg { color:var(--pen); }
+@media(prefers-reduced-motion:no-preference) {
+  .plan-lamp,.plan-leaves,.plan-steam,.plan-face,.plan-bitcat { transition:opacity .3s ease-out,color .3s; }
+  .plan-map:has([data-object=pc][data-highlight]) .plan-bitcat { transition-delay:.68s; }
+  .plan-tail { animation:tail-sweep 10s infinite ease-in-out; }
+  .plan-eyes { animation:cat-blink 3s ease-in-out infinite; }
+  .plan-steam path { animation:plan-steam 3.8s ease-in-out infinite; }
+  .plan-steam path+path { animation-delay:-1.9s; }
+  .plan-leaves { animation:leaf-sway 7s ease-in-out infinite alternate; }
+  .tiny-caret,.sleep-star { animation:monitor-signal 1.8s ease-in-out infinite alternate; }
+  .blueprint[data-surprise=orbit] .plan-logo svg { animation:orbit-turn 1s cubic-bezier(.26,.7,.3,1); }
+  .blueprint[data-surprise=orbit] .plan-map .pin::before { animation:plan-pulse .65s ease-out backwards; }
+  .blueprint[data-surprise=orbit] .pin:nth-child(3n)::before { animation-delay:.24s; }
+  .blueprint[data-surprise=orbit] .pin:nth-child(3n+1)::before { animation-delay:.48s; }
+  .blueprint[data-paused] .plan-map *, .blueprint[data-paused] .pin::before { animation-play-state:paused; }
+  @keyframes tail-sweep { 0%,68%,100%{rotate:0deg} 76%{rotate:25deg} 86%{rotate:-15deg} }
+  @keyframes cat-blink { 0%,88%,100%{scale:1} 92%{scale:1 .15} }
+  @keyframes plan-steam { from{opacity:0;translate:0 6px} 35%{opacity:.9} to{opacity:0;translate:-8px -24px} }
+  @keyframes leaf-sway { from{rotate:-2deg} to{rotate:4deg} }
+  @keyframes monitor-signal { to{opacity:.16} }
+  @keyframes orbit-turn { to{rotate:360deg} }
+  @keyframes plan-pulse { 45%{opacity:1;scale:1.35} }
+}
+
+.study-sheet.paper-studio.home-console {
+  height:clamp(260px,46dvh,620px); max-height:100dvh; inset:0 0 auto;
+  box-shadow:0 12px 42px #07132255;
+}
+.study-sheet.paper-studio.home-console.expanded { height:100dvh; }
+.study-sheet.home-console::backdrop { background:#06102b44; }
+@media(prefers-reduced-motion:no-preference) {
+  .study-sheet.paper-studio.home-console[open]:not(.closing) { animation:console-down .24s var(--dt-ease-out); }
+  .study-sheet.paper-studio.home-console[open].closing { animation:console-down .16s ease-in reverse both; }
+  .study-sheet.paper-studio.home-console { transition:height .28s var(--dt-ease-out); }
+  @keyframes console-down { from{transform:translateY(-100%)} }
+}
+
+.plan-map [data-object=cat] span { bottom:110%; }
+.plan-map [data-object=pc] span { bottom:154%; }
+.plan-map [data-object=pc]:hover::before,
+.plan-map [data-object=cat]:hover::before { visibility:hidden; }
+.plan-map .plan-bitcat .st-tail { transform-origin:54px 43px; }
+.plan-kettle { opacity:0; }
+.blueprint[data-surprise=coffee] .plan-kettle { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+  .plan-bitcat .st-tail { animation:plan-wag 1s ease-in-out infinite alternate; }
+  @keyframes plan-wag { to { rotate:-22deg; } }
+  .blueprint[data-surprise=coffee] .plan-kettle { animation:plan-pour 3s ease-in-out both; }
+  .blueprint[data-surprise=coffee] .plan-kettle path:last-child { animation:plan-stream 3s ease-in-out both; }
+  @keyframes plan-pour { 0%,100%{opacity:0;translate:0 -8px} 20%,78%{opacity:1;translate:0 0} }
+  @keyframes plan-stream { 0%,21%,82%,100%{stroke-dashoffset:40} 38%,70%{stroke-dashoffset:0} }
+}

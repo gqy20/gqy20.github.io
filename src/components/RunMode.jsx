@@ -143,7 +143,7 @@ function ShareStep({ project, step, pause, trial }) {
     return () => clearTimeout(timer)
   }, [status])
   return <div className="trace-share">
-    <button aria-label={label} title={label}
+    <button aria-label={label} data-tip={status ? undefined : label} data-copied={status === 'copied' || undefined}
       onClick={async () => {
         pause()
         setStatus(await copyText(url.href) ? 'copied' : 'manual')
@@ -382,7 +382,7 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
     <header className="trace-head">
       <BackControl ref={exit} label={trial ? '回放' : returnLabel || (initialProject ? '项目' : '档案')} onClick={previousLevel} />
       <nav aria-label="选择演示">
-        {projects.map(({ id, name, Icon }) => <button key={id} aria-label={name} title={name}
+        {projects.map(({ id, name, Icon }) => <button key={id} aria-label={name} data-tip={name}
           data-visited={visited.includes(id) || undefined} disabled={!ready}
           aria-pressed={id === project} onClick={() => { setMask(null); choose(id) }}>
           <Icon aria-hidden />{id !== 'intro' && <span>{name}</span>}
@@ -421,7 +421,7 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
       <TrialControls trial={trial} toggle={toggleBranch} />
       {onLab && <button type="button" onClick={() => onLab(project,false,{mask})}>{current.action || "进入实验室"}</button>}
     </footer> : <footer className="trace-controls">
-      <button ref={play} className="trace-play" title={playLabel} aria-label={playLabel} onClick={toggle}>
+      <button ref={play} className="trace-play" data-tip={playLabel} aria-label={playLabel} onClick={toggle}>
         <PlayIcon aria-hidden />
       </button>
       <nav className="trace-steps" aria-label={current.name + '演示步骤'} ref={meter}
@@ -449,12 +449,12 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
       {intro ? <button className="trace-more" onClick={() => choose('issuelab')} aria-label="进入 IssueLab">
         <LuPlay aria-hidden /><span>进入项目</span>
       </button> : <div className="trace-tools">
-        <button aria-label="试一试" title="试一试" onClick={() => {
+        <button aria-label="试一试" data-tip="试一试" onClick={() => {
           if (playing) toggle()
           setMask(0)
         }}><LuFlaskConical aria-hidden /><span>试一试</span></button>
         <button className="trace-more" onClick={() => setReading(true)} aria-label="查看资料"
-          title="查看资料" aria-haspopup="dialog"><LuBookOpen aria-hidden /></button>
+          data-tip="查看资料" aria-haspopup="dialog"><LuBookOpen aria-hidden /></button>
       </div>}
     </footer>}
     {reading && <Evidence project={project} onClose={() => setReading(false)} />}

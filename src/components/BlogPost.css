@@ -26,9 +26,6 @@
 
 /* ── Back Nav ── */
 
-.blog-post-nav {
-  padding: clamp(1.75rem, 4.5vh, 2.75rem) 0 1rem;
-}
 
 
 
@@ -465,9 +462,6 @@
 }
 
 @media (max-width: 768px) {
-  .blog-post-nav {
-    padding-top: 12px;
-  }
 
   .blog-post-cover {
     height: 200px;

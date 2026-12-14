@@ -1,20 +1,42 @@
+import { LuBookOpen, LuCoffee, LuNotebookPen, LuLibrary } from 'react-icons/lu'
+import RoomMark from '../ui/RoomMark.jsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BackControl from '../ui/BackControl.jsx'
 import { turnPage } from './turnPage.js'
 
 const names = {
-  blog: '笔记列表', articles: '书架', history: '软木板', course: '笔记本', coffee: '阅读推荐', projects: '项目面板', about: '手记',
+  blog: '笔记列表',
+  articles: '书架',
+  history: '软木板',
+  course: '笔记本',
+  coffee: '阅读推荐',
+  projects: '项目面板',
+  about: '手记',
 }
 
 export default function ReturnLink({ to = '/', label = '返回首页', className }) {
   const { state } = useLocation()
   const navigate = useNavigate()
   const panel = names[state?.sourcePanel]
+  const icon = panel
+    ? { blog: LuBookOpen, articles: LuLibrary, coffee: LuCoffee, course: LuNotebookPen }[state.sourcePanel] ||
+      RoomMark
+    : to === '/blog'
+      ? LuBookOpen
+      : undefined
   function goBack(e) {
     if (!panel || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return
     e.preventDefault()
     turnPage('back', () => navigate(-1))
   }
-  return <BackControl as={Link} className={className} to={state?.sourcePath || to}
-    onClick={goBack} label={panel || label} />
+  return (
+    <BackControl
+      icon={icon}
+      as={Link}
+      className={className}
+      to={state?.sourcePath || to}
+      onClick={goBack}
+      label={panel || label}
+    />
+  )
 }

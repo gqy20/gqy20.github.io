@@ -27,7 +27,7 @@
 
 @media (aspect-ratio <= 6/5) {
   .study-room:not(.room-plain) {
-    grid-template-rows: auto minmax(0,1fr) auto;
+    grid-template-rows: minmax(0,1fr) auto;
   }
   .panorama-wait {
     display: block;

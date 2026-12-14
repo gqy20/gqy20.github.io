@@ -8,8 +8,9 @@ import './styles/fonts.css'
 import Home from './components/study/Home'
 import { RecoveryBoundary, Pending, MissingPage } from './components/Recovery'
 import ScrollToTopButton from './components/ScrollToTopButton.jsx'
-import ThemeToggle from './components/ThemeToggle.jsx'
+import { ThemePlacement } from './components/ThemeToggle.jsx'
 import SiteSearch from './components/ui/SiteSearch.jsx'
+import ToolHints from './components/ToolHint.jsx'
 import Projects from './components/Projects'
 import Blog from './components/Blog'
 import BlogPost from './components/BlogPost'
@@ -55,34 +56,36 @@ function Site() {
   useLayoutEffect(pageReady, [key])
   return (
     <div className="app">
-      <PageTitle />
-      <div className="app-content">
-        <main className="main-content">
-          <div className="page-content" data-section={pathname.split('/')[1] || 'plan'}>
-            <RecoveryBoundary path={pathname}>
-              <Suspense fallback={<Pending label="正在打开页面…" />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/study" element={<Home page="study" />} />
-                  <Route path="/about" element={<Home page="about" />} />
-                  <Route path="/archive" element={<Home key="archive" page="archive" />} />
-                  <Route path="/projects" element={<Projects />} />
-                  <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:slug" element={<BlogPost />} />
-                  <Route path="/journey" element={<Journey />} />
-                  <Route path="/courses" element={<GitCourse />} />
-                  <Route path="/courses/git" element={<GitCourse />} />
-                  <Route path="/components" element={<ComponentTest />} />
-                  <Route path="*" element={<MissingPage />} />
-                </Routes>
-              </Suspense>
-            </RecoveryBoundary>
-          </div>
-        </main>
-      </div>
-      <ScrollToTopButton />
-      <ThemeToggle />
+      <ThemePlacement>
+        <PageTitle />
+        <div className="app-content">
+          <main className="main-content">
+            <div className="page-content" data-section={pathname.split('/')[1] || 'plan'}>
+              <RecoveryBoundary path={pathname}>
+                <Suspense fallback={<Pending label="正在打开页面…" />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/study" element={<Home page="study" />} />
+                    <Route path="/about" element={<Home page="about" />} />
+                    <Route path="/archive" element={<Home key="archive" page="archive" />} />
+                    <Route path="/projects" element={<Projects />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/blog/:slug" element={<BlogPost />} />
+                    <Route path="/journey" element={<Journey />} />
+                    <Route path="/courses" element={<GitCourse />} />
+                    <Route path="/courses/git" element={<GitCourse />} />
+                    <Route path="/components" element={<ComponentTest />} />
+                    <Route path="*" element={<MissingPage />} />
+                  </Routes>
+                </Suspense>
+              </RecoveryBoundary>
+            </div>
+          </main>
+        </div>
+        <ScrollToTopButton />
+      </ThemePlacement>
       <SiteSearch />
+      <ToolHints />
     </div>
   )
 }

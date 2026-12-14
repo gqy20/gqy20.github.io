@@ -22,6 +22,9 @@ const apps = [
 
 export default function Frame({
   view = 'loading',
+  quick,
+  expanded,
+  toggleQuick,
   terminal,
   terminalButton,
   overlay,
@@ -44,14 +47,14 @@ export default function Frame({
   const wasOverlay = useRef(overlay)
   useLayoutEffect(() => {
     const node = root.current
-    if (overlay) {
+    if (overlay || quick) {
       const editor = node.querySelector('textarea:not([readonly])') || node.querySelector('.st-terminal')
       editor?.focus({ preventScroll: true })
     } else if (wasOverlay.current && previous.current === view) {
       terminalButton?.current?.focus({ preventScroll: true })
     }
     wasOverlay.current = overlay
-  }, [overlay, view, terminalButton])
+  }, [overlay, view, terminalButton, quick, expanded])
   useLayoutEffect(() => {
     const node = root.current
     if (!node) return
@@ -79,17 +82,17 @@ export default function Frame({
         !e.altKey &&
         !e.metaKey &&
         !e.shiftKey &&
-        (!e.target.closest?.('input,textarea,[contenteditable]') || (overlay && !e.target.value))
+        (!e.target.closest?.('input,textarea,[contenteditable]') || ((quick || overlay) && !e.target.value))
       ) {
-        if (view === 'terminal') return
+        if (view === 'terminal' && !quick) return
         e.preventDefault()
-        if (overlay) leave()
+        if (quick || overlay) leave()
         else setOverlay('drop')
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [overlay, view, leave, setOverlay, switchView, folder])
+  }, [overlay, view, leave, setOverlay, switchView, folder, quick])
   const returnLabel = desktop || !switchView ? '返回书房' : '返回工作站'
   const close = leave || back
   return (
@@ -101,7 +104,7 @@ export default function Frame({
       {!folder && (
         <header className="st-head">
           {!full && (
-            <button aria-label={returnLabel} title={returnLabel} onClick={close}>
+            <button aria-label={returnLabel} onClick={close}>
               <LuArrowLeft />
               {desktop ? '书房' : '桌面'}
             </button>
@@ -115,7 +118,7 @@ export default function Frame({
             <button
               ref={terminalButton}
               aria-label="下拉终端"
-              title="下拉终端 (反引号)"
+              data-tip="下拉终端" data-key="`" aria-keyshortcuts="`"
               className="st-quick"
               onClick={() => setOverlay('drop')}
             >
@@ -127,9 +130,15 @@ export default function Frame({
       {terminal && (
         <section className="st-shell" aria-label="终端窗口">
           <div className="st-shell-tools">
+            {quick && (
+              <button data-tip={expanded ? "缩小终端" : "展开终端"} aria-label={expanded ? '缩小终端' : '展开终端'} onClick={toggleQuick}>
+                {expanded ? <LuMinimize2 /> : <LuMaximize2 />}
+              </button>
+            )}
             {overlay && (
               <button
                 aria-label={full ? '缩小终端' : '展开终端'}
+                data-tip={full ? "缩小终端" : "展开终端"}
                 onClick={() => setOverlay(full ? 'drop' : 'max')}
               >
                 {full ? <LuMinimize2 /> : <LuMaximize2 />}
@@ -137,7 +146,7 @@ export default function Frame({
             )}
             <button
               aria-label="收起"
-              title="收起终端 (Esc)"
+              data-tip="收起终端" data-key="Esc" aria-keyshortcuts="Escape"
               data-drop-close={overlay || undefined}
               onClick={close}
             >

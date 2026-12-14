@@ -30,6 +30,11 @@ export const commands = [
   'next',
   'pet',
   'projects',
+  'study',
+  'blog',
+  'courses',
+  'about',
+  'coffee',
   'clear',
   'history',
   'exit',
@@ -149,7 +154,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
     }
     case 'help':
       return {
-        text: 'sky --meteor    bonsai --seed 42    sand --water\nswarm 128       life --glider       neofetch\nai  本地助手     ai help  子命令\nai arena maze     ai spawn 20 | swarm     echo Qingyu | life\nshots | ai explain      cat wolf/chat.log | ai analyze\ndonut  旋转圆环   rain  字符雨   cat  逗猫   sl  小火车\nwatch [status | shots | clues | plans]  实时刷新\nls  cd  pwd  echo  cat  grep  history  clear  exit\nplans  路线   shots  击球记录   clues  证词复核\nstatus  当前任务     projects  精选项目\npool  台球   race  双路对比   relay  接力校准   codex / claude  单杆\nwolf  狼人杀   next  下一条证词   pet  叫醒 BitCat',
+        text: 'sky --meteor    bonsai --seed 42    sand --water\nswarm 128       life --glider       neofetch\nai  本地助手     ai help  子命令\nai arena maze     ai spawn 20 | swarm     echo Qingyu | life\nshots | ai explain      cat wolf/chat.log | ai analyze\ndonut  旋转圆环   rain  字符雨   cat  逗猫   sl  小火车\nwatch [status | shots | clues | plans]  实时刷新\nls  cd  pwd  echo  cat  grep  history  clear  exit\nplans  路线   shots  击球记录   clues  证词复核\nstatus  当前任务     study  书房   projects  项目   blog  文章   courses  课程   about  关于\npool  台球   race  双路对比   relay  接力校准   codex / claude  单杆\nwolf  狼人杀   next  下一条证词   pet  叫醒 BitCat',
       }
     case 'ls':
       return entries(target).length ? { text: entries(target).join('   ') } : { text: missing, error: true }

@@ -178,7 +178,7 @@ export default function AgentWorkflow() {
             disabled={isPreparing}
             aria-busy={isPreparing}
             aria-label={isPreparing ? '正在加载工作流动画' : '播放工作流动画'}
-            title={isPreparing ? '正在加载工作流动画' : '播放工作流动画'}
+            data-tip={isPreparing ? '正在加载工作流动画' : '播放工作流动画'}
           >
             <span aria-hidden="true">↻</span>
           </button>

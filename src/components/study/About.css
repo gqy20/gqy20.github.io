@@ -124,8 +124,6 @@
 @media(prefers-reduced-motion:no-preference) {
   .note-page { animation: change-note .22s ease-out; }
   .photo-window { animation: develop-photo .32s ease-out; }
-  .paper-about .note-photo { transition: rotate .25s,translate .25s; }
-  .note-photo:is(:hover,:focus-visible) { rotate: -1deg; translate: 0 -4px; }
   @keyframes develop-photo { from { opacity: .58; filter: sepia(.45); } }
 }
 @media(max-height:510px) {
@@ -141,3 +139,9 @@
 .note-research small{display:block;color:var(--signal);margin-top:6px}
 .note-research svg:first-child{font-size:24px;flex:none}
 @media(max-width:420px){.note-text nav{gap:3px}.note-text nav button{font-size:14px;padding-inline:3px}}
+@media (prefers-reduced-motion:no-preference) {
+  .paper-about .note-photo:is(:hover,:focus-visible) {
+    rotate:-1deg; translate:0 -3px; transform:perspective(850px) rotateY(-6deg);
+  }
+  .paper-about .note-photo { transform-origin:center top; transition:rotate .25s,translate .25s,transform .32s; }
+}

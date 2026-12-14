@@ -19,9 +19,10 @@ import './BlogPost.css'
 
 import blogIndex from '../data/blog/index.json'
 import { loadedArticle, prepareArticle } from '../utils/reading.js'
-import { LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
+import { LuBookOpen, LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
 import { useReadingPlace } from '../hooks/useReadingPlace.js'
 import ReturnLink from './study/ReturnLink.jsx'
+import PageHeader from './PageHeader.jsx'
 import BackControl from './ui/BackControl.jsx'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 
@@ -32,7 +33,7 @@ function ArticleLink({ to, ...props }) {
 }
 
 function BackToBlog({ className }) {
-  if (standalone) return <BackControl as="a" href="/#/blog" className={className} label="笔记列表" />
+  if (standalone) return <BackControl icon={LuBookOpen} as="a" href="/#/blog" className={className} label="笔记列表" />
   return <ReturnLink to="/blog" label="笔记列表" className={className} />
 }
 
@@ -239,13 +240,10 @@ const BlogPost = () => {
       {/* 分享 toast */}
       {toast && <div role="status" className="blog-toast">{toast}</div>}
 
+      <PageHeader returnControl={<BackToBlog className="back-button" />} />
       <div className="blog-post-shell">
         {/* ── 主栏：正文 ── */}
         <div className="blog-post-main">
-          {/* 返回按钮 */}
-          <div className="blog-post-nav">
-            <BackToBlog className="back-button" />
-          </div>
 
           {/* 文章头部 */}
           <header className="blog-post-header">
@@ -312,7 +310,7 @@ const BlogPost = () => {
               <button onClick={() => reader.resize(-2)} disabled={reader.size <= 16} aria-label="减小字号"><LuMinus /></button>
               <span>{reader.size}</span>
               <button onClick={() => reader.resize(2)} disabled={reader.size >= 24} aria-label="增大字号"><LuPlus /></button>
-              <button onClick={reader.toggle} aria-label="退出专注阅读" title="退出专注阅读 (Esc)"><LuMinimize2 /></button>
+              <button onClick={reader.toggle} aria-label="退出专注阅读" data-tip="退出专注阅读" data-key="Esc"><LuMinimize2 /></button>
             </div>}
           </ChapterIndex>}
           {/* 文章内容 */}

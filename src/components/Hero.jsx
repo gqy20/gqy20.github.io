@@ -185,7 +185,7 @@ export default function Hero({ onRun }) {
                 target={isExternal(link.url) ? '_blank' : undefined}
                 rel={isExternal(link.url) ? 'noopener noreferrer' : undefined}
                 aria-label={link.name}
-                title={link.name}
+                data-tip={link.name}
               >
                 <Icon />
               </a>

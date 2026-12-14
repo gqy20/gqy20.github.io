@@ -129,7 +129,7 @@ describe('书房档案', () => {
     Object.defineProperty(window,'isSecureContext',{configurable:true,value:false})
     mountHome()
     click(/IssueLab/)
-    expect(screen.getByTitle(/需 HTTPS/)).toBeDefined()
+    expect(screen.getByText('进入讨论').getAttribute('data-tip')).toMatch(/需 HTTPS/)
     expect(screen.queryByText('互动演示')).toBeNull()
     expect(screen.getByText('进入讨论')).toBeDefined()
   })
@@ -155,6 +155,67 @@ describe('书房档案', () => {
 })
 
 describe('图纸与场景切换', () => {
+  it('首页时段、灯光和屏保跟随书房，输入彩蛋不干扰搜索', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 12, 10, 59, 45))
+    mountHome()
+    const plan = document.querySelector('.blueprint')
+    const monitor = () => plan.querySelector('.plan-monitor').dataset.app
+    expect(plan.dataset.time).toBe('day')
+    expect(monitor()).toBe('desktop')
+    act(() => vi.advanceTimersByTime(60000))
+    expect(plan.dataset.time).toBe('noon')
+    expect(monitor()).toBe('stars')
+    fireEvent.pointerMove(window)
+    expect(monitor()).toBe('desktop')
+    for (const key of 'coffee') fireEvent.keyDown(document, { key })
+    expect(plan.dataset.surprise).toBe('coffee')
+    act(() => vi.advanceTimersByTime(3500))
+    expect(plan.dataset.surprise).toBeUndefined()
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    for (const key of 'coffee`') fireEvent.keyDown(input, { key })
+    input.remove()
+    expect(plan.dataset.surprise).toBeUndefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('首页反引号唤起同一个终端，回到首页时只展示提示符', async () => {
+    mountHome()
+    fireEvent.keyDown(document, { key: '`' })
+    const field = await screen.findByLabelText('终端命令', {}, { timeout: 25000, interval: 250 })
+    expect(field.closest('.home-console')).toBeTruthy()
+    fireEvent.change(field, { target: { value: 'echo private-notes' } })
+    fireEvent.submit(field.closest('form'))
+    fireEvent.keyDown(field, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(document.querySelector('.plan-monitor').dataset.app).toBe('terminal')
+    expect(window.sessionStorage.getItem('study:monitor')).not.toContain('private-notes')
+  }, 35000)
+
+  it('精选项目在图纸上逐一预览，离开、取消触摸和失焦后复原', () => {
+    mountHome()
+    const preview = () => document.querySelector('.plan-ink .lit')?.dataset.scene
+    const entries = document.querySelectorAll('.plan-index button')
+    expect([...entries].map(button => button.textContent)).toEqual([
+      'TrumanWorld多智能体小镇', 'IssueLab论文协作评审', 'article-mcp文献检索与引用',
+    ])
+    expect(preview()).toBeUndefined()
+    fireEvent.pointerEnter(entries[0])
+    expect(preview()).toBe('trumanworld')
+    fireEvent.pointerLeave(entries[0])
+    expect(preview()).toBeUndefined()
+    fireEvent.focus(entries[1])
+    expect(preview()).toBe('issuelab')
+    fireEvent.blur(entries[1])
+    expect(preview()).toBeUndefined()
+    fireEvent.pointerDown(entries[2], { pointerType: 'touch' })
+    expect(preview()).toBe('article-mcp')
+    fireEvent.pointerCancel(entries[2])
+    expect(preview()).toBeUndefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('图纸上九个物件共用一个入口，点电脑先进入书房，不打开弹窗', async () => {
     mountHome()
     const link = screen.getByRole('link', { name: '进入书房' })
@@ -397,8 +458,8 @@ describe('书房手记和咖啡', () => {
 describe('书房时段菜单', () => {
   it('收起后焦点回到时段按钮，Escape 每次只关一层', async () => {
     const exit = vi.fn()
-    render(<Room open={vi.fn()} exit={exit} ambience={{ scene:'day', mode:'auto', plate:'day' }} />)
-    const clues = await screen.findByRole('button', { name: '显示全部线索' })
+    await act(async () => { render(<Room open={vi.fn()} exit={exit} ambience={{ scene:'day', mode:'auto', plate:'day' }} /> ) })
+    const clues = screen.getByRole('button', { name: '显示全部线索' })
     fireEvent.click(clues)
     const toggle = screen.getByRole('button', { name: /书房时段/ })
     fireEvent.click(toggle)

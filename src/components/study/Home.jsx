@@ -1,8 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LuGithub, LuRotateCw, LuCircleAlert } from 'react-icons/lu'
+import { LuRotateCw, LuCircleAlert } from 'react-icons/lu'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
-import { PiGraphLight } from 'react-icons/pi'
-import { GITHUB_URL } from '../../data/social.js'
 import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { featured } from './featured.js'
 import { readStudy, useScene } from './ambience.js'
@@ -10,8 +8,11 @@ import { useDesk } from './useDesk.js'
 import { RecoveryBoundary } from '../Recovery.jsx'
 import FolioLayer from './Folio.jsx'
 import Room from './Room.jsx'
-import { SearchButton } from '../ui/SiteSearch.jsx'
+import ProjectInk from './ProjectInk.jsx'
+import PageHeader from '../PageHeader.jsx'
+import PlanLife, { Monitor } from './PlanLife.jsx'
 import './Home.css'
+import './PlanLife.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
 const RunMode = lazy(() => import('../RunMode.jsx'))
@@ -26,14 +27,59 @@ function directProject() {
 
 // Positions are percentages of the square blueprint, independent of the room panorama.
 const planPins = [
-  ['窗边的猫', 25, 52], ['台灯', 51, 42], ['书架', 66, 26],
-  ['软木板', 86, 44], ['电脑', 65, 50], ['咖啡杯', 79, 62],
-  ['笔记本', 49, 60], ['抽屉', 72, 75], ['绿植', 89, 70],
+  ['cat','窗边的猫', 25, 52], ['lamp','台灯', 51, 42], ['books','书架', 66, 26],
+  ['board','软木板', 86, 44], ['pc','电脑', 65, 50], ['cup','咖啡杯', 79, 62],
+  ['notebook','笔记本', 49, 60], ['drawer','抽屉', 72, 75], ['plant','绿植', 89, 70],
 ]
 
-function Blueprint({ open, enterRoom, screen, plate }) {
+function Blueprint({ open, enterRoom, screen, ambience, active }) {
+  const { plate, scene, lamp } = ambience
+  const [surprise, surpriseWith] = useState(null)
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    function show(event) { surpriseWith({name:event.detail}) }
+    window.addEventListener('plan-surprise', show)
+    return () => window.removeEventListener('plan-surprise', show)
+  }, [])
+  useEffect(() => {
+    if (!surprise) return
+    const timer = setTimeout(() => surpriseWith(null), 3400)
+    return () => clearTimeout(timer)
+  }, [surprise])
+  useEffect(() => {
+    if (!active) return
+    let letters = '', timer
+    function wake(){
+      clearTimeout(timer)
+      setIdle(false)
+      timer=setTimeout(()=>setIdle(true),45000)
+    }
+    function key(event) {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return
+      wake()
+      if (event.key === '\x60') {
+        event.preventDefault()
+        open('quick-terminal')
+      } else {
+        letters = event.key.length===1 ? (letters+event.key.toLowerCase()).slice(-6) : ''
+        if (letters==='coffee') surpriseWith({name:'coffee'})
+      }
+    }
+    wake()
+    window.addEventListener('keydown',key)
+    window.addEventListener('pointermove',wake,{passive:true})
+    window.addEventListener('pointerdown',wake,{passive:true})
+    return ()=>{
+      clearTimeout(timer)
+      window.removeEventListener('keydown',key)
+      window.removeEventListener('pointermove',wake)
+      window.removeEventListener('pointerdown',wake)
+    }
+  },[active,open])
   const [missing, setMissing] = useState(false)
-  const paper = usePointerLight(true, '.pin')
+  const [preview, setPreview] = useState(null)
+  const paper = usePointerLight(active, '.pin')
   const warmed = useRef(null)
   function warmRoom() {
     if (warmed.current?.plate === plate || navigator.connection?.saveData) return
@@ -47,24 +93,14 @@ function Blueprint({ open, enterRoom, screen, plate }) {
     event.preventDefault()
     enterRoom()
   }
+  function clearPreview() {
+    setPreview(null)
+  }
   return (
-    <div className="blueprint" ref={paper}>
+    <div className="blueprint" ref={paper} data-time={scene} data-lit={lamp || undefined}
+      data-asleep={idle || undefined} data-paused={!active || undefined} data-surprise={surprise?.name}>
       <div data-light className="paper-light" aria-hidden />
-      <header className="plan-header">
-        <a className="plan-logo" href="#/"><PiGraphLight aria-hidden />gqy20</a>
-        <nav aria-label="首页导航">
-          <a href="#/projects">项目</a>
-          <a href="#/blog">文章</a>
-          <a href="#/courses/git">课程</a>
-          <a href="#/about" aria-haspopup="dialog" onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-            event.preventDefault()
-            open('about')
-          }}>关于</a>
-          <SearchButton />
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><LuGithub aria-hidden /></a>
-        </nav>
-      </header>
+      <PageHeader open={open} onLogo={() => surpriseWith({ name: 'orbit' })} />
       <div className="plan-hero">
         <div className="plan-intro">
           <span className="plan-id">AGENT LAB</span>
@@ -77,10 +113,14 @@ function Blueprint({ open, enterRoom, screen, plate }) {
               <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
                 sizes={planImage?.getAttribute('imagesizes')} alt="窗边的猫、电脑和藏书架组成的书房线稿"
                 width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
-            <span ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }} />
+            <span ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
+              {!missing && <Monitor idle={idle}/>}
+            </span>
             {!missing && <>
-              {planPins.map(([label, x, y]) => (
-                <span className="pin" key={label} aria-hidden="true" style={{ left: x + '%', top: y + '%' }}>
+              <PlanLife />
+              <ProjectInk project={preview} />
+              {planPins.map(([id, label, x, y]) => (
+                <span className="pin" key={id} data-object={id} aria-hidden="true" style={{ left: x + '%', top: y + '%' }}>
                   <span>{label}</span>
                 </span>
               ))}
@@ -91,9 +131,17 @@ function Blueprint({ open, enterRoom, screen, plate }) {
       </div>
       <section className="plan-index" aria-label="精选项目">
         <h2>精选项目</h2>
-        {featured.map(({ name, id, Icon }, i) => (
-          <button key={id} onClick={() => open(id)}>
-            <Icon aria-hidden /><i>0{i + 1}</i>{name}
+        {featured.map(({ name, id, Icon, caption }) => (
+          <button key={id} type="button" aria-haspopup="dialog"
+            onPointerEnter={event => { if (event.pointerType !== 'touch') setPreview(id) }}
+            onPointerDown={() => setPreview(id)}
+            onPointerLeave={clearPreview}
+            onPointerCancel={clearPreview}
+            onFocus={() => setPreview(id)}
+            onBlur={clearPreview}
+            onClick={() => { clearPreview(); open(id) }}>
+            <Icon aria-hidden />
+            <span>{name}<small>{caption}</small></span>
           </button>
         ))}
       </section>
@@ -172,7 +220,7 @@ function Stage({ navigation, inside, paused, ambience }) {
 
   return <>
     <div inert={inside} aria-hidden={inside}>
-      <Blueprint open={navigation.open} enterRoom={navigation.enter} screen={screen} plate={ambience.plate} />
+      <Blueprint open={navigation.open} enterRoom={navigation.enter} screen={screen} ambience={ambience} active={!inside && !paused} />
     </div>
     {(inside || retained) && <div className="study-layer" ref={layer} inert={!inside}>
       <Room open={navigation.open} paused={paused || !inside} ambience={ambience} exit={navigation.exit} />

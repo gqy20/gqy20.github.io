@@ -24,14 +24,13 @@ const Blog = () => {
 
   return (
     <section className="blog" ref={rootRef}>
-      <PageHeader num="03" title="BLOG" />
+      <PageHeader />
       <div className="blog-shell">
         {/* Inline hero */}
         <div className="blog-hero">
           <h1>技术笔记</h1>
           <div className="blog-hero-copy">
             <span>智能体与开发工具 · {filteredPosts.length} 篇</span>
-            <a href="#/projects">项目</a>
           </div>
         </div>
         <div className="blog-toolbar">
@@ -54,7 +53,7 @@ const Blog = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="RSS 订阅"
-            title="用 RSS reader 订阅本博客"
+            data-tip="订阅文章更新"
           >
             <FaRss /> RSS
           </a>
@@ -79,7 +78,7 @@ const Blog = () => {
                     <FaCalendar /> {post.date}
                   </span>
                   {post.updated && post.updated !== post.date && (
-                    <span className="blog-updated" title="最近更新">
+                    <span className="blog-updated" aria-label="最近更新">
                       <FaSync /> {post.updated}
                     </span>
                   )}

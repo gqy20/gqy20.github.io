@@ -47,7 +47,7 @@ function DiscussionNotes({ thread, player, mask, back, review, browse, editing, 
           {thread.stats.days.map((day) => (
             <i
               key={day.day}
-              title={day.day + ' · ' + day.count + ' 条评论'}
+              data-tip={day.day + ' · ' + day.count + ' 条评论'}
               style={{
                 height: 8 + (24 * day.count) / Math.max(...thread.stats.days.map((d) => d.count)) + 'px',
               }}
@@ -282,7 +282,7 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
             <button
               className="issue-play"
               aria-label={control}
-              title={control}
+              data-tip={control}
               onClick={() => {
                 if (editing) setEditing(false)
                 toggle()

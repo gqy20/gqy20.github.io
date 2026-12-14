@@ -7,7 +7,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { growPlant } from '../../src/components/study/Garden.jsx'
 import { findContent } from '../../src/utils/findContent.js'
 import { savedProgress, saveVisit } from '../../src/components/study/visits.js'
-import SiteSearch, { SearchButton } from '../../src/components/ui/SiteSearch.jsx'
+import SiteSearch, { SearchButton, searchLayout } from '../../src/components/ui/SiteSearch.jsx'
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -40,6 +40,22 @@ it('阅读进度只恢复对应的文章，忽略损坏的坐标', () => {
   expect(savedProgress('two')).toBeNull()
   saveVisit('reading', JSON.stringify({ slug:'one', index:-1, fraction:4, percent:45 }))
   expect(savedProgress('one')).toBeNull()
+})
+
+it('短列表居中，长列表上移，超出上限后输入框位置保持稳定', () => {
+  const center = searchLayout(900, 72, 60)
+  expect(center.top + 36).toBe(450)
+  expect(searchLayout(900, 72, 120).top).toBe(center.top)
+  const medium = searchLayout(900, 72, 250)
+  const many = searchLayout(900, 72, 800)
+  expect(medium.top).toBeLessThan(center.top)
+  expect(many.top).toBeLessThan(medium.top)
+  expect(searchLayout(900, 72, 3000)).toEqual(many)
+  for (const height of [210, 320, 390, 667, 844]) {
+    const {top, space} = searchLayout(height, 60, 900)
+    expect(top).toBeGreaterThan(0)
+    expect(top + 60 + space).toBeLessThan(height)
+  }
 })
 
 it('快捷键打开搜索，Escape 返回到原页', async () => {

@@ -160,7 +160,7 @@ const PrismCodeBlock = ({ children, className }) => {
           <button
             onClick={copyCode}
             className="prism-action-button"
-            title={isCopied ? '已复制!' : '复制代码'}
+            data-tip={isCopied ? undefined : '复制代码'} data-copied={isCopied || undefined}
             aria-label={isCopied ? '已复制' : '复制代码'}
           >
             {isCopied ? <FaCheck /> : <FaCopy />}

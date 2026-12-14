@@ -3,6 +3,7 @@ import { PiPlanetLight, PiFilesLight, PiCpuLight } from 'react-icons/pi'
 export const featured = [
   {
     id: 'trumanworld',
+    caption: '多智能体小镇',
     action: '进入小镇',
     name: 'TrumanWorld',
     Icon: PiPlanetLight,
@@ -12,6 +13,7 @@ export const featured = [
   },
   {
     id: 'issuelab',
+    caption: '论文协作评审',
     action: '进入讨论',
     name: 'IssueLab',
     Icon: PiFilesLight,
@@ -21,6 +23,7 @@ export const featured = [
   },
   {
     id: 'article-mcp',
+    caption: '文献检索与引用',
     action: '探索图谱',
     name: 'article-mcp',
     Icon: PiCpuLight,

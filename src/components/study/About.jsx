@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
 import { SOCIAL_LINKS } from '../../data/social.js'
 import { copyText } from '../../utils/clipboard.js'
@@ -48,7 +48,7 @@ function Snapshot({ navigation }) {
   const scene = photos.includes(mode) ? mode : sceneAt(new Date().getHours())
   const index = photos.indexOf(scene)
   return <button className="note-photo" onClick={() => put({ ...desk, photo: photos[(index + 1) % photos.length] }, true)}
-    aria-label={scenes[scene] + '，切换书房照片'} title="下一张照片">
+    aria-label={scenes[scene] + '，切换书房照片'} data-tip={'下一张 · ' + scenes[photos[(index + 1) % photos.length]]}>
     <span className="photo-window" aria-hidden key={scene}
       style={{ backgroundImage: 'url(/study/' + scene + '.webp), url(/study/preview/' + scene + '.webp)' }}>
       <span className="photo-cat" style={{ backgroundImage: 'url(/study/' + (index % 2 ? 'look' : 'cat') + '.webp)' }} />
@@ -59,10 +59,15 @@ function Snapshot({ navigation }) {
 
 function Contact() {
   const [result, setResult] = useState('')
+  useEffect(() => {
+    if (result !== '已复制邮箱') return
+    const timer = setTimeout(() => setResult(''), 1800)
+    return () => clearTimeout(timer)
+  }, [result])
   return <>
     <div className="note-email">
       <a href={mail.url}><LuMail aria-hidden />{mail.label}</a>
-      <button aria-label="复制邮箱" title="复制邮箱"
+      <button aria-label="复制邮箱" data-tip={result ? undefined : '复制邮箱'} data-copied={result === '已复制邮箱' || undefined}
         onClick={async () => setResult(await copyText(mail.label) ? '已复制邮箱' : '请选中邮箱手动复制')}>
         {result === '已复制邮箱' ? <LuCheck /> : <LuCopy />}
       </button>

@@ -1,73 +1,39 @@
-/* ThemeToggle — 浮动按钮，所有页面共享
-   - fixed 定位：脱离任何容器依赖
-   - 高对比度：暗色下用浅色边 + 浅色图标；亮色下用深色边 + 深色图标
-   - 不与 ScrollToTopButton 冲突：那个在右下，这个在右上 */
-
 .theme-toggle {
-  position: fixed;
-  top: clamp(0.7rem, 1.6vh, 1rem);
-  right: clamp(0.7rem, 1.6vw, 1rem);
-  z-index: 200;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 1px solid var(--dt-line-strong);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--dt-bg) 75%, transparent);
-  color: var(--dt-ink);
-  font-size: 0.95rem;
-  cursor: pointer;
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: var(--dt-shadow-card);
-  transition:
-    color var(--dt-duration-fast) var(--dt-ease-out),
-    background-color var(--dt-duration-base) var(--dt-ease-out),
-    border-color var(--dt-duration-fast) var(--dt-ease-out),
-    transform var(--dt-duration-fast) var(--dt-ease-out);
-  overflow: hidden;
+  position:fixed;
+  top:clamp(.7rem,1.6vh,1rem);
+  right:clamp(.7rem,1.6vw,1rem);
+  z-index:200;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:var(--dt-ink);
+  cursor:pointer;
 }
-
-.theme-toggle:hover {
-  color: var(--dt-accent);
-  border-color: var(--dt-accent);
-  background: var(--dt-accent-soft);
-}
-
-.theme-toggle:active {
-  transform: scale(0.96);
-}
-
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--dt-accent);
-  outline-offset: 2px;
-}
-
+.theme-toggle:hover { color:var(--dt-accent); }
+.theme-toggle:focus-visible { outline:2px solid var(--dt-accent); outline-offset:2px; }
 .theme-toggle__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-  animation: theme-icon-enter 220ms var(--dt-ease-out) both;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:color-mix(in srgb,currentColor 7%,var(--paper,var(--dt-bg)));
+  font-size:17px;
 }
-
+.theme-toggle__icon svg { stroke-width:1.75; }
+@media(prefers-reduced-motion:no-preference) {
+  .theme-toggle__icon svg { animation:theme-icon-enter 220ms var(--dt-ease-out) both; }
+  .theme-toggle__icon { transition:transform .18s; }
+  .theme-toggle:is(:hover,:focus-visible) .theme-toggle__icon { transform:rotate(15deg); }
+  .theme-toggle:active .theme-toggle__icon { transform:scale(.92); }
+}
 @keyframes theme-icon-enter {
-  from { opacity: 0; transform: translateY(-6px) rotate(-35deg); }
-  to { opacity: 1; transform: translateY(0) rotate(0); }
-}
-
-@media (max-width: 480px) {
-  .theme-toggle {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 0.88rem;
-  }
+  from { opacity:0; transform:rotate(-35deg) scale(.75); }
+  to { opacity:1; transform:none; }
 }

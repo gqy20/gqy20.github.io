@@ -200,7 +200,7 @@ export default function Laboratory({ navigation, fromRun }) {
             <button
               key={id}
               aria-label={name}
-              title={name}
+              data-icon-tip="" data-tip={name}
               aria-pressed={project === id}
               onClick={() => change(id)}
             >
@@ -209,7 +209,7 @@ export default function Laboratory({ navigation, fromRun }) {
             </button>
           ))}
         </nav>
-        <span className="lab-badge" title={receipt || '本地模拟'}>
+        <span className="lab-badge" data-tip={receipt || '本地模拟'}>
           {receipt ? <LuTicket aria-label="已存入抽屉" /> : 'LAB'}
         </span>
       </header>

@@ -48,7 +48,7 @@ export default function SheetGrip({ onDismiss, resize, label, toggle }) {
       className="sheet-grip"
       {...handlers}
       aria-label={label}
-      title={label}
+      data-tip={label}
       onClick={(e) => {
         if (!e.detail || !moved.current) toggle()
       }}

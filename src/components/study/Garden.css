@@ -338,11 +338,11 @@
     translate: var(--drift-x, 0) var(--drift-y, 0);
   }
   .room-world .room-art:first-child {
-    animation: enter-plate 0.35s ease-out;
+    animation: enter-plate 0.42s ease-out;
   }
   @keyframes enter-plate {
     from {
-      opacity: 0.5;
+      opacity: 0;
     }
   }
   .room-scene:has(.room-object[data-highlight]) .room-light::after {

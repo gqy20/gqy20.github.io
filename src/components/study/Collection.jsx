@@ -19,11 +19,10 @@ export function BookSpines() {
   return <span className="book-collection" aria-hidden>
     {posts.map((p, index) => {
       const code = [...p.slug].reduce((sum, c) => sum + c.charCodeAt(0), 0)
-      return <span className={'volume cloth-' + index % 5} key={p.slug} data-book={p.slug}
+      return <span className={'volume cloth-' + index % 5} key={p.slug} data-book={p.slug} data-tip={readingNote(p)[0]}
         style={{ height: (78 + code % 20) + '%' }}>
         <i />
         {p.slug === last && <LuBookmark className="ribbon" fill="currentColor" />}
-        <b>{readingNote(p)[0]}</b>
       </span>
     })}
   </span>

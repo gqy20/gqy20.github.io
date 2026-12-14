@@ -39,11 +39,11 @@ export function useScene() {
   const scene = mode === 'auto' ? sceneAt(hour) : mode
   const night = scene === 'night'
   const lamp = manual ?? night
-  return { mode, setMode, scene, night, lamp, setLamp, plate: night && !lamp ? 'off' : scene }
+  return { mode, setMode, manual, scene, night, lamp, setLamp, plate: night && !lamp ? 'off' : scene }
 }
 
 // Generate a quiet, looping noise bed only after the visitor requests sound.
-export function startRain() {
+export function startRain(meter) {
   const context = new AudioContext()
   const rate = context.sampleRate
   const buffer = context.createBuffer(1, rate * 5, rate)
@@ -57,7 +57,11 @@ export function startRain() {
   const noise = context.createBufferSource()
   noise.buffer = buffer
   noise.loop = true
-  noise.connect(context.destination)
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 256
+  noise.connect(analyser)
+  analyser.connect(context.destination)
+  meter.current = analyser
   noise.start()
   return context
 }

@@ -84,7 +84,7 @@ export default function MermaidBlock({ chart }) {
         if (svg && e.target === e.currentTarget && ["Enter", " "].includes(e.key)) { e.preventDefault(); setFullscreen(!fullscreen) }
       }}
       tabIndex={0}
-      title={fullscreen ? '点击空白处或按 ESC 关闭' : '点击放大查看'}
+      aria-label={fullscreen ? '点击空白处或按 ESC 关闭' : '点击放大查看'}
     >
       {svg
         ? (

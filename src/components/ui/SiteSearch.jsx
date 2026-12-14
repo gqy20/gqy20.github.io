@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LuSearch, LuCornerDownLeft, LuActivity } from 'react-icons/lu'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import { findContent } from '../../utils/findContent.js'
@@ -6,14 +6,23 @@ import { health } from '../../utils/sessionHealth.js'
 import './SiteSearch.css'
 
 export function SearchButton() {
-  return <button className="open-search" aria-label="全站搜索" title="全站搜索  Ctrl / ⌘ K"
-    aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('site-search'))}>
-    <LuSearch aria-hidden />
-  </button>
+  return (
+    <button
+      className="open-search"
+      aria-label="全站搜索"
+      data-tip="搜索" data-key={/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
+      aria-keyshortcuts="Control+k Meta+k"
+      aria-haspopup="dialog"
+      onClick={() => window.dispatchEvent(new Event('site-search'))}
+    >
+      <LuSearch aria-hidden />
+    </button>
+  )
 }
 
 export default function SiteSearch() {
   const [open, setOpen] = useState(false)
+  const dismiss = useCallback(() => setOpen(false), [])
   useEffect(() => {
     function show(event) {
       if (event.type === 'keydown') {
@@ -29,36 +38,105 @@ export default function SiteSearch() {
       window.removeEventListener('keydown', show)
     }
   }, [])
-  return open ? <Lookup dismiss={() => setOpen(false)} /> : null
+  return open ? <Lookup dismiss={dismiss} /> : null
+}
+
+// Leave space for two rows under a centered input. Longer lists lift the
+// input only until scrolling the results becomes more useful than moving it.
+export function searchLayout(height, bar, content) {
+  const edge = Math.min(24, height * 0.04)
+  const center = (height - bar) / 2
+  const space = Math.max(0, Math.min(content, 448, height * 0.6, height - bar - 2 * edge))
+  const lift = Math.max(0, space - 120) * 0.62
+  const top = Math.max(edge, Math.min(center - lift, height - edge - bar - space))
+  return { top: Math.round(top), space: Math.ceil(space) }
+}
+
+function useSearchPosition(dialog, body) {
+  useLayoutEffect(() => {
+    const el = dialog.current
+    const content = body.current
+    const viewport = window.visualViewport
+    let previous
+    function fit() {
+      const height = viewport?.height || window.innerHeight
+      const { top, space } = searchLayout(
+        height,
+        el.querySelector('.search-field').offsetHeight,
+        content.offsetHeight,
+      )
+      const y = top + (viewport?.offsetTop || 0)
+      if (previous?.y === y && previous.space === space) return
+      // Give a narrowing query time to settle before following it down.
+      const narrowing =
+        previous?.height === height && space < previous.space && el.querySelector('input').value.trim()
+      el.style.setProperty('--return-delay', narrowing ? '150ms' : '0ms')
+      el.style.setProperty('--search-y', y + 'px')
+      el.style.setProperty('--results-space', space + 'px')
+      previous = { y, space, height }
+    }
+    fit()
+    const observer = window.ResizeObserver ? new window.ResizeObserver(fit) : new window.MutationObserver(fit)
+    if (window.ResizeObserver) observer.observe(content)
+    else observer.observe(content, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('resize', fit)
+    viewport?.addEventListener('resize', fit)
+    viewport?.addEventListener('scroll', fit)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', fit)
+      viewport?.removeEventListener('resize', fit)
+      viewport?.removeEventListener('scroll', fit)
+    }
+  }, [dialog, body])
 }
 
 function Lookup({ dismiss }) {
   const dialog = useRef(null)
   const input = useRef(null)
+  const body = useRef(null)
   const [query, setQuery] = useState('')
   const [selected, select] = useState(0)
   const [details, setDetails] = useState(false)
+  const [closing, setClosing] = useState(false)
   const { data, loading, error, retry } = useProjectsData()
+  const quick = !query.trim()
   const results = findContent(query, data?.allProjects)
   const index = Math.min(selected, results.length - 1)
+
   useLayoutEffect(() => {
     const el = dialog.current
     el.showModal()
-    input.current.focus()
+    input.current.focus({ preventScroll: true })
     return () => el.close()
   }, [])
+  useSearchPosition(dialog, body)
+  useLayoutEffect(() => {
+    body.current.parentElement.scrollTop = 0
+  }, [query, details])
   useEffect(() => {
-    const close = () => dismiss()
-    window.addEventListener('hashchange', close)
-    return () => window.removeEventListener('hashchange', close)
+    window.addEventListener('hashchange', dismiss)
+    return () => window.removeEventListener('hashchange', dismiss)
   }, [dismiss])
+  useEffect(() => {
+    if (!closing) return
+    const timer = setTimeout(dismiss, 180)
+    return () => clearTimeout(timer)
+  }, [closing, dismiss])
+
+  function close() {
+    if (!dialog.current.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) dismiss()
+    else setClosing(true)
+  }
   function keydown(event) {
-    if (event.key === 'Escape') {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (event.key === 'Escape' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
       event.stopPropagation()
       event.preventDefault()
-      dismiss()
+      close()
+      return
     }
-    if (event.target !== input.current || event.nativeEvent.isComposing || !results.length) return
+    if (closing || event.target !== input.current || !results.length) return
     if (event.key === 'Enter') {
       event.preventDefault()
       dialog.current.querySelector('[aria-selected=true]')?.click()
@@ -69,43 +147,128 @@ function Lookup({ dismiss }) {
       document.getElementById('hit-' + next)?.scrollIntoView({ block: 'nearest' })
     }
   }
-  return <dialog ref={dialog} className="site-search" aria-label="全站搜索" onKeyDown={keydown}
-    onClick={event => { if (event.target === dialog.current) dismiss() }}
-    onCancel={event => { event.preventDefault(); dismiss() }}>
-    <div>
-      <label>
+  return (
+    <dialog
+      ref={dialog}
+      className={'site-search' + (closing ? ' is-closing' : '')}
+      aria-label="全站搜索"
+      onKeyDown={keydown}
+      onClick={(event) => {
+        if (event.target === dialog.current) close()
+      }}
+      onAnimationEnd={(event) => {
+        if (closing && event.animationName === 'search-out') dismiss()
+      }}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+    >
+      <div className="search-field">
         <LuSearch aria-hidden />
-        <input ref={input} type="search" role="combobox" aria-label="搜索全站" aria-expanded="true"
-          placeholder="项目、文章、课程…" autoComplete="off" spellCheck="false"
-          aria-controls="search-hits" aria-activedescendant={index >= 0 ? 'hit-' + index : undefined}
-          value={query} onChange={e => { setQuery(e.target.value); select(0); setDetails(false) }} />
-      </label>
-      <div key={query} className="search-hits" id="search-hits" role="listbox" aria-label="搜索结果">
-        {results.map((result, i) => <a key={result.path} href={'/#' + result.path}
-          id={'hit-' + i} role="option" aria-selected={index === i}
-          onPointerMove={event => { if (event.pointerType === 'mouse') select(i) }}
-          onClick={dismiss}>
-          <small>{result.type}</small><span>{result.name}</span><LuCornerDownLeft aria-hidden />
-        </a>)}
-      </div>
-      {!results.length && !loading && <p role="status">没有匹配内容，试试项目名或关键词。</p>}
-      {error && <button onClick={retry}>重试项目目录</button>}
-      <footer>
-        <small role="status">{loading ? '读取目录…' : query.trim() ? results.length + ' 项' : '快速前往'}</small>
-        <button aria-label="本页性能" title="本页性能" aria-expanded={details} onClick={() => setDetails(!details)}>
-          <LuActivity aria-hidden />
+        <input
+          ref={input}
+          type="search"
+          role="combobox"
+          aria-label="搜索全站"
+          aria-expanded="true"
+          placeholder="搜索项目、文章、课程…"
+          autoComplete="off"
+          enterKeyHint="search"
+          spellCheck="false"
+          aria-controls="search-hits"
+          aria-activedescendant={index >= 0 ? 'hit-' + index : undefined}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            select(0)
+            setDetails(false)
+          }}
+        />
+        <small role="status">{!quick && (loading ? '…' : results.length + ' 项')}</small>
+        {quick && (
+          <button
+            aria-label="本页性能"
+            data-tip="本页性能"
+            aria-expanded={details}
+            onClick={() => setDetails(!details)}
+          >
+            <LuActivity aria-hidden />
+          </button>
+        )}
+        <button className="search-dismiss" aria-label="收起搜索" onClick={close}>
+          <kbd>esc</kbd>
+          <span>取消</span>
         </button>
-      </footer>
-      {details && <section className="session-health">
-        <h3>本页性能</h3>
-        <dl>
-          <div><dt>最大内容绘制</dt><dd>{health.paint ? health.paint + ' ms' : '—'}</dd></div>
-          <div><dt>最慢交互</dt><dd>{health.interaction ? health.interaction + ' ms' : '—'}</dd></div>
-          <div><dt>加载失败</dt><dd>{health.resources}</dd></div>
-          <div><dt>脚本错误</dt><dd>{health.errors}</dd></div>
-        </dl>
-        <small>仅本页，从打开到现在。未测到的项目显示为 —。</small>
-      </section>}
-    </div>
-  </dialog>
+      </div>
+      <div className="search-viewport">
+        <div ref={body} className="search-content">
+          {details && (
+            <section className="session-health">
+              <h3>本页性能</h3>
+              <dl>
+                <div>
+                  <dt>最大内容绘制</dt>
+                  <dd>{health.paint ? health.paint + ' ms' : '—'}</dd>
+                </div>
+                <div>
+                  <dt>最慢交互</dt>
+                  <dd>{health.interaction ? health.interaction + ' ms' : '—'}</dd>
+                </div>
+                <div>
+                  <dt>加载失败</dt>
+                  <dd>{health.resources}</dd>
+                </div>
+                <div>
+                  <dt>脚本错误</dt>
+                  <dd>{health.errors}</dd>
+                </div>
+              </dl>
+              <small>仅本页，从打开到现在。未测到的项目显示为 —。</small>
+            </section>
+          )}
+          {error && (
+            <button className="search-retry" onClick={retry}>
+              重试项目目录
+            </button>
+          )}
+          <div
+            className={'search-hits' + (quick ? ' quick-links' : '')}
+            id="search-hits"
+            role="listbox"
+            aria-label={quick ? '快速前往' : '搜索结果'}
+          >
+            {results.map((result, i) => (
+              <a
+                key={result.path}
+                href={'/#' + result.path}
+                id={'hit-' + i}
+                role="option"
+                aria-selected={index === i}
+                onPointerMove={(event) => {
+                  if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) select(i)
+                }}
+                onClick={dismiss}
+              >
+                {!quick && <small>{result.type}</small>}
+                <span>{quick ? shortNames[result.path] || result.name : result.name}</span>
+                {!quick && <LuCornerDownLeft aria-hidden />}
+              </a>
+            ))}
+          </div>
+          {!results.length && (
+            <p role="status">{loading ? '正在读取项目…' : '没有匹配内容，试试其他关键词。'}</p>
+          )}
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+const shortNames = {
+  '/projects?view=all': '项目',
+  '/blog': '文章',
+  '/courses/git': '课程',
+  '/journey': '历程',
+  '/about': '关于',
 }

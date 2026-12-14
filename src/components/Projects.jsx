@@ -86,7 +86,7 @@ const Projects = () => {
 
   return (
     <section className="projects" ref={root}>
-      <PageHeader num="02" title="PROJECTS" />
+      <PageHeader />
       <div className="projects-shell">
         {/* Inline hero */}
         <div className="projects-hero">
@@ -314,7 +314,7 @@ const LanguageMark = ({ language }) => {
   const Icon = LANGUAGE_ICONS[label.toLowerCase()] || FaCode
 
   return (
-    <span className="language-mark" title={`主要语言：${label}`} aria-label={`主要语言：${label}`}>
+    <span className="language-mark" aria-label={`主要语言：${label}`}>
       <Icon aria-hidden="true" />
       {label}
     </span>
@@ -369,7 +369,7 @@ const ProjectShowcase = ({ project, index }) => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.name} GitHub 源码`}
-              title="查看 GitHub 源码"
+              data-tip="GitHub 源码"
             >
               <FaGithub />
             </a>

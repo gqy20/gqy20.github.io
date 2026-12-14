@@ -286,7 +286,6 @@ export default function AtlasMap({
               return (
                 <button
                   key={p.id}
-                  title={p.name + ' · ' + p.year}
                   aria-label={p.name + ' · ' + p.year}
                   className="atlas-paper"
                   data-drop={p === drop}

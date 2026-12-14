@@ -123,6 +123,6 @@ export default function Ascii({ name }) {
     }
   }, [name])
   return (
-    <pre className={'sh-art ' + name} ref={ref} role="img" aria-label={labels[name]} title={labels[name]} />
+    <pre className={'sh-art ' + name} ref={ref} role="img" aria-label={labels[name]} />
   )
 }

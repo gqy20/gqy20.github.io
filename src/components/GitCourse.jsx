@@ -35,7 +35,7 @@ export default function GitCourse() {
 
   return (
     <section className="git-course-page">
-      <PageHeader num="04" title="COURSES" />
+      <PageHeader />
 
       <div className="git-course-shell">
         <header className="git-course-hero">
@@ -134,7 +134,7 @@ export default function GitCourse() {
                         <a href={episode.url} target="_blank" rel="noopener noreferrer">
                           B 站观看
                         </a>
-                        {isPlaying && <button type="button" className="player-retry" title="重新加载播放器"
+                        {isPlaying && <button type="button" className="player-retry" data-tip="重新加载播放器"
                           aria-label="重新加载播放器" onClick={() => play(episode.number)}><LuRotateCw aria-hidden /></button>}
                       </>
                     ) : (

@@ -46,6 +46,10 @@ export function usePointerLight(enabled, targets) {
         const dx = Math.max(rect.left - x, 0, x - rect.right)
         const dy = Math.max(rect.top - y, 0, y - rect.bottom)
         const proximity = Math.max(0, 1 - Math.hypot(dx, dy) / radius)
+        if (proximity > 0 && rect.width && objects[i].matches('.room-cat,.obj-coffee')) {
+          const offset = (x - rect.left) / rect.width - .5
+          objects[i].style.setProperty('--look', Math.max(-1, Math.min(1, offset * 2)).toFixed(2))
+        }
         const level = proximity.toFixed(2)
         if (objects[i].style.getPropertyValue('--near') !== level) {
           objects[i].style.setProperty('--near', level)

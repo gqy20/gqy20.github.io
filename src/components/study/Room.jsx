@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  LuLampDesk, LuVolume2, LuVolumeX, LuCat,
+  LuLampDesk, LuCat,
   LuCoffee, LuNotebookPen, LuMonitor, LuPin, LuLibrary, LuBookMarked,
-  LuEye, LuEyeOff, LuSunrise, LuSunset, LuSun, LuCloudRain, LuClock, LuCheck,
   LuRotateCw, LuCircleAlert, LuMoon, LuDroplets, LuMailOpen,
 } from 'react-icons/lu'
-import { scenes, startRain, readStudy, remember } from './ambience.js'
+import { startRain, readStudy, remember } from './ambience.js'
 import { lastVisit } from './visits.js'
 import { featured } from './featured.js'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { CoffeeNote, CoffeePour, useCoffee } from './CoffeePour.jsx'
-import FoldMenu from '../ui/FoldMenu.jsx'
-import { SearchButton } from '../ui/SiteSearch.jsx'
-import BackControl from '../ui/BackControl.jsx'
+import RoomBar from './RoomBar.jsx'
 import { PanoramaBar, usePanorama } from './Panorama.jsx'
 import { Garden, usePlant, WindowAir } from './Garden.jsx'
 import { BookSpines, BoardPhoto } from './Collection.jsx'
@@ -28,44 +25,6 @@ const objects = [
   { id: 'coffee', name: '咖啡杯', action: '倒咖啡', label: '倒咖啡', Icon: LuCoffee, extra: true },
   { id: 'drawer', name: '抽屉', action: '明信片', label: '光阴明信片', Icon: LuMailOpen, extra: true },
 ]
-const times = { day: LuSunrise, noon: LuSun, dusk: LuSunset, night: LuCloudRain }
-
-function RoomBar({ ambience, exit, sound, audioError, toggleSound, labels, toggleLabels, ready }) {
-  const { scene, mode, setMode, lamp, setLamp } = ambience
-  const Time = times[scene]
-  const playing = sound
-  return (
-    <header className="room-bar">
-      <BackControl as="a" href="#/" name="图纸首页" label="图纸" onClick={e => {
-        if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); exit() }
-      }} />
-      <h1 className="sr-only">{scenes[scene]}书房</h1>
-      <SearchButton />
-      <FoldMenu className="room-time" id="room-times"
-        label={'书房时段 · ' + (mode === 'auto' ? '自动 · ' : '') + scenes[scene]}
-        trigger={<><Time aria-hidden /><span>{scenes[scene]}</span></>}>
-        {close => Object.entries(scenes).map(([key, name]) =>
-          <button key={key} type="button" aria-pressed={mode === key}
-            onClick={() => { setMode(key); close() }}>
-            {key === 'auto' ? <LuClock aria-hidden /> : <img src={'/study/preview/' + key + '.webp'}
-              alt="" onError={e => { e.currentTarget.hidden = true }} />}
-            {key === 'auto' ? '跟随本地时间' : name}
-            {mode === key && <LuCheck aria-hidden />}
-          </button>
-        )}
-      </FoldMenu>
-      <button aria-label="台灯" aria-pressed={lamp} data-tip={lamp ? '关闭台灯' : '打开台灯'} onClick={() => setLamp(!lamp)}>
-        <LuLampDesk aria-hidden />
-      </button>
-      <button aria-label="雨声" aria-pressed={playing} onClick={toggleSound}
-        data-tip={audioError ? '重试雨声' : playing ? '关闭雨声' : '播放雨声'}>
-        {playing ? <LuVolume2 /> : <LuVolumeX />}
-      </button>
-      {ready && <button className="room-clues" aria-label="显示全部线索" data-tip={labels ? '收起线索' : '显示全部线索'}
-        aria-pressed={labels} onClick={toggleLabels}>{labels ? <LuEye /> : <LuEyeOff />}</button>}
-    </header>
-  )
-}
 function Rain() {
   const canvas = useRef(null)
   const rings = useRef([])
@@ -157,20 +116,27 @@ function Cat({ night, looking, toggle, asleep, perched, paused, curious }) {
     onClick={toggle}>
     <img className={'pose-' + sprite} src={'/study/' + sprite + '.webp'} alt=""
       onError={() => { setNear(false); if (sprite === 'cat') setMissing(true); else setPose('cat') }} />
+    {sprite === "look" && <i className="cat-gaze" aria-hidden />}
     {looking && <span>{pose === 'stretch' ? '伸个懒腰～' : night ? '还没睡呀？' : '晒会儿太阳？'}</span>}
   </button>
 }
 
 function useIdleRoom(enabled) {
+  const [quiet, setQuiet] = useState(false)
   const [idle, setIdle] = useState(false)
   useEffect(() => {
     if (!enabled) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let timeout
+    let timeout, fade
     function wake() {
       clearTimeout(timeout)
+      clearTimeout(fade)
       setIdle(false)
-      if (!motion.matches && !document.hidden) timeout = setTimeout(() => setIdle(true), 45000)
+      setQuiet(false)
+      if (!motion.matches && !document.hidden) {
+        fade = setTimeout(() => setQuiet(true), 7000)
+        timeout = setTimeout(() => setIdle(true), 45000)
+      }
     }
     const events = ['pointermove', 'pointerdown', 'keydown', 'visibilitychange']
     events.forEach(name => document.addEventListener(name, wake))
@@ -178,11 +144,12 @@ function useIdleRoom(enabled) {
     wake()
     return () => {
       clearTimeout(timeout)
+      clearTimeout(fade)
       events.forEach(name => document.removeEventListener(name, wake))
       motion.removeEventListener('change', wake)
     }
   }, [enabled])
-  return enabled && idle
+  return { idle: enabled && idle, quiet: enabled && quiet }
 }
 
 function useRoomArt(plate) {
@@ -201,7 +168,7 @@ function useRoomArt(plate) {
       clearTimeout(timer)
       if (!active) return
       setSlow(false)
-      if (ok) setCurrent({ plate, src: source })
+      if (ok) setCurrent(old => old?.src===source ? old : { plate, src: source, previous: old?.src })
       else setFailed(plate)
     }
     image.src = source
@@ -216,13 +183,18 @@ function useRoomArt(plate) {
 }
 
 export default function Room({ open, paused, ambience, exit }) {
-  const { night, lamp, setLamp, plate } = ambience
+  const [preview, setPreview] = useState(null)
+  const scene = preview || ambience.scene
+  const night = scene === 'night'
+  const lamp = preview ? (ambience.manual ?? night) : ambience.lamp
+  const plate = preview ? (night && !lamp ? 'off' : scene) : ambience.plate
+  const { setLamp } = ambience
   const art = useRoomArt(plate)
   const [simple, setSimple] = useState(false)
   const ready = !!art.current && !simple
   const preparing = !ready && !simple && !art.failed
   const camera = usePanorama(ready)
-  const idle = useIdleRoom(ready && !paused)
+  const {idle,quiet} = useIdleRoom(ready && !paused)
   const recent = featured.find(item => item.id === lastVisit('project'))
   const [sound, setSound] = useState(false)
   const [audioError, setAudioError] = useState(false)
@@ -255,6 +227,7 @@ export default function Room({ open, paused, ambience, exit }) {
   }
   const sceneRef = usePointerLight(ready && !paused, '.room-object, .room-cat')
   const audio = useRef(null)
+  const meter = useRef(null)
   useEffect(() => { remember('clues', labels) }, [labels])
 
   useEffect(() => {
@@ -301,7 +274,7 @@ export default function Room({ open, paused, ambience, exit }) {
     try {
       setAudioError(false)
       if (audio.current?.state === 'closed') audio.current = null
-      audio.current ??= startRain()
+      audio.current ??= startRain(meter)
       setSound(!sound)
     } catch {
       setAudioError(true)
@@ -354,7 +327,8 @@ export default function Room({ open, paused, ambience, exit }) {
         if (fresh && !event.target.closest('.coffee-note')) coffee.dismiss()
         if (audioError && !event.target.closest('.room-notice')) setAudioError(false)
       }}>
-      <RoomBar {...{ ambience, exit, sound, audioError, toggleSound, labels, ready }}
+      <RoomBar paused={paused} ambience={{...ambience,scene,lamp}} preview={setPreview}
+        {...{ exit, sound, meter, audioError, toggleSound, labels, ready, quiet }}
         toggleLabels={() => setLabels(!labels)} />
       <div className={'room-scene' + (labels ? ' show-clues' : '') + (idle ? ' room-idle' : '')} ref={sceneRef}
         style={{ '--plate': art.current ? 'url(' + art.current.src + ')' : undefined }}>
@@ -380,7 +354,7 @@ export default function Room({ open, paused, ambience, exit }) {
           </div>
         </div>}
         <div className="room-pan" ref={camera.pan} {...camera.gestures}>
-          <div className="room-world" style={{ backgroundImage: 'url(/study/preview/' + (art.current?.plate || plate) + '.webp)' }}>
+          <div className="room-world" style={{ backgroundImage: art.current?.previous ? 'url(' + art.current.previous + ')' : 'url(/study/preview/' + (art.current?.plate || plate) + '.webp)' }}>
             {ready && <>
               <img className="room-art" key={art.current.src} src={art.current.src} alt="" />
               {art.current.plate === plate && !night && lamp && <img className="room-art room-lit" src="/study/sunlit.webp" alt=""
@@ -402,12 +376,15 @@ export default function Room({ open, paused, ambience, exit }) {
                       open('articles', book)
                     } else activate(id, event.currentTarget)
                   }}>
-                  {id === 'coffee' && <i className="steam" aria-hidden />}
+                  {id === 'coffee' && <><i className="steam" aria-hidden /><i className="cup-ring" aria-hidden /></>}
+                  {id === "course" && <i className="leaf-corner" aria-hidden />}
+                  {id === "lamp" && !lamp && <i className="light-preview" aria-hidden />}
                   {id === 'drawer' && <><i className="drawer-front" aria-hidden /><b aria-hidden /></>}
                   {id === 'about' && <i className="note-ribbon" aria-hidden />}
                   {id === 'articles' && <BookSpines />}
                   {id === 'history' && <BoardPhoto />}
                   {id === 'projects' && <i className="screen-memory" aria-hidden>
+                    <i className="screen-process" />
                     {idle ? <LuMoon /> : recent ? <><recent.Icon />{recent.name}</> : <b className="studio-prompt">›_</b>}
                   </i>}
                   <span className="room-marker" aria-hidden>

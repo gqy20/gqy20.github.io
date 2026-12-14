@@ -81,7 +81,7 @@ function PageFailed() {
     actions={<>
       <button onClick={() => window.location.reload()}><LuRotateCw aria-hidden />刷新此页</button>
       <ReturnLink />
-      <a href={GITHUB_URL} aria-label="GitHub" title="GitHub"><LuGithub aria-hidden /></a>
+      <a href={GITHUB_URL} aria-label="GitHub" data-tip="GitHub"><LuGithub aria-hidden /></a>
     </>} />
 }
 export class RecoveryBoundary extends Component {

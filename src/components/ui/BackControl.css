@@ -35,7 +35,7 @@
   outline: 2px solid var(--back-active);
   outline-offset: -2px;
 }
-:is(.room-bar, .trace-head, .lab-header, .lab-detail, .trace-source) .back-control {
+:is(.trace-head, .lab-header, .lab-detail, .trace-source) .back-control {
   --back-color: #f6ebd8;
   --back-active: #ffc076;
 }
@@ -44,7 +44,7 @@
   --back-active: var(--signal);
 }
 @media (max-width: 760px) {
-  :is(.trace-head, .room-bar, .bench-top, .lab-header) .back-control span {
+  :is(.trace-head, .bench-top, .lab-header) .back-control span {
     display: none;
   }
 }
