@@ -1,3 +1,4 @@
+import { showcases, showcasePath } from "../src/data/showcase.js"
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -32,6 +33,12 @@ function checkPage(file, url, post) {
     assert.equal(doc.querySelector('#root')?.dataset.post, post.id)
     assert.equal(doc.querySelector('article h1')?.textContent, post.title)
     assert.ok(doc.querySelector('article')?.textContent.trim().length > post.title.length, 'Missing body for ' + url)
+  } else if (doc.querySelector("#root[data-project]")) {
+    const name = doc.querySelector("h1").textContent
+    assert.ok(doc.title.includes(name) && doc.querySelector("main p").textContent)
+    assert.ok(doc.querySelector("meta[property=\"og:image:alt\"]")?.content)
+    assert.equal(doc.querySelector("main img").src, cover)
+    assert.equal(doc.querySelector("a").href,"https://github.com/gqy20/"+name)
   } else {
     const candidates = doc.querySelector('#plan-image')?.getAttribute('imagesrcset')
     assert.ok(candidates, 'Missing responsive homepage images')
@@ -44,12 +51,13 @@ assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
 const sitemap = new JSDOM(read('sitemap.xml'), { contentType: 'text/xml' })
 const urls = [...sitemap.window.document.querySelectorAll('loc')].map(el => el.textContent)
 sitemap.window.close()
-assert.deepEqual(urls, [origin + '/', ...posts.map(post => origin + '/blog/' + encodeURIComponent(post.slug) + '/')])
+assert.deepEqual(urls, [origin + '/', ...posts.map(post => origin + '/blog/' + encodeURIComponent(post.slug) + "/"), ...showcases.map(p=>origin+showcasePath(p.id))])
 checkPage('index.html', urls[0])
+for (const {id} of showcases) checkPage("projects/"+id+"/index.html", origin+showcasePath(id))
 for (const [i, post] of posts.entries()) checkPage('blog/' + post.slug + '/index.html', urls[i + 1], post)
 for (const [filename, item] of [['rss.xml', 'item'], ['atom.xml', 'entry']]) {
   const feed = new JSDOM(read(filename), { contentType: 'text/xml' })
   assert.equal(feed.window.document.querySelectorAll(item).length, posts.length)
   feed.window.close()
 }
-console.log('Verified homepage, ' + posts.length + ' articles, share images, sitemap and feeds.')
+console.log('Verified homepage, ' + showcases.length + ' project covers, ' + posts.length + ' articles, share images, sitemap and feeds.')

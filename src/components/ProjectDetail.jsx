@@ -1,3 +1,5 @@
+import { CatTask } from "./BitCatTask.jsx"
+import { showcasePath } from "../data/showcase.js"
 import ReturnLink from "./study/ReturnLink.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -23,6 +25,7 @@ import './ProjectDetail.css'
 function DetailBack() {
   const { state } = useLocation()
   const navigate = useNavigate()
+  if (document.querySelector("#root[data-project]")) return <BackControl as="a" href="/#/projects?view=all" icon={LuLayers} label="项目目录" />
   const search = state?.sourcePanel === 'search'
   if (['about', 'archive', 'terminal'].includes(state?.sourcePanel)) return <ReturnLink className="page-header__home" />
   const from = search || state?.sourcePanel === 'catalog'
@@ -86,7 +89,7 @@ function Profile({ project }) {
           {homepage && homepage !== url && <a href={homepage} target="_blank" rel="noreferrer">{getLinkText(homepage)}</a>}
         </div>
       </div>
-      {profile?.steps ? <ProjectDemo profile={profile} /> :
+      {name === "bitcat" ? <CatTask /> : profile?.steps ? <ProjectDemo profile={profile} /> :
         <div className="profile-archive"><LuLayers aria-hidden /><span>{project.fullName || name}</span>
           {updatedAt && <time dateTime={updatedAt}>更新于 {updatedAt.slice(0,10)}</time>}</div>}
     </div>
@@ -107,11 +110,13 @@ function FeaturedPage({ demo }) {
     desk: { project:demo.id },
     changeProject(id) {
       const project = featured.find(item => item.id === id)
+      if (document.querySelector("#root[data-project]")) return window.location.replace(showcasePath(id))
       navigate('/projects/' + project.name, { replace:true, state })
     },
     laboratory(project, research, options) {
       const desk = { panel:'projects', project, lab:true, depth:0, issueNumber:options.issue,
         scene:{ project, ...options } }
+      if (document.querySelector("#root[data-project]")) return window.location.assign("/#/study" + projectSearch(desk))
       navigate('/study' + projectSearch(desk), { state:{ desk, fromCatalog:true } })
     },
   }

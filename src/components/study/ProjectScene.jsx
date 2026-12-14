@@ -1,3 +1,4 @@
+import { usePreviewMotion } from "../../hooks/usePreviewMotion.js"
 import { RecoveryBoundary } from '../Recovery.jsx'
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { LuSearch, LuArrowRight } from 'react-icons/lu'
@@ -7,18 +8,20 @@ import { VoiceMark } from './VoiceMark.jsx'
 
 function DiscussionPreview({ active, launch }) {
   const [turn, setTurn] = useState(0)
+  const {visible, reduced} = usePreviewMotion()
+  const [paused, pause] = useState(false)
   useEffect(() => {
-    if (!active || turn >= 3 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!active || turn >= 3 || paused || reduced || !visible) return
     const timer = setInterval(() => {
-      if (!document.hidden) setTurn((t) => Math.min(t + 1, 3))
+      setTurn((t) => Math.min(t + 1, 3))
     }, 3400)
     return () => clearInterval(timer)
-  }, [active, turn])
+  }, [active, turn, paused, reduced, visible])
   return (
-    <div className="scene-discussion">
+    <div className="scene-discussion" onMouseEnter={() => pause(true)} onMouseLeave={() => pause(false)} onFocus={() => pause(true)} onBlur={() => pause(false)}>
       {threads.map((thread, i) => {
         const title = i === 0 ? '三档预算，真的够用吗？' : '补齐摘要后，仍有分歧'
-        const voice = thread.voices[turn]
+        const voice = thread.voices[reduced ? 2 : turn]
         return (
           <button key={thread.number} onClick={() => launch({ issue: thread.number })}>
             <small>

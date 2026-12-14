@@ -1,3 +1,4 @@
+import { CatTaskProvider } from "./components/BitCatTask.jsx"
 import Soundscape from "./components/Soundscape.jsx"
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { pageReady } from './components/study/turnPage.js'
@@ -12,20 +13,21 @@ import ScrollToTopButton from './components/ScrollToTopButton.jsx'
 import { ThemePlacement } from './components/ThemeToggle.jsx'
 import SiteSearch from './components/ui/SiteSearch.jsx'
 import ToolHints from './components/ToolHint.jsx'
-import Projects from './components/Projects'
-import ProjectDetail from './components/ProjectDetail.jsx'
-import Blog from './components/Blog'
-import BlogPost from './components/BlogPost'
-import Journey from './components/Journey'
-import GitCourse from './components/GitCourse'
-import './App.css'
+import "./App.css"
+
+const Projects = lazy(() => import('./components/Projects'))
+const ProjectDetail = lazy(() => import('./components/ProjectDetail.jsx'))
+const Blog = lazy(() => import('./components/Blog'))
+const BlogPost = lazy(() => import('./components/BlogPost'))
+const Journey = lazy(() => import('./components/Journey'))
+const GitCourse = lazy(() => import('./components/GitCourse'))
 
 const ComponentTest = lazy(() => import('./components/ComponentTest.jsx'))
 
 export default function App({ standalone }) {
   const Router = standalone ? BrowserRouter : HashRouter
   return (
-    <Router><Soundscape><Site /></Soundscape></Router>
+    <Router><Soundscape><CatTaskProvider><Site /></CatTaskProvider></Soundscape></Router>
   )
 }
 
@@ -42,7 +44,7 @@ function PageTitle() {
     const preview = projectFromSearch(search)
     let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
-    if (page === 'projects' && slug) title = slug
+    if (page === "projects" && slug) title = featured.find(p => p.id === slug.toLowerCase())?.name || slug
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
       if (preview.lab) title += ' · 实验室'

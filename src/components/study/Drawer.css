@@ -158,3 +158,12 @@ body:has(.paper-drawer[open]) .drawer-front {
 @media(max-width:760px) {
   .paper-drawer .drawer-ticket {display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 10px;}
 }
+.drawer-sleeve:has(.drawer-clear) { padding-block:12px; }
+.paper-drawer .drawer-sleeve:has(.drawer-clear) h2 { margin-bottom:6px; }
+.paper-drawer .drawer-sleeve:has(.drawer-clear) .drawer-ticket { margin-top:6px; padding-block:6px; }
+.paper-drawer .drawer-clear { display:flex; margin-left:auto; font-size:13px; min-height:38px; color:var(--signal); }
+.drawer-ticket span { overflow-wrap:anywhere; }
+@media(min-width:761px) {
+  .drawer-sleeve:has(.drawer-clear) .drawer-choices button { padding-block:4px; }
+  .drawer-sleeve:has(.drawer-clear) small { margin-top:6px; }
+}

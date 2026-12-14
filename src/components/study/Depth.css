@@ -88,3 +88,17 @@
     transition:transform .2s ease-out;
   }
 }
+
+/* Morning prototype: three registered masks use the existing 1586 × 992 plate. */
+.day-reveal { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .study-layer[data-moving] .day-reveal { display:contents; }
+  .study-layer[data-moving] .room-scene:has(.day-reveal) .colour-wash { display:none; }
+  .day-pigment {
+    position:absolute; inset:0; z-index:5; pointer-events:none;
+    mix-blend-mode:saturation; background:#928d85;
+  }
+  .day-window { clip-path:polygon(0 0,55% 0,55% 65%,0 78%); }
+  .day-shelf { clip-path:polygon(55% 0,100% 0,100% 72%,55% 65%); }
+  .day-desk { clip-path:polygon(0 78%,55% 65%,100% 72%,100% 100%,0 100%); }
+}

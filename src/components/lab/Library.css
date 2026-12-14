@@ -467,3 +467,7 @@
   font-size: 14px;
   color: var(--mint);
 }
+/* Wheel anchoring must read the new dimensions immediately, even when the
+   global reduced-motion rule supplies a nonzero transition duration. */
+.atlas-clip { overflow-anchor:none; }
+.atlas, .atlas-paper { transition-property:opacity; }

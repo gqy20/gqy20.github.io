@@ -32,6 +32,9 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    - name: Report portfolio changes
+      run: node scripts/check-projects.mjs --links
+
     - name: Commit changes
       id: commit
       run: |

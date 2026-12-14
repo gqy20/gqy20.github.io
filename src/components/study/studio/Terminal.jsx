@@ -61,6 +61,12 @@ export default function Terminal({ files: workspace, action, session, update, dr
   const [composing, setComposing] = useState(false)
   const [running, setRunning] = useState(null)
   const [options, setOptions] = useState([])
+  const [choice, choose] = useState(0)
+  const beforeMenu = useRef("")
+  const menu = useRef(null)
+  useLayoutEffect(() => {
+    menu.current?.querySelector("[aria-selected=true]")?.scrollIntoView?.({block:"nearest"})
+  }, [choice, options])
   const input = useRef(null)
   const log = useRef(null)
   const cursor = useRef(history.length)
@@ -171,7 +177,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
       e.stopPropagation()
       return
     }
-    if (mode && !running && e.key === 'Escape') {
+    if (mode && !running && !options.length && e.key === 'Escape') {
       e.preventDefault()
       e.stopPropagation()
       update({ ...session, mode: false })
@@ -188,6 +194,24 @@ export default function Terminal({ files: workspace, action, session, update, dr
       return
     }
     const field = input.current
+    if (options.length && e.target === field) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        editLine(beforeMenu.current)
+        return
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        choose((choice + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length)
+        return
+      }
+      if (e.key === 'Tab' || e.key === 'Enter') {
+        e.preventDefault()
+        editLine(options[choice])
+        return
+      }
+    }
     if (e.key === 'Enter' && e.target === field) {
       e.preventDefault()
       if (e.shiftKey || e.altKey) newline()
@@ -228,6 +252,8 @@ export default function Terminal({ files: workspace, action, session, update, dr
       if (hint || (matches.length > 1 && !options.length)) {
         e.preventDefault()
         if (hint) setDraft(matches[0])
+        beforeMenu.current = draft
+        choose(0)
         setOptions(hint ? [] : matches)
       }
     }
@@ -311,12 +337,17 @@ export default function Terminal({ files: workspace, action, session, update, dr
               placeholder=" "
               maxLength={4096}
               aria-label="终端命令"
+              aria-controls={options.length ? "sh-list" : undefined}
+              aria-activedescendant={options.length ? "sh-option-"+choice : undefined}
               value={draft}
               readOnly={!!running}
               enterKeyHint="go"
               onChange={(e) => {
                 setDraft(e.target.value)
-                setOptions([])
+                if (options.length) {
+                  choose(0)
+                  setOptions(completions(e.target.value,cwd,files,mode))
+                }
                 cursor.current = history.length
               }}
             />
@@ -330,10 +361,11 @@ export default function Terminal({ files: workspace, action, session, update, dr
         </div>
       </form>
       {!!options.length && (
-        <div className="sh-hints">
-          {options.map((cmd) => (
+        <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label="补全候选">
+          {options.map((cmd,i) => (
             <button
               key={cmd}
+              role="option" id={"sh-option-"+i} aria-selected={choice === i} tabIndex={-1}
               onClick={() => {
                 setDraft(cmd)
                 setOptions([])

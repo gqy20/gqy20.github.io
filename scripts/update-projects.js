@@ -136,7 +136,7 @@ async function fetchProjectDetails(repo) {
     try {
       const releasesResponse = await fetchWithAuth(`https://api.github.com/repos/${repo.full_name}/releases?per_page=5`);
       if (releasesResponse.ok) {
-        releases = await releasesResponse.json();
+        releases = (await releasesResponse.json()).filter(r => !r.draft && !r.prerelease && r.published_at && r.tag_name);
         if (releases.length > 0) {
           latestRelease = {
             tagName: releases[0].tag_name,

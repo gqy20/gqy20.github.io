@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LuSunrise, LuSun, LuSunset, LuCloudRain, LuRotateCw, LuCheck } from 'react-icons/lu'
 import { scenes } from './ambience.js'
 import { lastVisit, latestExperiment, saveVisit } from './visits.js'
@@ -27,7 +27,16 @@ function today() {
 }
 
 export default function Drawer({ ambience, close, openLab }) {
-  const receipt = latestExperiment()
+  const [receipt, setReceipt] = useState(latestExperiment)
+  useEffect(() => {
+    if (!receipt?.resume?.paper) return
+    import("../lab/papers.js").then(({byId}) => {
+      if (!byId.has(receipt.resume.paper)) setReceipt(null)
+    }).catch(() => setReceipt(null))
+  }, [receipt])
+  function clearTicket() {
+    if (saveVisit("experiment", "")) setReceipt(null)
+  }
   const [selected, setSelected] = useState(ambience.scene)
   const [stamps, setStamps] = useState(getStamps)
   const [flipped, flip] = useState(false)
@@ -60,10 +69,11 @@ export default function Drawer({ ambience, close, openLab }) {
       <small role="status">{localOnly ? '暂存至关闭抽屉' : Object.keys(stamps).length === 4
         ? '四时集齐 · 给你的一天' : '已收藏 ' + Object.keys(stamps).length + ' / 4'}</small>
       {openLab && <button className="drawer-ticket" onClick={()=>openLab('article-mcp',true)}><strong>研究工作台</strong><span>收藏 · 批注 · 复核</span></button>}
-      {receipt && openLab && <button className="drawer-ticket" data-lab onClick={()=>openLab(receipt.project)}>
+      {receipt && openLab && <button className="drawer-ticket" data-lab onClick={()=>openLab(receipt.project, false, receipt.resume ? { resume:receipt.resume, issue:receipt.resume.issue, mask:receipt.resume.mask } : {})}>
         <strong>{featured.find(p=>p.id===receipt.project).name}</strong>
         <span>{receipt.text}</span>
       </button>}
+      {receipt && <button className="drawer-clear" onClick={clearTicket}>清除票根</button>}
     </div>
     <div className="drawer-print">
       <button key={selected} type="button" className="postcard" aria-pressed={flipped}

@@ -1,96 +1,29 @@
-# CLAUDE.md
+# 仓库开发说明
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## 工作方式
 
-## 项目概述
+- 使用 Node.js 24 和 npm。安装、预览与验证命令见 [README](README.md)。按仓库维护者的约定直接在 `main` 开发，保留工作区中已有的改动。
+- 当前体验、已完成的检查和待验证项见 [docs/ROADMAP.md](docs/ROADMAP.md)。区分本地浏览器模拟、真机验收和线上测量。
+- 页面保持图纸、书房和工作站的层级关系。避免叠加重复入口。切换场景后可沿原路径返回，保留来源、焦点和滚动位置。
 
-这是一个基于 React + Vite 的现代化个人主页项目，展示 Qingyu Ge 的个人信息、项目和博客。项目使用 GitHub Actions 自动部署到 GitHub Pages。
+## 代码入口
 
-## 技术架构
+| 范围 | 主要文件 | 维护要点 |
+| --- | --- | --- |
+| 路由与静态页 | `src/main.jsx`、`src/App.jsx`、`vite-plugin-rss.js` | 站内使用哈希路由，静态文章与精选项目使用真实路径。更改地址时同步检查分享、sitemap 和直接刷新。 |
+| 首页与书房 | `src/components/study/Home.jsx`、`useRoomCamera.js`、`Room.jsx`、`useDesk.js` | 检查点击、滚轮折返、触摸、减少动效和浏览器后退。 |
+| 项目与搜索 | `ProjectDetail.jsx`、`ProjectDemo.jsx`、`study/FeaturedCover.jsx`、`ui/SiteSearch.jsx` | 搜索命中直接进入项目。封面和实验室各保留一个主要动作。 |
+| 实验室 | `src/components/lab/Laboratory.jsx`、`LabBar.jsx`、`ticket.js` | 本地票根和公开链接分别由 `ticketState` 与 `study/links.js` 筛选字段。禁止把私人内容写入分享链接。 |
+| 工作站 | `src/components/study/studio/` | 终端只读虚拟目录，命令不访问宿主机。验证输入法、补全、长行、Esc 和返回后的会话。 |
+| 声音与主题 | `Soundscape.jsx`、`soundscape.js`、`roomAudio.js`、`src/hooks/useTheme.js` | 保留静音、后台暂停及视频播放时的声音处理。新增录音须更新授权记录。 |
 
-- **前端框架**: React 18 + Vite
-- **路由**: React Router DOM (HashRouter 用于 GitHub Pages 兼容性)
-- **动画**: Framer Motion
-- **样式**: CSS3 + CSS Variables + Tailwind CSS v4
-- **组件**: 使用自定义 Badge、Button 等组件
-- **博客**: react-markdown + remark-gfm + rehype-highlight
-- **图标**: React Icons
-- **RSS / Atom**: 自研 `vite-plugin-rss.js`(build 末尾从 `index.json` + `*.md` 派生)
-- **部署**: GitHub Pages + GitHub Actions
+组件名的相对路径从 `src/components/` 开始。全局颜色与字体见 `src/App.css` 和 `src/styles/`。
 
-## 核心开发命令
+## 项目资料与分享
 
-```bash
-# 安装依赖
-npm install
+仓库数据由 `scripts/update-projects.js` 同步。编辑 `src/data/projectProfiles.js` 和 `src/data/project-portfolio.js` 维护介绍、示例与分类。不要把人工文案只写进自动生成的快照。使用 `node scripts/check-projects.mjs --links` 复查外链，超时或拒绝 HEAD 请求的地址要再用浏览器核实。
 
-# 启动开发服务器
-npm run dev
-
-# 完整构建
-npm run build
-
-# 预览构建结果
-npm run preview
-
-# 手动部署到 GitHub Pages
-npm run deploy
-```
-
-## 项目架构
-
-### 组件结构
-- `src/App.jsx`: 主应用，包含路由配置和深色模式状态
-- `src/components/`: 所有 React 组件
-  - `Navbar.jsx`: 导航栏，包含深色模式切换
-  - `Hero.jsx`: 首页英雄区域，包含动态统计数据
-  - `Projects.jsx`: 项目展示页面，使用 ProjectDetailModal 弹窗
-  - `Blog.jsx`: 博客列表页面
-  - `BlogPost.jsx`: 博客详情页面
-  - `ParticleBackground.jsx`: 粒子背景效果
-  - `MarkdownRenderer.jsx`: Markdown 渲染组件
-  - `Badge.jsx`, `Button.jsx`: 可复用 UI 组件
-
-### 数据管理
-- `src/data/projects.json`: GitHub 项目数据（通过脚本自动更新）
-- `src/data/blog/index.json`: 博客文章索引
-- `src/data/blog/*.md`: 博客文章内容
-
-### 样式系统
-- `src/App.css`: 全局样式和 CSS 变量定义
-- `tailwind.config.js`: Tailwind CSS 配置，与 CSS 变量集成
-- `postcss.config.js`: PostCSS 配置
-
-### 自动化
-- `.github/workflows/deploy.yml`: 自动部署到 GitHub Pages
-- `.github/workflows/update-data.yml`: 每6小时自动更新 GitHub 项目数据
-- `scripts/update-projects.js`: GitHub API 数据获取脚本
-- `vite-plugin-rss.js`: Vite 插件,`build` 末尾生成 `dist/rss.xml` + `dist/atom.xml` + 各文章 `/blog/:slug` 跳转壳
-- `lefthook.yml` + package.json `prepare`: pre-commit 监听 `src/data/blog/*.md`,改 md 自动跑 `npm run sync-blog` 并 stage 重新生成的 `index.json`;`npm install` 时通过 prepare 脚本自动安装 hook
-
-## 重要配置
-
-### Vite 配置特点
-- 使用 HashRouter 确保 GitHub Pages 兼容性
-- 支持 Markdown 文件作为资源
-- PostCSS 集成
-
-### GitHub Pages 配置
-- **必须使用 GitHub Actions 作为部署源**（不是分支部署）
-- 保留 `.nojekyll` 文件
-- `CNAME` 文件用于自定义域名
-
-### Tailwind CSS 集成
-项目使用 CSS 变量系统，Tailwind 配置为读取现有的 CSS 变量：
-- `--primary-color`, `--primary-dark`
-- `--bg-color`, `--text-color`
-- `--border-color`, `--accent-color`
-
-## 常见开发任务
-
-### 添加新项目
-1. 项目数据通过 GitHub API 自动获取，手动在 `projects.json` 中添加
-2. 或者在 `scripts/update-projects.js` 中配置要包含的仓库
+新增精选项目时，核对 `src/components/study/featured.js` 的交互配置、`src/data/showcase.js` 的公开地址和图片说明，以及 `scripts/capture-covers.mjs` 的截图目标。构建后的 `/projects/<id>/` 在禁用 JavaScript 时仍要能阅读简介和访问源码。
 
 ### 添加新博客文章
 1. 复制 `src/data/blog/_TEMPLATE.md` 改名为 `YYMMDD_词1_词2_词3.md`(创建日期_标题关键词,≤3 个英文词、全小写、_ 分隔),填写 frontmatter + 正文(md frontmatter 是**唯一数据源**)
@@ -99,45 +32,10 @@ npm run deploy
 4. 支持标准 Markdown、GitHub Flavored Markdown;` ```mermaid ` 代码块会自动渲染成图表(MermaidBlock 组件)
 5. 标题规范:纯阿拉伯多级编号(`##`=`1.` / `###`=`1.1` / `####`=`1.1.1`),H1 与"参考链接"附录不编号;**标题禁 emoji**(编号用阿拉伯数字而非 `1️⃣`,不用 `⭐🆕🔵` 等装饰图标),emoji 仅留给 callout 引用块(💡⚠️📊)、行内强调、表格状态符(✅❌);正文交叉引用写"第 N 节"并随编号同步
 
-### RSS / Atom Feed
-- **地址**:`/rss.xml`(RSS 2.0) + `/atom.xml`(Atom 1.0),`index.html` 已带 autodiscovery `<link>`,reader 自动识别
-- **数据源**:`src/data/blog/index.json` + `src/data/blog/*.md` frontmatter
-- **生成时机**:`npm run build` 末尾(`vite-plugin-rss.js` 的 `closeBundle` 钩子),随前端一起部署
-- **文章链接**:`https://home.gqy20.top/blog/<slug>` —— 对外干净 URL;`build` 时同步生成对应跳转壳 HTML,内部 0 秒跳到 HashRouter SPA(`/#/blog/<slug>`),reader / 爬虫 / SEO 拿到真实 200
-- **内容策略**:**默认只放 excerpt**(feed 体积小、抓取快);`*.md` frontmatter 加 `fullContent: true` 才进 `<content:encoded>` 全文(长文/代码密集建议留 `false`)
-- **自动触发链路**:`改 .md` → `git commit`(lefthook 跑 sync-blog) → `git push main` → GH Actions `npm run build` → `vite-plugin-rss` 生成 feed + 跳转壳 → `actions/deploy-pages` 上线
-- **Hero 入口**:`src/data/social.js` 的 `SOCIAL_LINKS` 包含 `RSS`,Hero 侧栏、页脚、BlogPost 关于作者区都共用同一份数据
+文章索引还会提取正文中的 GitHub 仓库地址，用于关联阅读。构建生成 `/blog/<slug>/index.html`、`rss.xml`、`atom.xml` 和 `sitemap.xml`。文章页在脚本加载前即可阅读。提交文章时，`lefthook.yml` 会同步索引并暂存。
 
-### 修改颜色主题
-编辑 `src/App.css` 中的 CSS 变量定义，Tailwind 会自动读取这些变量。
+## 发布前检查
 
-### 添加新页面
-1. 在 `src/components/` 创建新组件
-2. 在 `src/App.jsx` 的 `<Routes>` 中添加路由
-
-## 部署和自动化
-
-### 自动部署流程
-推送代码到 main 分支 → GitHub Actions 自动构建 → 部署到 GitHub Pages。**博客变更也会顺带重新生成 RSS**(`vite-plugin-rss.js` 是 build 流水线的一环),无需额外 cron / workflow
-
-### 数据更新
-- 每6小时自动从 GitHub API 获取最新的项目数据
-- 手动触发：在 Actions 页面运行 "Update Project Data" 工作流
-
-### 本地构建注意事项
-- Vite 构建输出到 `dist/` 目录
-- 使用 HashRouter 路由，确保在 GitHub Pages 上正常工作
-- 所有资源路径都相对于根目录
-
-### 开发服务器网络访问
-- 开发服务器配置为 `host: '0.0.0.0'`，支持局域网访问
-- 可以通过 `http://localhost:5173` 或 `http://你的局域网IP:5173` 访问
-- 便于在移动设备或其他电脑上测试网站
-
-## 性能优化特性
-
-- Framer Motion 提供流畅的页面切换动画
-- 粒子背景效果使用 tsparticles 优化
-- Markdown 内容预渲染和高亮
-- 响应式设计，支持移动端和桌面端
-- 深色模式支持，状态持久化
+1. 运行 `npm test`、`npm run build` 和 `node scripts/check-publish.mjs`。
+2. 启动生产预览，设置 `WEBSITE_URL` 指向预览地址，运行 `node scripts/check-experience.mjs`。修改加载或转场时再运行 `node scripts/measure-flows.mjs`。
+3. 推送到 `main` 后检查 Build and Deploy 与 Performance Analysis。性能报告采用每种设备三次冷启动的中位数。调整节流或视口后，单独记录新基线。

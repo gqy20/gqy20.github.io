@@ -22,3 +22,9 @@
 
 - purr.mp3 · [cat purring loop.wav](https://freesound.org/people/soundofsong/sounds/650575/) · soundofsong，CC0 1.0。取前 12 秒，调整响度并淡出。
 - mug.mp3 · [mugs-clinking](https://freesound.org/people/BogumilaMerc/sounds/835819/) · BogumilaMerc，CC0 1.0。取单次轻碰，调整响度并淡出。
+
+以下录音采用 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，经截取、响度调整和淡入淡出处理，转为单声道 MP3。
+
+- page.mp3 · [Book Page Turn](https://freesound.org/people/Kodack/sounds/256475/) · Kodack
+- pour.mp3 · [Pouring Coffee](https://freesound.org/people/Federico_Casazza/sounds/538932/) · Federico_Casazza
+- drawer.mp3 · [wood drawer slide open close pull push](https://freesound.org/people/kyles/sounds/455854/) · kyles

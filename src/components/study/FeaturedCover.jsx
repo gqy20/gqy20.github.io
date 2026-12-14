@@ -1,7 +1,8 @@
+import { showcasePath } from "../../data/showcase.js"
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LuGithub, LuEllipsis, LuMessagesSquare, LuPackage, LuLink2, LuCheck,
-  LuMonitor, LuImages, LuBookMarked, LuHouse, LuExternalLink } from "react-icons/lu"
+  LuMonitor, LuImages, LuBookMarked, LuHouse } from "react-icons/lu"
 import { SoundButton } from '../Soundscape.jsx'
 import BackControl from '../ui/BackControl.jsx'
 import FoldMenu from '../ui/FoldMenu.jsx'
@@ -12,7 +13,7 @@ import ProjectScene from './ProjectScene.jsx'
 import blog from '../../data/blog/index.json'
 import { readingNote } from './readingNotes.js'
 
-function ProjectTools({ name, repo, evidence, href, EvidenceIcon }) {
+function ProjectTools({ id, repo, evidence, href, EvidenceIcon }) {
   const [compact,setCompact] = useState(()=>window.matchMedia('(max-width: 900px)').matches)
   useEffect(()=>{
     const media=window.matchMedia('(max-width: 900px)')
@@ -22,7 +23,7 @@ function ProjectTools({ name, repo, evidence, href, EvidenceIcon }) {
   },[])
   const [status, setStatus] = useState('')
   const label = '复制项目链接'
-  const url = window.location.origin + '/#/projects/' + name
+  const url = window.location.origin + showcasePath(id)
   useEffect(() => {
     if (status !== 'copied') return
     const timer = setTimeout(() => setStatus(''), 1800)
@@ -104,7 +105,7 @@ export default function FeaturedCover({ navigation, returnControl }) {
   return <div className="bench cover" data-project={id}>
     <header className="bench-top">
       {returnControl || <BackControl label={parent} icon={desk.fromStudio ? LuMonitor : LuHouse} onClick={back} />}
-      <ProjectTools key={id} name={name} repo={url} {...{evidence,href,EvidenceIcon}}/>
+      <ProjectTools key={id} id={id} repo={url} {...{evidence,href,EvidenceIcon}}/>
     </header>
     <div className="sheet-scroll bench-body" ref={scroll}
       onTouchStart={event => {
@@ -131,7 +132,6 @@ export default function FeaturedCover({ navigation, returnControl }) {
             {post && <Link to={'/blog/'+post.slug} state={{ sourcePanel:returnControl ? 'profile' : 'projects', sourcePath:pathname+search }}>
               <LuBookMarked/>{readingNote(post)[0]}</Link>}
             {id === 'article-mcp' && <a href={url+'#5-个核心工具'} target="_blank" rel="noreferrer"><LuBookMarked/>工具定义</a>}
-            {id === 'trumanworld' && <a href="https://truman.gqy25.top/" target="_blank" rel="noreferrer"><LuExternalLink/>导演控制台</a>}
           </div>
         </div>
         <ProjectScene project={id} term={searchTerm} setTerm={setSearchTerm} active={!desk.lab} launch={launch}/>

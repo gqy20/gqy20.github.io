@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 // Each excerpt has a reading window. Hidden tabs and explicit pauses consume
 // none of it. Only the progress indicator updates between changes of speaker.
-export function useDiscussion(thread, visible, mask) {
+export function useDiscussion(thread, visible, mask, resume) {
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [foreground, setForeground] = useState(() => !document.hidden)
   const [speed, setSpeed] = useState(1)
-  const [paused, setPaused] = useState(reduced)
-  const [index, setIndex] = useState(() => (mask === 2 ? 2 : mask || reduced ? 1 : 0))
+  const [paused, setPaused] = useState(reduced || resume != null)
+  const [index, setIndex] = useState(() => resume ?? (mask === 2 ? 2 : mask || reduced ? 1 : 0))
   const [furthest, setFurthest] = useState(index)
   const clock = useRef(0)
   const meter = useRef(null)

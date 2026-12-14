@@ -1,3 +1,4 @@
+import { ticketState } from "../lab/ticket.js"
 // Local state for the study. No page-by-page history is recorded.
 export function lastVisit(kind) {
   try { return window.localStorage.getItem('gqy20:last-' + kind) }
@@ -24,7 +25,11 @@ export function latestExperiment() {
   try {
     const entry = JSON.parse(lastVisit('experiment'))
     if (['trumanworld', 'issuelab', 'article-mcp'].includes(entry?.project) &&
-      typeof entry.text === 'string') return entry
+      typeof entry.text === "string") {
+      if (!entry.resume) return entry
+      const resume = ticketState(entry.project, entry.resume)
+      if (resume) return { project:entry.project, text:entry.text, resume }
+    }
   } catch { /* Optional storage. */ }
   return null
 }

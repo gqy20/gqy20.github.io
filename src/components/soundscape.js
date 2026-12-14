@@ -88,7 +88,7 @@ export function createMixer(context, report) {
   }
 
   function play(scene) {
-    effects.enable(["day","noon","dusk","night"].includes(scene))
+    effects.enable(["day","noon","dusk","night"].includes(scene), scene === "silent")
     listen(0)
     const mix = mixes[scene] || mixes.silent
     for (const [name, layer] of layers) {

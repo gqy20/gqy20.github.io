@@ -107,3 +107,6 @@
   .sh-env { gap:1ch; }
 }
 .sh-hints { display:flex; gap:1em; flex-wrap:wrap; }
+.st-terminal .sh-hints { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; max-height:min(35dvh,270px); overflow:auto; width:min(100%,62ch); margin-block:8px; }
+.sh-hints [role=option] { display:block; text-align:left; padding:4px 12px; overflow-wrap:anywhere; }
+.sh-hints [aria-selected=true] { background:#1a3342; color:#96ebcf; }

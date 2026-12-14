@@ -74,7 +74,7 @@ jobs:
         exit 1
 
     - name: Install Lighthouse
-      run: npm install -g lighthouse
+      run: npm install -g lighthouse@13.8.0
 
     - name: Create reports directory
       run: mkdir -p performance-reports
@@ -112,131 +112,31 @@ jobs:
         EOF
         chmod +x performance-reports/run-lighthouse.sh
 
-    - name: Run Lighthouse Analysis (Mobile)
+    - name: Compare three cold runs per device
       run: |
-        performance-reports/run-lighthouse.sh "${{ env.WEBSITE_URL }}" \
-          --chrome-flags="${{ env.LIGHTHOUSE_CHROME_FLAGS }}" \
-          --form-factor=mobile \
-          --max-wait-for-fcp=30000 \
-          --output=json \
-          --output-path=./performance-reports/lighthouse-mobile.json \
-          ./performance-reports/lighthouse-mobile.json
-
-    - name: Run Lighthouse Analysis (Desktop)
-      run: |
-        performance-reports/run-lighthouse.sh "${{ env.WEBSITE_URL }}" \
-          --chrome-flags="${{ env.LIGHTHOUSE_CHROME_FLAGS }}" \
-          --form-factor=desktop \
-          --screenEmulation.disabled=true \
-          --max-wait-for-fcp=30000 \
-          --output=json \
-          --output-path=./performance-reports/lighthouse-desktop.json \
-          ./performance-reports/lighthouse-desktop.json
-
-    - name: Generate Performance Summary
-      run: |
-        cat > performance-reports/summary.md << 'EOF'
-        # 🚀 Website Performance Report
-
-        **Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")
-        **Website:** ${{ env.WEBSITE_URL }}
-
-        EOF
-
-        # Extract mobile scores
-        MOBILE_PERFORMANCE=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories.performance.score * 100')
-        MOBILE_ACCESSIBILITY=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories.accessibility.score * 100')
-        MOBILE_BEST_PRACTICES=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories."best-practices".score * 100')
-        MOBILE_SEO=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories.seo.score * 100')
-
-        # Extract desktop scores
-        DESKTOP_PERFORMANCE=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories.performance.score * 100')
-        DESKTOP_ACCESSIBILITY=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories.accessibility.score * 100')
-        DESKTOP_BEST_PRACTICES=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories."best-practices".score * 100')
-        DESKTOP_SEO=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories.seo.score * 100')
-
-        # Extract Core Web Vitals
-        MOBILE_FCP=$(cat performance-reports/lighthouse-mobile.json | jq -r '.audits."first-contentful-paint".displayValue')
-        MOBILE_LCP=$(cat performance-reports/lighthouse-mobile.json | jq -r '.audits."largest-contentful-paint".displayValue')
-        MOBILE_CLS=$(cat performance-reports/lighthouse-mobile.json | jq -r '.audits."cumulative-layout-shift".displayValue')
-        MOBILE_TBT=$(cat performance-reports/lighthouse-mobile.json | jq -r '.audits."total-blocking-time".displayValue')
-
-        cat >> performance-reports/summary.md << EOF
-        ## 📊 Performance Scores
-
-        | Device | Performance | Accessibility | Best Practices | SEO |
-        |--------|-------------|--------------|----------------|-----|
-        | 📱 Mobile | ${MOBILE_PERFORMANCE}/100 | ${MOBILE_ACCESSIBILITY}/100 | ${MOBILE_BEST_PRACTICES}/100 | ${MOBILE_SEO}/100 |
-        | 🖥️ Desktop | ${DESKTOP_PERFORMANCE}/100 | ${DESKTOP_ACCESSIBILITY}/100 | ${DESKTOP_BEST_PRACTICES}/100 | ${DESKTOP_SEO}/100 |
-
-        ## 🎯 Core Web Vitals (Mobile)
-
-        | Metric | Value | Status |
-        |--------|-------|--------|
-        | First Contentful Paint | ${MOBILE_FCP} | $(echo "$MOBILE_FCP" | grep -q "s" && echo "⚠️ Slow" || echo "✅ Good") |
-        | Largest Contentful Paint | ${MOBILE_LCP} | $(echo "$MOBILE_LCP" | grep -q "s" && echo "⚠️ Slow" || echo "✅ Good") |
-        | Cumulative Layout Shift | ${MOBILE_CLS} | $(echo "$MOBILE_CLS" | grep -q "0" && echo "✅ Perfect" || echo "⚠️ Needs attention") |
-        | Total Blocking Time | ${MOBILE_TBT} | $(echo "$MOBILE_TBT" | grep -q "ms" && echo "✅ Good" || echo "⚠️ Slow") |
-
-        ## 💡 Performance Recommendations
-
-        EOF
-
-        # Add performance recommendations based on scores
-        if (( $(echo "$MOBILE_PERFORMANCE < 90" | bc -l) )); then
-          echo "### 🚨 Performance Issues Detected" >> performance-reports/summary.md
-          echo "" >> performance-reports/summary.md
-
-          if (( $(echo "$MOBILE_PERFORMANCE < 50" | bc -l) )); then
-            echo "- ❌ **Critical Performance Issues** - Score below 50" >> performance-reports/summary.md
+        for device in mobile desktop; do
+          if [[ "$device" == mobile ]]; then
+            opts=(--form-factor=mobile --screenEmulation.mobile=true --screenEmulation.width=412 --screenEmulation.height=823 --screenEmulation.deviceScaleFactor=1.75 --throttling.rttMs=150 --throttling.throughputKbps=1638 --throttling.cpuSlowdownMultiplier=4)
           else
-            echo "- ⚠️ **Performance Needs Improvement** - Score: ${MOBILE_PERFORMANCE}/100" >> performance-reports/summary.md
+            opts=(--preset=desktop --form-factor=desktop --screenEmulation.disabled=false --screenEmulation.mobile=false --screenEmulation.width=1440 --screenEmulation.height=900 --screenEmulation.deviceScaleFactor=1 --throttling.rttMs=40 --throttling.throughputKbps=10240 --throttling.cpuSlowdownMultiplier=1)
           fi
+          for i in 1 2 3; do
+            file="./performance-reports/lighthouse-$device-$i.json"
+            performance-reports/run-lighthouse.sh "$WEBSITE_URL" --chrome-flags="$LIGHTHOUSE_CHROME_FLAGS" \
+              "${opts[@]}" --throttling-method=simulate --max-wait-for-fcp=30000 --output=json --output-path="$file" "$file"
+          done
+        done
 
-          echo "- 📱 Focus on mobile optimization" >> performance-reports/summary.md
-          echo "- 🎯 Reduce First Contentful Paint time" >> performance-reports/summary.md
-          echo "- 🚀 Optimize JavaScript execution" >> performance-reports/summary.md
-        else
-          echo "### 🎉 Excellent Performance!" >> performance-reports/summary.md
-          echo "" >> performance-reports/summary.md
-          echo "- ✅ Performance score: ${MOBILE_PERFORMANCE}/100" >> performance-reports/summary.md
-          echo "- 🚀 Website loads quickly and efficiently" >> performance-reports/summary.md
-        fi
+    - name: Exercise first and repeat interactions
+      run: node scripts/measure-flows.mjs
 
-        cat >> performance-reports/summary.md << EOF
+    - name: Verify portfolio interactions
+      run: node scripts/check-experience.mjs
 
-        ---
-
-        *This report was automatically generated by GitHub Actions*
-        EOF
-
-    - name: Performance Score Check
+    - name: Summarize medians and ranges
       run: |
-        MOBILE_PERFORMANCE=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories.performance.score * 100')
-        DESKTOP_PERFORMANCE=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories.performance.score * 100')
-
-        echo "Mobile Performance: $MOBILE_PERFORMANCE"
-        echo "Desktop Performance: $DESKTOP_PERFORMANCE"
-
-        # Set threshold values
-        MIN_PERFORMANCE_SCORE=60
-
-        # Check if performance is below threshold
-        if (( $(echo "$MOBILE_PERFORMANCE < $MIN_PERFORMANCE_SCORE" | bc -l) )) || (( $(echo "$DESKTOP_PERFORMANCE < $MIN_PERFORMANCE_SCORE" | bc -l) )); then
-          echo "::warning::Performance score is below $MIN_PERFORMANCE_SCORE. Consider optimization."
-        else
-          echo "::notice::Performance score is acceptable."
-        fi
-
-    - name: Generate HTML Report
-      run: |
-        performance-reports/run-lighthouse.sh "${{ env.WEBSITE_URL }}" \
-          --chrome-flags="${{ env.LIGHTHOUSE_CHROME_FLAGS }}" \
-          --form-factor=mobile \
-          --max-wait-for-fcp=30000 \
-          --output=html \
-          --output-path=./performance-reports/lighthouse-report.html \
-          ./performance-reports/lighthouse-report.html
+        node scripts/performance-report.mjs
+        cat performance-reports/summary.md >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload Performance Reports
       if: always()
@@ -279,22 +179,3 @@ jobs:
           "color": $(if (( $(echo "$MOBILE_PERFORMANCE >= 90" | bc -l) )); then echo '"brightgreen"'; elif (( $(echo "$MOBILE_PERFORMANCE >= 70" | bc -l) )); then echo '"yellow"'; elif (( $(echo "$MOBILE_PERFORMANCE >= 50" | bc -l) )); then echo '"orange"'; else echo '"red"'; fi)
         }
         EOF
-
-    - name: Display Summary in Job Output
-      run: |
-        echo "## 🚀 Performance Analysis Summary" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-
-        MOBILE_PERFORMANCE=$(cat performance-reports/lighthouse-mobile.json | jq -r '.categories.performance.score * 100')
-        DESKTOP_PERFORMANCE=$(cat performance-reports/lighthouse-desktop.json | jq -r '.categories.performance.score * 100')
-
-        echo "| Device | Performance | Status |" >> $GITHUB_STEP_SUMMARY
-        echo "|--------|-------------|--------|" >> $GITHUB_STEP_SUMMARY
-        echo "| 📱 Mobile | ${MOBILE_PERFORMANCE}/100 | $(if (( $(echo "$MOBILE_PERFORMANCE >= 90" | bc -l) )); then echo "✅ Excellent"; elif (( $(echo "$MOBILE_PERFORMANCE >= 70" | bc -l) )); then echo "🟡 Good"; elif (( $(echo "$MOBILE_PERFORMANCE >= 50" | bc -l) )); then echo "🟠 Needs Work"; else echo "🔴 Poor"; fi) |" >> $GITHUB_STEP_SUMMARY
-        echo "| 🖥️ Desktop | ${DESKTOP_PERFORMANCE}/100 | $(if (( $(echo "$DESKTOP_PERFORMANCE >= 90" | bc -l) )); then echo "✅ Excellent"; elif (( $(echo "$DESKTOP_PERFORMANCE >= 70" | bc -l) )); then echo "🟡 Good"; elif (( $(echo "$DESKTOP_PERFORMANCE >= 50" | bc -l) )); then echo "🟠 Needs Work"; else echo "🔴 Poor"; fi) |" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-
-        echo "### 📊 Detailed Reports" >> $GITHUB_STEP_SUMMARY
-        echo "- 📱 [Mobile Report (Download)](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
-        echo "- 🖥️ [Desktop Report (Download)](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
-        echo "- 📄 [HTML Visual Report (Download)](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY

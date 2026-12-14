@@ -1,3 +1,5 @@
+import { ticketState } from "./ticket.js"
+import { latestExperiment } from "../study/visits.js"
 import LabBar from "./LabBar.jsx"
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lastVisit, saveVisit } from '../study/visits.js'
@@ -68,6 +70,16 @@ export default function Laboratory({ navigation }) {
     (workspace?.mode ?? readStudy('review-mode')) === 'solo' ? 'solo' : 'cross',
   )
   const [receipt, setReceipt] = useState('')
+  const capture = useRef(null)
+  function saveTicket() {
+    const value = capture.current?.()
+    const resume = ticketState(project, value)
+    if (!resume) return "请先选择可保存的内容"
+    const text = value.text
+    if (!saveVisit("experiment", JSON.stringify({ project, text, resume }))) return "设备无法保存票根"
+    setReceipt(text)
+    return "票根已存入抽屉"
+  }
   const detail = desk.inspect != null
   const landing = desk.labParent && (!detail || desk.paperLanding)
   const target = detail
@@ -123,6 +135,7 @@ export default function Laboratory({ navigation }) {
     launched.current = true
     if (!detail && scene?.project === project) {
       const id = scene.resident
+      if (scene.resume?.paper && index.has(scene.resume.paper)) select(scene.resume.paper)
       if (id != null) select(id)
     }
   }, [])
@@ -156,6 +169,7 @@ export default function Laboratory({ navigation }) {
     } else put({ ...desk, project: id, inspect: null, paperId: null, paperLanding: false }, true)
   }
   function record(text) {
+    if (latestExperiment()?.resume) return
     const entry = { project, text }
     if (saveVisit('experiment', JSON.stringify(entry))) setReceipt(text)
   }
@@ -174,7 +188,7 @@ export default function Laboratory({ navigation }) {
     closing.current = animation
     animation.onfinish = back
   }
-  const shared = { select, inspect: desk.inspect, record, back: leave }
+  const shared = { capture, select, inspect: desk.inspect, record, back: leave }
   return (
     <dialog
       className="laboratory"
@@ -187,7 +201,7 @@ export default function Laboratory({ navigation }) {
         leave()
       }}
     >
-      <LabBar {...{ desk, put, control, leave, change, receipt }} label={landing ? sections[desk.labParent] : target} />
+      <LabBar {...{ desk, put, control, leave, change, receipt, saveTicket }} label={landing ? sections[desk.labParent] : target} />
       {storageError && (
         <small className="lab-warning" role="alert">
           无法保存到设备，本次进度可手动导出。
@@ -225,6 +239,8 @@ export default function Laboratory({ navigation }) {
             />
           ) : (
             <Discussion
+              capture={capture}
+              exploreTown={() => put({ ...desk, project:"trumanworld", inspect:null, labParent:project, scene:{project:"trumanworld",event:"coffee"} })}
               visible={project === 'issuelab'}
               number={desk.issueNumber || 61}
               choose={(issueNumber) => put({ ...desk, issueNumber }, true)}
@@ -238,6 +254,7 @@ export default function Laboratory({ navigation }) {
       <div className="lab-room" key={"article-mcp:" + (scene?.project === "article-mcp" ? scene.mask ?? "" : "")} hidden={project !== "article-mcp"}>
         {visited('article-mcp') && (
           <Library
+            discuss={() => put({ ...desk, project:"issuelab", personal:false, inspect:null, issueNumber:61, labParent:project })}
             trail={desk.trail}
             onTrail={(trail) => put({ ...desk, trail }, true)}
             scene={scene?.project === 'article-mcp' ? scene : null}

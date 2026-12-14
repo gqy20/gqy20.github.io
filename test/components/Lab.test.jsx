@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Home from '../../src/components/study/Home.jsx'
@@ -69,6 +69,9 @@ it('图谱按共同主题连接，按作者、主题和年份筛选', () => {
     depth: 0,
   })
 })
+
+// Resolve the lazy module before timing interactions in jsdom. Browser flows cover cold loading.
+beforeAll(async () => { await import('../../src/components/lab/Laboratory.jsx') }, 60000)
 
 beforeEach(() => {
   window.sessionStorage.clear()

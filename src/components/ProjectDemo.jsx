@@ -1,9 +1,11 @@
+import { usePreviewMotion } from "../hooks/usePreviewMotion.js"
 import { useEffect, useState } from 'react'
 import { LuPause, LuPlay, LuRotateCcw } from 'react-icons/lu'
 import { PixelCat } from './study/studio/BitCat.jsx'
 import './ProjectDemo.css'
 
 // These are short, local examples of the patterns in cc_plugins/.claude/hooks/err-catcher.py.
+const evidence = ["FAILED", "ETIMEDOUT", "Permission denied"]
 const samples = [
   ['测试', 'pytest', 'FAILED test_agent.py', 'test', 'TEST-FAIL'],
   ['超时', 'pytest', 'ETIMEDOUT', 'test', 'TIMEOUT'],
@@ -68,15 +70,18 @@ function Sketch({ kind, step, steps }) {
 
 export default function ProjectDemo({ profile, compact = false }) {
   const { kind, steps, command } = profile
+  const { visible, reduced } = usePreviewMotion()
   const [sample, setSample] = useState(0)
-  const [step, setStep] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length - 1 : 0)
+  const [explain, setExplain] = useState(false)
+  const [step, setStep] = useState(() => reduced ? steps.length - 1 : 0)
+  useEffect(() => { if (reduced) setStep(steps.length-1) }, [reduced, steps])
   const [paused, pause] = useState(false)
   const done = step === steps.length - 1
   useEffect(() => {
-    if (paused || done) return
+    if (!visible || paused || done) return
     const timer = setTimeout(() => setStep(s => s + 1), compact ? 750 : 1400)
     return () => clearTimeout(timer)
-  }, [step, paused, done, compact, sample])
+  }, [step, paused, done, compact, sample, visible])
   const hook = kind === 'hook'
   const [,cmd,output,phase,code] = samples[sample]
   const lines = hook
@@ -85,7 +90,7 @@ export default function ProjectDemo({ profile, compact = false }) {
   return <div className={'project-demo' + (compact ? ' mini-demo' : '')} data-kind={kind}>
     {!compact && <div className="demo-controls">
       {hook ? samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
-        onClick={() => { setSample(i); setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length-1 : 0); pause(false) }}>{label}</button>)
+        onClick={() => { setSample(i); setExplain(false); setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length-1 : 0); pause(false) }}>{label}</button>)
         : <small>流程示意</small>}
       <button className="demo-replay" aria-label={done?'重播示例':paused?'继续示例':'暂停示例'}
         data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(0); pause(!done && !paused) }}>
@@ -93,7 +98,12 @@ export default function ProjectDemo({ profile, compact = false }) {
       </button>
     </div>}
     {hook || command ? <div className="demo-console">
-      {lines.map((line,i) => <div key={line} style={{visibility:i<=step?'visible':'hidden'}}>{line}{i===step && <i/>}</div>)}
+      {lines.map((line,i) => <div key={line} style={{visibility:i<=step?"visible":"hidden"}}>
+        {hook && i===1 && !compact ? <button type="button" className="hook-line" aria-expanded={explain} onClick={()=>{setExplain(!explain);setStep(3)}}>
+          <mark>{evidence[sample]}</mark>{output.slice(evidence[sample].length)}
+        </button> : line}{i===step && <i/>}
+      </div>)}
+      {hook && !compact && explain && <small className="hook-proof">本地示例 · {cmd} 决定阶段 {phase}，输出中的 {evidence[sample]} 命中 {code}。<a href="https://github.com/gqy20/cc_plugins/blob/HEAD/.claude/hooks/err-catcher.py" target="_blank" rel="noreferrer">核对规则</a></small>}
     </div> : <div className="demo-sketch" aria-hidden><Sketch kind={kind} step={step} steps={steps} /></div>}
     {!compact && <div className="demo-stages">{steps.map((label,i) =>
       <button key={label} aria-pressed={i===step} onClick={() => { setStep(i); pause(true) }}>{label}</button>)}</div>}

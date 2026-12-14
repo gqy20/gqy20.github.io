@@ -18,5 +18,5 @@ if (root.dataset.post) {
     .then(() => mount(true))
     .catch(error => console.warn('保留静态文章，互动阅读未加载', error))
 } else {
-  mount()
+  mount(!!root.dataset.project)
 }

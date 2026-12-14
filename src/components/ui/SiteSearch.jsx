@@ -37,7 +37,7 @@ export default function SiteSearch() {
   }, [location.key])
   function visit(event, result, snapshot) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
-    if (document.getElementById('root')?.dataset.post) return
+    if (document.querySelector('#root[data-post],#root[data-project]')) return
     event.preventDefault()
     const sourcePath = location.pathname + location.search
     if (sourcePath === result.path) return dismiss()
@@ -250,7 +250,7 @@ function Lookup({ dismiss, initial, visit }) {
                   <dd>{health.paint ? health.paint + ' ms' : '—'}</dd>
                 </div>
                 <div>
-                  <dt>最慢交互</dt>
+                  <dt>最长事件耗时</dt>
                   <dd>{health.interaction ? health.interaction + ' ms' : '—'}</dd>
                 </div>
                 <div>
@@ -281,7 +281,7 @@ function Lookup({ dismiss, initial, visit }) {
               return (
               <a
                 key={result.path}
-                href={'/#' + result.path}
+                href={result.publicPath || '/#' + result.path}
                 id={'hit-' + i}
                 role="option"
                 aria-selected={index === i}

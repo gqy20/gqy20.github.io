@@ -246,7 +246,7 @@ export default function Room({ open, paused, ambience, exit }) {
     if (id === 'coffee') {
       if (!brewing) {
         coffeeTrigger.current = trigger
-        audio?.current?.mixer.effects.cue("mug", .25)
+        audio?.current?.mixer.effects.cue("pour", .25)
         coffee.pour()
       }
       return
@@ -260,6 +260,8 @@ export default function Room({ open, paused, ambience, exit }) {
     } else if (id === 'plant') {
       water(pot)
     } else {
+      if (id === "drawer") audio?.current?.mixer.effects.cue("drawer", .24)
+      if (["articles","course","about"].includes(id)) audio?.current?.mixer.effects.cue("page", .08)
       trigger?.focus({ preventScroll: true })
       open(id)
     }
@@ -308,6 +310,9 @@ export default function Room({ open, paused, ambience, exit }) {
         </div>}
         <div className="room-pan" ref={camera.pan} {...camera.gestures}>
           <div className="room-world" style={{ backgroundImage: art.current?.previous ? 'url(' + art.current.previous + ')' : 'url(/study/preview/' + (art.current?.plate || plate) + '.webp)' }}>
+            {plate === "day" && !navigator.connection?.saveData && <div className="day-reveal" aria-hidden>
+              <i className="day-pigment day-window"/><i className="day-pigment day-shelf"/><i className="day-pigment day-desk"/>
+            </div>}
             {ready && <>
               <img className="room-art" key={art.current.src} src={art.current.src} alt="" />
               <i className="window-depth" aria-hidden />
@@ -328,6 +333,7 @@ export default function Room({ open, paused, ambience, exit }) {
                     const book = event.target.closest('[data-book]')?.dataset.book
                     if (id === 'articles' && book) {
                       event.currentTarget.focus({ preventScroll: true })
+                      audio?.current?.mixer.effects.cue("page", .08)
                       open('articles', book)
                     } else activate(id, event.currentTarget)
                   }}>

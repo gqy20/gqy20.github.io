@@ -106,12 +106,12 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
           <p>从生物信息学走向智能体工程。<br />探索 Agent 的记忆、工具与协作。</p>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
-          <a href="#/study" aria-label="进入书房" {...intent} onClick={enter}>
+          <a href="#/study" {...intent} onClick={enter}>
             {missing ? '进入书房' :
               <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
-                sizes={planImage?.getAttribute('imagesizes')} alt="窗边的猫、电脑和藏书架组成的书房线稿"
+                sizes={planImage?.getAttribute('imagesizes')} alt=""
                 width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
-            <span ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
+            <span aria-hidden="true" ref={screen} className="plan-screen" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
               {!missing && <Monitor idle={idle}/>}
             </span>
             {!missing && <>
@@ -122,7 +122,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
                   <span>{label}</span>
                 </span>
               ))}
-              <span className="plan-enter" aria-hidden="true">进入书房</span>
+              <span className="plan-enter">进入书房</span>
             </>}
           </a>
         </div>

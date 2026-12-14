@@ -15,7 +15,7 @@ export const readingTrail = [
   ['2612.16892', '决定哪些信息可以留下', '当用户要求遗忘某条信息时，怎样验证这条记忆不再影响回答？'],
 ].map(([id, title, body]) => ({ paper: byId.get(id), title, body }))
 
-export default function ReadingTrail({ active, step, setStep, open, exit }) {
+export default function ReadingTrail({ discuss, active, step, setStep, open, exit }) {
   const [play, run] = useState(
     () => step === 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -87,6 +87,7 @@ export default function ReadingTrail({ active, step, setStep, open, exit }) {
         <button className="lab-primary" onClick={() => open(paper.id)}>
           查看论文
         </button>
+        {discuss && <button className="atlas-catalog" onClick={() => { run(false); discuss() }}>核对记忆预算的争议</button>}
         <h3>路径中的引用</h3>
         {readingTrail.slice(1).map(({ paper: p }, i) => {
           const older = readingTrail[i].paper

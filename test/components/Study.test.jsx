@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useNavigate, useLocation } from 'react-router-dom'
 import Room from '../../src/components/study/Room.jsx'
@@ -8,6 +8,9 @@ import blog from '../../src/data/blog/index.json'
 
 const click = name => fireEvent.click(screen.getByRole('button', { name }))
 const dismissSheet = () => fireEvent.click(screen.getByRole('dialog'))
+
+// Resolve the lazy module before timing interactions in jsdom. Browser flows cover cold loading.
+beforeAll(async () => { await import('../../src/components/lab/Laboratory.jsx') }, 60000)
 
 beforeEach(() => {
   window.sessionStorage.clear()

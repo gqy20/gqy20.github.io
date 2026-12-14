@@ -25,8 +25,17 @@ function Recent() {
   const { data, loading, error, retry } = useProjectsData()
   const projects = (data?.allProjects || []).filter(p => !p.isArchived && p.updatedAt)
     .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,3)
+  const releases = (data?.allProjects || []).filter(({url,latestRelease:r}) =>
+    url && r?.tagName && r.publishedAt && !r.prerelease && !r.draft
+  ).sort((a,b)=>b.latestRelease.publishedAt.localeCompare(a.latestRelease.publishedAt)).slice(0,2)
   const post = blog.posts[0]
   return <div className="note-now">
+    {releases.length > 0 && <><h3>版本发布</h3>
+      {releases.map(({name,url,latestRelease:r})=><a key={name} href={url+"/releases/tag/"+encodeURIComponent(r.tagName)} target="_blank" rel="noreferrer">
+        <time dateTime={r.publishedAt}>{r.publishedAt.slice(0,10)}</time>
+        <span>{name} · {r.tagName}</span>
+      </a>)}
+    </>}
     <h3>项目更新</h3>
     {loading && <small role="status">正在读取…</small>}
     {error && <button onClick={retry}>重新读取</button>}

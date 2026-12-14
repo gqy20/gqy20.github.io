@@ -65,7 +65,7 @@ it('快捷键打开搜索，Escape 返回到原页', async () => {
   fireEvent.keyDown(window, { key:'k', metaKey:true })
   const input = await screen.findByRole('combobox')
   fireEvent.change(input, { target:{ value:'TrumanWorld' } })
-  expect(screen.getAllByRole('option')[0].getAttribute('href')).toBe('/#/projects/TrumanWorld')
+  expect(screen.getAllByRole('option')[0].getAttribute('href')).toBe('/projects/trumanworld/')
   fireEvent.keyDown(input, { key:'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
 })

@@ -4,7 +4,7 @@ import { comparePapers } from './research.js'
 import { simulate } from '../study/Experiment.jsx'
 import LabSide from './LabSide.jsx'
 import Workbench, { Compare } from './Workbench.jsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   LuZoomIn,
   LuZoomOut,
@@ -61,6 +61,7 @@ export default function Library({
   scene,
   trail = false,
   onTrail,
+  discuss,
   inspect,
   select,
   queue,
@@ -78,6 +79,7 @@ export default function Library({
   decisions = {},
   batch = [],
   resume,
+  capture,
 }) {
   const [query, setQuery] = useState(scene?.query || '')
   const [chapter, setChapter] = useState(0)
@@ -94,7 +96,8 @@ export default function Library({
     setMode(startSaved ? 'saved' : 'map')
     setScope('全部')
   }, [startSaved])
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(scene?.resume?.zoom ?? 1)
+  const viewCenter = useRef(scene?.resume?.center || [.5,.5])
   const [local, setLocal] = useState(null)
   const [version, setVersion] = useState(0)
   const [limit, setLimit] = useState(30)
@@ -102,6 +105,13 @@ export default function Library({
   const [error, setError] = useState(false)
   const [online, setOnline] = useState(null)
   const chosen = index.get(inspect)
+  useLayoutEffect(() => {
+    if (!active || !capture) return
+    capture.current = () => chosen && byId.has(chosen.id) ? {
+      paper:chosen.id, zoom, center:viewCenter.current, mask:scene?.mask, text:chosen.name || chosen.title,
+    } : null
+    return () => { capture.current = null }
+  }, [capture,active,chosen,zoom,scene])
   const [pair, setPair] = useState([])
   const comparing = pair.length === 2 && chosen === pair[1]
   const route = comparing
@@ -235,6 +245,7 @@ export default function Library({
   if (trail && !inspect)
     return (
       <ReadingTrail
+        discuss={discuss}
         active={active}
         step={chapter}
         setStep={setChapter}
@@ -416,6 +427,8 @@ export default function Library({
           </div>
         ) : (
           <AtlasMap
+            viewCenter={viewCenter}
+            restored={scene?.resume?.center}
             compare={compare}
             pair={comparing ? pair : null}
             route={route}

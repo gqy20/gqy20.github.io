@@ -1,7 +1,7 @@
 import MemoryMap from './MemoryMap.jsx'
 import { LuNetwork, LuMap, LuHistory } from 'react-icons/lu'
 import LabSide from './LabSide.jsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LuPlay, LuPause, LuColumns2, LuUndo2, LuRotateCcw } from 'react-icons/lu'
 import { transmissions, DAY, interventions, places, worldAt, timeLabel } from './town.js'
 import TownMap, { eventIcons as icons } from './TownMap.jsx'
@@ -10,10 +10,10 @@ import { readStudy, remember } from '../study/ambience.js'
 
 const speeds = [1, 2, 4]
 
-export default function Town({ active, inspect, select, record, paper, readPaper, back, scene }) {
+export default function Town({ capture, active, inspect, select, record, paper, readPaper, back, scene }) {
   const trial = scene?.mask ? simulate('trumanworld', scene.mask) : null
-  const [branch, setBranch] = useState(!!(trial || scene?.event || scene?.events))
-  const opening = scene?.tick ?? 5
+  const [branch, setBranch] = useState(!!(scene?.resume || trial || scene?.event || scene?.events))
+  const opening = scene?.resume?.tick ?? scene?.tick ?? 5
   const [drag, setDrag] = useState(null)
   const pointer = useRef(null)
   const [highlight, setHighlight] = useState(null)
@@ -25,6 +25,7 @@ export default function Town({ active, inspect, select, record, paper, readPaper
     return Number.isInteger(n) && n >= 0 && n <= DAY ? n : 5
   })
   const [events, setEvents] = useState(() => {
+    if (scene?.resume) return scene.resume.events
     if (trial) return [{ kind: 'coffee', tick: opening, audience: trial.ids.map((n) => n - 1) }]
     if (scene?.event) return [{ kind: scene.event, tick: opening }]
     if (scene?.events) return scene.events
@@ -41,12 +42,13 @@ export default function Town({ active, inspect, select, record, paper, readPaper
   })
   const [playing, setPlaying] = useState(
     () =>
+      !scene?.resume &&
       !trial &&
       scene?.resident == null &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [speed, setSpeed] = useState(0)
-  const [compare, setCompare] = useState(false)
+  const [compare, setCompare] = useState(!!scene?.resume?.compare)
   const [network, setNetwork] = useState(false)
   const running = active && playing && tick < DAY
   const world = useMemo(() => worldAt(tick, events), [tick, events])
@@ -56,6 +58,14 @@ export default function Town({ active, inspect, select, record, paper, readPaper
   const news = transmissions(world, recent)
   const rerouted = world.people.filter((p) => p.goal !== p.decision.planned)
   const informed = news.length
+  useLayoutEffect(() => {
+    if (!active || !capture) return
+    capture.current = () => {
+      setPlaying(false)
+      return { tick, events, compare, mask:scene?.mask, text:timeLabel(tick) + " · " + (recent ? interventions[recent.kind].text : "小镇日程") }
+    }
+    return () => { capture.current = null }
+  }, [active, capture, tick, events, compare, scene, recent])
   const own = news.find((m) => m.to === inspect)
   function replay(e) {
     setNetwork(true)

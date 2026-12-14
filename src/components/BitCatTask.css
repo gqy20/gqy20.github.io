@@ -1,0 +1,7 @@
+.cat-task small {color:#b6ccd9}
+.cat-task div {display:flex;align-items:center;justify-content:center;gap:1.4rem;font-size:16px;line-height:1.7}
+.cat-task svg {width:28%;flex:none}
+.cat-task button {justify-self:start;color:#ffbf84}
+.cat-return {position:fixed;bottom:2rem;left:3vw;z-index:120;width:60px;padding:6px;background:#152b40;border-radius:14px;box-shadow:0 4px 18px #0002}
+.cat-return svg {display:block;width:100%}
+.cat-return::after {content:"";position:absolute;top:0;right:0;width:11px;height:11px;background:#8ee5c0;border:2px solid #152b40;border-radius:50%}

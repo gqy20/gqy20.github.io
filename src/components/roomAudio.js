@@ -17,7 +17,7 @@ export function roomAudio(context, output) {
 
   async function cue(name, pan = 0) {
     const now = context.currentTime
-    if (!active || voices.has(name) || now - (last.get(name) ?? -10) < 2.5) return
+    if (!active || voices.has(name) || now - (last.get(name) ?? -10) < (name === "purr" ? 5 : 2.5)) return
     last.set(name, now)
     const voice = {}
     voices.set(name, voice)
@@ -34,7 +34,7 @@ export function roomAudio(context, output) {
       const gain = context.createGain()
       Object.assign(voice, { source, gain })
       source.buffer = buffer
-      gain.gain.value = name === 'purr' ? .19 : .13
+      gain.gain.value = name === "purr" ? .16 : name === "mug" ? .085 : .12
       source.connect(gain)
       const panner = context.createStereoPanner?.()
       if (panner) {
@@ -55,9 +55,11 @@ export function roomAudio(context, output) {
     }
   }
 
-  function enable(on) {
+  function enable(on, silent = false) {
     active = on
-    if (!on) for (const name of voices.keys()) stop(name)
+    if (!on) for (const name of voices.keys()) {
+      if (silent || name !== "page" && name !== "drawer") stop(name)
+    }
   }
   return { enable, cue, stop }
 }

@@ -1,3 +1,4 @@
+import { profiles } from "../data/projectProfiles.js"
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -109,17 +110,12 @@ const MarkdownRenderer = React.memo(function MarkdownRenderer({ content }) {
             return children
           },
           // 自定义链接渲染
-          a: ({ children, href, ...props }) => (
-            <a
-              href={href}
-              className="markdown-link"
-              target="_blank"
-              rel="noopener noreferrer"
-              {...props}
-            >
-              {children}
-            </a>
-          ),
+          a: ({ children, href, ...props }) => {
+            const repo = href?.match(/^https:\/\/github\.com\/gqy20\/([\w.-]+)\/?$/i)?.[1]
+            const project = repo && Object.hasOwn(profiles, repo)
+            return <a {...props} href={project ? "/#/projects/"+encodeURIComponent(repo) : href}
+              className="markdown-link" target={project ? undefined : "_blank"} rel="noopener noreferrer">{children}</a>
+          },
           // 自定义引用渲染
           blockquote: ({ children, ...props }) => (
             <blockquote className="markdown-quote" {...props}>{children}</blockquote>

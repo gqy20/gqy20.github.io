@@ -547,3 +547,7 @@
   width: 20px;
   border-radius: 50%;
 }
+.voice-evidence { margin-block:10px; font-size:14px; }
+.voice-evidence summary { color:var(--mint); cursor:pointer; }
+.voice-evidence p { margin-block:8px; }
+.voice-evidence button { display:flex; text-align:left; color:var(--gold); }

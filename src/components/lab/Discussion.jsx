@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react"
 import { useDiscussion } from './useDiscussion.js'
 import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu'
 import { useState } from 'react'
@@ -9,7 +10,7 @@ import LabSide from './LabSide.jsx'
 
 import { VoiceMark, colors } from '../study/VoiceMark.jsx'
 
-function DiscussionNotes({ thread, player, mask, back, review, browse, editing, setEditing }) {
+function DiscussionNotes({ exploreTown, thread, player, mask, back, review, browse, editing, setEditing }) {
   const { index: active, ended, jump, pause, furthest } = player
   const key = 'discussion-' + thread.number
   const [draft, update] = useState(() => {
@@ -73,6 +74,12 @@ function DiscussionNotes({ thread, player, mask, back, review, browse, editing, 
       </div>
       <div className="voice-detail" onPointerDown={pause} onFocus={pause}>
         <Transcript {...{ thread, player }} />
+        {!ended && <details className="voice-evidence" key={speaker.link} onToggle={e=>{if(e.currentTarget.open) pause()}}>
+          <summary>核对证据</summary>
+          <p>{thread.summary}</p>
+          {exploreTown && thread.number === 61 && <button onClick={exploreTown}>看消息如何改变居民的日程</button>}
+          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>对照{thread.voices[i].role}的发言：{thread.voices[i].title}</button>)}
+        </details>}
         {ended ? (
           <button
             className="lab-primary compare-voices"
@@ -206,9 +213,17 @@ function Transcript({ thread, player }) {
   )
 }
 
-function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
+function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visible, back, review, browse }) {
   const [editing, setEditing] = useState(false)
-  const player = useDiscussion(thread, visible, mask)
+  const player = useDiscussion(thread, visible, mask, resume)
+  useLayoutEffect(() => {
+    if (!visible || !capture) return
+    capture.current = () => {
+      player.pause()
+      return { issue:thread.number, voice:player.index, mask, text:"#"+thread.number+" · "+(thread.voices[player.index]?.title || "讨论小结") }
+    }
+    return () => { capture.current = null }
+  }, [capture, visible, thread, player, mask])
   const { index, furthest, ended, running, jump, toggle, speed, faster, meter } = player
   const control = ended ? '重播讨论' : running ? '暂停讨论' : '继续讨论'
   return (
@@ -305,7 +320,7 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
           </div>
         </div>
       </div>
-      <DiscussionNotes {...{ thread, player, mask, back, review, browse, editing, setEditing }} />
+      <DiscussionNotes {...{ exploreTown, thread, player, mask, back, review, browse, editing, setEditing }} />
     </div>
   )
 }
@@ -313,5 +328,5 @@ function Roundtable({ thread, choose, mask, visible, back, review, browse }) {
 export default function Discussion({ number, scene, visible = true, ...props }) {
   const thread = threads.find((t) => t.number === number) || threads[0]
   const mask = scene?.project === 'issuelab' && thread.number === 61 ? scene.mask : 0
-  return <Roundtable key={thread.number} {...{ thread, mask, visible }} {...props} />
+  return <Roundtable resume={scene?.resume?.issue === thread.number ? scene.resume.voice : undefined} key={thread.number} {...{ thread, mask, visible }} {...props} />
 }

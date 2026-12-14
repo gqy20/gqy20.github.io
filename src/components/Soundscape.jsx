@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuVolumeX } from 'react-icons/lu'
+import { LuVolumeX, LuVolume1, LuVolumeOff } from 'react-icons/lu'
 import { createMixer, soundScene } from './soundscape.js'
 import './Soundscape.css'
 
@@ -111,7 +111,7 @@ export function SoundButton() {
   return (
     <button type="button" className="sound-toggle" aria-label="环境音" aria-pressed={enabled}
       data-scene={scene} data-status={enabled ? status : 'muted'} data-tip={label} onClick={toggle}>
-      {enabled ? <Meter key={scene} playing={(status === 'playing' || status === 'active') && scene !== 'silent'} meter={meter} /> : <LuVolumeX aria-hidden />}
+      {enabled && status === 'waiting' ? <LuVolume1 aria-hidden /> : enabled && (scene === 'silent' || status === 'error') ? <LuVolumeOff aria-hidden /> : enabled ? <Meter key={scene} playing={(status === 'playing' || status === 'active') && scene !== 'silent'} meter={meter} /> : <LuVolumeX aria-hidden />}
     </button>
   )
 }

@@ -45,3 +45,10 @@
 .lab-conditions > div:last-of-type button:first-child:disabled {
   background:#ffffff0b; opacity:1; color:var(--muted);
 }
+.save-ticket {position:relative}
+.save-ticket i {position:absolute;top:8px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.ticket-notice {position:absolute;top:100%;right:4px;width:max-content;padding:7px 12px;font-size:13px;color:var(--mint);background:#132641;border-radius:8px}
+@media(max-width:410px) {
+  .lab-header .lab-utilities > button,.lab-utilities .lab-adjust .fold-trigger {width:36px;min-width:36px;padding:0}
+  .lab-switch .fold-trigger span {font-size:14px}
+}

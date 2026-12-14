@@ -44,6 +44,9 @@ function compose(screen, room) {
     for (const el of paper.querySelectorAll('.plan-intro,.plan-index,.site-masthead,.pin,.plan-enter')) {
       track(el, [{ opacity:1 }, { opacity:0, offset:.23 }, { opacity:0 }])
     }
+    for (const [i, layer] of room.querySelectorAll(".day-pigment").entries()) {
+      track(layer, [{opacity:1}, {opacity:1,offset:.32 + i*.14}, {opacity:0,offset:.56+i*.14}, {opacity:0}])
+    }
     track(room.querySelector(".colour-wash"), [
       { transform:"translateX(0)" }, { transform:"translateX(0)", offset:.35 },
       { transform:"translateX(100%)", offset:.88 }, { transform:"translateX(100%)" },

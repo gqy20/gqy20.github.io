@@ -64,6 +64,8 @@ export default function AtlasMap({
   setGroup,
   zoom,
   setZoom,
+  viewCenter,
+  restored,
   local,
   setLocal,
   queue,
@@ -71,6 +73,9 @@ export default function AtlasMap({
   reset,
 }) {
   const viewport = useRef(null)
+  const anchor = useRef(null)
+  const restore = useRef(restored)
+  const previous = useRef(null)
   const drag = useRef(null)
   const hold = useRef(null)
   const [size, setSize] = useState([980, 620])
@@ -107,10 +112,18 @@ export default function AtlasMap({
   const visible = nodes.filter((p) => p.year <= year)
   const width = Math.max(size[0], compact ? 270 : nodes.length > 12 ? 740 : 312) * Math.max(1, zoom)
   const height = Math.max(size[1], compact ? 212 : nodes.length > 12 ? 460 : 224) * Math.max(1, zoom)
-  const base = useMemo(
-    () => arrange(nodes, width, height, !group && nodes === items, size[0] < 540),
-    [nodes, width, height, group, items, size],
-  )
+  // Assign slots once at base scale; zoom must not reshuffle the papers.
+  const layout = useMemo(() => {
+    const w = Math.max(size[0],compact ? 270 : nodes.length > 12 ? 740 : 312)
+    const h = Math.max(size[1],compact ? 212 : nodes.length > 12 ? 460 : 224)
+    return arrange(nodes,w,h,!group && nodes === items,size[0] < 540)
+  }, [nodes, group, items, size, compact])
+  const base = useMemo(() => {
+    const scale = Math.max(1,zoom)
+    return Object.fromEntries(Object.entries(layout).map(([id,p])=>[id,{
+      x:p.x*scale, y:p.y*scale, label:Math.min(146,p.label*scale),
+    }]))
+  }, [layout,zoom])
   const position = (p) =>
     points[p.id] ? { x: points[p.id][0] * width, y: points[p.id][1] * height } : base[p.id]
   const focus = !compact && (visible.find((p) => p.id === hover) || (visible.includes(chosen) && chosen))
@@ -144,6 +157,23 @@ export default function AtlasMap({
   useLayoutEffect(() => {
     const el = viewport.current
     if (!el.clientWidth) return
+    const last = previous.current
+    previous.current = { chosen, width, height }
+    const point = anchor.current
+    anchor.current = null
+    if (point && last && last.chosen === chosen) {
+      const pos = point.id && base[point.id] && position({id:point.id})
+      el.scrollLeft = (pos ? pos.x - point.dx : width * point.u) - point.x
+      el.scrollTop = (pos ? pos.y - point.dy : height * point.v) - point.y
+      return
+    }
+    if (restore.current && size[0] === el.clientWidth && size[1] === el.clientHeight) {
+      el.scrollLeft = restore.current[0] * width - el.clientWidth/2
+      el.scrollTop = restore.current[1] * height - el.clientHeight/2
+      restore.current = null
+      return
+    }
+    if (last?.chosen && !chosen && last.width === width && last.height === height) return
     const target = chosen && base[chosen.id] && position(chosen)
     const x = (target?.x ?? width / 2) - el.clientWidth / 2
     const y = (target?.y ?? height / 2) - el.clientHeight / 2
@@ -156,7 +186,7 @@ export default function AtlasMap({
             ? 'smooth'
             : 'instant',
       })
-  }, [width, height, chosen, neighborhood])
+  }, [width, height, chosen, neighborhood, size])
   useLayoutEffect(() => {
     const el = viewport.current
     function wheel(e) {
@@ -166,7 +196,15 @@ export default function AtlasMap({
       const now = performance.now()
       if (now - wheel.last < 160) return
       wheel.last = now
-      setZoom((z) => Math.max(group ? 1 : 0.75, Math.min(2, z + (e.deltaY < 0 ? 0.25 : -0.25))))
+      const next = Math.max(group ? 1 : .75, Math.min(2,zoom + (e.deltaY < 0 ? .25 : -.25)))
+      if (next === zoom) return
+      const box = el.getBoundingClientRect()
+      const x = e.clientX - box.left, y = e.clientY - box.top
+      const id = e.target.closest?.(".atlas-paper")?.dataset.paper
+      const pos = id && base[id] && position({id})
+      anchor.current = { x,y,id, u:(el.scrollLeft+x)/width, v:(el.scrollTop+y)/height,
+        dx:pos ? pos.x - el.scrollLeft - x : 0, dy:pos ? pos.y - el.scrollTop - y : 0 }
+      setZoom(next)
     }
     wheel.last = -Infinity
     el.addEventListener('wheel', wheel, { passive: false })
@@ -174,7 +212,7 @@ export default function AtlasMap({
       clearTimeout(hold.current)
       el.removeEventListener('wheel', wheel)
     }
-  }, [group, setZoom])
+  }, [group, setZoom, zoom, width, height, base, points])
   function begin(e, p) {
     if (!e.isPrimary || e.button !== 0) return
     const el = viewport.current
@@ -240,7 +278,10 @@ export default function AtlasMap({
     }
   }
   return (
-    <div className="atlas-clip" ref={viewport}>
+    <div className="atlas-clip" ref={viewport} onScroll={event => {
+      const el = event.currentTarget
+      if (viewCenter && el.clientWidth) viewCenter.current = [(el.scrollLeft+el.clientWidth/2)/width, (el.scrollTop+el.clientHeight/2)/height]
+    }}>
       <div
         className="atlas"
         data-pan={width > size[0] || height > size[1]}
@@ -288,6 +329,7 @@ export default function AtlasMap({
                   key={p.id}
                   aria-label={p.name + ' · ' + p.year}
                   className="atlas-paper"
+                  data-paper={p.id}
                   data-drop={p === drop}
                   data-new={p.year === maxYear}
                   aria-pressed={p === chosen}

@@ -39,9 +39,15 @@ function Conditions({ desk, put, close }) {
   </div>
 }
 
-export default function LabBar({ desk, put, leave, control, label, change, receipt }) {
+export default function LabBar({ desk, put, leave, control, label, change, receipt, saveTicket }) {
   const current = featured.find(item => item.id === desk.project)
   const [shared, setShared] = useState(null)
+  const [notice, setNotice] = useState("")
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(""), 2000)
+    return () => clearTimeout(id)
+  }, [notice])
   useEffect(() => {
     if (!shared?.ok) return
     const timer = setTimeout(() => setShared(null), 1700)
@@ -61,7 +67,11 @@ export default function LabBar({ desk, put, leave, control, label, change, recei
       )}
     </FoldMenu>
     <div className="lab-utilities">
-      {receipt && <span className="lab-badge" data-tip={receipt}><LuTicket aria-label="已存入抽屉" /></span>}
+      {!desk.personal && !desk.trail && <button className="save-ticket" aria-label="保存实验票根" data-tip="保存到抽屉"
+        onClick={() => setNotice(saveTicket())}>
+        <LuTicket aria-hidden />{receipt && <i aria-label="已存入抽屉" />}
+      </button>}
+      {notice && <span className="ticket-notice" role="status">{notice}</span>}
       <SoundButton />
       <a className="lab-source" href={GITHUB_URL+'/'+current.name} target="_blank" rel="noreferrer" aria-label="项目源码" data-tip="项目源码"><LuGithub /></a>
       <button aria-label="分享当前场景" data-tip="分享当前场景" onClick={async () => {

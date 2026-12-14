@@ -35,3 +35,12 @@
   .demo-console i { animation:demo-caret .9s steps(2,end) 4; }
   @keyframes demo-caret { 50% { opacity:.15 } }
 }
+.project-demo .hook-line { display:inline; color:inherit; text-align:left; min-height:0; font:inherit; }
+.hook-line mark { color:var(--amber); background:none; text-decoration:underline dotted; text-underline-offset:5px; }
+.hook-line:is(:hover,[aria-expanded=true]) mark { color:#132b40; background:var(--amber); }
+.hook-proof { display:block; margin-top:1em; font:14px/1.7 var(--dt-font-sans); color:#cadae7; }
+.hook-proof a { color:var(--mint); }
+@media(max-width:360px) {
+  .project-demo .demo-stages button {font-size:12px}
+  .project-demo .demo-controls {gap:8px}
+}
