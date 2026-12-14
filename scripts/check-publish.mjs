@@ -20,6 +20,8 @@ function checkAsset(url) {
 function checkPage(file, url, post) {
   const dom = new JSDOM(read(file), { url })
   const doc = dom.window.document
+  assert.equal(doc.querySelectorAll('script[src="https://cloud.umami.is/script.js"][data-before-send="homePageview"][data-domains="home.gqy20.top"]').length, 1, url)
+  assert.ok(doc.querySelector('script[src="/visits.js"]'), url)
   assert.equal(doc.querySelector('link[rel=canonical]')?.href, url)
   assert.equal(doc.querySelector('meta[property="og:url"]')?.content, url)
   const cover = doc.querySelector('meta[property="og:image"]')?.content

@@ -62,7 +62,11 @@ export function publishPages(dir, posts, articles) {
   const projects = JSON.parse(fs.readFileSync('src/data/projects.json', 'utf8')).allProjects.filter(p => profiles[p.name])
   const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
   const assets = index.match(/<script id="site-theme">[\s\S]*?<\/script>|<script type="module"[^>]*src="[^"]+"[^>]*><\/script>|<link rel="(?:modulepreload|stylesheet|icon|alternate)"[^>]*>/g)
-  const common = `<meta property="og:site_name" content="${siteName}"><meta property="og:locale" content="zh_CN">`
+  const analytics = `<script defer src="/visits.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8e418f0d-4e76-41d7-a3ce-b6ce9797adf2"
+  data-domains="home.gqy20.top" data-do-not-track="true" data-exclude-search="true" data-before-send="homePageview"></script>`
+  const common = `${analytics}
+<meta property="og:site_name" content="${siteName}"><meta property="og:locale" content="zh_CN">`
   const urls = [`<url><loc>${site}/</loc></url>`]
   const revisions = {}
   const links = [`# 葛庆宇 Qingyu Ge (gqy20)\n\n> Turning curiosity into code. AI Agents · Developer Tools · Open Source\n\n${interests}\n`]
