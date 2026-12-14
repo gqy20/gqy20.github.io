@@ -1,11 +1,61 @@
 {
-  "lastUpdated": "2026-07-21T00:00:00.000Z",
-  "totalPosts": 4,
+  "lastUpdated": "2026-12-14T00:00:00.000Z",
+  "totalPosts": 6,
   "categories": [
     "AI编程",
     "AI应用"
   ],
   "posts": [
+    {
+      "id": "261214_agent_sandbox",
+      "title": "别靠 Prompt 管住 Agent:权限、沙箱,和两个真实的坑",
+      "type": "tutorial",
+      "date": "2026-12-14",
+      "updated": "2026-12-14",
+      "readTime": "6分钟",
+      "author": "Qingyu Ge",
+      "tags": [
+        "Claude Agent SDK",
+        "沙箱",
+        "权限控制",
+        "MCP",
+        "安全"
+      ],
+      "category": "AI编程",
+      "excerpt": "把「模型能做什么」交给权限和沙箱,而不是交给 Prompt 里的叮嘱。本文以 quick-template 的 Agent 模板为例,讲清默认最小权限、SDK 沙箱的三条边界、MCP 声明与授权的分离,再复盘两个真实故障:并行工具调用的写后读竞态,和被宿主环境变量改写的模型流量。",
+      "coverImage": "",
+      "published": true,
+      "slug": "261214_agent_sandbox",
+      "projects": [
+        "quick-template"
+      ],
+      "wordCount": 2750
+    },
+    {
+      "id": "261214_langgraph_runtime",
+      "title": "模型选工具,还是代码定步骤?——LangGraph 编排 Agent 实战",
+      "type": "tutorial",
+      "date": "2026-12-14",
+      "updated": "2026-12-14",
+      "readTime": "4分钟",
+      "author": "Qingyu Ge",
+      "tags": [
+        "LangGraph",
+        "StateGraph",
+        "工具循环",
+        "人工审批",
+        "工程实践"
+      ],
+      "category": "AI编程",
+      "excerpt": "Claude Agent SDK 把步骤交给模型,LangGraph 把步骤握在代码手里。本文讲清两种 runtime 怎么选,再用 StateGraph、工具循环、两层重试和 interrupt/resume 四件事,搭一个可校验、可审计、可人工审批的 Agent 工作流。",
+      "coverImage": "",
+      "published": true,
+      "slug": "261214_langgraph_runtime",
+      "projects": [
+        "quick-template"
+      ],
+      "wordCount": 1937
+    },
     {
       "id": "260721_manim_agent",
       "title": "打造 AI 数学科普视频生成系统——\"智绘科普\"项目拆解",
