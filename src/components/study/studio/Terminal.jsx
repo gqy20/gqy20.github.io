@@ -1,23 +1,61 @@
 import Playground from './Playground.jsx'
 import { useProjectsData } from '../../../hooks/useProjectsData.js'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { completions, runCommand, parseInput } from './shell.js'
 import Ascii from './Ascii.jsx'
 import './Terminal.css'
+import { LuBookOpen, LuBot, LuCircleHelp, LuFolderGit2, LuMoon, LuSun, LuActivity } from 'react-icons/lu'
+import { readStudy, sceneAt, scenes } from '../ambience.js'
+import notes from '../../../data/blog/index.json'
+import { profiles } from '../../../data/projectProfiles.js'
 
-function Prompt({ cwd, pending, ai }) {
-  if (ai) return <span className="sh-prompt sh-ai">✳ ai · 本地模拟</span>
+function Prompt({ cwd, pending, ai, session, context, total, scene, project, help }) {
+  const path = '~' + (cwd === '/' ? '' : cwd)
+  const Weather = scene === 'night' ? LuMoon : LuSun
+  const task = cwd === '/pool' ? context?.poolStatus : cwd === '/wolf' ? context?.wolfStatus : null
   return (
-    <span className="sh-prompt">
-      gqy20<span>@study</span> <em>~{cwd === '/' ? '' : cwd}</em>
-      {pending && <small> · {pending}</small>}
-    </span>
+    <div className="sh-prompt">
+      <span className="sh-host">{ai ? '✳ ai · 本地模拟' : <>gqy20<span>@study</span></>}</span>
+      <em>{path}</em>
+      {pending && <small>· {pending}</small>}
+      {session && <>
+        <span className="sh-env">
+          {ai ? <>
+            <span data-tip="本次会话的智能体"><LuBot />{session.members?.length || 0}</span>
+            <span data-tip="本次会话的记忆"><LuBookOpen />{session.memory?.length || 0}</span>
+          </> : task ? <span><LuActivity />{task}</span> : project ? <>
+            {project.language !== 'Unknown' && <span data-tip="项目主要语言">{project.language}</span>}
+            {project.latestRelease?.tagName && <span data-tip="最新发布">{project.latestRelease.tagName}</span>}
+          </> : <>
+            {total != null && <span data-tip="收录项目"><LuFolderGit2 />{total}</span>}
+            <span data-tip="技术笔记"><LuBookOpen />{notes.posts.length}</span>
+          </>}
+          {!ai && !!session.members?.length && <span data-tip="本次会话的智能体"><LuBot />{session.members.length}</span>}
+          {!!context?.tasks && !task && <span data-tip="进行中的任务"><LuActivity />{context.tasks}</span>}
+        </span>
+        <span className="sh-scene" data-tip={scenes[scene]}><Weather />qsh</span>
+        <button className="sh-help" type="button" aria-label="命令帮助" data-tip="help" onClick={help}>
+          <LuCircleHelp aria-hidden />
+        </button>
+      </>}
+    </div>
   )
 }
 
-export default function Terminal({ files, action, session, update, draft, setDraft, context }) {
+
+
+export default function Terminal({ files: workspace, action, session, update, draft, setDraft, context }) {
   const { lines, history, cwd, mode = false } = session
   const { data } = useProjectsData()
+  const total = data?.totalProjects ?? data?.allProjects?.length
+  const project = data?.allProjects?.find(item => cwd === '/projects/' + item.name)
+  const catalog = useMemo(() => Object.fromEntries((data?.allProjects || []).map(item => [
+    '/projects/' + item.name + '/README.md',
+    [item.name, profiles[item.name]?.summary || item.description, item.url].join('\n'),
+  ])), [data])
+  const files = { ...workspace, ...catalog }
+  const modeTime = readStudy('time', 'auto')
+  const scene = modeTime === 'auto' ? sceneAt(new Date().getHours()) : modeTime
   const mirror = useRef(null)
   const [atEnd, setAtEnd] = useState(true)
   const [composing, setComposing] = useState(false)
@@ -104,26 +142,28 @@ export default function Terminal({ files, action, session, update, draft, setDra
     const result = runCommand(command, cwd, files, history, {
       ...session,
       ...context,
-      total: data?.totalProjects ?? data?.allProjects?.length,
+      total, scene, project,
     })
     if (result.pending) return newline()
     const next = [...history, line].slice(-40)
     const output =
       result.action === 'clear' ? [] : [...lines, { cwd, line, ai: mode, text: result.text }].slice(-40)
-    update({
+    const updated = {
       ...session,
       lines: output,
+      failed: !!result.error,
       history: next,
       cwd: result.cwd || cwd,
       mode: result.mode ?? mode,
       members: result.members ?? session.members,
       memory: result.memory ?? session.memory,
       branch: result.branch ?? session.branch,
-    })
+    }
+    update(updated)
     cursor.current = next.length
     resetInput()
     if (result.watch || result.animation || result.experiment) setRunning(result)
-    if (result.action && result.action !== 'clear') action(result.action)
+    if (result.action && result.action !== 'clear') action(result.action, updated)
   }
 
   function key(e) {
@@ -205,15 +245,6 @@ export default function Terminal({ files, action, session, update, draft, setDra
           input.current.focus()
       }}
     >
-      {!history.length && (
-        <div className="sh-hints">
-          {['help', 'donut', 'rain', 'cat'].map((cmd) => (
-            <button key={cmd} onClick={() => submit(cmd)}>
-              {cmd}
-            </button>
-          ))}
-        </div>
-      )}
       <div role="log" className="st-log">
         {lines.map(({ cwd, line, text, ai }, i) => (
           <div key={i}>
@@ -248,10 +279,14 @@ export default function Terminal({ files, action, session, update, draft, setDra
         }}
       >
         {!running && (
-          <Prompt cwd={cwd} ai={mode} pending={draft.includes('\n') && parseInput(draft).pending} />
+          <Prompt cwd={cwd} ai={mode} session={session} context={context} total={total} scene={scene}
+            project={project} help={() => {
+              submit(mode ? '/help' : 'help')
+              setDraft(draft)
+            }} pending={draft.includes('\n') && parseInput(draft).pending} />
         )}
         <div className="sh-command" hidden={!!running}>
-          <span aria-hidden>%</span>
+          <span aria-hidden className={session.failed ? 'sh-failed' : undefined}>{session.failed ? '×' : '%'}</span>
           <div className="sh-editor">
             {draft.includes('\n') && (
               <div className="sh-continuations" aria-hidden>

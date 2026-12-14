@@ -1,5 +1,4 @@
 import { LuCheck, LuPlus } from 'react-icons/lu'
-import './Experiment.css'
 
 // A pair of independent choices. These small examples use no external APIs.
 // Repeated identifiers model overlap between channels and between sources.
@@ -44,25 +43,4 @@ export function TrialControls({ trial, toggle }) {
       {label}
     </button>)}
   </div>
-}
-
-export function TrialPreview({ project, trial, toggle }) {
-  return <>
-    <div className="bench-copy">
-      <small>样例模拟</small>
-      <h2 id="sheet-title" tabIndex={-1}>{trial.question}</h2>
-    </div>
-    <div className={'trial-images steps-' + project}>
-      {trial.options.map((name, i) => <button key={name} aria-label={'切换' + name}
-        aria-pressed={trial.enabled[i]} onClick={() => toggle(i)}>
-        <i style={{ '--column': -100 * (i + 1) + '%' }} aria-hidden />
-      </button>)}
-    </div>
-    <TrialControls trial={trial} toggle={toggle} />
-    <output className="trial-result" aria-live="polite">{trial.result}</output>
-  </>
-}
-
-export function townFrame(step) {
-  return {tick:[5,7,11,15][step],events:[{kind:'coffee',tick:5}]}
 }

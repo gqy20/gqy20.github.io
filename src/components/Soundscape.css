@@ -22,7 +22,3 @@ button.sound-toggle {
 @media (max-width:740px) {
   .masthead-appearance .sound-toggle { min-width:40px; width:40px; }
 }
-.trace-field > button.sound-toggle {
-  position:absolute; top:calc(72px + env(safe-area-inset-top)); right:1vw; z-index:2;
-  color:#ffdfaf; background:#101c2ecc;
-}

@@ -3,11 +3,10 @@ import { useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { featured } from './featured'
 import { remember } from './ambience'
-import { getRuntimeSupportIssue } from '../../utils/godotRuntime'
 import { projectFromSearch, projectSearch } from './links.js'
 import { lastVisit, saveVisit } from './visits.js'
 
-// A panel and its replay are history entries. Tabs and individual frames replace
+// A panel and its laboratory are history entries. Tabs replace
 // the current entry, so a single Back always leaves the entire sequence.
 export function useDesk() {
   const { pathname, state, search } = useLocation()
@@ -31,7 +30,6 @@ export function useDesk() {
   }, [project])
   const opener = useRef(null)
   const returnLabel = useRef(desk?.opener)
-  const pendingProject = useRef(null)
   const afterTerminal = useRef(null)
   const put = useCallback(
     (next, replace = false) => {
@@ -125,24 +123,7 @@ export function useDesk() {
   )
 
   function changeProject(project) {
-    if (desk.step != null || desk.trial != null) {
-      pendingProject.current = project
-      back()
-    } else put({ ...desk, project, step: null }, true)
-  }
-
-  function selectStep(step) {
-    put({ ...desk, step }, desk.step != null)
-  }
-
-  function run(id) {
-    const issue = getRuntimeSupportIssue()
-    if (issue) {
-      if (desk) put({ ...desk, issue }, true)
-      else open('projects')
-      return
-    }
-    put({ ...desk, run: id })
+    put({ ...desk, project }, true)
   }
 
   const back = useCallback(() => {
@@ -152,29 +133,11 @@ export function useDesk() {
       navigate(-1)
     } else if (desk?.lab && desk.depth === 0) {
       put({ ...desk, lab: desk.inspect != null, inspect: null }, true)
-    } else if (
-      !desk?.lab &&
-      (desk?.step != null || desk?.trial != null) &&
-      !desk.run &&
-      (desk.depth === 0 || desk.fromIntro)
-    ) {
-      put({ ...desk, step: null, trial: null }, true)
     } else if (desk?.depth === 0 && !state?.fromCatalog) navigate(base, { replace: true })
     else navigate(-1)
   }, [navigate, base, desk, put, state])
   function laboratory(project, research = false, options = {}) {
-    const target = document.querySelector('.study-sheet[open] .project-intro > :last-child')
-    const rect = target?.getBoundingClientRect()
-    const frame =
-      rect?.width && rect?.height
-        ? {
-            x: (rect.left + rect.width / 2) / window.innerWidth,
-            y: (rect.top + rect.height / 2) / window.innerHeight,
-            width: rect.width / window.innerWidth,
-            height: rect.height / window.innerHeight,
-          }
-        : null
-    const scene = { project, frame, ...options }
+    const scene = { project, ...options }
     put({
       ...desk,
       panel: 'projects',
@@ -189,27 +152,11 @@ export function useDesk() {
       labSource: desk?.panel,
     })
   }
-  function replayInstead(project) {
-    if (desk?.step != null) return back()
-    const id = project === 'intro' ? 'issuelab' : project
-    if (!desk?.panel) {
-      put({ panel: 'projects', project: id, step: 0, fromIntro: true }, !!desk?.run)
-      return
-    }
-    put({ ...desk, run: null, project: id, step: 0 }, true)
-  }
   const close = () => {
     const depth = desk.depth + (state?.fromCatalog ? 1 : 0)
     if (depth) navigate(-depth)
     else navigate(base, { replace: true })
   }
-  useEffect(() => {
-    if (pendingProject.current && desk && desk.step == null && desk.trial == null) {
-      const project = pendingProject.current
-      pendingProject.current = null
-      put({ ...desk, project }, true)
-    }
-  }, [desk, put])
   const restoreFocus = useCallback(() => {
     const label = returnLabel.current
     const trigger = opener.current
@@ -225,6 +172,12 @@ export function useDesk() {
   }, [])
 
   function terminalRoute(command) {
+    if (command?.project) {
+      navigate('/projects/' + encodeURIComponent(command.project), {
+        state: { sourcePanel:'terminal', sourcePath:pathname + search },
+      })
+      return
+    }
     if (command === 'coffee') return open('coffee')
     const paths = {
       study: '/study',
@@ -259,12 +212,9 @@ export function useDesk() {
     back,
     close,
     changeProject,
-    selectStep,
-    run,
     enter,
     exit,
     put,
-    replayInstead,
     restoreFocus,
     terminalRoute,
     laboratory,

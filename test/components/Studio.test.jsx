@@ -204,3 +204,25 @@ it('桌面启动应用，反引号呼出终端，收起保留草稿，Esc 逐层
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(document.querySelector('.ws-desktop')).not.toBeNull()
 })
+
+it('环境命令只报告工作站数据，路径和会话计数随当前状态变化', () => {
+  const result = runCommand('env', '/pool', {}, [], {
+    total: 56, members: ['Miso', 'Echo'], memory: ['private'], tasks: 1, scene: 'dusk',
+  })
+  expect(result.text).toContain('PWD=~/pool')
+  expect(result.text).toContain('SCENE=dusk')
+  expect(result.text).toContain('PROJECTS=56')
+  expect(result.text).toContain('AGENTS=2')
+  expect(result.text).toContain('MEMORY=1')
+  expect(result.text).toContain('TASKS=1')
+  expect(result.text).not.toContain('private')
+})
+
+it('项目环境显示实际语言和发布标签，open 只打开当前项目', () => {
+  const project = {name:'cc-insights', language:'Go', latestRelease:{tagName:'v0.2.0'}}
+  const execute = command => runCommand(command, '/projects/cc-insights', {}, [], {project})
+  expect(execute('env').text).toContain('LANGUAGE=Go')
+  expect(execute('env').text).toContain('RELEASE=v0.2.0')
+  expect(execute('open').action).toEqual({project:'cc-insights'})
+  expect(runCommand('open', '/', {}, []).error).toBe(true)
+})

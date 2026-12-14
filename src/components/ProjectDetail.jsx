@@ -1,5 +1,5 @@
 import ReturnLink from "./study/ReturnLink.jsx"
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LuBookOpen, LuGithub, LuLayers, LuSearch } from 'react-icons/lu'
 import PageHeader from './PageHeader.jsx'
@@ -16,7 +16,7 @@ import { turnPage } from './study/turnPage.js'
 import { readingNote } from './study/readingNotes.js'
 import { readStudy, remember } from './study/ambience.js'
 import { usePageSound } from './Soundscape.jsx'
-import ProjectScene from './study/ProjectScene.jsx'
+import FeaturedCover from "./study/FeaturedCover.jsx"
 import ProjectDemo from './ProjectDemo.jsx'
 import './ProjectDetail.css'
 
@@ -24,7 +24,7 @@ function DetailBack() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const search = state?.sourcePanel === 'search'
-  if (state?.sourcePanel === "about" || state?.sourcePanel === "archive") return <ReturnLink className="page-header__home" />
+  if (['about', 'archive', 'terminal'].includes(state?.sourcePanel)) return <ReturnLink className="page-header__home" />
   const from = search || state?.sourcePanel === 'catalog'
   return <BackControl className="page-header__home" as={Link} icon={search ? LuSearch : LuLayers}
     to={from ? state.sourcePath : '/projects?view=all'} label={search ? '搜索' : '项目目录'}
@@ -39,11 +39,12 @@ export default function ProjectDetail() {
   const { name } = useParams()
   const { data, loading, error, retry } = useProjectsData()
   const project = data?.allProjects.find(p => p.name.toLowerCase() === name.toLowerCase())
-  const demo = featured.find(item => item.name === project?.name)
+  const demo = featured.find(item => item.name.toLowerCase() === name.toLowerCase())
   usePageSound(demo?.id || 'projects')
+  if (demo) return <FeaturedPage demo={demo} />
   return <section className="project-detail">
     <PageHeader returnControl={<DetailBack />} />
-    {project ? <Profile key={name} project={project} demo={demo} /> :
+    {project ? <Profile key={name} project={project} /> :
       <div className="profile-wrap">
         {loading ? <div className="profile-hero" role="status"><h1>{name}</h1><div className="profile-placeholder" aria-label="读取项目" /></div> :
           error ? <InlineNotice title="项目暂时无法读取" action="重新加载" onRetry={retry} /> :
@@ -52,11 +53,9 @@ export default function ProjectDetail() {
   </section>
 }
 
-function Profile({ project, demo }) {
+function Profile({ project }) {
   const { name, language, url, homepage, isArchived, license, updatedAt } = project
   const profile = profiles[name]
-  const [term, setTerm] = useState('')
-  const navigate = useNavigate()
   const { key, pathname } = useLocation()
   const heading = useRef(null)
   const posts = blog.posts.filter(post => post.projects?.includes(name.toLowerCase()))
@@ -66,11 +65,6 @@ function Profile({ project, demo }) {
     heading.current.focus({ preventScroll:true })
     return () => remember('profile:' + key, window.scrollY)
   }, [key])
-  function launch(options = {}) {
-    const desk = { panel:'projects', project:demo.id, lab:true, depth:0, issueNumber:options.issue,
-      scene:{ project:demo.id, ...options } }
-    turnPage('out', () => navigate('/study' + projectSearch(desk), { state:{ desk, fromCatalog:true } }))
-  }
   const handsOn = { poolhall:'pool', werewolf:'wolf' }[name]
   return <div className="profile-wrap">
     <div className="profile-hero">
@@ -85,7 +79,6 @@ function Profile({ project, demo }) {
         {profile?.title && <h2>{profile.title}</h2>}
         {summary && <p>{summary}</p>}
         <div className="profile-actions">
-          {demo && <button onClick={() => launch()}><demo.Icon aria-hidden />{demo.action}</button>}
           {handsOn && <Link to={'/study?studio=' + handsOn}>在工作站体验</Link>}
           {name === 'vid-agent' && <Link to="/courses/git">观看 Git 课程</Link>}
           <a href={url} target="_blank" rel="noreferrer"><LuGithub aria-hidden />GitHub</a>
@@ -93,9 +86,7 @@ function Profile({ project, demo }) {
           {homepage && homepage !== url && <a href={homepage} target="_blank" rel="noreferrer">{getLinkText(homepage)}</a>}
         </div>
       </div>
-      {demo ? <div className="profile-live">
-        <ProjectScene project={demo.id} active step={null} term={term} setTerm={setTerm} launch={launch} />
-      </div> : profile?.steps ? <ProjectDemo profile={profile} /> :
+      {profile?.steps ? <ProjectDemo profile={profile} /> :
         <div className="profile-archive"><LuLayers aria-hidden /><span>{project.fullName || name}</span>
           {updatedAt && <time dateTime={updatedAt}>更新于 {updatedAt.slice(0,10)}</time>}</div>}
     </div>
@@ -107,4 +98,24 @@ function Profile({ project, demo }) {
       </Link>)}</div>
     </section>}
   </div>
+}
+
+function FeaturedPage({ demo }) {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  const navigation = {
+    desk: { project:demo.id },
+    changeProject(id) {
+      const project = featured.find(item => item.id === id)
+      navigate('/projects/' + project.name, { replace:true, state })
+    },
+    laboratory(project, research, options) {
+      const desk = { panel:'projects', project, lab:true, depth:0, issueNumber:options.issue,
+        scene:{ project, ...options } }
+      navigate('/study' + projectSearch(desk), { state:{ desk, fromCatalog:true } })
+    },
+  }
+  return <section className="featured-page">
+    <FeaturedCover navigation={navigation} returnControl={<DetailBack />} />
+  </section>
 }

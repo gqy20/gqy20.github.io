@@ -24,6 +24,8 @@ const points = (score) =>
 const seats = (ids) => ids.map((i) => names[i]).join(' · ') || '无'
 const nextClaim = (w) => ({ ...w, count: Math.min(5, w.count + 1) })
 const blankShell = { lines: [], history: [], cwd: '/' }
+// Only the current in-tab excursion can resume. Never write terminal history to storage.
+let returningShell = null
 
 function IconButton({ icon: Icon, label, ...props }) {
   return (
@@ -34,6 +36,7 @@ function IconButton({ icon: Icon, label, ...props }) {
 }
 
 export default function Studio({
+  entryKey,
   back,
   projects,
   app,
@@ -53,7 +56,8 @@ export default function Studio({
   const desktop = view === 'desktop'
   const [pool, setPool] = useState(() => readStudy('studio-pool', fresh))
   const [wolf, setWolf] = useState(() => readStudy('studio-wolf') || newCase())
-  const [shell, setShell] = useState(blankShell)
+  const [shell, setShell] = useState(() => entryKey && returningShell?.key === entryKey ? returningShell.value : blankShell)
+  useEffect(() => { returningShell = null }, [])
   const [seek, setSeek] = useState(null)
   const [speaking, setSpeaking] = useState(false)
   const [reviewer, setReviewer] = useState(null)
@@ -188,7 +192,11 @@ export default function Studio({
     setSeek(null)
     setPool({ ...pool, selected: i, stage: scores[i] == null ? 'ready' : 'done' })
   }
-  function action(cmd) {
+  function action(cmd, session) {
+    if (cmd?.project) {
+      if (entryKey) returningShell = { key: entryKey, value: session }
+      return onRoute?.(cmd)
+    }
     if (['study', 'about', 'blog', 'courses'].includes(cmd)) return onRoute?.(cmd)
     if (quick && (cmd === 'coffee' || cmd === 'pet')) {
       window.dispatchEvent(new CustomEvent('plan-surprise', { detail: cmd }))
@@ -271,7 +279,7 @@ export default function Studio({
       shell={
         terminal && (
           <Terminal
-            context={{ claims: wolf.started ? claims : [], pool: { table, plan: plans[selected], error } }}
+            context={{ tasks: Number(moving && !paused) + Number(solving), poolStatus, wolfStatus: wolf.started ? wolfStatus : "待命", claims: wolf.started ? claims : [], pool: { table, plan: plans[selected], error } }}
             files={files}
             session={shell}
             update={setShell}

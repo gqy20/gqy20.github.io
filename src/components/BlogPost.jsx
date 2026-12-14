@@ -319,9 +319,8 @@ const BlogPost = () => {
             className="blog-post-content"
           >
             {error ? <InlineNotice title="正文未能加载" action="重试正文"
-              onRetry={() => { setError(null); setAttempt(n => n + 1) }}>
-              <BackToBlog />
-            </InlineNotice> : loading ? <Pending label="正在读取正文…" skeleton /> :
+              onRetry={() => { setError(null); setAttempt(n => n + 1) }}
+            /> : loading ? <Pending label="正在读取正文…" skeleton /> :
               <RecoveryBoundary path={slug} local={<p role="alert">正文无法显示，请刷新。</p>}>
                 <MarkdownRenderer content={content} />
               </RecoveryBoundary>}

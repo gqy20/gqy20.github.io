@@ -143,6 +143,3 @@
   .room-home:hover .plan-peek { pointer-events:auto; }
   .plan-peek::before { content:""; position:absolute; inset:-11px 0 auto; height:12px; }
 }
-@media(max-width:540px) {
-  .room-plain .room-placeholder { padding-top:50px; }
-}

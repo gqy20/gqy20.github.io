@@ -118,39 +118,6 @@ body:has(.study-sheet[open]) { overflow: hidden; }
 }
 .bench-copy { flex: none; }
 .bench-copy p { margin-top: 12px; color: #36425a; }
-.sheet-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); flex: none; }
-.sheet-steps button {
-  position: relative;
-  flex-direction: column;
-  gap: 12px;
-  padding-block: 6px;
-  font-size: clamp(17px,1.6vw,22px);
-  font-weight: 650;
-}
-.sheet-steps button i {
-  width: min(69%,20dvh,182px);
-  aspect-ratio: 1;
-  position: relative;
-  overflow: clip;
-  display: grid;
-  place-items: center;
-}
-.sheet-steps i svg { width: 52%; height: 52%; stroke-width: 1.2; }
-.sheet-steps i img { position: absolute; width: 400%; height: 300%; max-width: none; top: var(--row); left: var(--column,0%); }
-.steps-trumanworld { --row: 0%; }
-.steps-issuelab { --row: -100%; }
-.steps-article-mcp { --row: -200%; }
-.sheet-steps button:nth-child(2) { --column: -100%; }
-.sheet-steps button:nth-child(3) { --column: -200%; }
-.sheet-steps button:nth-child(4) { --column: -300%; }
-.sheet-steps button span { border-bottom: 2px solid transparent; padding: 4px 8px; }
-.sheet-steps button[aria-current] { color: var(--signal); }
-.sheet-steps button[aria-current] span { border-color: currentColor; }
-.sheet-steps button:is([aria-current],:hover,:focus-visible) i {
-  filter: drop-shadow(0 10px 5px #51260424);
-  transform: translateY(-6px) scale(1.06);
-}
-
 /* A cloth spine and a single bookmark distinguish the reading list. */
 .paper-articles .sheet-paper { border-left: 10px solid #244c40; background-color: #fbf6e9; }
 .shelf-list,.episodes { display: grid; grid-auto-rows: minmax(min-content,1fr); }
@@ -260,8 +227,6 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   .bench-body { gap: 22px; text-align: left; padding: 20px 0; }
   .bench-copy h2 { text-wrap: pretty; }
   .bench-copy p { margin-top: 8px; }
-  .sheet-steps button { font-size: 15px; gap: 2px; }
-  .sheet-steps button i { width: 82%; }
   .episodes { grid-template-columns: 1fr; }
   .episodes .sheet-row :is(img,.course-cover-text) { width: min(27%,112px); }
   .episodes .sheet-row small { font-size: 12px; }
@@ -273,10 +238,6 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   .paper-coffee { height: min(82dvh,620px); }
   .paper-coffee .sheet-paper { padding-inline: 6vw; }
 }
-@media(max-width:540px) and (min-height:710px) {
-  .sheet-steps { grid-template-columns: 1fr 1fr; row-gap: 8px; }
-  .sheet-steps button i { width: min(14dvh,72%); }
-}
 @media(max-height:510px) {
   .study-sheet { height: calc(100dvh - 42px); }
   .sheet-paper { padding-block: 0 8px; }
@@ -285,13 +246,11 @@ body:has(.study-sheet[open]) { overflow: hidden; }
   .bench-nav button { min-height:44px; }
   .bench-body { gap: 4px; padding: 8px 0; }
   .bench-copy p { margin-top: 4px; font-size: 15px; }
-  .sheet-steps button { gap: 3px; padding: 2px; font-size: 14px; }
-  .sheet-steps button i { width: min(62%,16dvh); }
   .sheet-actions { padding-top: 3px; }
   .study-sheet .ink-action { min-width: auto; font-size:14px; padding: 6px 10px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .sheet-steps button i,.board-notes a,.note-cover,.episodes img { transition: transform .22s ease-out,filter .22s; }
+  .board-notes a,.note-cover,.episodes img { transition: transform .22s ease-out,filter .22s; }
   a.sheet-row:is(:hover,:focus-visible) :is(.note-cover,img) { transform: translateY(-3px) rotate(-3deg); }
   .board-notes a:is(:hover,:focus-visible) { transform: translateY(-4px); }
 }

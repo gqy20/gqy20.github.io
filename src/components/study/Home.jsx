@@ -2,10 +2,9 @@ import { useRoomCamera } from "./useRoomCamera.js"
 import { usePageSound } from "../Soundscape.jsx"
 import { soundScene } from "../soundscape.js"
 import { useLocation } from "react-router-dom"
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LuRotateCw, LuCircleAlert } from 'react-icons/lu'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
-import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { featured } from './featured.js'
 import { useScene } from './ambience.js'
 import { useDesk } from './useDesk.js'
@@ -19,15 +18,10 @@ import './Home.css'
 import './PlanLife.css'
 
 const Archive = lazy(() => import('../Hero.jsx'))
-const RunMode = lazy(() => import('../RunMode.jsx'))
 const loadLaboratory=()=>import('../lab/Laboratory.jsx')
 const Laboratory = lazy(loadLaboratory)
 const planImage = document.getElementById('plan-image')
 
-function directProject() {
-  const id = new URLSearchParams(window.location.search).get('run')
-  return featured.some(project => project.id === id) ? id : null
-}
 
 // Positions are percentages of the square blueprint, independent of the room panorama.
 const planPins = [
@@ -170,60 +164,26 @@ export default function Home({ page = 'plan' }) {
   const ambience = useScene()
   const navigation = useDesk()
   const { desk, back } = navigation
-  const [direct, setDirect] = useState(directProject)
-  const run = desk?.run || direct
   const { pathname } = useLocation()
-  usePageSound(run && !desk?.lab ? null : soundScene(pathname, desk, ambience.scene))
+  usePageSound(soundScene(pathname, desk, ambience.scene))
   useEffect(()=>{
     if(desk?.panel!=='projects' || desk.lab || navigator.connection?.saveData)return
     const timer=setTimeout(()=>loadLaboratory().catch(()=>{}),300)
     return ()=>clearTimeout(timer)
   },[desk?.panel,desk?.lab])
-  const closeRun = useCallback(() => {
-    if (!direct) return back()
-    setDirect(null)
-    const url = new URL(window.location.href)
-    url.searchParams.delete('run')
-    window.history.replaceState(window.history.state, '', url)
-  }, [back, direct])
-
-  useEffect(() => {
-    if (!direct || !getRuntimeSupportIssue()) return
-    closeRun()
-    if (desk?.project !== direct) navigation.open(direct)
-  }, [direct, closeRun])
 
   return (
     <>
-      <div inert={!!run || !!desk?.lab}>
-        {page === 'archive' ? <Archive onRun={navigation.run} /> :
-          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!run} ambience={ambience} />}
+      <div inert={!!desk?.lab}>
+        {page === 'archive' ? <Archive /> :
+          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk} ambience={ambience} />}
       </div>
-      <FolioLayer navigation={navigation} visible={!run && !desk?.lab} ambience={ambience} />
-      {run && <RecoveryBoundary local={<div className="study-loading" role="alert">
-        <LuCircleAlert />演示未能加载<button onClick={closeRun}>返回</button>
-        <button onClick={() => window.location.reload()}><LuRotateCw />刷新</button>
-      </div>}>
-        <Suspense fallback={<div className="study-loading" role="status">
-          准备运行演示… <button onClick={closeRun}>取消</button>
-        </div>}>
-          <RunMode open initialStep={direct && desk?.project === direct ? desk.step : null} initialProject={run === 'intro' ? null : run} onClose={closeRun}
-            onLab={navigation.laboratory} suspended={!!desk?.lab}
-            returnLabel={direct && !desk ? (navigation.inside ? '书房' : '首页') : undefined}
-            onReplay={() => {
-              if (direct) {
-                closeRun()
-                if (desk?.project === direct && desk.step != null) return
-              }
-              navigation.replayInstead(run)
-            }} />
-        </Suspense>
-      </RecoveryBoundary>}
+      <FolioLayer navigation={navigation} visible={!desk?.lab} ambience={ambience} />
       {desk?.lab && <RecoveryBoundary local={<div className="study-loading" role="alert">
         实验室未能打开<button onClick={back}>返回</button>
       </div>}>
         <Suspense fallback={<div className="study-loading" role="status">打开实验室…<button onClick={back}>取消</button></div>}>
-          <Laboratory navigation={navigation} fromRun={!!run} />
+          <Laboratory navigation={navigation} />
         </Suspense>
       </RecoveryBoundary>}
     </>

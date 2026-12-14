@@ -33,7 +33,7 @@ export default function ToolHints() {
       if (!rect.width || !rect.height) return hide()
       label.textContent = anchor.dataset.tip
       key.textContent = anchor.dataset.key || ''
-      bubble.toggleAttribute('data-night', !!anchor.closest('.room-bar,.room-world,.studio,.lab-header,.trace-head'))
+      bubble.toggleAttribute('data-night', !!anchor.closest('.room-bar,.room-world,.studio,.lab-header'))
       // A manual popover stays above modal sheets and escaping it never closes a dialog.
       clearTimeout(closeTimer)
       if (bubble.showPopover && !bubble.matches(':popover-open')) bubble.showPopover()

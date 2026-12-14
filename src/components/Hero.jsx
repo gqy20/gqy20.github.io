@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom"
 import { projectPath } from "../utils/findContent.js"
-import { LuPlay } from 'react-icons/lu'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 import ReturnLink from './study/ReturnLink.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -98,7 +97,7 @@ function isExternal(url) {
   return url.startsWith('http') || url.startsWith('mailto:')
 }
 
-export default function Hero({ onRun }) {
+export default function Hero() {
   const { data: projectData, loading, error, retry } = useProjectsData()
   const rootRef = useRef(null)
   const [activeSection, setActiveSection] = useState('about')
@@ -136,14 +135,6 @@ export default function Hero({ onRun }) {
             <span className="home-name__en">Qingyu Ge</span>
           </h1>
           <p className="home-role">AI Agent 工程 · 开源工具开发</p>
-          <button
-            type="button"
-            className="home-run-trigger"
-            aria-haspopup="dialog"
-            onClick={() => onRun('intro')}
-          >
-            <LuPlay aria-hidden />运行 Agent 演示
-          </button>
         </div>
 
         <nav

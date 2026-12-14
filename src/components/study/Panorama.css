@@ -11,22 +11,16 @@
 .arrival-light {width:clamp(80px,8cqw,112px);filter:drop-shadow(0 2px 4px #14101db0)}
 .arrival-light svg {display:block;width:100%}
 .lamp-cone {opacity:.35}
-.room-arrival button {
-  position:absolute;bottom:clamp(10px,calc(11cqh - 54px),56px);display:inline-flex;align-items:center;gap:6px;
-  background:#0c1836bb;border-radius:24px;padding-inline:17px;font:15px var(--dt-font-sans);
-}
-.room-arrival button:hover {background:#0c1836}
 @media(prefers-reduced-motion:no-preference) {
   .room-arrival {animation:paper-wait .25s .38s backwards}
   .lamp-cone {animation:lamp-pulse 1.6s ease-in-out infinite alternate}
   .arrival-page {transform-origin:47px 34px;animation:turn-leaf 2s ease-in-out infinite}
-  .room-arrival button {animation:paper-wait .25s ease-out}
   @keyframes lamp-pulse {to {opacity:.68}}
   @keyframes turn-leaf {0%,18%{rotate:0deg} 72%,100%{rotate:-135deg}}
 }
 
 @media (aspect-ratio <= 6/5) {
-  .study-room:not(.room-plain) {
+  .study-room {
     grid-template-rows: minmax(0,1fr) auto;
   }
   .panorama-wait {

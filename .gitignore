@@ -7,7 +7,7 @@ yarn-error.log*
 # Build outputs
 dist/
 build/
-public/runtime/home/
+godot/web/
 godot/**/.godot/
 
 # Environment variables

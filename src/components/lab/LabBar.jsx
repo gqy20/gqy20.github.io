@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { LuCheck, LuGithub, LuLayers, LuLink2, LuSlidersHorizontal, LuTicket } from 'react-icons/lu'
+import { SoundButton } from '../Soundscape.jsx'
+import BackControl from '../ui/BackControl.jsx'
+import FoldMenu from '../ui/FoldMenu.jsx'
+import { featured } from '../study/featured.js'
+import { simulate, TrialControls } from '../study/Experiment.jsx'
+import { projectLink } from '../study/links.js'
+import { copyText } from '../../utils/clipboard.js'
+import { GITHUB_URL } from '../../data/social.js'
+import './LabBar.css'
+
+function Conditions({ desk, put, close }) {
+  const { project } = desk
+  const initial = desk.scene?.project === project ? desk.scene.mask ?? 0 : 0
+  const [mask, setMask] = useState(initial)
+  const [status, setStatus] = useState('')
+  const trial = simulate(project, mask)
+  const next = {
+    ...desk, scene:{ project, mask, frame:desk.scene?.frame },
+    issueNumber:61, personal:false, trail:false, research:false,
+    paperId:null, inspect:null,
+  }
+  const url = projectLink(next)
+  return <div className="lab-conditions">
+    <strong>{trial.question}</strong>
+    <TrialControls trial={trial} toggle={index => { setMask(mask ^ (1 << index)); setStatus('') }} />
+    <output aria-live="polite">{trial.result}</output>
+    <div>
+      <button disabled={mask === initial} onClick={() => { close(); put(next,true) }}>
+        {mask === initial ? (mask ? "已应用" : "选择条件") : mask ? "应用条件" : "恢复默认"}
+      </button>
+      <button aria-label="复制模拟结果链接" data-tip="复制模拟结果链接"
+        onClick={async () => setStatus(await copyText(url) ? 'copied' : 'manual')}>
+        {status === 'copied' ? <LuCheck /> : <LuLink2 />}
+      </button>
+    </div>
+    {status === 'manual' && <input autoFocus aria-label="手动复制模拟链接" readOnly value={url} onFocus={e => e.target.select()} />}
+  </div>
+}
+
+export default function LabBar({ desk, put, leave, control, label, change, receipt }) {
+  const current = featured.find(item => item.id === desk.project)
+  const [shared, setShared] = useState(null)
+  useEffect(() => {
+    if (!shared?.ok) return
+    const timer = setTimeout(() => setShared(null), 1700)
+    return () => clearTimeout(timer)
+  }, [shared])
+  const url = projectLink(desk)
+  const showConditions = desk.inspect == null && !desk.personal && !desk.labParent
+  return <header className="lab-header">
+    <BackControl icon={LuLayers} label={label} ref={control} onClick={leave} />
+    <FoldMenu className="lab-switch" id="lab-projects" label={'切换项目 · ' + current.name}
+      trigger={<><current.Icon aria-hidden /><span>{current.name}</span></>}>
+      {close => featured.map(({ id, Icon, name, caption }) =>
+        <button key={id} aria-pressed={id===desk.project} onClick={() => { close(); change(id) }}>
+          <Icon aria-hidden /><span>{name}<small>{caption}</small></span>
+          {id === desk.project && <LuCheck aria-hidden />}
+        </button>
+      )}
+    </FoldMenu>
+    <div className="lab-utilities">
+      {receipt && <span className="lab-badge" data-tip={receipt}><LuTicket aria-label="已存入抽屉" /></span>}
+      <SoundButton />
+      <a className="lab-source" href={GITHUB_URL+'/'+current.name} target="_blank" rel="noreferrer" aria-label="项目源码" data-tip="项目源码"><LuGithub /></a>
+      <button aria-label="分享当前场景" data-tip="分享当前场景" onClick={async () => {
+        setShared({ url, ok:await copyText(url) })
+      }}>{shared?.url===url && shared.ok ? <LuCheck /> : <LuLink2 />}</button>
+      {shared?.url===url && !shared.ok && <input autoFocus readOnly aria-label="手动复制场景链接" value={url}
+        onBlur={() => setShared(null)} onFocus={e => e.target.select()} />}
+      {showConditions && <FoldMenu key={desk.project} className="lab-adjust" id="lab-conditions" label="模拟条件" trigger={<LuSlidersHorizontal />}>
+        {close => <Conditions desk={desk} put={put} close={close} />}
+      </FoldMenu>}
+    </div>
+  </header>
+}

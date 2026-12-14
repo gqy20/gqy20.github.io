@@ -5,7 +5,6 @@ import { RecoveryBoundary, MissingPage } from '../../src/components/Recovery'
 import CourseCover from '../../src/components/CourseCover'
 import { copyText } from '../../src/utils/clipboard'
 import { prepareText } from '../../src/utils/reading'
-import { watchStartup } from '../../src/utils/godotRuntime'
 
 afterEach(() => {
   cleanup()
@@ -55,15 +54,4 @@ describe('错误与恢复', () => {
     expect(document.querySelector('textarea')).toBeNull()
   })
 
-  it('从引擎启动页读取真实进度并识别失败', async () => {
-    const report = vi.fn()
-    const doc = document.implementation.createHTMLDocument('runtime')
-    doc.body.innerHTML = '<canvas id="canvas"></canvas><progress id="status-progress" max="100" value="42"></progress><div id="status-notice"></div>'
-    const disconnect = watchStartup({ contentDocument: doc, contentWindow: { Engine: {} } }, report)
-    expect(report).toHaveBeenCalledWith({ loaded: 42, total: 100 })
-    doc.getElementById('status-notice').textContent = 'Failed to fetch'
-    await Promise.resolve()
-    expect(report).toHaveBeenLastCalledWith({failed:true})
-    disconnect()
-  })
 })

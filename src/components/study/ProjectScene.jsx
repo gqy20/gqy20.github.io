@@ -38,21 +38,13 @@ function DiscussionPreview({ active, launch }) {
 
 const TownPreview = lazy(() => import('../lab/TownPreview.jsx'))
 
-export default function ProjectScene({ project, step, active, launch, term, setTerm }) {
+export default function ProjectScene({ project, active, launch, term, setTerm }) {
   if (project === 'trumanworld')
     return (
       <div className="scene-town">
-        <RecoveryBoundary
-          local={<button onClick={() => launch({ event: 'coffee' })}>从咖啡馆开始</button>}
-        >
-          <Suspense
-            fallback={
-              <div className="town-outline" role="status">
-                小镇准备中…
-              </div>
-            }
-          >
-            <TownPreview active={active} launch={launch} step={step} />
+        <RecoveryBoundary local={<></>}>
+          <Suspense fallback={null}>
+            <TownPreview active={active} launch={launch} />
           </Suspense>
         </RecoveryBoundary>
       </div>

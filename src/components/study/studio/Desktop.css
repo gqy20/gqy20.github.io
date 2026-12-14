@@ -176,7 +176,7 @@
   .ws-wolf .st-hypothesis { text-align:center; margin:0; }
 }
 .paper-projects.from-studio .sheet-paper { height:100%; max-height:none; }
-.paper-projects.from-studio .bench-body:not(.in-trial) { justify-content:safe center; }
+.paper-projects.from-studio .bench-body { justify-content:safe center; }
 @media(max-width:760px) {
   .paper-projects.from-studio .sheet-paper { padding-block:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom)); }
 }

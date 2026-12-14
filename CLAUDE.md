@@ -24,15 +24,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # 安装依赖
 npm install
 
-# 启动开发服务器（先检查/导出 Godot Web Runtime）
+# 启动开发服务器
 npm run dev
 
-# 完整构建（Godot Runtime + React）
+# 完整构建
 npm run build
-
-# 手动导出或校验 Godot Runtime
-npm run godot:export
-npm run godot:check
 
 # 预览构建结果
 npm run preview

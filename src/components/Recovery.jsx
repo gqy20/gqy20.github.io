@@ -1,8 +1,7 @@
-import { LuRotateCw, LuWifiOff, LuCircleAlert, LuGithub, LuLibrary } from 'react-icons/lu'
+import { LuRotateCw, LuWifiOff, LuCircleAlert } from 'react-icons/lu'
 import { PiGraphLight } from 'react-icons/pi'
 import { usePointerLight } from '../hooks/usePointerLight'
 import { Component, useEffect, useState } from 'react'
-import { GITHUB_URL } from '../data/social.js'
 import ReturnLink from './study/ReturnLink.jsx'
 import './Recovery.css'
 
@@ -47,7 +46,7 @@ export function InlineNotice({ title, action, onRetry, children }) {
   )
 }
 
-function PageNotice({ code, title, detail, actions }) {
+function PageNotice({ code, title, actions }) {
   const [missing, setMissing] = useState(false)
   const paper = usePointerLight(true)
   return <section ref={paper} className="page-notice">
@@ -56,7 +55,6 @@ function PageNotice({ code, title, detail, actions }) {
     <div className="notice-content">
       <div className="notice-copy">
         <h1>{title}</h1>
-        {detail && <p>{detail}</p>}
         <nav aria-label="可用操作">{actions}</nav>
       </div>
       {!missing && <img src="/study/unplugged.webp" width="880" height="587" alt=""
@@ -69,7 +67,6 @@ export function MissingPage({ article = false }) {
   return <PageNotice code="404" title={article ? '没找到这篇笔记' : '没找到这个页面'}
     actions={<>
       <ReturnLink to={article ? '/blog' : '/'} label={article ? '全部文章' : '返回首页'} />
-      <a href="#/study"><LuLibrary aria-hidden />进入书房</a>
     </>} />
 }
 
@@ -77,11 +74,9 @@ function PageFailed() {
   const offline = useOffline()
   return <PageNotice code={offline ? 'OFFLINE' : 'LOAD ERROR'}
     title={offline ? '网络已断开' : '页面暂时打不开'}
-    detail={offline ? '连接恢复后再试。' : '检查网络，或刷新获取最新页面。'}
     actions={<>
       <button onClick={() => window.location.reload()}><LuRotateCw aria-hidden />刷新此页</button>
       <ReturnLink />
-      <a href={GITHUB_URL} aria-label="GitHub" data-tip="GitHub"><LuGithub aria-hidden /></a>
     </>} />
 }
 export class RecoveryBoundary extends Component {

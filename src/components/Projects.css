@@ -1052,11 +1052,6 @@
   }
 }
 
-.directory-preview { display: grid; margin: 2rem 0; gap: .5rem; }
-.directory-preview a { display: flex; align-items: center; gap: 16px; color: var(--dt-ink); padding: 18px 0; text-decoration: none; }
-.directory-preview svg { font-size: 32px; }
-.directory-preview strong { font: 550 clamp(17px, 2.1vw, 28px) var(--dt-font-display); }
-.directory-preview span { margin-left: auto; font-size: 14px; color: var(--dt-accent); }
 .project-state p { overflow-wrap: anywhere; }
 
 .catalog-tools,.catalog-tabs { display:flex; align-items:center; gap:10px; }

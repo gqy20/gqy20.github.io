@@ -164,25 +164,6 @@
   line-height: 1.2;
 }
 
-/* 深色模式下的任务列表 */
-.app.dark .task-list-item {
-  color: var(--text-light);
-}
-
-.app.dark .task-list-item input[type="checkbox"] {
-  border-color: #475569;
-  background-color: #1e293b;
-}
-
-.app.dark .task-list-item input[type="checkbox"]:hover {
-  border-color: var(--primary-color);
-}
-
-.app.dark .task-list-item input[type="checkbox"]:checked {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
 /* 代码样式 */
 .markdown-inline-code {
   background: var(--dt-code-inline-bg);
@@ -253,23 +234,6 @@
 
 .markdown-table tr:nth-child(even) {
   background: var(--dt-line-faint);
-}
-
-/* 代码高亮主题 */
-.app.dark .markdown-pre {
-  background: #1e293b;
-  border-color: #334155;
-}
-
-.app.dark .markdown-code-block {
-  color: #e2e8f0;
-}
-
-/* 兼容旧 .app.dark 选择器：现在统一由 --dt-* 变量驱动，此分支已无作用 */
-.app.dark .markdown-inline-code {
-  background: var(--dt-code-inline-bg);
-  color: var(--dt-accent);
-  border-color: var(--dt-accent-line);
 }
 
 /* 响应式设计 */

@@ -1,8 +1,5 @@
-import { SoundButton } from "../Soundscape.jsx"
+import LabBar from "./LabBar.jsx"
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LuTicket } from 'react-icons/lu'
-import BackControl from '../ui/BackControl.jsx'
-import { featured } from '../study/featured.js'
 import { lastVisit, saveVisit } from '../study/visits.js'
 import { packRemote, restoreRemote } from './remote.js'
 import { readWorkspace } from './research.js'
@@ -19,7 +16,7 @@ import './Discussion.css'
 
 const sections = { trumanworld: '小镇', issuelab: '工作台', 'article-mcp': '图谱' }
 
-export default function Laboratory({ navigation, fromRun }) {
+export default function Laboratory({ navigation }) {
   const { desk, put, back } = navigation
   const project = desk.project
   const dialog = useRef(null)
@@ -75,15 +72,11 @@ export default function Laboratory({ navigation, fromRun }) {
   const landing = desk.labParent && (!detail || desk.paperLanding)
   const target = detail
     ? sections[project]
-    : fromRun
-      ? '演示'
-      : desk.labSource === 'about'
-        ? '手记'
-        : desk.labSource === 'drawer'
-          ? '抽屉'
-          : desk.trial != null
-            ? '模拟'
-            : '项目'
+    : desk.labSource === 'about'
+      ? '手记'
+      : desk.labSource === 'drawer'
+        ? '抽屉'
+        : '项目'
 
   useLayoutEffect(() => {
     remember('queue', queue)
@@ -176,7 +169,7 @@ export default function Laboratory({ navigation, fromRun }) {
   const showDiscussion = () => put({ ...desk, personal: false, inspect: null }, true)
   function leave() {
     if (closing.current) return
-    const animation = !detail && !desk.labParent && !fromRun && transition(true)
+    const animation = !detail && !desk.labParent && transition(true)
     if (!animation) return back()
     closing.current = animation
     animation.onfinish = back
@@ -194,30 +187,13 @@ export default function Laboratory({ navigation, fromRun }) {
         leave()
       }}
     >
-      <header className="lab-header">
-        <BackControl label={landing ? sections[desk.labParent] : target} ref={control} onClick={leave} />
-        <nav aria-label="实验室">
-          {featured.map(({ id, Icon, name }) => (
-            <button
-              key={id}
-              aria-label={name}
-              data-icon-tip="" data-tip={name}
-              aria-pressed={project === id}
-              onClick={() => change(id)}
-            >
-              <Icon />
-              <span>{name}</span>
-            </button>
-          ))}
-        </nav>
-        {receipt ? <span className="lab-badge" data-tip={receipt}><LuTicket aria-label="已存入抽屉" /></span> : <SoundButton />}
-      </header>
+      <LabBar {...{ desk, put, control, leave, change, receipt }} label={landing ? sections[desk.labParent] : target} />
       {storageError && (
         <small className="lab-warning" role="alert">
           无法保存到设备，本次进度可手动导出。
         </small>
       )}
-      <div className="lab-room" hidden={project !== 'trumanworld'}>
+      <div className="lab-room" key={"trumanworld:" + (scene?.project === "trumanworld" ? scene.mask ?? "" : "")} hidden={project !== "trumanworld"}>
         {visited('trumanworld') && (
           <Town
             {...shared}
@@ -229,7 +205,7 @@ export default function Laboratory({ navigation, fromRun }) {
           />
         )}
       </div>
-      <div className="lab-room" hidden={project !== 'issuelab'}>
+      <div className="lab-room" key={"issuelab:" + (scene?.project === "issuelab" ? scene.mask ?? "" : "")} hidden={project !== "issuelab"}>
         {visited('issuelab') &&
           (personal ? (
             <Review
@@ -259,7 +235,7 @@ export default function Laboratory({ navigation, fromRun }) {
             />
           ))}
       </div>
-      <div className="lab-room" hidden={project !== 'article-mcp'}>
+      <div className="lab-room" key={"article-mcp:" + (scene?.project === "article-mcp" ? scene.mask ?? "" : "")} hidden={project !== "article-mcp"}>
         {visited('article-mcp') && (
           <Library
             trail={desk.trail}

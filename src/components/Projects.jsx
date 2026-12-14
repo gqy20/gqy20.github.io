@@ -35,7 +35,6 @@ import { useProjectsData } from '../hooks/useProjectsData.js'
 
 import { InlineNotice, Pending } from './Recovery.jsx'
 import { featured } from './study/featured.js'
-import { GITHUB_URL } from '../data/social.js'
 
 const Projects = () => {
   const { data: projectsData, loading, error, retry } = useProjectsData()
@@ -74,16 +73,7 @@ const Projects = () => {
 
   const totalProjects = projectsData?.totalProjects ?? projectsData?.allProjects.length
   const pending = loading ? <ProjectPlaceholder directory={directory} /> : error && (
-    <>
-      <InlineNotice title="完整目录未能加载" onRetry={retry} action="重试目录" />
-      <div className="directory-preview">
-        {featured.map(({ name, topic, Icon }) => (
-          <a key={name} href={GITHUB_URL + "/" + name} target="_blank" rel="noreferrer">
-            <Icon aria-hidden /><strong>{name}</strong><span>{topic}</span>
-          </a>
-        ))}
-      </div>
-    </>
+    <InlineNotice title="项目未加载" onRetry={retry} action="重试目录" />
   )
 
   return (

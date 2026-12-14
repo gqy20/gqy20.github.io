@@ -159,18 +159,13 @@ function useRoomArt(plate) {
   const [current, setCurrent] = useState(null)
   const [failed, setFailed] = useState(null)
   const [attempt, setAttempt] = useState(0)
-  const [slow, setSlow] = useState(false)
   useEffect(() => {
     let active = true
     setFailed(null)
-    setSlow(false)
-    const timer = setTimeout(() => setSlow(true), 1800)
     const image = new Image()
     const source = '/study/' + plate + '.webp' + (attempt ? '?retry=' + attempt : '')
     const finish = (ok) => {
-      clearTimeout(timer)
       if (!active) return
-      setSlow(false)
       if (ok) setCurrent(old => old?.src===source ? old : { plate, src: source, previous: old?.src })
       else setFailed(plate)
     }
@@ -180,9 +175,9 @@ function useRoomArt(plate) {
       image.onload = () => finish(true)
       image.onerror = () => finish(false)
     }
-    return () => { clearTimeout(timer); active = false }
+    return () => { active = false }
   }, [plate, attempt])
-  return { current, slow, failed: failed === plate, retry: () => setAttempt(n => n + 1) }
+  return { current, failed: failed === plate, retry: () => setAttempt(n => n + 1) }
 }
 
 export default function Room({ open, paused, ambience, exit }) {
@@ -193,9 +188,7 @@ export default function Room({ open, paused, ambience, exit }) {
   const plate = preview ? (night && !lamp ? 'off' : scene) : ambience.plate
   const { setLamp } = ambience
   const art = useRoomArt(plate)
-  const [simple, setSimple] = useState(false)
-  const ready = !!art.current && !simple
-  const preparing = !ready && !simple && !art.failed
+  const ready = !!art.current
   const camera = usePanorama(ready)
   const {idle,quiet} = useIdleRoom(ready && !paused)
   const recent = featured.find(item => item.id === lastVisit('project'))
@@ -251,8 +244,7 @@ export default function Room({ open, paused, ambience, exit }) {
 
   function activate(id, trigger, pot) {
     if (id === 'coffee') {
-      if (!ready) open('coffee')
-      else if (!brewing) {
+      if (!brewing) {
         coffeeTrigger.current = trigger
         audio?.current?.mixer.effects.cue("mug", .25)
         coffee.pour()
@@ -275,24 +267,24 @@ export default function Room({ open, paused, ambience, exit }) {
 
   function directory(close) {
     function choose(id, event) {
-      const trigger = close ? event.currentTarget.closest('.fold-menu').querySelector('.fold-trigger') : event.currentTarget
-      close?.()
-      if (ready) camera.reveal(id === 'cat' ? '.room-cat' : '.obj-' + id)
+      const trigger = event.currentTarget.closest(".fold-menu").querySelector(".fold-trigger")
+      close()
+      camera.reveal(id === 'cat' ? '.room-cat' : '.obj-' + id)
       activate(id, trigger)
     }
     return <nav className="room-shortcuts" aria-label="书房物品">
-      {objects.filter(item => item.id !== 'lamp' && (item.id !== 'drawer' || labels || !ready)).map(({ id, Icon, label }) =>
+      {objects.filter(item => item.id !== 'lamp' && (item.id !== 'drawer' || labels)).map(({ id, Icon, label }) =>
         <button key={id} onClick={event => choose(id, event)} aria-disabled={id === 'coffee' && brewing || undefined}>
-          <Icon aria-hidden />{id === 'coffee' && !ready ? '随便读读' : label}
+          <Icon aria-hidden />{label}
         </button>
       )}
-      {ready && <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫</button>}
-      {ready && <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />给花浇水</button>}
+      <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫</button>
+      <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />给花浇水</button>
     </nav>
   }
 
   return (
-    <div className={'study-room' + (preparing ? ' room-preparing' : !ready ? ' room-plain' : '')}
+    <div className={'study-room' + (!ready ? " room-preparing" : "")}
       onPointerDown={event => {
         if (fresh && !event.target.closest('.coffee-note')) coffee.dismiss()
       }}>
@@ -301,7 +293,7 @@ export default function Room({ open, paused, ambience, exit }) {
         toggleLabels={() => setLabels(!labels)} />
       <div className={'room-scene' + (labels ? ' show-clues' : '') + (idle ? ' room-idle' : '')} ref={sceneRef}
         style={{ '--plate': art.current ? 'url(' + art.current.src + ')' : undefined }}>
-        {preparing && <div className="room-arrival">
+        {!ready && !art.failed && <div className="room-arrival">
           <span className="sr-only" role="status">正在打开书房</span>
           <div className="arrival-light" aria-hidden>
             <svg viewBox="0 0 76 44" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
@@ -312,14 +304,6 @@ export default function Room({ open, paused, ambience, exit }) {
               <path d="M36 38v-6l11 2 11-2v6m-11-4v4M63 38V20h5v18m3-13v13"/>
               <path className="arrival-page" fill="#fff2cc" d="M47 34q4-6 10-6l-1 4z"/>
             </svg>
-          </div>
-          {art.slow && <button onClick={() => setSimple(true)}>先看目录</button>}
-        </div>}
-        {!ready && !preparing && <div className="room-placeholder" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
-          <div>
-            <strong role="status">{simple ? '文字目录' : '插图暂时无法加载'}</strong>
-            {simple ? <button onClick={() => setSimple(false)}>显示场景</button> :
-              <button onClick={art.retry}><LuRotateCw />重试插图</button>}
           </div>
         </div>}
         <div className="room-pan" ref={camera.pan} {...camera.gestures}>
@@ -374,13 +358,13 @@ export default function Room({ open, paused, ambience, exit }) {
         </div>
         <i className="colour-wash" aria-hidden />
         <div className="room-light" data-light aria-hidden />
-        {(ready && (art.failed || art.slow)) && <div role="status" className="room-notice">
-          <LuCircleAlert aria-hidden />
-          {art.failed ? <>未能切换场景<button onClick={art.retry}>重试</button></> : '切换中…'}
+        {art.failed && <div role="status" className="room-notice">
+          <LuCircleAlert aria-hidden /> {ready ? "未能切换场景" : "插图暂时无法加载"}
+          <button onClick={art.retry}><LuRotateCw aria-hidden />重试</button>
         </div>}
       </div>
       {ready ? <PanoramaBar camera={camera} plate={art.current.plate}>{directory}</PanoramaBar>
-        : preparing ? <div className="panorama-wait" aria-hidden /> : directory()}
+        : <div className="panorama-wait" aria-hidden />}
       <span className="sr-only" role="status">{brewing ? '正在倒咖啡' : fresh ? '咖啡好了，可以随便读读。' : ''}</span>
     </div>
   )

@@ -70,21 +70,6 @@ body:has(.laboratory[open]) {
   border-bottom: 1px solid var(--line);
   background: #0e2036;
 }
-.lab-header nav {
-  display: flex;
-  justify-content: center;
-  gap: clamp(12px, 3vw, 48px);
-}
-.lab-header nav button {
-  min-height: 66px;
-  font: 550 clamp(16px, 1.5vw, 21px) var(--dt-font-display);
-  color: var(--muted);
-  border-bottom: 3px solid transparent;
-}
-.lab-header nav button[aria-pressed='true'] {
-  color: var(--gold);
-  border-color: var(--gold);
-}
 .lab-badge {
   justify-self: end;
   color: var(--mint);
@@ -406,15 +391,6 @@ body:has(.laboratory[open]) {
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     padding: 0 4px;
   }
-  .lab-header nav {
-    gap: 4px;
-  }
-  .lab-header nav button {
-    min-height: 54px;
-    font-size: 15px;
-  }
-  .lab-header nav button:not([aria-pressed='true']) span,
-  .lab-header nav button[aria-pressed='true'] svg,
   .lab-header .back-control span {
     display: none;
   }
@@ -639,9 +615,6 @@ body:has(.laboratory[open]) {
 @media (max-width: 360px) {
   .town-status span {
     max-width: 132px;
-  }
-  .lab-header nav button[aria-pressed='true'] {
-    font-size: 13px;
   }
   .event-buttons button {
     font-size: 12px;

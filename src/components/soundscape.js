@@ -7,7 +7,6 @@ const mixes = {
   dusk: { 'summer-night': .13, wind: .07 },
   night: { rain: .23, fireplace: .065 },
   projects: { boat: .13, wind: .06 },
-  intro: { piano: .12, wind: .05 },
   trumanworld: { birds: .09, 'coffee-shop': .065 },
   issuelab: { 'coffee-shop': .09, rain: .12 },
   'article-mcp': { stream: .12, piano: .06 },

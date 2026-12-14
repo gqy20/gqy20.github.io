@@ -4,7 +4,6 @@ export function projectFromSearch(search) {
   const params = new URLSearchParams(search)
   const id = params.get('project')
   if (!featured.some((project) => project.id === id)) return null
-  const step = params.get('step')
   if (params.get('lab') === '1') {
     const desk = { panel: 'projects', project: id, lab: true, depth: 0 }
     if (/^[0-3]$/.test(params.get('trial')))
@@ -21,14 +20,7 @@ export function projectFromSearch(search) {
     if (id === 'article-mcp' && validPaper(paper)) desk.inspect = paper
     return desk
   }
-  const trial = params.get('trial')
-  if (/^[0-3]$/.test(trial)) return { panel: 'projects', project: id, trial: Number(trial), depth: 0 }
-  return {
-    panel: 'projects',
-    project: id,
-    depth: 0,
-    step: /^[1-4]$/.test(step) ? Number(step) - 1 : null,
-  }
+  return { panel: 'projects', project: id, depth: 0 }
 }
 
 const validPaper = (value) =>
@@ -36,8 +28,6 @@ const validPaper = (value) =>
 
 export function projectSearch({
   project,
-  step,
-  trial,
   lab,
   inspect,
   research,
@@ -58,14 +48,12 @@ export function projectSearch({
     if (scene?.project === project && scene.event) params.set('event', scene.event)
     if (project === 'article-mcp' && research) params.set('view', 'saved')
     if (project === 'article-mcp' && validPaper(inspect)) params.set('paper', inspect)
-  } else if (trial != null) params.set('trial', String(trial))
-  else if (step != null) params.set('step', String(step + 1))
+  }
   return '?' + params.toString()
 }
 
 export function projectLink(desk) {
-  const url = new URL(window.location.href)
-  url.searchParams.delete('run')
+  const url = new URL(window.location.origin)
   url.hash = '/study' + projectSearch(desk)
   return url.href
 }

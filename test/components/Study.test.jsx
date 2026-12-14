@@ -129,7 +129,8 @@ describe('书房档案', () => {
     Object.defineProperty(window,'isSecureContext',{configurable:true,value:false})
     mountHome()
     click(/IssueLab/)
-    expect(screen.getByText('进入讨论').getAttribute('data-tip')).toMatch(/需 HTTPS/)
+    expect(screen.getByText('进入讨论').hasAttribute('data-tip')).toBe(false)
+    expect(screen.queryByText('观看演示')).toBeNull()
     expect(screen.queryByText('互动演示')).toBeNull()
     expect(screen.getByText('进入讨论')).toBeDefined()
   })
@@ -185,6 +186,8 @@ describe('图纸与场景切换', () => {
     fireEvent.keyDown(document, { key: '`' })
     const field = await screen.findByLabelText('终端命令', {}, { timeout: 25000, interval: 250 })
     expect(field.closest('.home-console')).toBeTruthy()
+    expect(document.querySelector(".sh-hints")).toBeNull()
+    expect(document.querySelector(".sh-scene").textContent).toContain("qsh")
     fireEvent.change(field, { target: { value: 'echo private-notes' } })
     fireEvent.submit(field.closest('form'))
     fireEvent.keyDown(field, { key: 'Escape' })
@@ -261,16 +264,15 @@ describe('图纸与场景切换', () => {
   })
 })
 
-it('场景资源失败时保留目录入口，重试加载成功后再显示热点', async () => {
+it('场景资源失败后原地重试，成功后显示热点', async () => {
   const decode = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
   vi.stubGlobal('Image', class { decode = decode })
   const open = vi.fn()
   render(<RoomHarness paused open={open} />)
   await screen.findByText('插图暂时无法加载')
   expect(document.querySelector('.room-object')).toBeNull()
-  click(/精选项目/)
-  expect(open).toHaveBeenCalledWith('projects')
-  click('重试插图')
+  expect(screen.queryByText("文字目录")).toBeNull()
+  click("重试")
   await screen.findByRole('button', { name: '电脑 · 项目' })
   expect(document.querySelector('.room-art').src).toContain('retry=1')
 })
@@ -344,12 +346,10 @@ function LiveRoom({ open }) {
 }
 
 describe('书房链接和访问记忆', () => {
-  it('新会话直达指定步骤，不下载引擎；返回到项目再关闭', async () => {
+  it('项目地址直接打开封面，忽略多余参数', async () => {
     window.sessionStorage.setItem('study:time', JSON.stringify('night'))
     render(<MemoryRouter initialEntries={['/study?project=issuelab&step=3']}><Home page="study" /></MemoryRouter>)
-    await screen.findByText('原始记录有完整摘要')
-    expect(document.querySelector('iframe')).toBeNull()
-    click('返回项目')
+    expect(document.querySelector(".sheet-steps")).toBeNull()
     expect(screen.getByText('进入讨论')).toBeDefined()
     dismissSheet()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -489,20 +489,12 @@ describe('书房时段菜单', () => {
 })
 
 describe('书房纸页', () => {
-  it('不重复显示项目名或关闭按钮，步骤插画失败后图标和回放仍可用', () => {
+  it('不重复显示项目名或关闭按钮', () => {
     mountHome()
     click(/IssueLab/)
     const sheet = screen.getByRole('dialog')
     expect(sheet.textContent.match(/IssueLab/g)).toHaveLength(1)
     expect(screen.queryByRole('button', { name: '关闭' })).toBeNull()
-    dismissSheet()
-    render(<MemoryRouter initialEntries={['/study?project=issuelab&step=3']}><Home page="study" /></MemoryRouter>)
-    const legacy=screen.getByRole('dialog')
-    fireEvent.error(legacy.querySelector('.sheet-steps img'))
-    expect(legacy.querySelectorAll('.sheet-steps svg')).toHaveLength(4)
-    click('分歧')
-    expect(screen.getAllByRole('button', { name: '返回项目' })).toHaveLength(1)
-    expect(legacy.textContent).toContain('PMID 42086051')
   })
 
   it('只有拉过顶部边缘的阈值才收起，短拉或取消手势均保留面板', async () => {
@@ -526,15 +518,6 @@ describe('书房纸页', () => {
   })
 })
 
-it('模拟开关可从分享链接恢复，返回时先回到项目概览', () => {
-  render(<MemoryRouter initialEntries={['/study?project=trumanworld&trial=3']}><Home page="study" /></MemoryRouter>)
-  expect(screen.getByText('6 人收到消息 · 重叠 1')).toBeDefined()
-  click('邻里转告')
-  expect(screen.getByText('4 人收到消息')).toBeDefined()
-  click('返回项目')
-  expect(screen.getByText('一座小城怎样记住一件事？')).toBeDefined()
-  expect(document.querySelector('iframe')).toBeNull()
-})
 
 describe('书房绿植', () => {
   it('目录浇水时保留已有构图，只在窗台不在画面内时横移', async () => {
@@ -610,7 +593,7 @@ it('项目面板保留源码和体验入口，移除目录和时间线按钮', (
   }
 })
 
-it('慢速进入书房时保持预览构图，不强制切换目录，也不会在加载完成后打断手动选择', async () => {
+it('慢速进入书房时保持同一构图，加载完成后直接显示场景', async () => {
   vi.useFakeTimers()
   let complete
   vi.stubGlobal('Image',class {decode(){return new Promise(resolve=>{complete=resolve})}})
@@ -622,10 +605,8 @@ it('慢速进入书房时保持预览构图，不强制切换目录，也不会�
   expect(screen.queryByRole('button',{name:'先看目录'})).toBeNull()
   act(()=>vi.advanceTimersByTime(1900))
   expect(document.querySelector('.room-plain')).toBeNull()
-  click('先看目录')
+  expect(screen.queryByRole("button",{name:"先看目录"})).toBeNull()
   await act(async()=>complete())
-  expect(screen.getByText('文字目录')).toBeDefined()
-  click('显示场景')
   expect(document.querySelector('.room-world')).toBe(backdrop)
   expect(document.querySelector('.room-art')).not.toBeNull()
 })

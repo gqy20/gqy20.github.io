@@ -40,14 +40,12 @@ function PageTitle() {
   useEffect(() => {
     const [, page, slug] = pathname.split('/')
     const preview = projectFromSearch(search)
-    let title = pageTitles[page] || '页面未找到'
+    let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
     if (page === 'projects' && slug) title = slug
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
-      if (preview.step != null) title += ' · 第 ' + (preview.step + 1) + ' 步'
       if (preview.lab) title += ' · 实验室'
-      else if (preview.trial != null) title += ' · 样例模拟'
     }
     document.title = !page && !preview ? homepageTitle : title + ' · 葛庆宇'
   }, [pathname, search])
@@ -76,7 +74,6 @@ function Site() {
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<BlogPost />} />
                     <Route path="/journey" element={<Journey />} />
-                    <Route path="/courses" element={<GitCourse />} />
                     <Route path="/courses/git" element={<GitCourse />} />
                     <Route path="/components" element={<ComponentTest />} />
                     <Route path="*" element={<MissingPage />} />

@@ -14,7 +14,7 @@ function getSystemPreference() {
 
 function getStoredValue() {
   try {
-    const v = localStorage.getItem(STORAGE_KEY)
+    const v = window.localStorage.getItem(STORAGE_KEY)
     if (VALID.includes(v)) return v
   } catch {}
   return null
@@ -23,8 +23,6 @@ function getStoredValue() {
 function applyTheme(theme) {
   if (typeof document === 'undefined') return
   document.documentElement.setAttribute('data-theme', theme)
-  // 同时维护 .dark class，兼容现有 .app.dark CSS 规则
-  document.documentElement.classList.toggle('dark', theme === 'dark')
 }
 
 /**
@@ -42,7 +40,7 @@ export function useTheme() {
   // theme 变化 → 写 DOM + 持久化
   useEffect(() => {
     applyTheme(theme)
-    try { localStorage.setItem(STORAGE_KEY, theme) } catch {}
+    try { window.localStorage.setItem(STORAGE_KEY, theme) } catch {}
   }, [theme])
 
   // 跨标签页同步

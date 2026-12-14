@@ -15,7 +15,6 @@
       if ((!location.hash || location.hash === '#/') && !location.search) {
         document.getElementById('plan-image').rel = 'preload'
       }
-      document.documentElement.classList.add('js')
     </script>
 
     <!-- Open Graph / Facebook -->
@@ -65,60 +64,26 @@
     <div id="root">
       <style>
         body { margin: 0; }
-        .boot { max-width: 46rem; margin: 0 auto; padding: 16vh 1.5rem 1.5rem; font: 17px/1.8 serif; color: #112044; }
-        .boot h1 { border-bottom: 1px solid; padding-bottom: .5rem; }
-        .boot nav { display:flex; gap:10px; flex-wrap:wrap; margin-top: 1rem; }
-        .boot nav button { background:#ad3713; color:white; cursor:pointer; }
-        .boot #boot-status { color: inherit; margin-top: .75rem; }
-        .boot a, .boot button { display: inline-block; color: #a83614; padding: .6rem .8rem; background: transparent; border: 1px solid; font: inherit; text-decoration: none; cursor: pointer; }
-        html[data-theme=dark] body:has(.boot) { background: #111d32; }
-        html[data-theme=dark] .boot { color: #fff8ed; }
-        html[data-theme=dark] .boot :is(a,button) { color: #ffb879; }
-        html body:has(.boot.study) { margin: 0; background: #10192f; }
-        html .boot.study { color: #fff2d8; }
-        html .boot.study :is(a,button) { color: #ffc076; }
-        .js .boot.study.pending #boot-status { width: 12px; height: 12px; border-radius: 50%; background: #ffce8c; box-shadow: 0 0 12px 3px #ffd18588, 0 0 64px 25px #ffc0762e; }
-        .js .boot.study.pending #boot-status::before { display: none; }
+        .boot { display:grid; place-content:center; justify-items:center; min-height:100dvh; background:#fff9ef; color:#b93d1c; }
+        [data-theme=dark] .boot, .boot.study { background:#10192f; color:#ffc076; }
+        .boot::before { content:""; width:10px; height:10px; border-radius:50%; background:currentColor; box-shadow:0 0 16px currentColor; }
+        .boot button { position:absolute; top:calc(50% + 18px); justify-self:center; border:0; background:none; color:inherit; cursor:pointer; padding:14px; font-size:15px; }
         @media(prefers-reduced-motion:no-preference) {
-          .js .boot.study.pending #boot-status { animation: warm-lamp 1.2s ease-in-out infinite alternate; }
-          @keyframes warm-lamp { from { opacity: .5; } }
-        }
-        .js .boot.pending { min-height: 100dvh; padding: 0; display: grid; place-items: center; }
-        .js .boot.pending > :not(#boot-status) { display: none; }
-        .js .boot.pending #boot-status { margin: 0; width: 56px; height: 3px; background: #b8876738; }
-        .js .boot.pending #boot-status::before { content: ''; display: block; width: 50%; height: 100%; background: #d15824; }
-        @media(prefers-reduced-motion:no-preference) {
-          .js .boot.pending #boot-status::before { animation: boot-progress .8s ease-in-out infinite alternate; }
-          @keyframes boot-progress { to { transform: translateX(100%); } }
+          .boot::before { animation:warm-lamp 1s ease-in-out infinite alternate; }
+          @keyframes warm-lamp { from { opacity:.35; } }
         }
       </style>
-      <main class="boot pending">
-        <h1>葛庆宇　Qingyu Ge</h1>
-        <p>生物信息学与智能体工程</p>
-        <p role="status" id="boot-status"></p>
+      <main class="boot" aria-label="正在打开页面">
         <noscript>交互书房需要 JavaScript。</noscript>
-        <nav>
-          <button type="button" onclick="location.reload()">重新加载</button>
-          <a href="https://github.com/gqy20">GitHub ↗</a>
-          <a href="mailto:qingyu_ge@foxmail.com">联系我</a>
-        </nav>
+        <button hidden type="button" onclick="location.reload()">重新加载</button>
       </main>
     </div>
     <script>
-      ;(function () {
-        var status = document.getElementById('boot-status')
-        var boot = status.closest('.boot')
-        var study = /^#\/study(?:[/?]|$)/.test(location.hash)
-        var page = study ? '书房' : '页面'
-        if (study) boot.classList.add('study')
-        status.setAttribute('aria-label', '正在打开' + page)
-        setTimeout(function () {
-          if (!boot.isConnected) return
-          boot.classList.remove('pending')
-          status.removeAttribute('aria-label')
-          status.textContent = page + '加载较慢，可以稍候或重新加载。'
-        }, 3000)
-      })()
+      const boot = document.querySelector('.boot')
+      if (/^#\/study(?:[/?]|$)/.test(location.hash)) boot.classList.add('study')
+      setTimeout(() => {
+        if (boot.isConnected) boot.querySelector('button').hidden = false
+      }, 6000)
     </script>
     <script type="module" src="/src/main.jsx"></script>
 </body>

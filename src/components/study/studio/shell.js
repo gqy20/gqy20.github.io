@@ -5,6 +5,8 @@ import blog from '../../../data/blog/index.json'
 export const commands = [
   ...toys,
   'neofetch',
+  'env',
+  'open',
   'ai',
   'help',
   'echo',
@@ -82,7 +84,7 @@ export function parseInput(line) {
 export function runCommand(line, cwd, files, history, context = {}) {
   const { pending, stages, error } = parseInput(line)
   if (pending) return { pending }
-  if (error) return { text: error }
+  if (error) return { text: error, error: true }
   let result = {}
   for (const [index, words] of stages.entries()) {
     if (index && !['ai', 'grep', 'swarm', 'stars', 'life', 'bonsai'].includes(words[0]))
@@ -122,6 +124,29 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
   const missing = '找不到 ' + target
   if (toys.includes(cmd.toLowerCase())) return experiment(cmd.toLowerCase(), args, source, previous.members)
   switch (cmd.toLowerCase()) {
+    case 'open':
+      return context.project
+        ? { action: { project: context.project.name } }
+        : { text: '先进入项目目录，例如 cd ~/projects/cc_plugins', error: true }
+    case 'env':
+      return {
+        text: [
+          'SHELL=qsh',
+          'HOST=study',
+          'PWD=~' + (cwd === '/' ? '' : cwd),
+          'SCENE=' + (context.scene || 'auto'),
+          'PROJECTS=' + (context.total ?? '—'),
+          ...(context.project ? [
+            'PROJECT=' + context.project.name,
+            'LANGUAGE=' + context.project.language,
+            ...(context.project.latestRelease?.tagName ? ['RELEASE=' + context.project.latestRelease.tagName] : []),
+          ] : []),
+          'NOTES=' + blog.posts.length,
+          'AGENTS=' + (context.members?.length || 0),
+          'MEMORY=' + (context.memory?.length || 0),
+          'TASKS=' + (context.tasks || 0),
+        ].join('\n'),
+      }
     case 'ai':
       return assistant(args, source, files, context)
     case 'neofetch': {
@@ -154,7 +179,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
     }
     case 'help':
       return {
-        text: 'sky --meteor    bonsai --seed 42    sand --water\nswarm 128       life --glider       neofetch\nai  本地助手     ai help  子命令\nai arena maze     ai spawn 20 | swarm     echo Qingyu | life\nshots | ai explain      cat wolf/chat.log | ai analyze\ndonut  旋转圆环   rain  字符雨   cat  逗猫   sl  小火车\nwatch [status | shots | clues | plans]  实时刷新\nls  cd  pwd  echo  cat  grep  history  clear  exit\nplans  路线   shots  击球记录   clues  证词复核\nstatus  当前任务     study  书房   projects  项目   blog  文章   courses  课程   about  关于\npool  台球   race  双路对比   relay  接力校准   codex / claude  单杆\nwolf  狼人杀   next  下一条证词   pet  叫醒 BitCat',
+        text: 'sky --meteor    bonsai --seed 42    sand --water\nswarm 128       life --glider       neofetch  env\ncd ~/projects/cc_plugins   cat README.md   open\nai  本地助手     ai help  子命令\nai arena maze     ai spawn 20 | swarm     echo Qingyu | life\nshots | ai explain      cat wolf/chat.log | ai analyze\ndonut  旋转圆环   rain  字符雨   cat  逗猫   sl  小火车\nwatch [status | shots | clues | plans]  实时刷新\nls  cd  pwd  echo  cat  grep  history  clear  exit\nplans  路线   shots  击球记录   clues  证词复核\nstatus  当前任务     study  书房   projects  项目   blog  文章   courses  课程   about  关于\npool  台球   race  双路对比   relay  接力校准   codex / claude  单杆\nwolf  狼人杀   next  下一条证词   pet  叫醒 BitCat',
       }
     case 'ls':
       return entries(target).length ? { text: entries(target).join('   ') } : { text: missing, error: true }
@@ -162,7 +187,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       return { text: cwd }
     case 'cd': {
       const dir = args.length ? target : '/'
-      return entries(dir).length ? { cwd: dir } : { text: missing }
+      return entries(dir).length ? { cwd: dir } : { text: missing, error: true }
     }
     case 'cat':
       if (!args.length) return { animation: 'cat' }
