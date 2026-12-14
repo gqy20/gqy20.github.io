@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import data from '../../src/data/projects.json'
+import { profiles } from '../../src/data/projectProfiles.js'
+import ProjectDetail from '../../src/components/ProjectDetail.jsx'
+import { findContent, projectPath } from '../../src/utils/findContent.js'
+import SiteSearch, { SearchButton } from '../../src/components/ui/SiteSearch.jsx'
+
+vi.mock('../../src/hooks/useProjectsData.js', () => ({ useProjectsData: () => ({ data }) }))
+beforeEach(() => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  const proto = window.HTMLDialogElement.prototype
+  if (!proto.showModal) proto.showModal = function () { this.open = true }
+  if (!proto.close) proto.close = function () { this.open = false }
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+function show(path) {
+  return render(<MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/" element={<SearchButton />} />
+      <Route path="/projects/:name" element={<ProjectDetail />} />
+    </Routes>
+    <SiteSearch />
+  </MemoryRouter>)
+}
+
+it('全站搜索命中项目后直达详情，返回时恢复原来的搜索输入和选中项', () => {
+  show('/')
+  fireEvent.click(screen.getByRole('button', { name:'全站搜索' }))
+  const input = screen.getByRole('combobox')
+  fireEvent.change(input, { target:{ value:'plugins' } })
+  fireEvent.keyDown(input, { key:'Enter' })
+  expect(screen.getByRole('heading', { level:1 }).textContent).toBe('cc_plugins')
+  expect(document.querySelectorAll('.profile-notes a')).toHaveLength(2)
+  expect(screen.queryByRole('searchbox')).toBeNull()
+  fireEvent.click(screen.getByRole('link', { name:'返回搜索' }))
+  expect(screen.getByRole('combobox').value).toBe('plugins')
+  expect(screen.getByRole('option', { selected:true }).textContent).toContain('cc_plugins')
+  fireEvent.keyDown(screen.getByRole('combobox'), { key:'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('每个项目名都能找到正确的独立地址，缺少简介时仍可浏览仓库', () => {
+  for (const project of data.allProjects) {
+    const result = findContent(project.name, data.allProjects)[0]
+    expect(result.path).toBe(projectPath(project.name))
+    expect(result.type).toBe('项目')
+  }
+  for (const profile of Object.values(profiles)) {
+    expect(profile.title && profile.summary).toBeTruthy()
+    if (profile.kind !== 'archive') expect(profile.steps.length).toBeGreaterThanOrEqual(3)
+  }
+})
+
+it('直接打开大小写不同的地址可阅读项目，并提供目录回退', () => {
+  show('/projects/CC_PLUGINS')
+  expect(screen.getByRole('heading', { level:1 }).textContent).toBe('cc_plugins')
+  expect(screen.getByRole('link', { name:'返回项目目录' }).getAttribute('href')).toBe('/projects?view=all')
+  fireEvent.click(screen.getByRole('button', { name:'权限' }))
+  fireEvent.click(screen.getByRole('button', { name:'归类错误' }))
+  expect(screen.getByText(/PERMISSION/)).toBeTruthy()
+})
+
+it('未知项目提供目录入口', () => {
+  show('/projects/no-such-project')
+  expect(screen.getByText('浏览项目目录')).toBeTruthy()
+})

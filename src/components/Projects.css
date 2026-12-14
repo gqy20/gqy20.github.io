@@ -1137,3 +1137,5 @@
 .capability-filter span { display: inline-block; min-width: 2ch; }
 .project-visual.visual-paper { height: auto; }
 .project-visual.visual-paper::before { width: 100%; aspect-ratio: 640 / 300; border: 0; box-shadow: none; background: radial-gradient(circle closest-side, var(--dt-accent-soft) 36%, transparent 37%); }
+.featured-showcase h3 a,.featured-showcase a.featured-showcase__repo { color:inherit; text-decoration:none; }
+.featured-showcase h3 a:is(:hover,:focus-visible),.featured-showcase a.featured-showcase__repo:is(:hover,:focus-visible) { color:var(--dt-accent); }

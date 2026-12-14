@@ -92,5 +92,4 @@
 .sh-sandbox button { min-height:42px; color:var(--signal); }
 .sh-sandbox small { color:var(--muted); font-size:12px; }
 .sh-job:has(.sh-sandbox) { margin-left:2ch; }
-.is-drop .sh-sandbox { width:min(100%,max(260px,40dvh)); }
 .sh-prompt.sh-ai { color:#efc18b; }

@@ -55,8 +55,6 @@
 .room-tools > button[aria-pressed=true] svg { filter:drop-shadow(0 0 6px #ffae4e99); }
 .room-tools .room-lamp[aria-pressed=true] svg path:first-child { fill:#ffbb6a69; }
 .room-tools .room-clues[aria-pressed=true] path { fill:currentColor; }
-.rain-meter path { transform-origin:center; transform:scaleY(.38); }
-[aria-pressed=true] .rain-meter path { transform:scaleY(var(--level,1)); }
 
 .room-tools .room-time {
   --fold-ink:var(--cream); --fold-mark:var(--gold); --fold-bg:#10192ff7;

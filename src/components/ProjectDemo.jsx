@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { LuPause, LuPlay, LuRotateCcw } from 'react-icons/lu'
+import { PixelCat } from './study/studio/BitCat.jsx'
+import './ProjectDemo.css'
+
+// These are short, local examples of the patterns in cc_plugins/.claude/hooks/err-catcher.py.
+const samples = [
+  ['测试', 'pytest', 'FAILED test_agent.py', 'test', 'TEST-FAIL'],
+  ['超时', 'pytest', 'ETIMEDOUT', 'test', 'TIMEOUT'],
+  ['权限', 'ruff check .', 'Permission denied', 'lint', 'PERMISSION'],
+]
+
+function Sketch({ kind, step, steps }) {
+  if (kind === 'cat') return <svg viewBox="0 0 360 144">
+    <g transform="translate(48 41) scale(1.35)"><PixelCat speaking={step === 2}/></g>
+    <path d="M160 54q0-12 12-12h122q12 0 12 12v36q0 12-12 12H172l-18 9 6-21Z" fill="#fff0cd"/>
+    <text x="232" y="78" textAnchor="middle" fill="#132b40" fontSize="16">{['交给我吧','运行中…','任务完成了'][step]}</text>
+  </svg>
+  if (kind === 'pool') return <svg viewBox="0 0 360 144">
+    <rect x="22" y="5" width="316" height="133" rx="11" fill="#166453" stroke="#dfbf90" strokeWidth="4" />
+    {[26,180,334].map(x => <g key={x} fill="#122029"><circle cx={x} cy="11" r="7"/><circle cx={x} cy="133" r="7"/></g>)}
+    <path d="M75 100 216 54 334 11" stroke="#fffded" strokeDasharray="4 5" fill="none"/>
+    <circle cx={[75,193,252][step]} cy={[100,62,81][step]} r="9" fill="#fff9e9"/>
+    <circle cx={[216,216,298][step]} cy={[54,54,26][step]} r="9" fill="#ffb251"/>
+  </svg>
+  if (kind === 'chart' || kind === 'wave') {
+    const wave = kind === 'wave'
+    return <svg viewBox="0 0 360 144">{Array.from({length:36}, (_,i) => {
+      const h = 6 + Math.abs(Math.cos(i*.35) * Math.sin(i*23)) * 109
+      return <rect key={i} x={i*10} y={wave ? 72-h/2 : 132-h} width={wave ? 4 : 7} height={h} rx="2"
+        fill={i < (step+1)*12 ? '#90dcc2' : '#365366'}/>
+    })}</svg>
+  }
+  if (kind === 'web') return <svg viewBox="0 0 360 144">
+    <rect x="32" y="4" width="296" height="136" rx="10" fill="#f6eedd"/>
+    {[0,1,2].map(i => <circle key={i} cx={49+i*10} cy="18" r="3" fill="#50867c"/>)}
+    <path d="M96 18h211" stroke="#c9c8b9" strokeWidth="7" strokeLinecap="round"/>
+    {steps.map((label,i) => <g key={label}>
+      <rect x="43" y={32+34*i} width="274" height="31" rx="5" fill={step===i?'#addbc9':'transparent'}/>
+      <circle cx="61" cy={47+34*i} r="5" fill={step>=i?'#266957':'#b7b3a5'}/>
+      <text x="77" y={52+34*i} fontSize="14" fill="#19344a">{label}</text>
+      {i<step && <path d={`M285 ${47+34*i}l5 5 10-11`} fill="none" stroke="#266957" strokeWidth="2"/>}
+    </g>)}
+  </svg>
+  if (kind === 'document' || kind === 'video' || kind === 'chat') {
+    return <svg viewBox="0 0 360 144">
+      {[0,1,2].map(i => <g key={i} opacity={step >= i ? 1 : .25}
+        transform={kind === 'chat' ? 'translate(' + (i===1 ? 134:26) + ' ' + (10+i*44) + ')' : 'translate('+(12+i*112)+' 17)'}>
+        <rect width={kind==='chat'?200:104} height={kind==='chat'?36:110} rx="8" fill={i===step?'#ffdeaa':'#b1daca'}/>
+        {kind === 'video' ? <path d="M44 42v30l23-15Z" fill="#24354a"/> :
+          kind === 'chat' ? <text x="15" y="24" fontSize="15" fill="#132b40">{steps[i]}</text> :
+          <><text x="10" y="22" fontSize="13" fill="#132b40">{steps[i]}</text>
+            <path d="M14 37h72M14 50h52m-52 13h64m-64 13h42" stroke="#2a4656" strokeWidth="4" strokeLinecap="round"/></>}
+      </g>)}
+    </svg>
+  }
+  const network = ['agents','town','atlas','thread'].includes(kind)
+  const points = network ? [[60,92],[180,32],[300,92]] : [[48,72],[180,72],[312,72]]
+  return <svg viewBox="0 0 360 144">
+    <path d={network?'M60 92 180 32 300 92Z':'M48 72H312'} fill="none" stroke="#7797ac" strokeDasharray="4 5"/>
+    {points.map(([x,y],i) => <g key={i} transform={'translate('+x+' '+y+')'}>
+      <circle r={i===step?29:21} fill="#132b40" stroke={i===step?'#ffc279':'#76b89e'}/>
+      {network ? <g fill={i===step?'#ffc279':'#90dcc2'}><circle cy="-6" r="6"/><path d="M-11 11q0-12 11-12t11 12Z"/></g> :
+        <text y="5" textAnchor="middle" fill="#fff8dc" fontSize="15">{kind==='mcp'?['IN','MCP','OUT'][i]:'0'+(i+1)}</text>}
+    </g>)}
+  </svg>
+}
+
+export default function ProjectDemo({ profile, compact = false }) {
+  const { kind, steps, command } = profile
+  const [sample, setSample] = useState(0)
+  const [step, setStep] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length - 1 : 0)
+  const [paused, pause] = useState(false)
+  const done = step === steps.length - 1
+  useEffect(() => {
+    if (paused || done) return
+    const timer = setTimeout(() => setStep(s => s + 1), compact ? 750 : 1400)
+    return () => clearTimeout(timer)
+  }, [step, paused, done, compact, sample])
+  const hook = kind === 'hook'
+  const [,cmd,output,phase,code] = samples[sample]
+  const lines = hook
+    ? ['$ ' + cmd, output, 'PostToolUse  ·  err-catcher.py', 'phase  ' + phase + '    ' + code]
+    : ['$ ' + command, ...steps.slice(1)]
+  return <div className={'project-demo' + (compact ? ' mini-demo' : '')} data-kind={kind}>
+    {!compact && <div className="demo-controls">
+      {hook ? samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
+        onClick={() => { setSample(i); setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length-1 : 0); pause(false) }}>{label}</button>)
+        : <small>流程示意</small>}
+      <button className="demo-replay" aria-label={done?'重播示例':paused?'继续示例':'暂停示例'}
+        data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(0); pause(!done && !paused) }}>
+        {done?<LuRotateCcw/>:paused?<LuPlay/>:<LuPause/>}
+      </button>
+    </div>}
+    {hook || command ? <div className="demo-console">
+      {lines.map((line,i) => <div key={line} style={{visibility:i<=step?'visible':'hidden'}}>{line}{i===step && <i/>}</div>)}
+    </div> : <div className="demo-sketch" aria-hidden><Sketch kind={kind} step={step} steps={steps} /></div>}
+    {!compact && <div className="demo-stages">{steps.map((label,i) =>
+      <button key={label} aria-pressed={i===step} onClick={() => { setStep(i); pause(true) }}>{label}</button>)}</div>}
+    {compact && <span>{steps[step]}</span>}
+  </div>
+}

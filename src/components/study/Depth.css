@@ -1,0 +1,90 @@
+.study-layer:focus { outline:none; }
+.study-layer[data-moving] {
+  pointer-events:none; overflow:clip;
+  mask-image:radial-gradient(ellipse closest-side,black 58%,#000b 77%,transparent 100%);
+  mask-repeat:no-repeat; mask-position:center;
+}
+.study-layer[data-moving] :is(.room-arrival,.room-marker),
+.study-layer[data-moving] .room-object::after { visibility:hidden; }
+.study-layer[data-moving] .colour-wash {
+  position:absolute; inset:0 0 0 -40%; pointer-events:none;
+  background:linear-gradient(90deg,transparent,#aa9e8c 30%); mix-blend-mode:saturation;
+}
+.screen-memory .plan-monitor { height:100%; object-fit:cover; }
+.screen-memory .screen-process { z-index:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .plan-map > a, .room-pan { touch-action:pan-x pan-y; }
+  .study-layer:not([data-moving]) .room-pan {
+    transition:transform .45s var(--dt-ease-out),filter .42s ease;
+    transform-origin:inherit;
+  }
+  .study-layer .room-scene { transform-origin:inherit; }
+  .study-layer[data-focus] .room-pan { transform:scale(1.09); filter:blur(2px) saturate(.8); }
+  .study-layer[data-focus=studio] .room-pan { transform:scale(1.48); filter:blur(4px) brightness(.78); }
+  .study-layer[data-focus] .room-bar { opacity:0; }
+  body:has(.study-sheet.closing) .study-layer[data-focus] .room-pan { transform:none; filter:none; }
+  .paper-studio[open]:not(.home-console)::backdrop { animation-duration:.66s; }
+  .study-sheet[open].paper-studio.closing:not(.home-console)::backdrop { animation-duration:.44s; }
+  .study-sheet[open].paper-about:not(.closing) { animation:open-journal .45s var(--dt-ease-out) both; }
+  .paper-about:not(.closing) .note-photo { animation:lift-photo .55s .1s var(--dt-ease-out) backwards; }
+  @keyframes open-journal { from { opacity:0; transform:translateY(9%) rotate(-6deg) scale(.42); } }
+  @keyframes lift-photo { from { opacity:0; transform:translate(16%,7%) rotate(8deg); } }
+  .study-sheet[open].paper-coffee:not(.closing) { animation:coffee-mist .52s ease-out both; }
+  @keyframes coffee-mist { from { opacity:0; filter:blur(8px); transform:translateY(14%) scale(.67); } }
+  .study-sheet[open].paper-drawer:not(.closing) { animation:draw-card .46s var(--dt-ease-out) both; }
+  @keyframes draw-card {
+    from { opacity:0; transform:translateY(18%) scale(.52) rotateX(32deg); }
+    45% { opacity:1; transform:translateY(6%) scale(.88); }
+  }
+  .study-sheet[open]:is(.paper-articles,.paper-course,.paper-history):not(.closing) { animation-duration:.44s; }
+  .study-sheet[open].closing:not(.paper-studio,[data-released]) { animation-duration:.29s; }
+  .study-sheet[open].closing:not(.paper-studio)::backdrop { animation-duration:.28s; }
+}
+@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .study-sheet[open].closing:not([data-released]):is(.paper-articles,.paper-course,.paper-history,.paper-about,.paper-drawer,.paper-coffee) {
+    animation-direction:reverse; animation-timing-function:ease-out;
+  }
+  .study-sheet[open].closing.paper-articles { animation-name:pull-book; }
+  .study-sheet[open].closing.paper-course { animation-name:open-notebook; }
+  .study-sheet[open].closing.paper-history { animation-name:pin-board; }
+  .study-sheet[open].closing.paper-about { animation-name:open-journal; }
+  .study-sheet[open].closing.paper-drawer { animation-name:draw-card; }
+  .study-sheet[open].closing.paper-coffee { animation-name:coffee-mist; }
+}
+
+/* The frame stays registered with the illustration. Only the landscape inside
+   the panes moves. A soft mask feathers the chair edge into the original. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (aspect-ratio > 6/5) {
+  .room-scene { --pan-x:0; --pan-y:0; }
+  .room-world {
+    transform:translate(calc(-5px * var(--pan-x)),calc(-3px * var(--pan-y))) scale(1.016);
+    transition:transform .22s ease-out;
+  }
+  .window-depth,.chair-depth {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  }
+  .window-depth {
+    mask:linear-gradient(#000 80%,transparent) 15% 0 / 9.5% 63%,
+         linear-gradient(#000 90%,transparent) 33% 0 / 17.5% 68%,
+         linear-gradient(#000 75%,transparent) 49% 0 / 8% 61%;
+    mask-repeat:no-repeat;
+  }
+  .window-depth::before,.chair-depth::before {
+    content:""; position:absolute; inset:0;
+    background:var(--plate) center / 100% 100% no-repeat;
+    transition:transform .24s ease-out;
+  }
+  .window-depth::before { transform:translate(calc(3px * var(--pan-x)),calc(2px * var(--pan-y))); }
+  .chair-depth {
+    clip-path:polygon(31% 100%,31% 78%,33% 75%,38% 74%,42% 75%,46% 78%,49% 85%,51% 95%,53% 100%);
+    mask:linear-gradient(transparent 74%,black 79%);
+  }
+  .chair-depth::before {
+    transform-origin:40% 100%;
+    transform:translate(calc(-6px * var(--pan-x)),calc(-3px * var(--pan-y))) scale(1.04);
+  }
+  .room-world .room-cat img {
+    transform:translate(calc(-2px * var(--pan-x)),calc(-1px * var(--pan-y)));
+    transition:transform .2s ease-out;
+  }
+}

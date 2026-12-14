@@ -58,17 +58,11 @@
   @keyframes plan-pulse { 45%{opacity:1;scale:1.35} }
 }
 
-.study-sheet.paper-studio.home-console {
-  height:clamp(260px,46dvh,620px); max-height:100dvh; inset:0 0 auto;
-  box-shadow:0 12px 42px #07132255;
-}
-.study-sheet.paper-studio.home-console.expanded { height:100dvh; }
 .study-sheet.home-console::backdrop { background:#06102b44; }
 @media(prefers-reduced-motion:no-preference) {
   .study-sheet.paper-studio.home-console[open]:not(.closing) { animation:console-down .24s var(--dt-ease-out); }
   .study-sheet.paper-studio.home-console[open].closing { animation:console-down .16s ease-in reverse both; }
-  .study-sheet.paper-studio.home-console { transition:height .28s var(--dt-ease-out); }
-  @keyframes console-down { from{transform:translateY(-100%)} }
+  @keyframes console-down { from{transform:translateY(-16px) scale(.985);opacity:0} }
 }
 
 .plan-map [data-object=cat] span { bottom:110%; }

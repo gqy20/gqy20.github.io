@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom"
 import { turnPage } from '../../src/components/study/turnPage.js'
 import { shelfBooks } from '../../src/components/study/Collection.jsx'
 import Drawer, { getStamps } from '../../src/components/study/Drawer.jsx'
@@ -26,10 +27,10 @@ it('每个本地日期只长一次，月底换日和花开满后仍能浇水', (
   expect(growPlant({ level:5 }).level).toBe(5)
 })
 
-it('搜索优先进入互动项目，支持多个关键词与课程直达', () => {
+it('搜索优先进入项目介绍，支持多个关键词与课程直达', () => {
   const projects = [{name:'IssueLab'}, {name:'note-cli', language:'Go', description:'笔记导出'}]
-  expect(findContent('issuelab', projects)[0].path).toBe('/study?project=issuelab')
-  expect(findContent('go 笔记', projects)[0].path).toContain('q=note-cli')
+  expect(findContent('issuelab', projects)[0].path).toBe('/projects/IssueLab')
+  expect(findContent('go 笔记', projects)[0].path).toContain('/projects/note-cli')
   expect(findContent('rebase').some(r => r.path === '/courses/git?episode=07')).toBe(true)
   expect(findContent('未收录的词语')).toHaveLength(0)
 })
@@ -60,11 +61,11 @@ it('短列表居中，长列表上移，超出上限后输入框位置保持稳�
 
 it('快捷键打开搜索，Escape 返回到原页', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ allProjects: [] })))
-  render(<><SearchButton /><SiteSearch /></>)
+  render(<MemoryRouter><SearchButton /><SiteSearch /></MemoryRouter>)
   fireEvent.keyDown(window, { key:'k', metaKey:true })
   const input = await screen.findByRole('combobox')
   fireEvent.change(input, { target:{ value:'TrumanWorld' } })
-  expect(screen.getAllByRole('option')[0].getAttribute('href')).toBe('/#/study?project=trumanworld')
+  expect(screen.getAllByRole('option')[0].getAttribute('href')).toBe('/#/projects/TrumanWorld')
   fireEvent.keyDown(input, { key:'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
 })

@@ -1,3 +1,4 @@
+import { SoundButton } from "./Soundscape.jsx"
 import { createContext, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { LuMoon, LuSun } from 'react-icons/lu'
@@ -10,10 +11,11 @@ const ThemeTarget = createContext(null)
 export function ThemePlacement({ children }) {
   const [target, setTarget] = useState(null)
   const theme = useTheme()
+  const settings = <><SoundButton /><ThemeToggle {...theme} /></>
   return (
     <ThemeTarget.Provider value={setTarget}>
       {children}
-      {target ? createPortal(<ThemeToggle {...theme} />, target) : <ThemeToggle {...theme} />}
+      {target ? createPortal(settings, target) : settings}
     </ThemeTarget.Provider>
   )
 }

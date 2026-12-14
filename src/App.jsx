@@ -1,3 +1,4 @@
+import Soundscape from "./components/Soundscape.jsx"
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { pageReady } from './components/study/turnPage.js'
 import { projectFromSearch } from './components/study/links.js'
@@ -12,6 +13,7 @@ import { ThemePlacement } from './components/ThemeToggle.jsx'
 import SiteSearch from './components/ui/SiteSearch.jsx'
 import ToolHints from './components/ToolHint.jsx'
 import Projects from './components/Projects'
+import ProjectDetail from './components/ProjectDetail.jsx'
 import Blog from './components/Blog'
 import BlogPost from './components/BlogPost'
 import Journey from './components/Journey'
@@ -23,7 +25,7 @@ const ComponentTest = lazy(() => import('./components/ComponentTest.jsx'))
 export default function App({ standalone }) {
   const Router = standalone ? BrowserRouter : HashRouter
   return (
-    <Router><Site /></Router>
+    <Router><Soundscape><Site /></Soundscape></Router>
   )
 }
 
@@ -40,6 +42,7 @@ function PageTitle() {
     const preview = projectFromSearch(search)
     let title = pageTitles[page] || '页面未找到'
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
+    if (page === 'projects' && slug) title = slug
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
       if (preview.step != null) title += ' · 第 ' + (preview.step + 1) + ' 步'
@@ -69,6 +72,7 @@ function Site() {
                     <Route path="/about" element={<Home page="about" />} />
                     <Route path="/archive" element={<Home key="archive" page="archive" />} />
                     <Route path="/projects" element={<Projects />} />
+                  <Route path="/projects/:name" element={<ProjectDetail />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<BlogPost />} />
                     <Route path="/journey" element={<Journey />} />

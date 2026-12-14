@@ -1,0 +1,28 @@
+button.sound-toggle {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:44px; min-height:44px; flex:none; border:none; padding:0;
+  border-radius:50%; color:inherit; background:none; cursor:pointer;
+}
+.sound-toggle svg { width:18px; height:18px; }
+.sound-meter path { transform-origin:center; transform:scaleY(.38); }
+[data-status=playing] .sound-meter path { transform:scaleY(var(--level,.8)); }
+@media(prefers-reduced-motion:no-preference) {
+  .sound-meter path { transition:transform .1s; }
+}
+.sound-toggle[data-status=error] { color:var(--dt-accent); }
+.app > .sound-toggle {
+  position:fixed; top:clamp(.7rem,1.6vh,1rem); right:calc(44px + clamp(.7rem,1.6vw,1rem));
+  z-index:200; color:var(--dt-ink); background:var(--dt-bg);
+}
+.sheet-paper > button.sound-toggle {
+  position:absolute; z-index:4; right:2px; bottom:2px;
+  color:var(--ink); background:var(--paper);
+}
+.lab-header > button.sound-toggle { justify-self:end; color:var(--mint); }
+@media (max-width:740px) {
+  .masthead-appearance .sound-toggle { min-width:40px; width:40px; }
+}
+.trace-field > button.sound-toggle {
+  position:absolute; top:calc(72px + env(safe-area-inset-top)); right:1vw; z-index:2;
+  color:#ffdfaf; background:#101c2ecc;
+}

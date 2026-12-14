@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from "react"
+import { SoundButton } from "../Soundscape.jsx"
 import { LuCheck, LuClock, LuCloudRain, LuLampDesk, LuSun, LuSunrise, LuSunset } from 'react-icons/lu'
 import FoldMenu from '../ui/FoldMenu.jsx'
 import { SearchButton } from '../ui/SiteSearch.jsx'
@@ -78,55 +79,6 @@ function TimeArc({ scene, setMode, preview, compact }) {
   )
 }
 
-function RainMeter({ playing, meter }) {
-  const icon = useRef(null)
-  useEffect(() => {
-    const analyser = meter.current
-    if (!playing || !analyser) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const bars = [...icon.current.children]
-    const samples = new Uint8Array(analyser.fftSize)
-    let timer
-    function measure() {
-      analyser.getByteTimeDomainData(samples)
-      bars.forEach((bar, i) => {
-        let peak = 0
-        const slice = Math.floor(samples.length / bars.length)
-        for (let k = i * slice; k < (i + 1) * slice; k++) peak = Math.max(peak, Math.abs(samples[k] - 128))
-        bar.style.setProperty('--level', Math.min(1, 0.2 + peak / 8))
-      })
-    }
-    function sync() {
-      clearInterval(timer)
-      bars.forEach((bar) => bar.style.removeProperty('--level'))
-      if (!reduce.matches && !document.hidden) timer = setInterval(measure, 100)
-    }
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    reduce.addEventListener('change', sync)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', sync)
-      reduce.removeEventListener('change', sync)
-      bars.forEach((bar) => bar.style.removeProperty('--level'))
-    }
-  }, [playing, meter])
-  return (
-    <svg
-      ref={icon}
-      className="rain-meter"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      {[6, 14, 21, 12, 7].map((height, i) => (
-        <path key={height} d={'M' + (3 + i * 4.5) + ' ' + (12 - height / 2) + 'v' + height} />
-      ))}
-    </svg>
-  )
-}
 
 function Clues() {
   return (
@@ -147,13 +99,8 @@ function Clues() {
 
 export default function RoomBar({
   ambience,
-  paused,
   preview,
   exit,
-  sound,
-  meter,
-  audioError,
-  toggleSound,
   labels,
   toggleLabels,
   ready,
@@ -248,14 +195,7 @@ export default function RoomBar({
         >
           <LuLampDesk aria-hidden />
         </button>
-        <button
-          aria-label="雨声"
-          aria-pressed={sound}
-          onClick={toggleSound}
-          data-tip={audioError ? '重试雨声' : sound ? '关闭雨声' : '播放雨声'}
-        >
-          <RainMeter playing={sound && !paused} meter={meter} />
-        </button>
+        <SoundButton />
         {ready && (
           <button
             className="room-clues"

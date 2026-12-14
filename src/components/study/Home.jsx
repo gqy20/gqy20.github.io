@@ -1,9 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useRoomCamera } from "./useRoomCamera.js"
+import { usePageSound } from "../Soundscape.jsx"
+import { soundScene } from "../soundscape.js"
+import { useLocation } from "react-router-dom"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { LuRotateCw, LuCircleAlert } from 'react-icons/lu'
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { getRuntimeSupportIssue } from '../../utils/godotRuntime.js'
 import { featured } from './featured.js'
-import { readStudy, useScene } from './ambience.js'
+import { useScene } from './ambience.js'
 import { useDesk } from './useDesk.js'
 import { RecoveryBoundary } from '../Recovery.jsx'
 import FolioLayer from './Folio.jsx'
@@ -149,80 +153,14 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
   )
 }
 
-// Only the visible scene starts inside the monitor. The toolbar and the
-// portrait shortcut list are revealed as the viewport opens.
-function monitorFrame(monitor, scene, viewport) {
-  const scale = Math.max(monitor.width / scene.width, monitor.height / scene.height)
-  const x = monitor.left + monitor.width / 2 - (scene.left + scene.width / 2) * scale
-  const y = monitor.top + monitor.height / 2 - (scene.top + scene.height / 2) * scale
-  const dx = (scene.width - monitor.width / scale) / 2
-  const dy = (scene.height - monitor.height / scale) / 2
-  const inset = [
-    scene.top + dy, viewport.width - scene.right + dx,
-    viewport.height - scene.bottom + dy, scene.left + dx,
-  ].map(value => Math.max(0, value) + 'px')
-  return {
-    transform: 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')',
-    clipPath: 'inset(' + inset.join(' ') + ')',
-  }
-}
-
 function Stage({ navigation, inside, paused, ambience }) {
-  const screen = useRef(null)
-  const layer = useRef(null)
-  const previous = useRef(inside)
-  const [retained, setRetained] = useState(inside)
-  useLayoutEffect(() => {
-    const wasInside = previous.current
-    previous.current = inside
-    if (inside === wasInside) return
-    if (!inside) window.scrollTo(0, readStudy('planScroll', 0))
-    const node = layer.current
-    if (!node?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setRetained(inside)
-      if (!inside) screen.current.parentElement.focus({ preventScroll: true })
-      return
-    }
-    if (inside) setRetained(true)
-    const start = screen.current.getBoundingClientRect()
-    const scene = node.querySelector('.room-scene').getBoundingClientRect()
-    const viewport = node.getBoundingClientRect()
-    const inView = start.bottom > 0 && start.top < viewport.height && scene.bottom > 0
-    const animation = node.animate([
-      inView ? monitorFrame(start, scene, viewport) : { opacity: 0 },
-      { transform: 'none', clipPath: 'inset(0px)', opacity: 1 },
-    ], {
-      duration: inside ? 460 : 340,
-      easing: 'cubic-bezier(.24,.72,.22,1)',
-      direction: inside ? 'normal' : 'reverse',
-      fill: 'both',
-    })
-    animation.onfinish = () => {
-      window.removeEventListener('keydown', skip)
-      animation.cancel()
-      if (!inside) {
-        setRetained(false)
-        screen.current.parentElement.focus({ preventScroll: true })
-      } else node.querySelector('.room-bar a')?.focus({ preventScroll: true })
-    }
-    const skip = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        animation.finish()
-      }
-    }
-    window.addEventListener('keydown', skip)
-    return () => {
-      animation.cancel()
-      window.removeEventListener('keydown', skip)
-    }
-  }, [inside])
+  const { screen, layer, show } = useRoomCamera(navigation, paused)
 
   return <>
     <div inert={inside} aria-hidden={inside}>
       <Blueprint open={navigation.open} enterRoom={navigation.enter} screen={screen} ambience={ambience} active={!inside && !paused} />
     </div>
-    {(inside || retained) && <div className="study-layer" ref={layer} inert={!inside}>
+    {show && <div className="study-layer" tabIndex={-1} ref={layer} inert={!inside}>
       <Room open={navigation.open} paused={paused || !inside} ambience={ambience} exit={navigation.exit} />
     </div>}
   </>
@@ -234,6 +172,8 @@ export default function Home({ page = 'plan' }) {
   const { desk, back } = navigation
   const [direct, setDirect] = useState(directProject)
   const run = desk?.run || direct
+  const { pathname } = useLocation()
+  usePageSound(run && !desk?.lab ? null : soundScene(pathname, desk, ambience.scene))
   useEffect(()=>{
     if(desk?.panel!=='projects' || desk.lab || navigator.connection?.saveData)return
     const timer=setTimeout(()=>loadLaboratory().catch(()=>{}),300)

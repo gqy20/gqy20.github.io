@@ -1,13 +1,12 @@
+import { SoundButton } from "../../Soundscape.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import {
   LuArrowLeft,
   LuFolderOpen,
   LuTerminal,
-  LuMaximize2,
-  LuMinimize2,
   LuMoon,
   LuCircleDot,
-  LuPanelTop,
+  LuSquareTerminal,
 } from 'react-icons/lu'
 import Wallpaper from './Wallpaper.jsx'
 import './Studio.css'
@@ -23,8 +22,6 @@ const apps = [
 export default function Frame({
   view = 'loading',
   quick,
-  expanded,
-  toggleQuick,
   terminal,
   terminalButton,
   overlay,
@@ -40,7 +37,7 @@ export default function Frame({
   projects,
 }) {
   const desktop = view === 'desktop'
-  const full = view === 'terminal' || overlay === 'max'
+  const full = !!terminal
   const folder = view === 'projects'
   const root = useRef(null)
   const previous = useRef(view)
@@ -54,7 +51,7 @@ export default function Frame({
       terminalButton?.current?.focus({ preventScroll: true })
     }
     wasOverlay.current = overlay
-  }, [overlay, view, terminalButton, quick, expanded])
+  }, [overlay, view, terminalButton, quick])
   useLayoutEffect(() => {
     const node = root.current
     if (!node) return
@@ -87,7 +84,7 @@ export default function Frame({
         if (view === 'terminal' && !quick) return
         e.preventDefault()
         if (quick || overlay) leave()
-        else setOverlay('drop')
+        else setOverlay(true)
       }
     }
     document.addEventListener('keydown', onKey)
@@ -98,7 +95,7 @@ export default function Frame({
   return (
     <div
       ref={root}
-      className={'studio ws-' + view + (full ? ' is-terminal' : '') + (overlay === 'drop' ? ' is-drop' : '')}
+      className={'studio ws-' + view + (full ? ' is-terminal' : '')}
     >
       {desktop && <Wallpaper />}
       {!folder && (
@@ -113,16 +110,17 @@ export default function Frame({
             {full ? '终端' : desktop ? '工作站' : apps.find(([id]) => id === view)?.[1] || '工作站'}
           </h2>
           {!full && <span className="st-local">本地模拟</span>}
+          {!terminal && <SoundButton />}
           {!switchView && <button onClick={projects}>精选项目</button>}
           {!full && switchView && (
             <button
               ref={terminalButton}
-              aria-label="下拉终端"
-              data-tip="下拉终端" data-key="`" aria-keyshortcuts="`"
+              aria-label="打开终端"
+              data-tip="打开终端" data-key="`" aria-keyshortcuts="`"
               className="st-quick"
-              onClick={() => setOverlay('drop')}
+              onClick={() => setOverlay(true)}
             >
-              <LuPanelTop />
+              <LuSquareTerminal />
             </button>
           )}
         </header>
@@ -130,24 +128,11 @@ export default function Frame({
       {terminal && (
         <section className="st-shell" aria-label="终端窗口">
           <div className="st-shell-tools">
-            {quick && (
-              <button data-tip={expanded ? "缩小终端" : "展开终端"} aria-label={expanded ? '缩小终端' : '展开终端'} onClick={toggleQuick}>
-                {expanded ? <LuMinimize2 /> : <LuMaximize2 />}
-              </button>
-            )}
-            {overlay && (
-              <button
-                aria-label={full ? '缩小终端' : '展开终端'}
-                data-tip={full ? "缩小终端" : "展开终端"}
-                onClick={() => setOverlay(full ? 'drop' : 'max')}
-              >
-                {full ? <LuMinimize2 /> : <LuMaximize2 />}
-              </button>
-            )}
+            <SoundButton />
             <button
               aria-label="收起"
               data-tip="收起终端" data-key="Esc" aria-keyshortcuts="Escape"
-              data-drop-close={overlay || undefined}
+              data-terminal-close={overlay || undefined}
               onClick={close}
             >
               esc
@@ -167,7 +152,7 @@ export default function Frame({
                 data-app={id}
                 aria-pressed={view === id}
                 onClick={() => {
-                  if (id === 'terminal' && !desktop) setOverlay('max')
+                  if (id === 'terminal' && !desktop) setOverlay(true)
                   else switchView(id)
                 }}
               >

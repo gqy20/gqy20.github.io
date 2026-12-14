@@ -1,7 +1,10 @@
+import { profiles } from "../data/projectProfiles.js"
 import index from '../data/blog/index.json'
 import { GIT_COURSE } from '../data/gitCourse.js'
 import { featured } from '../components/study/featured.js'
 import { readingNote } from '../components/study/readingNotes.js'
+
+export const projectPath = name => '/projects/' + encodeURIComponent(name)
 
 const places = [
   ['书房', '/study', '小猫 咖啡 绿植 窗边'],
@@ -18,17 +21,18 @@ const library = [
   { name:'微型小镇', type:'实验室', path:'/study?project=trumanworld&lab=1', keys:'居民 记忆 干预 平行世界 TrumanWorld' },
   { name:'科研讨论室', type:'实验室', path:'/study?project=issuelab&lab=1', keys:'证据 讨论 复核 数字分身 IssueLab' },
   { name:'文献图谱', type:'实验室', path:'/study?project=article-mcp&lab=1', keys:'研究图谱 文献库 论文 记忆 评测 article-mcp arXiv OpenAlex' },
-  ...featured.map(p => ({ name: p.name, path: '/study?project=' + p.id, keys: p.topic + ' ' + p.question, type: '互动' })),
-  ...index.posts.map(p => ({ name: readingNote(p)[0], path: '/blog/' + p.slug, keys: [p.title,p.excerpt,...p.tags].join(' '), type: '笔记' })),
+  ...featured.map(p => ({ name: p.name, path: projectPath(p.name), keys: [p.topic, p.question, profiles[p.name]?.summary].join(' '), type:'项目', summary:p.caption })),
+  ...index.posts.map(p => ({ name: readingNote(p)[0], path: '/blog/' + p.slug, summary:readingNote(p)[1], keys: [p.title,p.excerpt,...p.tags,...(p.projects || [])].join(' '), type: '笔记' })),
   ...GIT_COURSE.episodes.map(e => ({ name: e.title, path: '/courses/git?episode=' + e.number, keys: 'Git 课程 ' + e.topic, type: '课程' })),
 ]
+
 
 export function findContent(query, projects = []) {
   const terms = query.trim().toLowerCase().split(/\s+/)
   if (!terms[0]) return places
   const more = projects.filter(p => !featured.some(f => f.name === p.name)).map(p => ({
-    name: p.name, type: '项目', path: '/projects?view=all&q=' + encodeURIComponent(p.name),
-    keys: [p.description, p.language, p.category, ...(p.tags || [])].join(' '),
+    name: p.name, type: '项目', path: projectPath(p.name), summary: profiles[p.name]?.title || p.description,
+    keys: [profiles[p.name]?.title,profiles[p.name]?.summary,p.description, p.language, p.category, ...(p.tags || [])].join(' '),
   }))
   return [...places, ...library, ...more].map(item => {
     const name = item.name.toLowerCase()

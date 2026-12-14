@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LuSearch, LuCornerDownLeft, LuActivity } from 'react-icons/lu'
+import { LuSearch, LuActivity, LuBookOpen, LuFolder, LuFlaskConical, LuCompass, LuPlay } from 'react-icons/lu'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { profiles } from '../../data/projectProfiles.js'
+import ProjectDemo from '../ProjectDemo.jsx'
+import { turnPage } from '../study/turnPage.js'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import { findContent } from '../../utils/findContent.js'
 import { health } from '../../utils/sessionHealth.js'
@@ -21,15 +25,38 @@ export function SearchButton() {
 }
 
 export default function SiteSearch() {
-  const [open, setOpen] = useState(false)
-  const dismiss = useCallback(() => setOpen(false), [])
+  const location = useLocation()
+  const navigate = useNavigate()
+  const entries = useRef(new Map())
+  const [open, setOpen] = useState(null)
+  const dismiss = useCallback(() => setOpen(null), [])
+  useLayoutEffect(() => {
+    const saved = entries.current.get(location.key)
+    entries.current.delete(location.key)
+    setOpen(saved || null)
+  }, [location.key])
+  function visit(event, result, snapshot) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+    if (document.getElementById('root')?.dataset.post) return
+    event.preventDefault()
+    const sourcePath = location.pathname + location.search
+    if (sourcePath === result.path) return dismiss()
+    if (result.type === '项目') event.currentTarget.querySelector('strong').setAttribute('data-project-origin', '')
+    const go = () => {
+      entries.current.set(location.key, snapshot)
+      dismiss()
+      navigate(result.path, { state:{ sourcePanel:'search', sourcePath, fromCatalog:result.type === '实验室' } })
+    }
+    if (result.type === '项目') turnPage('out', go)
+    else go()
+  }
   useEffect(() => {
     function show(event) {
       if (event.type === 'keydown') {
         if ((!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== 'k' || event.isComposing) return
         event.preventDefault()
       }
-      if (!document.querySelector('dialog[open]')) setOpen(true)
+      if (!document.querySelector('dialog[open]')) setOpen({})
     }
     window.addEventListener('site-search', show)
     window.addEventListener('keydown', show)
@@ -38,7 +65,7 @@ export default function SiteSearch() {
       window.removeEventListener('keydown', show)
     }
   }, [])
-  return open ? <Lookup dismiss={dismiss} /> : null
+  return open ? <Lookup dismiss={dismiss} initial={open} visit={visit} /> : null
 }
 
 // Leave space for two rows under a centered input. Longer lists lift the
@@ -52,7 +79,7 @@ export function searchLayout(height, bar, content) {
   return { top: Math.round(top), space: Math.ceil(space) }
 }
 
-function useSearchPosition(dialog, body) {
+function useSearchPosition(dialog, body, reservePreview) {
   useLayoutEffect(() => {
     const el = dialog.current
     const content = body.current
@@ -60,9 +87,13 @@ function useSearchPosition(dialog, body) {
     let previous
     function fit() {
       const height = viewport?.height || window.innerHeight
+      // Reserve preview space before the pointer settles. Changing selection
+      // must not move the list out from underneath the cursor.
+      const reserve = reservePreview && height >= 560
+      el.toggleAttribute('data-preview-space', reserve)
       const { top, space } = searchLayout(
         height,
-        el.querySelector('.search-field').offsetHeight,
+        el.querySelector('.search-field').offsetHeight + (reserve ? 144 : 0),
         content.offsetHeight,
       )
       const y = top + (viewport?.offsetTop || 0)
@@ -88,21 +119,32 @@ function useSearchPosition(dialog, body) {
       viewport?.removeEventListener('resize', fit)
       viewport?.removeEventListener('scroll', fit)
     }
-  }, [dialog, body])
+  }, [dialog, body, reservePreview])
 }
 
-function Lookup({ dismiss }) {
+const icons = { 项目:LuFolder, 笔记:LuBookOpen, 实验室:LuFlaskConical, 课程:LuPlay, 导航:LuCompass }
+
+function Lookup({ dismiss, initial, visit }) {
   const dialog = useRef(null)
   const input = useRef(null)
   const body = useRef(null)
-  const [query, setQuery] = useState('')
-  const [selected, select] = useState(0)
+  const [query, setQuery] = useState(initial.query || '')
+  const [selected, select] = useState(initial.index || 0)
+  const [preview, setPreview] = useState(null)
   const [details, setDetails] = useState(false)
   const [closing, setClosing] = useState(false)
   const { data, loading, error, retry } = useProjectsData()
   const quick = !query.trim()
   const results = findContent(query, data?.allProjects)
   const index = Math.min(selected, results.length - 1)
+  const current = results[index]
+  const profile = current?.type === '项目' && profiles[current.name]
+  useEffect(() => {
+    setPreview(null)
+    if (!profile?.steps) return
+    const timer = setTimeout(() => setPreview(profile), 500)
+    return () => clearTimeout(timer)
+  }, [profile, query])
 
   useLayoutEffect(() => {
     const el = dialog.current
@@ -110,14 +152,10 @@ function Lookup({ dismiss }) {
     input.current.focus({ preventScroll: true })
     return () => el.close()
   }, [])
-  useSearchPosition(dialog, body)
+  useSearchPosition(dialog, body, results.some(item => item.type === '项目' && profiles[item.name]?.steps))
   useLayoutEffect(() => {
-    body.current.parentElement.scrollTop = 0
-  }, [query, details])
-  useEffect(() => {
-    window.addEventListener('hashchange', dismiss)
-    return () => window.removeEventListener('hashchange', dismiss)
-  }, [dismiss])
+    body.current.parentElement.scrollTop = query === initial.query ? initial.scroll : 0
+  }, [query, details, initial])
   useEffect(() => {
     if (!closing) return
     const timer = setTimeout(dismiss, 180)
@@ -238,7 +276,9 @@ function Lookup({ dismiss }) {
             role="listbox"
             aria-label={quick ? '快速前往' : '搜索结果'}
           >
-            {results.map((result, i) => (
+            {results.map((result, i) => {
+              const Icon = icons[result.type]
+              return (
               <a
                 key={result.path}
                 href={'/#' + result.path}
@@ -248,19 +288,23 @@ function Lookup({ dismiss }) {
                 onPointerMove={(event) => {
                   if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) select(i)
                 }}
-                onClick={dismiss}
+                onClick={event => visit(event, result, { query, index:i, scroll:body.current.parentElement.scrollTop })}
               >
-                {!quick && <small>{result.type}</small>}
-                <span>{quick ? shortNames[result.path] || result.name : result.name}</span>
-                {!quick && <LuCornerDownLeft aria-hidden />}
+                {!quick && <Icon aria-hidden />}
+                {quick ? <span>{shortNames[result.path] || result.name}</span> :
+                  <span><strong>{result.name}</strong>{result.summary && <small>{result.summary}</small>}</span>}
               </a>
-            ))}
+              )
+            })}
           </div>
           {!results.length && (
             <p role="status">{loading ? '正在读取项目…' : '没有匹配内容，试试其他关键词。'}</p>
           )}
         </div>
       </div>
+      {preview && preview === profile && <div aria-hidden className="search-sample">
+        <ProjectDemo compact profile={preview} />
+      </div>}
     </dialog>
   )
 }

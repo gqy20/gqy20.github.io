@@ -24,7 +24,7 @@
 }
 .site-masthead nav > a[aria-current]::after { opacity:1; }
 .site-masthead :is(a,button):is(:hover,:focus-visible,[aria-current]) { color:var(--nav-mark); }
-.masthead-appearance { margin-left:16px; position:relative; }
+.masthead-appearance { display:flex; align-items:center; margin-left:16px; position:relative; }
 .masthead-appearance .theme-toggle { position:relative; inset:auto; z-index:auto; color:color-mix(in srgb,var(--nav-color) 75%,transparent); }
 .masthead-appearance::before { content:""; position:absolute; left:-8px; top:13px; height:18px; width:1px; background:var(--nav-rule); }
 .masthead-tools :is(a,button) { padding:0; border-radius:50%; }
@@ -62,7 +62,7 @@
   .site-masthead .masthead-appearance { position:absolute; right:0; }
   .site-masthead nav { margin-inline:auto; }
   .masthead-origin { position:absolute; left:1.2vw; }
-  .site-masthead .masthead-tools { position:absolute; right:60px; }
+  .site-masthead .masthead-tools { position:absolute; right:104px; }
   .site-masthead { padding-inline:0; }
 }
 .masthead-origin .back-control:is(:hover,:focus-visible,:active) svg { transform:none; }
@@ -74,4 +74,11 @@
   .masthead-tools svg { transition:transform .18s var(--dt-ease-out); }
   .masthead-tools :is(a,button):is(:hover,:focus-visible) svg { transform:scale(1.1); }
   .masthead-tools :is(a,button):active svg { transform:scale(.94); }
+}
+
+/* Keep the appearance controls on the brand row on small phones. */
+@media(max-width:360px) {
+  .masthead-origin .back-control span { display:none; }
+  .masthead-origin .back-control { margin-left:8px; }
+  .masthead-origin .back-control::before { display:none; }
 }

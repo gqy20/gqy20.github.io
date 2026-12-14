@@ -1,3 +1,4 @@
+import { SoundButton, usePageSound } from "./Soundscape.jsx"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   LuBookOpen, LuCheck, LuLink2, LuNetwork,
@@ -272,6 +273,7 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
   const intro = project === 'intro'
   const current = projects.find(item => item.id === project)
   const steps = scenes[project]
+  usePageSound(suspended ? null : project)
 
   useLayoutEffect(() => {
     const previous = document.activeElement
@@ -392,6 +394,7 @@ function Session({ initialProject, initialStep, onClose, onReplay, returnLabel, 
         pause={() => { if (playing) toggle() }} /> : <span />}
     </header>
     <div className="trace-field">
+      <SoundButton />
       {ready && <h2 key={project + step} className="trace-caption" aria-live="polite">
         {trial ? <><small>样例模拟</small>{trial.question}</> : steps[step][1]}
       </h2>}

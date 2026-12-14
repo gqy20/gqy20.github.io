@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 
 // Update the light and nearby hints once per frame, outside React's render loop.
-export function usePointerLight(enabled, targets) {
+export function usePointerLight(enabled, targets, audio) {
   const scene = useRef(null)
   useLayoutEffect(() => {
     if (!enabled) return
@@ -13,15 +13,27 @@ export function usePointerLight(enabled, targets) {
     let frame = 0
     let x, y, targetX, targetY
     let highlighted
+    let cueTimer
     function highlight(target) {
       const next = targets && target?.closest?.(targets)
       if (next === highlighted) return
+      clearTimeout(cueTimer)
+      const mixer = audio?.current?.mixer
+      if (highlighted?.matches(".room-cat")) mixer?.effects.stop("purr")
+      if (mixer && next?.matches(".room-cat, .obj-coffee")) {
+        const cat = next.matches(".room-cat")
+        cueTimer = setTimeout(() => mixer.effects.cue(cat ? "purr" : "mug", cat ? -.18 : .25), 480)
+      }
       highlighted?.removeAttribute('data-highlight')
       highlighted = next
       highlighted?.setAttribute('data-highlight', '')
     }
 
     function focus(event) {
+      if (event.type === "focusin" && x != null && !event.target.matches(":focus-visible")) {
+        highlight(event.target)
+        return
+      }
       reset()
       highlight(event.target)
     }
@@ -36,10 +48,17 @@ export function usePointerLight(enabled, targets) {
       glow.style.transform = 'translate3d(' + (x - area.left) + 'px,' + (y - area.top) + 'px,0)'
       if (glass) {
         const offset = (x - glass.left) / glass.width
+        audio?.current?.mixer.listen(Math.max(0,1 - Math.hypot(offset - .5, (y - glass.top) / glass.height - .45) * 1.55))
         reflection.style.setProperty('--shift', (offset - .5) * 60 + '%')
         reflection.style.setProperty('--drift-x', (x - area.left - area.width / 2) * .014 + 'px')
         reflection.style.setProperty('--drift-y', (y - area.top - area.height / 2) * .016 + 'px')
         reflection.style.opacity = String(Math.max(0, 1 - Math.max(0, offset - .8) * 3))
+      }
+      if (reflection) {
+        const horizontal = Math.max(-1, Math.min(1, (x - area.left) * 2 / area.width - 1))
+        const vertical = Math.max(-1, Math.min(1, (y - area.top) * 2 / area.height - 1))
+        root.style.setProperty("--pan-x", horizontal.toFixed(3))
+        root.style.setProperty("--pan-y", vertical.toFixed(3))
       }
       const radius = Math.min(180, area.width * .15)
       rects.forEach((rect, i) => {
@@ -73,11 +92,14 @@ export function usePointerLight(enabled, targets) {
     }
     function reset() {
       highlight(null)
+      audio?.current?.mixer.listen(0)
       cancelAnimationFrame(frame)
       frame = 0
       x = null
       glow.classList.remove('active')
       if (reflection) reflection.style.opacity = '0'
+      root.style.removeProperty("--pan-x")
+      root.style.removeProperty("--pan-y")
       objects.forEach(el => el.style.removeProperty('--near'))
     }
     root.addEventListener('pointermove', move)
@@ -96,6 +118,6 @@ export function usePointerLight(enabled, targets) {
       motion.removeEventListener('change', reset)
       reset()
     }
-  }, [enabled, targets])
+  }, [enabled, targets, audio])
   return scene
 }

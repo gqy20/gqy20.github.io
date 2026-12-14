@@ -29,11 +29,16 @@ export function useCatalog(ready = true) {
     const el = root.current
     const saved = readStudy('catalog:' + pathname + entry.current)
     const items = () => [...el.querySelectorAll('a, button, input')]
-    if (saved) items()[saved.focus]?.focus({ preventScroll: true })
+    if (saved) {
+      const target = saved.project && items().find(item => item.dataset.projectLink === saved.project)
+      const focus = target || items()[saved.focus]
+      focus?.focus({ preventScroll: true })
+    }
     window.scrollTo(0, saved?.y || 0)
     return () => {
       remember('catalog:' + pathname + entry.current, {
         y: window.scrollY, focus: items().indexOf(document.activeElement),
+        project: el.querySelector('[data-project-origin]')?.dataset.projectLink || document.activeElement?.dataset.projectLink,
       })
     }
   }, [pathname, ready])

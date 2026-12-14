@@ -194,7 +194,7 @@
 }
 .plan-index button:is(:focus-visible,:active) { color: var(--red); }
 .plan-index svg { font-size: 2em; flex: none; }
-body:has(.study-room, .study-sheet[open]) :is(.theme-toggle,.scroll-top-btn),
+body:has(.study-layer:not([inert]), .study-sheet[open]) :is(.theme-toggle,.scroll-top-btn),
 body.run-mode-open :is(.theme-toggle,.scroll-top-btn) { display: none; }
 @media (max-width: 900px) {
   .plan-hero { grid-template-columns: 43% 57%; }

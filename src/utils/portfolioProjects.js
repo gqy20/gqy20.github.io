@@ -1,3 +1,4 @@
+import { profiles } from '../data/projectProfiles.js'
 import portfolioConfig from '../data/project-portfolio.js'
 
 export const PORTFOLIO_CONFIG = portfolioConfig
@@ -26,6 +27,9 @@ export const getProjectNarrative = (project) => {
   if (custom) {
     return { ...custom, track }
   }
+
+  const profile = profiles[project.name]
+  if (profile) return { ...profile, built:profile.steps || [], track }
 
   const description = project?.description && !project.description.includes('暂无描述')
     ? project.description

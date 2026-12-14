@@ -1,3 +1,4 @@
+import { SoundButton } from "../Soundscape.jsx"
 import { usePointerLight } from '../../hooks/usePointerLight.js'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import CourseCover from '../CourseCover.jsx'
@@ -52,6 +53,7 @@ function ProjectTools({ desk, repo, evidence, href, EvidenceIcon }) {
   }, [status])
   function links(close){
     return <>
+      <SoundButton />
       <a href={repo} onClick={close} target="_blank" rel="noreferrer" data-tip={compact ? undefined : 'GitHub 源码'} aria-label="源代码">
         <LuGithub aria-hidden />{compact && 'GitHub 源码'}
       </a>
@@ -268,7 +270,8 @@ export default function FolioLayer({ navigation, ...props }) {
       setPrevious(null)
       return
     }
-    const timer = setTimeout(() => setPrevious(null), 175)
+    const duration = previous.desk.panel === "studio" && !previous.desk.quick ? 470 : 300
+    const timer = setTimeout(() => setPrevious(null), duration)
     return () => clearTimeout(timer)
   }, [active, navigation, previous])
   const current = active ? navigation : previous
@@ -282,7 +285,22 @@ export default function FolioLayer({ navigation, ...props }) {
 function Folio({ navigation, visible, leaving, ambience }) {
   const { desk, close, back } = navigation
   const { panel, origin } = desk
+  useLayoutEffect(() => {
+    if (!navigation.inside || !visible || !origin || desk.quick) return
+    const layer = document.querySelector(".study-layer")
+    if (!layer) return
+    layer.querySelector(".study-room").style.transformOrigin = origin.x + "px " + origin.y + "px"
+    layer.dataset.focus = panel
+    return () => { delete layer.dataset.focus }
+  }, [navigation.inside, visible, origin, panel, desk.quick])
   const dialog = useRef(null)
+  useLayoutEffect(() => {
+    if (!leaving) return
+    // Changing CSS direction alone leaves a finished animation at its end.
+    for (const animation of dialog.current.getAnimations?.() || []) {
+      if (animation.effect?.getTiming().direction === "reverse") animation.currentTime = 0
+    }
+  }, [leaving])
   const paper = usePointerLight(visible && !leaving)
   const { key } = useLocation()
   const saved = useRef(readStudy(key))
@@ -323,8 +341,6 @@ function Folio({ navigation, visible, leaving, ambience }) {
             <Studio back={back} projects={projects} app={desk.fromStudio ? 'projects' : desk.app || 'desktop'}
               onRoute={navigation.terminalRoute}
               quick={desk.quick}
-              toggleQuick={() => navigation.put({...desk, expanded:!desk.expanded},true)}
-              expanded={desk.expanded}
               overlayMode={desk.overlay}
               navigateOverlay={overlay => navigation.put({ ...desk, overlay }, !!desk.overlay)}
               navigateApp={app => navigation.put({ ...desk, app, quick:false, overlay: null }, !!desk.app)} />
@@ -344,18 +360,19 @@ function Folio({ navigation, visible, leaving, ambience }) {
   }
 
   return (
-    <dialog className={'study-sheet paper-' + panel + (desk.quick ? ' home-console' + (desk.expanded ? ' expanded':'') : '') + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
+    <dialog className={'study-sheet paper-' + panel + (desk.quick ? ' home-console' : '') + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
       style={origin && { '--ox': origin.x + 'px', '--oy': origin.y + 'px', '--monitor-w':origin.width ? origin.width / window.innerWidth : .12, '--monitor-h':origin.height ? origin.height / window.innerHeight : .12 }}
       onCancel={e => {
         e.preventDefault()
         if (leaving) return
-        const overlay = dialog.current.querySelector('[data-drop-close]')
+        const overlay = dialog.current.querySelector('[data-terminal-close]')
         if (overlay) overlay.click()
         else back()
       }}
       onClick={e => { if (!leaving && e.target === e.currentTarget) close() }}>
       <div className="sheet-paper" ref={paper}>
         <div className="paper-light" data-light aria-hidden />
+        {panel !== "studio" && panel !== "projects" && <SoundButton />}
         {panel!=='studio' && <SheetGrip onDismiss={back} />}
         <PaperLinks active={visible && !leaving}>{content()}</PaperLinks>
       </div>

@@ -1,3 +1,4 @@
+import { SoundButton } from "../Soundscape.jsx"
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LuTicket } from 'react-icons/lu'
 import BackControl from '../ui/BackControl.jsx'
@@ -209,9 +210,7 @@ export default function Laboratory({ navigation, fromRun }) {
             </button>
           ))}
         </nav>
-        <span className="lab-badge" data-tip={receipt || '本地模拟'}>
-          {receipt ? <LuTicket aria-label="已存入抽屉" /> : 'LAB'}
-        </span>
+        {receipt ? <span className="lab-badge" data-tip={receipt}><LuTicket aria-label="已存入抽屉" /></span> : <SoundButton />}
       </header>
       {storageError && (
         <small className="lab-warning" role="alert">

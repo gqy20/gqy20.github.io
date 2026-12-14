@@ -42,8 +42,6 @@ export default function Studio({
   navigateOverlay,
   onRoute,
   quick,
-  expanded,
-  toggleQuick,
 }) {
   const [localApp, setLocalApp] = useState('desktop')
   const view = app ?? localApp
@@ -92,12 +90,13 @@ export default function Studio({
   )
   // Save only display state. The thumbnail never gets terminal input or output.
   useEffect(() => {
+    if (overlay) { remember('monitor', { app:'terminal' }); return }
     if (view === 'pool') {
       remember('monitor', { app: view, balls: stage === 'done' ? shot.frames.at(-1) : table })
     } else if (view === 'wolf') {
       remember('monitor', { app: view, count: wolf.count, pick: wolf.pick })
     } else if (view === 'terminal') remember('monitor', { app: view })
-  }, [view, stage, shot, table, wolf.count, wolf.pick])
+  }, [view, overlay, stage, shot, table, wolf.count, wolf.pick])
   const complete = wolf.count === 5
   const solving = wolf.started && wolf.running && !complete
   const answer = deduction.shared[0]
@@ -259,8 +258,6 @@ export default function Studio({
       {...{
         view,
         quick,
-        expanded,
-        toggleQuick,
         terminal,
         terminalButton,
         projects,

@@ -20,18 +20,17 @@ function mountDesk(path = '/study?studio') {
   return { current: () => result.current.desk, open, show, move: n => act(() => result.current.move(n)) }
 }
 
-it('终端展开与缩小共用一层历史，前进和后退都保留原应用', () => {
+it('全屏终端只占一层历史，前进和后退都保留原应用', () => {
   const { current, open, show, move } = mountDesk()
   open('pool')
   open('wolf')
-  show('drop')
-  show('max')
-  expect(current().overlay).toBe('max')
+  show(true)
+  expect(current().overlay).toBe(true)
   move(-1)
   expect(current().app).toBe('wolf')
   expect(current().overlay).toBeFalsy()
   move(1)
-  expect(current().overlay).toBe('max')
+  expect(current().overlay).toBe(true)
   open('pool')
   expect(current().app).toBe('pool')
   move(-1)
@@ -39,9 +38,9 @@ it('终端展开与缩小共用一层历史，前进和后退都保留原应用'
   expect(current().panel).toBe('studio')
 })
 
-it('桌面的下拉终端启动应用后，返回时不重复打开终端', () => {
+it('桌面的全屏终端启动应用后，返回时不重复打开终端', () => {
   const { current, open, show, move } = mountDesk()
-  show('drop')
+  show(true)
   open('wolf')
   move(-1)
   expect(current()).toMatchObject({panel:'studio', depth:0})

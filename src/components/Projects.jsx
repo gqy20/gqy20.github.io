@@ -1,6 +1,8 @@
+import { projectPath } from "../utils/findContent.js"
+import { turnPage } from "./study/turnPage.js"
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useCatalog } from '../hooks/useCatalog.js'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LuChevronDown } from 'react-icons/lu'
 import './ui/FoldMenu.css'
 import {
@@ -254,20 +256,12 @@ const DirectoryItem = ({ project }) => {
   const capabilities = narrative.built
     .filter(item => item?.toLowerCase() !== project.language?.toLowerCase())
     .slice(0, 2)
-  const projectTarget = project.homepage || project.url
 
   return (
     <article className="directory-item">
       <div className="directory-main">
         <span className="directory-title-line">
-          <a
-            className="directory-project-name"
-            href={projectTarget}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {project.name}
-          </a>
+          <ProjectLink name={project.name} className="directory-project-name" />
           {hasDistinctTitle && <span className="directory-narrative-title">{narrative.title}</span>}
         </span>
         <em>{narrative.summary || normalizeDescription(project.description, project.name)}</em>
@@ -343,8 +337,8 @@ const ProjectShowcase = ({ project, index }) => {
           {project.latestRelease?.tagName && <span>{project.latestRelease.tagName}</span>}
           {project.isArchived && <em><FaArchive /> 已归档</em>}
         </div>
-        <p className="featured-showcase__repo">{project.name}</p>
-        <h3>{narrative.title}</h3>
+        <ProjectLink name={project.name} className="featured-showcase__repo" />
+        <h3><ProjectLink name={project.name}>{narrative.title}</ProjectLink></h3>
         <p className="featured-showcase__summary">
           {narrative.summary || normalizeDescription(project.description, project.name)}
         </p>
@@ -381,3 +375,15 @@ const ProjectShowcase = ({ project, index }) => {
 }
 
 export default Projects
+
+function ProjectLink({ name, className, children }) {
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const path = projectPath(name)
+  return <Link to={path} className={className} data-project-link={name + ':' + (className || 'title')} onClick={event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    event.currentTarget.setAttribute('data-project-origin', '')
+    turnPage('out', () => navigate(path, { state:{ sourcePanel:'catalog', sourcePath:pathname + search } }))
+  }}>{children || name}</Link>
+}

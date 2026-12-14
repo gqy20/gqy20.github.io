@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom"
+import { projectPath } from "../utils/findContent.js"
 import { LuPlay } from 'react-icons/lu'
 import { ChapterIndex } from './ui/FoldMenu.jsx'
 import ReturnLink from './study/ReturnLink.jsx'
@@ -13,6 +15,7 @@ import GitCourseGraph from './GitCourseGraph.jsx'
 import { observeHomeSections } from '../utils/homeSectionObservers.js'
 import './Hero.css'
 
+const archiveOrigin = { sourcePanel:"archive", sourcePath:"/archive" }
 const SECTIONS = [
   { id: 'about',     num: '01', label: 'ABOUT', text: '自述' },
   { id: 'stack',     num: '02', label: 'STACK', text: '技术栈' },
@@ -120,7 +123,7 @@ export default function Hero({ onRun }) {
 
 
   const getStackProjectUrl = (project) => {
-    return projectsByName[project]?.url || null
+    return projectsByName[project] ? projectPath(project) : null
   }
 
   return (
@@ -229,14 +232,12 @@ export default function Hero({ onRun }) {
                       const url = getStackProjectUrl(project)
                       if (!url) return <span key={project}>{project}</span>
                       return (
-                        <a
+                        <Link
                           key={project}
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          to={url} state={archiveOrigin}
                         >
                           {project}
-                        </a>
+                        </Link>
                       )
                     })}
                   </p>
@@ -253,14 +254,14 @@ export default function Hero({ onRun }) {
               if (!p) return null
               return (
                 <li key={name}>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="home-now-item">
+                  <Link to={projectPath(p.name)} state={archiveOrigin} className="home-now-item">
                     <span className="home-now-item__name">{p.name}</span>
                     <span className="home-now-item__meta">
                       {p.stars > 0 && <span className="home-now-item__stars">{p.stars}★</span>}
                       <span className="home-now-item__lang"><LanguageIcon language={p.language} /></span>
                     </span>
                     <span className="home-now-item__desc">{NOW_DESC[name] || p.description}</span>
-                  </a>
+                  </Link>
                 </li>
               )
             })}
@@ -379,10 +380,8 @@ function SectionShell({ id, num, label, delay, children }) {
 
 function WorkCard({ project }) {
   return (
-    <a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to={projectPath(project.name)} state={archiveOrigin}
       className="work-card"
     >
       <span className="work-card__marker" aria-hidden="true" />
@@ -395,6 +394,6 @@ function WorkCard({ project }) {
         <span className="work-card__lang"><LanguageIcon language={project.language} /></span>
         <span className="work-card__category">{project.category}</span>
       </div>
-    </a>
+    </Link>
   )
 }

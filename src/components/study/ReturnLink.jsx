@@ -5,6 +5,10 @@ import BackControl from '../ui/BackControl.jsx'
 import { turnPage } from './turnPage.js'
 
 const names = {
+  profile: '项目介绍',
+  archive: "工程档案",
+  search: '搜索',
+  catalog: '项目目录',
   blog: '笔记列表',
   articles: '书架',
   history: '软木板',

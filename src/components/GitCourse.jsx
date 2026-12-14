@@ -1,3 +1,4 @@
+import { usePageSound } from "./Soundscape.jsx"
 import CourseCover from './CourseCover.jsx'
 import { useLayoutEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -20,6 +21,7 @@ export default function GitCourse() {
     document.getElementById('player-' + episode)?.scrollIntoView({ block: 'center' })
   }, [search])
   const [playingEpisode, setPlayingEpisode] = useState(null)
+  usePageSound(playingEpisode ? "silent" : "courses")
   const [playerKey, setPlayerKey] = useState(0)
   function play(number) {
     setPlayerKey(key => key + 1)

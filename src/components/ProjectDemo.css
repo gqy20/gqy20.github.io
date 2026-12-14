@@ -1,0 +1,37 @@
+.project-demo {
+  --mint:#9be4c7; --amber:#ffbe81;
+  background:radial-gradient(ellipse at 95% 0%,#244057,#102236 73%);
+  color:#f8f4e7; border-radius:18px; display:grid; grid-template-rows:auto 1fr auto;
+  padding:16px clamp(16px,2vw,30px); min-width:0; font:500 14px var(--dt-font-sans);
+}
+.project-demo button { color:inherit; font:inherit; border:0; background:none; cursor:pointer; min-height:44px; min-width:44px; padding:0; }
+.demo-controls,.demo-stages { display:flex; align-items:center; gap:14px; color:#aec0cd; }
+.demo-controls small { font-size:14px; }
+.demo-controls .demo-replay { margin-left:auto; display:grid; place-items:center; font-size:18px; }
+.project-demo button:is(:hover,:focus-visible,[aria-pressed=true]) { color:var(--amber); }
+.project-demo button:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+.demo-console { font:500 clamp(14px,1.25vw,19px)/2 var(--dt-font-mono),monospace; white-space:pre-wrap; overflow-wrap:anywhere; padding:1.2em 0; align-self:center; }
+.demo-console div:first-child { color:var(--mint); }
+.demo-console div:last-child { color:var(--amber); }
+.demo-console i { display:inline-block; vertical-align:middle; width:.52em; height:1em; background:currentColor; margin-left:.36em; }
+.demo-sketch { display:grid; place-items:center; padding:16px 0; }
+.demo-sketch svg { width:100%; max-height:200px; overflow:visible; }
+.demo-stages { justify-content:space-between; gap:4px; }
+.demo-stages button { display:grid; place-items:center; position:relative; }
+.demo-stages button[aria-pressed=true]::before { content:""; position:absolute; bottom:0; width:5px; height:5px; background:currentColor; border-radius:50%; }
+.mini-demo { height:136px; grid-template-columns:1fr auto; grid-template-rows:1fr; gap:10px; align-items:center; border-radius:12px; padding:10px 18px; margin:0 8px 8px; }
+.mini-demo .demo-console { font:500 13px/1.8 var(--dt-font-mono); padding:0; }
+.mini-demo .demo-sketch { padding:0; }
+.mini-demo .demo-sketch svg { max-height:100px; }
+.mini-demo span { color:var(--amber); }
+@media(max-width:540px) {
+  .demo-controls,.demo-stages { font-size:13px; }
+  .demo-console { font-size:13px; }
+  .mini-demo span { display:none; }
+  .mini-demo { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .demo-sketch :is(g,circle,rect) { transition:all .48s ease; }
+  .demo-console i { animation:demo-caret .9s steps(2,end) 4; }
+  @keyframes demo-caret { 50% { opacity:.15 } }
+}

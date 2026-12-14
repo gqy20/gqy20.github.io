@@ -1,3 +1,4 @@
+import { projectPath } from "../../utils/findContent.js"
 import { useEffect, useState } from 'react'
 import { LuCheck, LuCopy, LuLayers, LuMail } from 'react-icons/lu'
 import { SOCIAL_LINKS } from '../../data/social.js'
@@ -30,7 +31,7 @@ function Recent() {
     {loading && <small role="status">正在读取…</small>}
     {error && <button onClick={retry}>重新读取</button>}
     {projects.map(p =>
-      <StudyLink key={p.id} to={'/projects?view=all&q=' + encodeURIComponent(p.name)}>
+      <StudyLink key={p.id} to={projectPath(p.name)}>
         <time dateTime={p.updatedAt}>{p.updatedAt.slice(5,10)}</time>
         <span>{p.name}</span>
       </StudyLink>)}
@@ -87,7 +88,7 @@ function Contact() {
 export default function About({ navigation }) {
   const { desk, put, open } = navigation
   const section = pages.find(item => item.id === desk.section)?.id || ''
-  return <div className="sheet-scroll note-spread">
+  return <div className="note-spread">
     <div className="note-portrait">
       <Snapshot navigation={navigation} />
       <div>
@@ -99,13 +100,10 @@ export default function About({ navigation }) {
       <nav aria-label="手记分页">
         {pages.map(({ id, label }) =>
           <button key={id} aria-pressed={section === id}
-            onClick={event => {
-              event.currentTarget.closest('.sheet-scroll').scrollTop = 0
-              put({ ...desk, section: id }, true)
-            }}>{label}</button>
+            onClick={() => put({ ...desk, section: id }, true)}>{label}</button>
         )}
       </nav>
-      <section className="note-page" key={section}>
+      <section className="sheet-scroll note-page" key={section}>
         {section === 'now' ? <Recent /> : section === 'research' ? <Research navigation={navigation} /> : section === 'work' ? <>
           {featured.map(({ id, name, topic, Icon }) =>
             <button className="note-work" key={id} onClick={() => open(id)}>

@@ -159,6 +159,7 @@ function main() {
       coverImage: fm.coverImage || '',
       published: fm.published !== false,
       slug: fm.slug || id,
+      projects: [...new Set(Array.from(content.matchAll(/github\.com\/gqy20\/([\w.-]+)/gi), m => m[1].replace(/\.git$/i, "").toLowerCase()))],
       wordCount: total               // 自动算
     })
   }
