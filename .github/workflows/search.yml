@@ -1,0 +1,70 @@
+name: Search Notification
+on:
+  workflow_run:
+    workflows: [Deploy]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '15 1 * * *'
+  workflow_dispatch:
+    inputs:
+      resolve:
+        description: '仅在核对平台回执后，处理待确认的批次'
+        type: choice
+        options: [none, accepted, retry]
+        default: none
+      engine:
+        type: choice
+        description: '要处理的待确认平台'
+        options: [baidu, indexnow]
+
+concurrency:
+  group: portfolio-search
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Restore latest queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIAL: ${{ vars.SEARCH_INITIAL_STATE }}
+        run: |
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=search-state&per_page=20" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.id).workflow_run.id // empty')
+          if [ -n "$prior" ]; then
+            gh run download "$prior" -n search-state -D .queue
+          else
+            test -n "$INITIAL" || { echo "::error::Missing search state. Restore the last snapshot before resuming."; exit 1; }
+            mkdir -p .queue
+            printf '%s' "$INITIAL" >.queue/state.json
+          fi
+          test -s .queue/state.json
+      - name: Verify live pages and submit changes
+        id: submit
+        env:
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+          RESOLVE: ${{ inputs.resolve }}
+          ENGINE: ${{ inputs.engine }}
+        run: node scripts/search-queue.mjs
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.submit.outcome != 'skipped'
+        with:
+          name: search-state
+          path: .queue/state.json
+          if-no-files-found: error
+          retention-days: 30
+          include-hidden-files: true
+          overwrite: true

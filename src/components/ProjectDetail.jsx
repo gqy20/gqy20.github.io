@@ -35,7 +35,8 @@ function DetailBack() {
     onClick={event => {
       if (!from || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
       event.preventDefault()
-      turnPage('back', () => navigate(-1))
+      if (search) navigate(-1)
+      else turnPage('back', () => navigate(-1))
     }} />
 }
 
@@ -88,7 +89,6 @@ function Profile({ project }) {
           {handsOn && <Link to={'/study?studio=' + handsOn}>在工作站体验</Link>}
           {name === 'vid-agent' && <Link to="/courses/git">观看 Git 课程</Link>}
           <a href={url} target="_blank" rel="noreferrer"><LuGithub aria-hidden />GitHub</a>
-          {name === "cc_plugins" && <a href={url + "/blob/HEAD/.claude/hooks/err-catcher.py"} target="_blank" rel="noreferrer">err-catcher.py</a>}
           {homepage && homepage !== url && <a href={homepage} target="_blank" rel="noreferrer">{getLinkText(homepage)}</a>}
         </div>
       </div>

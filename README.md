@@ -69,16 +69,14 @@ node scripts/measure-flows.mjs
 
 第一项检查无脚本分享页、实验恢复、图谱缩放、终端补全和项目路由。第二项测量书房、搜索和图谱的首次与再次进入时间，输出到 `performance-reports/flows.json`。计时包含自动化等待开销，不能直接当作 INP。
 
-## 内容维护
+## 文档导航
 
-- **项目**：仓库快照在 [projects.json](src/data/projects.json)，中文介绍和演示步骤在 [projectProfiles.js](src/data/projectProfiles.js)。运行 `node scripts/check-projects.mjs` 检查缺失介绍和文章引用，加 `--links` 复查外部主页。
-- **封面**：公开地址和图片说明在 [showcase.js](src/data/showcase.js)。更新场景后，保持生产预览运行并设置上述 `WEBSITE_URL`，执行 `node scripts/capture-covers.mjs`，检查 [public/covers](public/covers) 中的 1200 × 630 图片，再重新构建。
-- **文章**：复制[模板](src/data/blog/_TEMPLATE.md)编写 Markdown，执行 `npm run sync-blog` 更新索引。构建会生成可直接阅读的静态正文、[RSS](https://home.gqy20.top/rss.xml)、[Atom](https://home.gqy20.top/atom.xml) 和 sitemap。
+[路线图](docs/ROADMAP.md) · [设计规范](docs/DESIGN.md) · [架构](docs/ARCHITECTURE.md) · [内容维护](docs/CONTENT.md) · [质量与回归](docs/QUALITY.md) · [检索与收录](docs/DISCOVERY.md)
 
 ## 发布
 
 站点地图、搜索平台验证和站外链接的维护方式见[检索与收录](docs/DISCOVERY.md)。
 
-直接在 `main` 开发。推送后，[部署工作流](.github/workflows/deploy.yml)安装依赖、运行测试、构建并检查发布文件，再把 `dist/` 部署到 GitHub Pages。仓库 Pages 的发布源选择 GitHub Actions。域名配置见 [CNAME](CNAME)。
+直接在 `main` 开发。推送后，[部署工作流](.github/workflows/deploy.yml)复用 [CI](.github/workflows/ci.yml) 的测试、构建和发布检查，再把 `dist/` 部署到 GitHub Pages。搜索通知由[独立工作流](.github/workflows/search.yml)负责。仓库 Pages 的发布源选择 GitHub Actions。域名配置见 [CNAME](CNAME)。
 
 [项目更新](.github/workflows/update-data.yml)每六小时同步仓库快照，[研究图谱](.github/workflows/update-atlas.yml)按周更新。[性能工作流](.github/workflows/performance-analysis.yml)分别测量移动和桌面，每种配置三次，汇总中位数、范围和交互计时。最新结果见 [GitHub Actions](https://github.com/gqy20/gqy20.github.io/actions)。

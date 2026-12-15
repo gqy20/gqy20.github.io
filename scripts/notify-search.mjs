@@ -4,7 +4,7 @@ import { changes, origin, revision } from './search-revisions.mjs'
 const keyLocation = origin + '/indexnow.txt'
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(15000) })
 
-function report(message) {
+export function report(message) {
   console.log(message)
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, message + '\n\n')
 }
@@ -69,15 +69,23 @@ export async function indexNow(urls, key, request = fetch) {
   const response = await request('https://api.indexnow.org/indexnow', {
     ...options(), method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ host: new URL(origin).host, key, keyLocation, urlList: urls }),
-  })
-  if (![200, 202].includes(response.status)) throw new Error('IndexNow HTTP ' + response.status)
+  }).catch(() => { throw new Error('IndexNow 未取得回执', { cause:'unknown' }) })
+  if (![200, 202].includes(response.status)) throw new Error('IndexNow HTTP ' + response.status, { cause:response.status >= 500 ? 'unknown' : 'rejected' })
   return 'IndexNow 已接收 ' + urls.length + ' 条，HTTP ' + response.status
 }
 
 export async function baidu(urls, token, request = fetch) {
   validate(urls)
   if (!urls.length) return
-  if (!token) return '未配置 BAIDU_PUSH_TOKEN，可使用 verify-search 的清单手动提交百度。'
+  if (!token) return '未配置 BAIDU_PUSH_TOKEN，可使用 urls.txt 手动提交百度。'
+  const receipt = await submitBaidu(urls, token, request)
+  if (receipt.rejected.length) throw new Error(receipt.stats + '，请核对未接收的链接 ' + receipt.rejected.join(' '))
+  return receipt.stats
+}
+
+export async function submitBaidu(urls, token, request = fetch) {
+  validate(urls)
+  if (!token || !urls.length) throw new Error('百度密钥或待提交清单为空')
   // Baidu treats an encoded site (https%3A%2F%2F...) as a different site.
   const endpoint = new URL('http://data.zz.baidu.com/urls?site=' + origin + '&token=' + encodeURIComponent(token))
   let response
@@ -87,7 +95,7 @@ export async function baidu(urls, token, request = fetch) {
     })
   } catch {
     // Never print request URLs or third-party error bodies containing the token.
-    throw new Error('百度请求异常，请先核对平台接收记录，避免重复推送。')
+    throw new Error('百度请求异常，请先核对平台接收记录，避免重复推送。', { cause:'unknown' })
   }
   const result = await response.json().catch(() => null)
   if (response.status !== 200) {
@@ -97,17 +105,16 @@ export async function baidu(urls, token, request = fetch) {
       ['token is wrong', '密钥错误'], ['over quota', '超出当天配额'],
       ['over quota today', '超出当天配额'], ['only 2000 urls are allowed once', '单次提交过多'],
     ]).get(result?.message)
-    throw new Error('百度 HTTP ' + response.status + (reason ? ' · ' + reason : ''))
+    const cause = reason === '超出当天配额' ? 'quota' : response.status >= 500 ? 'unknown' : 'rejected'
+    throw new Error('百度 HTTP ' + response.status + (reason ? ' · ' + reason : ''), { cause })
   }
-  if (!result) throw new Error('百度未返回有效推送统计')
-  const { success, remain, not_same_site = [], not_valid = [] } = result
-  if (!Number.isInteger(success) || !Number.isInteger(remain)) throw new Error('百度未返回有效推送统计')
+  const { success, remain, not_same_site = [], not_valid = [] } = result || {}
+  const rejected = urls.filter(url => not_same_site?.includes?.(url) || not_valid?.includes?.(url))
+  if (!Number.isInteger(remain) || remain < 0 || !Array.isArray(not_same_site) || !Array.isArray(not_valid) ||
+      success !== urls.length - rejected.length)
+    throw new Error('百度未返回可逐条确认的推送统计', { cause:'unknown' })
   const stats = '百度已接收 ' + success + '/' + urls.length + ' 条，剩余配额 ' + remain
-  if (success !== urls.length || not_same_site.length || not_valid.length) {
-    const rejected = urls.filter(url => not_same_site.includes(url) || not_valid.includes(url))
-    throw new Error(stats + '，请核对未接收的链接 ' + rejected.join(' '))
-  }
-  return stats
+  return {stats, remain, rejected}
 }
 
 async function main(command) {

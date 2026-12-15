@@ -1,10 +1,12 @@
 # Project Portfolio Analysis and Homepage Direction
 
+> 2026 年春季历史资料，仅供追溯。当前开发计划见[路线图](../ROADMAP.md)。
+
 Date: 2026-04-23
 
 Source: GitHub repository metadata, README files, root file lists, topics, stars, forks, and recent activity queried with `gh`.
 
-Scope note: the GitHub account currently has 58 repositories visible to the local `gh` session: 38 public and 20 private. This document is safe for the public homepage repository, so private repositories are discussed only as high-level signals without exposing private implementation details.
+Scope: Public repositories reviewed in April 2026.
 
 ## Core Finding
 

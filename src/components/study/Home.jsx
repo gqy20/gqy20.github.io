@@ -167,11 +167,6 @@ export default function Home({ page = 'plan' }) {
   const { desk, back } = navigation
   const { pathname } = useLocation()
   usePageSound(soundScene(pathname, desk, ambience.scene))
-  useEffect(()=>{
-    if(desk?.panel!=='projects' || desk.lab || navigator.connection?.saveData)return
-    const timer=setTimeout(()=>loadLaboratory().catch(()=>{}),300)
-    return ()=>clearTimeout(timer)
-  },[desk?.panel,desk?.lab])
 
   return (
     <>

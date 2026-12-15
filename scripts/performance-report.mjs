@@ -24,9 +24,9 @@ for (const device of ['mobile','desktop']) {
     console.log('::warning::'+device+' 超出性能预算，检查三次原始报告')
 }
 if (fs.existsSync(dir+'/flows.json')) {
-  rows.push('', '## 浏览器路径（单次诊断，毫秒）', '', '从触发点击到内容出现、目标通过可点击检查。含自动化等待开销，不是 INP。首次与重复使用同一标签页。', '',
-    '|路径|动效|访问|内容出现|可操作|','|---|---|---|---|---|')
+  rows.push('', '## 浏览器路径（单次诊断，毫秒）', '', '稳定命中取页面内连续两帧位置相同且中心可点的时刻。可见检查与试点击耗时包含自动化等待。首次与重复使用同一标签页。', '',
+    '|路径|动效|访问|可见检查|稳定命中|试点击检查|','|---|---|---|---|---|---|')
   for (const item of JSON.parse(fs.readFileSync(dir+'/flows.json')))
-    rows.push('|'+[item.name,item.reducedMotion,item.visit,item.visibleMs,item.actionableMs].join('|')+'|')
+    rows.push('|'+[item.name,item.reducedMotion,item.visit,item.visibleMs,item.hitMs ?? '—',item.actionableMs].join('|')+'|')
 }
 fs.writeFileSync(dir+'/summary.md', rows.join('\n')+'\n')

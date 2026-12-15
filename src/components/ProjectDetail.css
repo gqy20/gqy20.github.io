@@ -43,12 +43,11 @@
   .profile-live { padding:8px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .profile-hero > :last-child,.profile-notes { animation:profile-in .36s var(--dt-ease-out) backwards; }
+  .profile-hero > :last-child,.profile-notes { animation:profile-in .2s var(--dt-ease-out) backwards; }
   .profile-notes { animation-delay:.08s; }
-  @keyframes profile-in { from { opacity:0; translate:0 10px; } }
+  @keyframes profile-in { from { opacity:.35; } }
   html[data-turn]:not(:has([data-project-origin])) .profile-text h1,html[data-turn] [data-project-origin] { view-transition-name:project-name; }
-  html[data-turn=back] [data-project-link]:focus,
-  html[data-turn=back] .search-hits [aria-selected=true] strong { view-transition-name:project-name; }
+  html[data-turn=back] [data-project-link]:focus { view-transition-name:project-name; }
   html::view-transition-group(project-name) { animation-duration:.34s; animation-timing-function:var(--dt-ease-out); }
 }
 @media(max-width:360px) {

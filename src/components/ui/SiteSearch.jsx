@@ -3,7 +3,6 @@ import { LuSearch, LuActivity, LuBookOpen, LuFolder, LuFlaskConical, LuCompass, 
 import { useLocation, useNavigate } from 'react-router-dom'
 import { profiles } from '../../data/projectProfiles.js'
 import ProjectDemo from '../ProjectDemo.jsx'
-import { turnPage } from '../study/turnPage.js'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import { findContent } from '../../utils/findContent.js'
 import { health } from '../../utils/sessionHealth.js'
@@ -41,14 +40,9 @@ export default function SiteSearch() {
     event.preventDefault()
     const sourcePath = location.pathname + location.search
     if (sourcePath === result.path) return dismiss()
-    if (result.type === '项目') event.currentTarget.querySelector('strong').setAttribute('data-project-origin', '')
-    const go = () => {
-      entries.current.set(location.key, snapshot)
-      dismiss()
-      navigate(result.path, { state:{ sourcePanel:'search', sourcePath, fromCatalog:result.type === '实验室' } })
-    }
-    if (result.type === '项目') turnPage('out', go)
-    else go()
+    entries.current.set(location.key, snapshot)
+    dismiss()
+    navigate(result.path, { state:{ sourcePanel:'search', sourcePath, fromCatalog:result.type === '实验室' } })
   }
   useEffect(() => {
     function show(event) {
@@ -139,6 +133,10 @@ function Lookup({ dismiss, initial, visit }) {
   const index = Math.min(selected, results.length - 1)
   const current = results[index]
   const profile = current?.type === '项目' && profiles[current.name]
+  const projectSelected = !!profile && !quick
+  useEffect(() => {
+    if (projectSelected && !navigator.connection?.saveData) import('../ProjectDetail.jsx').catch(() => {})
+  }, [projectSelected])
   useEffect(() => {
     setPreview(null)
     if (!profile?.steps) return

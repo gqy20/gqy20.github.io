@@ -1,121 +1,29 @@
-name: Build and Deploy
+name: Deploy
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      baidu_pending:
-        description: '仅补交百度，填写待核对的 URL 与内容摘要 JSON，留空则正常部署'
-        type: string
-        required: false
+
+permissions:
+  contents: read
+
 concurrency:
   group: portfolio-pages
   cancel-in-progress: false
 
 jobs:
-  resubmit-baidu:
-    if: github.ref == 'refs/heads/main' && inputs.baidu_pending != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-      - id: verify
-        env:
-          SEARCH_PENDING: ${{ inputs.baidu_pending }}
-        run: node scripts/notify-search.mjs verify
-      - name: Submit verified URLs to Baidu
-        env:
-          SEARCH_URLS: ${{ steps.verify.outputs.urls }}
-          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
-        run: node scripts/notify-search.mjs baidu
-
-  build-and-deploy:
-    if: inputs.baidu_pending == ''
-    outputs:
-      pending: ${{ steps.search.outputs.pending }}
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-node@v6
-      with:
-        node-version: '24'
-        cache: npm
-    - run: npm ci
-    - name: Test site and interactions
-      run: npm test
-    - run: npm run build
-      env:
-        GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
-        BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
-        BAIDU_SITE_VERIFICATION: ${{ vars.BAIDU_SITE_VERIFICATION }}
-    - name: Verify articles, feeds and share images
-      run: node scripts/check-publish.mjs
-    - name: Compare public content with the previous deployment
-      id: search
-      continue-on-error: true
-      run: node scripts/notify-search.mjs plan
-    - name: Upload artifact
-      uses: actions/upload-pages-artifact@v5
-      with:
-        path: ./dist
-
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: ci
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build-and-deploy
-    if: success()
     permissions:
       pages: write
       id-token: write
     steps:
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
-
-  verify-search:
-    needs: [build-and-deploy, deploy]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      urls: ${{ steps.verify.outputs.urls }}
-    steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-node@v6
-      with:
-        node-version: '24'
-    - name: Check live canonical URLs and content
-      id: verify
-      env:
-        SEARCH_PENDING: ${{ needs.build-and-deploy.outputs.pending }}
-      run: node scripts/notify-search.mjs verify
-
-  notify:
-    needs: verify-search
-    if: needs.verify-search.outputs.urls != '' && needs.verify-search.outputs.urls != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        provider: [indexnow, baidu]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-node@v6
-      with:
-        node-version: '24'
-    - name: Notify search engine
-      env:
-        SEARCH_URLS: ${{ needs.verify-search.outputs.urls }}
-        BAIDU_PUSH_TOKEN: ${{ matrix.provider == 'baidu' && secrets.BAIDU_PUSH_TOKEN || '' }}
-      run: node scripts/notify-search.mjs ${{ matrix.provider }}
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -38,7 +38,7 @@ export default function Laboratory({ navigation }) {
       { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 },
     ]
     return node.animate(reverse ? frames.reverse() : frames, {
-      duration: reverse ? 205 : 395,
+      duration: reverse ? 155 : 235,
       easing: reverse ? 'ease-in' : 'cubic-bezier(.18,.77,.24,1)',
       fill: 'both',
     })

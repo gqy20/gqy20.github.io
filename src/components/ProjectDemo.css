@@ -35,9 +35,9 @@
   .demo-console i { animation:demo-caret .9s steps(2,end) 4; }
   @keyframes demo-caret { 50% { opacity:.15 } }
 }
-.project-demo .hook-line { display:inline; color:inherit; text-align:left; min-height:0; font:inherit; }
-.hook-line mark { color:var(--amber); background:none; text-decoration:underline dotted; text-underline-offset:5px; }
-.hook-line:is(:hover,[aria-expanded=true]) mark { color:#132b40; background:var(--amber); }
+.project-demo[data-kind=hook] .demo-console { min-width:0;width:100% }
+.project-demo .hook-line { width:100%;min-height:40px;color:var(--amber);background:#ffffff0d;border:0;border-radius:6px;padding:0 .5em;font:inherit }
+.project-demo .hook-line:focus { outline:1px solid var(--mint) }
 .hook-proof { display:block; margin-top:1em; font:14px/1.7 var(--dt-font-sans); color:#cadae7; }
 .hook-proof a { color:var(--mint); }
 @media(max-width:360px) {

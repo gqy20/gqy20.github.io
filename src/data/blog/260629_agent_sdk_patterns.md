@@ -973,12 +973,12 @@ my-agent-project/
 | [`cc-insights`](https://github.com/gqy20/cc-insights) | 6、7 | Claude Code 使用诊断,事件流分析 + 本地 Dashboard |
 | [`TrumanWorld`](https://github.com/gqy20/TrumanWorld) | 5 | AI 居民小镇,fan-out 风格多 agent 模拟 |
 | [`werewolf`](https://github.com/gqy20/werewolf) | 5 | Claude Code 狼人杀 GM,跨实例编排 |
-| [`werewolf-agents`](https://github.com/gqy20/werewolf-agents) | 5 | TypeScript 版多 agent 狼人杀 |
+| `werewolf-agents` | 5 | TypeScript 版多 agent 狼人杀 |
 | [`IssueLab`](https://github.com/gqy20/IssueLab) | 5 | GitHub Issues 多智能体科研讨论网络 |
 | [`mind`](https://github.com/gqy20/mind) | 5 | AI agents 协作创新 |
 | [`gearbox`](https://github.com/gqy20/gearbox) | 9 | GitHub 仓库自动化飞轮系统 |
-| [`bx-claim-demo`](https://github.com/gqy20/bx-claim-demo) | §2 对照 | LangGraph + FastAPI 车险理赔(框架对照) |
-| [`gene-family-agent`](https://github.com/gqy20/gene-family-agent) | §2 对照 | Agno 框架农学基因家族分析(框架对照) |
+| `bx-claim-demo` | §2 对照 | LangGraph + FastAPI 车险理赔(框架对照) |
+| `gene-family-agent` | §2 对照 | Agno 框架农学基因家族分析(框架对照) |
 | [`cc_plugins`](https://github.com/gqy20/cc_plugins) | 钩子 | Claude Code 插件集合(模式 6 钩子) |
 | [`Skills_demo`](https://github.com/gqy20/Skills_demo) | §2 | Claude Code Skills 演示 |
 

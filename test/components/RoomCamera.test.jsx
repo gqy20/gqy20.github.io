@@ -74,3 +74,22 @@ it('双指停在中途不自动提交，松开后才进入', () => {
   act(() => vi.advanceTimersByTime(1000))
   expect(navigation.enter).toHaveBeenCalledOnce()
 })
+
+it('镜头落稳就允许操作，点击收尾，第二次进入更快', () => {
+  const stage = inside => <Stage navigation={{inside}} />
+  const {container, rerender} = render(stage(false))
+  rerender(stage(true))
+  const room = container.querySelector('.room-scene')
+  expect(room.hasAttribute('data-moving')).toBe(true)
+  expect(room.hasAttribute('data-settled')).toBe(false)
+  act(() => vi.advanceTimersByTime(440))
+  expect(room.hasAttribute('data-settled')).toBe(true)
+  fireEvent.pointerDown(room)
+  expect(room.hasAttribute('data-moving')).toBe(false)
+  expect(room.hasAttribute('data-settled')).toBe(false)
+  rerender(stage(false))
+  act(() => vi.advanceTimersByTime(350))
+  rerender(stage(true))
+  act(() => vi.advanceTimersByTime(240))
+  expect(container.querySelector('.room-scene').hasAttribute('data-settled')).toBe(true)
+})

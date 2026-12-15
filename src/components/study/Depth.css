@@ -1,9 +1,10 @@
 .study-layer:focus { outline:none; }
 .study-layer[data-moving] {
-  pointer-events:none; overflow:clip;
+  overflow:clip;
   mask-image:radial-gradient(ellipse closest-side,black 58%,#000b 77%,transparent 100%);
   mask-repeat:no-repeat; mask-position:center;
 }
+.study-layer[data-moving]:not([data-settled]) { pointer-events:none }
 .study-layer[data-moving] :is(.room-arrival,.room-marker),
 .study-layer[data-moving] .room-object::after { visibility:hidden; }
 .study-layer[data-moving] .colour-wash {

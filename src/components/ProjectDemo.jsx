@@ -5,11 +5,19 @@ import { PixelCat } from './study/studio/BitCat.jsx'
 import './ProjectDemo.css'
 
 // These are short, local examples of the patterns in cc_plugins/.claude/hooks/err-catcher.py.
-const evidence = ["FAILED", "ETIMEDOUT", "Permission denied"]
 const samples = [
-  ['测试', 'pytest', 'FAILED test_agent.py', 'test', 'TEST-FAIL'],
-  ['超时', 'pytest', 'ETIMEDOUT', 'test', 'TIMEOUT'],
-  ['权限', 'ruff check .', 'Permission denied', 'lint', 'PERMISSION'],
+  ['测试', 'pytest', 'FAILED test_agent.py', 'test'],
+  ['超时', 'pytest', 'ETIMEDOUT', 'test'],
+  ['权限', 'ruff check .', 'Permission denied', 'lint'],
+]
+// Order matters: the source Hook returns the first matching rule.
+const rules = [
+  [/FAILED|AssertionError/i,'TEST-FAIL'], [/ImportError|ModuleNotFoundError/i,'IMPORT'],
+  [/FixtureNotFound|fixture.*not found/i,'FIXTURE'], [/merge.*conflict|conflict.*content/i,'GIT-MERGE'],
+  [/git.*failed|fatal:/i,'GIT-ERROR'], [/Connection.*refused|ECONNREFUSED/i,'NET-REFUSED'],
+  [/timeout|ETIMEDOUT/i,'TIMEOUT'], [/Permission denied/i,'PERMISSION'],
+  [/config.*not found|No such file/i,'CONFIG'], [/database.*error|db.*error/i,'DB-ERROR'],
+  [/API.*error|500|502|503/i,'API-ERROR'],
 ]
 
 function Sketch({ kind, step, steps }) {
@@ -72,8 +80,8 @@ export default function ProjectDemo({ profile, compact = false }) {
   const { kind, steps, command } = profile
   const { visible, reduced } = usePreviewMotion()
   const [sample, setSample] = useState(0)
-  const [explain, setExplain] = useState(false)
-  const [step, setStep] = useState(() => reduced ? steps.length - 1 : 0)
+  const [draft, setDraft] = useState(null)
+  const [step, setStep] = useState(() => reduced ? steps.length - 1 : kind === 'hook' && !compact ? 1 : 0)
   useEffect(() => { if (reduced) setStep(steps.length-1) }, [reduced, steps])
   const [paused, pause] = useState(false)
   const done = step === steps.length - 1
@@ -83,27 +91,33 @@ export default function ProjectDemo({ profile, compact = false }) {
     return () => clearTimeout(timer)
   }, [step, paused, done, compact, sample, visible])
   const hook = kind === 'hook'
-  const [,cmd,output,phase,code] = samples[sample]
+  const [,cmd,initial,phase] = samples[sample]
+  const output = draft ?? initial
+  const [pattern,code] = rules.find(([rule]) => rule.test(output)) || [null,'UNKNOWN']
   const lines = hook
     ? ['$ ' + cmd, output, 'PostToolUse  ·  err-catcher.py', 'phase  ' + phase + '    ' + code]
     : ['$ ' + command, ...steps.slice(1)]
   return <div className={'project-demo' + (compact ? ' mini-demo' : '')} data-kind={kind}>
     {!compact && <div className="demo-controls">
       {hook ? samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
-        onClick={() => { setSample(i); setExplain(false); setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? steps.length-1 : 0); pause(false) }}>{label}</button>)
+        onClick={() => { setSample(i); setDraft(null); setStep(steps.length-1); pause(true) }}>{label}</button>)
         : <small>流程示意</small>}
       <button className="demo-replay" aria-label={done?'重播示例':paused?'继续示例':'暂停示例'}
-        data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(0); pause(!done && !paused) }}>
+        data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(hook ? 1 : 0); pause(!done && !paused) }}>
         {done?<LuRotateCcw/>:paused?<LuPlay/>:<LuPause/>}
       </button>
     </div>}
     {hook || command ? <div className="demo-console">
-      {lines.map((line,i) => <div key={line} style={{visibility:i<=step?"visible":"hidden"}}>
-        {hook && i===1 && !compact ? <button type="button" className="hook-line" aria-expanded={explain} onClick={()=>{setExplain(!explain);setStep(3)}}>
-          <mark>{evidence[sample]}</mark>{output.slice(evidence[sample].length)}
-        </button> : line}{i===step && <i/>}
+      {lines.map((line,i) => <div key={i} style={{visibility:i<=step?"visible":"hidden"}}>
+        {hook && i===1 && !compact ? <input className="hook-line" aria-label="编辑模拟命令输出"
+          autoComplete="off" spellCheck={false} maxLength={240} placeholder="输入错误信息"
+          value={output} onChange={event => { setDraft(event.target.value); setStep(steps.length-1); pause(true) }}
+        /> : line}{i===step && !(hook && i===1) && <i/>}
       </div>)}
-      {hook && !compact && explain && <small className="hook-proof">本地示例 · {cmd} 决定阶段 {phase}，输出中的 {evidence[sample]} 命中 {code}。<a href="https://github.com/gqy20/cc_plugins/blob/HEAD/.claude/hooks/err-catcher.py" target="_blank" rel="noreferrer">核对规则</a></small>}
+      {hook && !compact && <small className="hook-proof" role="status">
+        {draft == null ? '可改写输出，模拟本地分类' : pattern ? '命中 '+pattern.source+' → '+code : '未匹配 · UNKNOWN'}
+        {' · '}<a href="https://github.com/gqy20/cc_plugins/blob/HEAD/.claude/hooks/err-catcher.py" target="_blank" rel="noreferrer">核对规则</a>
+      </small>}
     </div> : <div className="demo-sketch" aria-hidden><Sketch kind={kind} step={step} steps={steps} /></div>}
     {!compact && <div className="demo-stages">{steps.map((label,i) =>
       <button key={label} aria-pressed={i===step} onClick={() => { setStep(i); pause(true) }}>{label}</button>)}</div>}

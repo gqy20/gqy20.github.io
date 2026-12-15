@@ -67,3 +67,16 @@ it('未知项目提供目录入口', () => {
   show('/projects/no-such-project')
   expect(screen.getByText('浏览项目目录')).toBeTruthy()
 })
+
+it('修改模拟输出只改变规则分类，同一条 pytest 保留 test 阶段', () => {
+  show('/projects/cc_plugins')
+  const input = screen.getByLabelText('编辑模拟命令输出')
+  for (const [value, expected] of [['etimedout','TIMEOUT'],['FAILED ETIMEDOUT','TEST-FAIL'],['','UNKNOWN']]) {
+    fireEvent.change(input, {target:{value}})
+    expect(document.querySelector('.demo-console').textContent).toContain('phase  test    '+expected)
+    expect(screen.getByLabelText('编辑模拟命令输出')).toBe(input)
+  }
+  fireEvent.click(screen.getByRole('button',{name:'权限'}))
+  expect(input.value).toBe('Permission denied')
+  expect(document.querySelector('.demo-console').textContent).toContain('phase  lint    PERMISSION')
+})

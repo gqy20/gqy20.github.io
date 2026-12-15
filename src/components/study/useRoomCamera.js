@@ -70,6 +70,7 @@ export function useRoomCamera(navigation, paused) {
   const gesture = useRef(null)
   const fingers = useRef(null)
   const committed = useRef(false)
+  const visited = useRef(inside)
   const route = useRef(navigation)
   useLayoutEffect(() => { route.current = navigation })
 
@@ -94,6 +95,7 @@ export function useRoomCamera(navigation, paused) {
       scene?.clear()
       scene = null
       room?.removeAttribute('data-moving')
+      room?.removeAttribute('data-settled')
     }
     function draw(value) {
       if (!scene) {
@@ -102,18 +104,23 @@ export function useRoomCamera(navigation, paused) {
       }
       position.current = value
       scene.draw(value)
+      // At .68 the room has reached its final size. Only the mask and paint remain.
+      room.toggleAttribute('data-settled', inside && gesture.current == null && value >= .68)
     }
     function finish(target) {
       clear()
       gesture.current = null
       position.current = target
+      if (target) visited.current = true
       if (target !== origin) {
         committed.current = true
         if (target) route.current.enter()
         else route.current.exit()
       } else {
         setShow(inside)
-        if (inside) room?.focus({ preventScroll:true })
+        if (inside) {
+          if (!room?.contains(document.activeElement)) room?.focus({ preventScroll:true })
+        }
         else screen.current.parentElement.focus({ preventScroll:true })
       }
     }
@@ -121,7 +128,7 @@ export function useRoomCamera(navigation, paused) {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       const start = position.current
-      const duration = Math.abs(target - start) * (target ? 930 : 710)
+      const duration = Math.abs(target - start) * (target ? (visited.current ? 330 : 650) : 310)
       if (duration < 16) return finish(target)
       const since = performance.now()
       function tick(now) {
@@ -188,6 +195,10 @@ export function useRoomCamera(navigation, paused) {
     }
     function key(e) {
       if (!scene) return
+      if (room?.hasAttribute('data-settled')) {
+        finish(origin)
+        return
+      }
       if (e.key === 'Escape' && gesture.current != null) {
         e.preventDefault()
         abort()
@@ -206,7 +217,10 @@ export function useRoomCamera(navigation, paused) {
       travel(origin)
     } else if (!inside && show) setShow(false)
 
-    const events = { wheel, touchstart:touch, touchmove:touch, touchend:release, touchcancel:release, keydown:key, resize:abort }
+    function interrupt() {
+      if (scene && gesture.current == null) finish(origin)
+    }
+    const events = { pointerdown:interrupt, wheel, touchstart:touch, touchmove:touch, touchend:release, touchcancel:release, keydown:key, resize:abort }
     for (const [type, handler] of Object.entries(events)) window.addEventListener(type, handler, { passive:false, capture:true })
     reduced.addEventListener('change', abort)
     return () => {

@@ -39,8 +39,8 @@
   .lab-switch .fold-trigger svg:first-child { display:none; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .lab-room:not([hidden]) { animation:lab-arrive .26s ease-out; }
-  @keyframes lab-arrive { from { opacity:.45; translate:0 6px; } }
+  .lab-room:not([hidden]) { animation:lab-arrive .18s ease-out; }
+  @keyframes lab-arrive { from { opacity:.45; } }
 }
 .lab-conditions > div:last-of-type button:first-child:disabled {
   background:#ffffff0b; opacity:1; color:var(--muted);
