@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLaunchLab } from '../hooks/useLaunchLab.js'
 import { LuCat } from 'react-icons/lu'
 import { CatTask } from './BitCatTask.jsx'
 import { usePreviewMotion } from '../hooks/usePreviewMotion.js'
 import { profiles } from '../data/projectProfiles.js'
 import { ProjectLink, SourceLinks, LanguageMark } from './ProjectLinks.jsx'
 import { featured } from './study/featured.js'
-import { projectSearch } from './study/links.js'
 import ProjectScene from './study/ProjectScene.jsx'
 import './study/ProjectScene.css'
 
@@ -15,7 +14,6 @@ const displayName = (name) => (name === 'bitcat' ? 'BitCat' : name)
 const sceneFor = (name) => featured.find((item) => item.name === name)
 
 export default function ProjectShowcase({ projects, selected, select }) {
-  const navigate = useNavigate()
   const { visible, reduced } = usePreviewMotion()
   const timers = useRef(null)
   const [onscreen, setOnscreen] = useState(true)
@@ -33,26 +31,13 @@ export default function ProjectShowcase({ projects, selected, select }) {
     }
   }, [projects.length])
   const project = projects.find((p) => p.name === selected) || projects[0]
+  const launch = useLaunchLab(sceneFor(project?.name)?.id)
   if (!project) return <p>暂无精选作品</p>
   const { name, language } = project
   const scene = sceneFor(name)
   const story = profiles[name] || project.narrative
   const moving = visible && onscreen && !reduced
 
-  function launch(options = {}) {
-    const desk = {
-      panel: 'projects',
-      project: scene.id,
-      lab: true,
-      depth: 0,
-      scene: { project: scene.id, ...options },
-      issueNumber: options.issue,
-      inspect: options.paper,
-    }
-    const path = '/study' + projectSearch(desk)
-    if (window.location.pathname !== '/') window.location.assign('/#' + path)
-    else navigate(path, { state: { desk, fromCatalog: true } })
-  }
 
   function pick(next) {
     cancel()

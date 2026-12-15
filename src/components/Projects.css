@@ -269,24 +269,6 @@
 .showcase-stage .cat-task small { color:var(--dt-muted) }
 .showcase-stage .cat-task svg { width:clamp(130px,14vw,225px);filter:drop-shadow(0 10px 0 var(--dt-line-faint)) }
 .showcase-stage .cat-task button { justify-self:center;min-height:44px;color:var(--dt-accent) }
-.citation-preview { width:94%;height:83%;margin:auto;position:relative }
-.citation-preview svg { position:absolute;inset:0 }
-.citation-preview line { stroke:var(--dt-line-strong);stroke-width:1.6;stroke-dasharray:4 5 }
-.citation-preview line[data-highlight=true] { stroke:var(--dt-accent) }
-.citation-preview button {
-  position:absolute;
-  translate:-50% -50%;
-  background:color-mix(in srgb,var(--catalog-paper) 94%,transparent);
-  color:var(--dt-ink);
-  padding:0 12px;
-  min-height:44px;
-  border-radius:26px;
-  box-shadow:0 0 0 1px var(--dt-line-strong);
-  font:500 clamp(13px,1.14vw,18px) var(--dt-font-mono);
-  white-space:nowrap;
-}
-.citation-preview button:is(:first-of-type,:hover,:focus-visible) { background:var(--dt-ink);color:var(--dt-bg) }
-.citation-preview button:is(:hover,:focus-visible) { background:var(--dt-accent);color:var(--dt-ink-on-accent);z-index:1 }
 
 @media(max-width:1199px) {
   .directory-item { grid-template-columns:minmax(0,1fr) auto 86px;grid-template-rows:auto auto;padding-block:13px }

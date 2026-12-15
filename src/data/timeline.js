@@ -18,8 +18,8 @@ export const timelineStages = [
     'day',['IssueLab','issuelab-secondme','gearbox-action','mmag']),
   stage('agent-society','世界','2026.03','当它们住进一座小镇',
     '给每个居民一段记忆、一份日程和几位邻居。再往小镇里放一场雨，看看谁改变了计划，谁又会在街角相遇。',
-    'night',['TrumanWorld','rss2cubox','minimax-studio','zotero_cli','manim-agent','bitcat','Aura','werewolf','anna-truman-director','poolhall']),
+    'night',['TrumanWorld','werewolf','poolhall','rss2cubox','minimax-studio','zotero_cli','manim-agent','bitcat','Aura','anna-truman-director']),
   stage('making','创造','2026.07','把抽象的变化画出来',
     '用一条移动的分支讲清 Git，用一张图复盘研究过程。我在课程、交互实验和图表之间，练习把复杂的事情讲得直观一点。',
-    'dusk',['vid-agent','Trail','slingshot','nature-sound-detective','narra','dsh-showrunner','dance-os','hiro2','actl','feed','dsh-figure-workbench','dsh-presentation-coach']),
+    'dusk',['vid-agent','slingshot','dsh-figure-workbench','Trail','nature-sound-detective','narra','dsh-showrunner','dance-os','hiro2','actl','feed','dsh-presentation-coach']),
 ]

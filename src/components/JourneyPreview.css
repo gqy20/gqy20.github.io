@@ -1,0 +1,65 @@
+.journey-work { --signal:var(--dt-accent);--catalog-paper:var(--dt-bg);--ink:var(--dt-ink);isolation:isolate;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) }
+.journey-work[data-motion=false] * { animation-play-state:paused!important }
+.journey-work :where(button) {border:0;background:none;color:inherit;cursor:pointer}
+.journey-work .citation-preview button {box-sizing:border-box;border:0;cursor:pointer}
+.journey-work .scene-town,.journey-work .town-preview {min-height:0}
+.journey-work .scene-discussion button {color:#132240;border:0;cursor:pointer}
+.journey-work .scene-discussion small {color:#994025}
+.journey-work .scene-response {display:flex;gap:9px;align-items:center}
+.journey-work .voice-mark {width:26px;flex:none}
+.jp-wave,.jp-create {width:100%;display:grid;justify-items:center;gap:16px}
+.jp-wave>svg {width:96%;overflow:visible}
+.jp-wave>svg path {stroke:var(--dt-ink);stroke-width:3;stroke-linecap:round;transform-origin:50% 50%}
+.jp-wave>svg path:nth-child(7n),.jp-wave>svg path:nth-child(n+35):nth-child(-n+49) {stroke:var(--dt-accent)}
+.jp-page {transform:rotate(-6deg);width:44%;min-width:155px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:#fffaf0;color:#142547;padding:20px;border-radius:4px;box-shadow:0 6px 25px #2e1c0915,6px 5px #ede3d0,12px 9px #ddceaf80}
+.jp-page svg {font-size:24px}
+.jp-page small {font:15px var(--dt-font-code)}
+.jp-page i {grid-column:1/-1;width:95%;height:4px;background:#14254728;border-radius:5px}
+.jp-page i:last-child {width:68%}
+.jp-page [data-current=true] {background:#bb4721}
+.jp-picker {display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
+.jp-picker button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:40px;padding:0 15px;font:14px var(--dt-font-sans);color:var(--dt-muted)}
+.jp-picker button:is(:hover,[aria-pressed=true]) {color:var(--dt-accent);background:var(--dt-accent-tint-hover)}
+.jp-picker svg {font-size:18px}
+.jp-agent {width:min(100%,460px);padding:clamp(16px,2.6vw,40px);background:linear-gradient(145deg,#1b364b,#101e32);color:#fff8e6;border-radius:18px;font:clamp(13px,1.1vw,16px)/1.8 var(--dt-font-code);box-shadow:0 20px 36px -22px #0811267a}
+.jp-prompt strong {font-weight:400;color:#96d5c1}
+.jp-prompt small {float:right;color:#b7c8d5}
+.jp-agent-body {padding:20px 0}
+.jp-agent-body span {display:block;margin-bottom:8px;color:#ffca91;font:15px/2 var(--dt-font-sans)}
+.jp-agent-body div {display:flex;align-items:center;gap:12px}
+.jp-agent-body svg {color:#94d6c4}
+.jp-agent .jp-picker button {color:#c5d3df;padding:0 12px}
+.jp-agent .jp-picker button:is([aria-pressed=true],:hover) {color:#fcd79e;background:#ffffff12}
+.jp-create a {width:100%;position:relative;text-decoration:none;text-align:center;color:var(--dt-muted);font:14px var(--dt-font-code)}
+.jp-create a span {position:absolute;inset:0 0 auto}
+.jp-create a>svg {width:100%;display:block}
+.jp-create .jp-bar {transform-origin:center bottom;transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference) {
+ .jp-wave>svg path {animation:jp-pulse 1.7s alternate infinite ease-in-out}
+ .jp-agent-body {animation:jp-line .34s ease-out}
+ .jp-create .jp-arc {stroke-dasharray:1;animation:jp-trace 1.3s both}
+ .jp-create .jp-bar {animation:jp-grow .54s both}
+ .journey-work .citation-preview line {animation:jp-flow 8s linear infinite}
+ @keyframes jp-pulse {from {transform:scaleY(.38)} to {transform:scaleY(1.08)}}
+ @keyframes jp-line {from {transform:translateY(4px);opacity:.2}}
+ @keyframes jp-trace {from {stroke-dashoffset:1}}
+ @keyframes jp-grow {from {transform:scaleY(.05)}}
+ @keyframes jp-flow {to {stroke-dashoffset:-90}}
+}
+@media(max-width:1170px) {
+ .journey-work {min-height:320px}
+ .journey-work .scene-discussion button {padding:13px;gap:6px}
+ .journey-work .scene-discussion strong {font-size:17px}
+ .journey-work .citation-preview button {max-width:34%;overflow-wrap:anywhere;white-space:normal;font-size:12px;line-height:1.3;padding:0 7px}
+ .jp-picker button,.jp-agent .jp-picker button {padding-inline:9px;font-size:13px}
+}
+@media(max-width:450px) {
+ .journey-work {min-height:285px;aspect-ratio:1.14}
+ .jp-page {padding:15px;gap:7px}
+ .jp-wave {gap:10px}
+ .jp-agent-body {padding:10px 0}
+ .jp-agent .jp-picker button {padding-inline:6px}
+ .jp-agent-body div {gap:6px;font-size:12px}
+ .journey-work .scene-discussion span {font-size:12px}
+ .journey-work .citation-preview {width:100%}
+}

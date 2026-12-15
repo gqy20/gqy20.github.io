@@ -1,0 +1,96 @@
+.git-lab {
+  --main:#1f6869;--feature:#a45f49;--head:#936509;--ink:#182321;--muted:#52645f;
+  color:var(--ink);background:radial-gradient(#20372d17 .75px,transparent 1px) 0 0/18px 18px,#f4f5ed;
+  border-radius:16px;min-height:clamp(425px,35vw,590px);padding:10px clamp(16px,2vw,34px) 22px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;font:14px/1.55 var(--dt-font-sans);
+}
+.git-lab header,.gl-strip,.gl-options {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.git-lab header,.gl-strip {justify-content:space-between}
+.git-lab header {color:var(--muted);font:13px var(--dt-font-code)}
+.git-lab button {min-height:40px;padding:0 14px;border-radius:24px;color:inherit}
+.git-lab button:disabled {cursor:default;opacity:.6}
+.git-lab header button {display:grid;place-items:center;padding:0;width:44px;font-size:18px}
+.git-lab button:hover:not(:disabled) {background:#203e3210;color:var(--main)}
+.git-lab :is(code,output,textarea,ins,del) {font:14px/1.6 var(--dt-font-code);overflow-wrap:anywhere}
+.gl-command {display:block;font-size:clamp(14px,1.3vw,20px)!important;min-height:32px}
+.gl-command span,.git-lab output,.gl-diff ins {color:var(--main)}
+.git-lab :is(.gl-action,.gl-layers button:not(:disabled),.gl-options button[aria-pressed=true]) {background:var(--ink);color:#fff}
+.git-lab :is(.gl-action,.gl-layers button,.gl-options button[aria-pressed=true]):hover:not(:disabled) {background:var(--main);color:#fff}
+.gl-layers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gl-layers>div {display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px;background:#fff9;border-radius:12px;min-width:0}
+.gl-layers>div:nth-child(2) strong {color:var(--head)}
+.gl-layers>div:first-child strong {color:var(--main)}
+.gl-layers strong {font-size:15px}
+.gl-layers label {display:flex;align-items:center;gap:6px;cursor:grab;font:14px var(--dt-font-code)}
+.gl-layers label svg {color:var(--main)}
+.gl-layers textarea {background:#e9eee6;border:0;border-radius:6px;padding:8px;color:inherit;width:100%;min-height:92px;resize:vertical}
+.gl-layers code {white-space:pre-wrap;max-width:100%}
+.gl-layers button {margin-top:auto;padding:0 11px;font-size:13px}
+.gl-options {gap:4px}
+.gl-options button {font-size:14px}
+.gl-diff {min-height:45px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);max-height:120px;overflow:auto}
+.gl-diff :is(ins,del) {display:block;text-decoration:none}
+.gl-diff del {color:#9c3625}
+.lesson-main .git-lab p {font:15px/1.65 var(--dt-font-sans);color:var(--muted)}
+.gl-graph {position:relative;min-height:215px;margin:0 clamp(44px,5vw,92px)}
+.gl-track {position:absolute;inset:50% 0 auto;height:2px;background:linear-gradient(to right,var(--main) 66.67%,transparent 66.67%)}
+.gl-track[data-extended=true] {background:linear-gradient(to right,var(--main) 66.67%,var(--feature) 66.67%)}
+.gl-track span {position:absolute;top:50%;translate:-50% -50%;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f4f5ed;border:2px solid var(--main)}
+.gl-track span:nth-child(4) {border-color:var(--feature)}
+.gl-track b {font:12px var(--dt-font-code)}
+.gl-graph button,.gl-head {position:absolute;translate:-50% -50%;left:66.667%;font:15px var(--dt-font-code);white-space:nowrap}
+.gl-graph .gl-main {top:calc(50% + 48px);color:var(--main);background:#1f686917}
+.gl-graph .gl-feature {top:calc(50% - 48px);color:var(--feature);background:#a45f4918}
+.gl-graph .gl-plus {border:1px dashed var(--feature);font-size:23px}
+.gl-head {top:calc(50% + 88px);color:var(--head);font-weight:700}
+.gl-head[data-branch=feature] {top:calc(50% - 88px)}
+.gl-graph [data-extended=true]:not(.gl-track) {left:100%}
+.gl-reset>div {min-height:150px;align-items:center;justify-content:center}
+.gl-reset small {font:15px var(--dt-font-code);color:var(--muted)}
+.gl-reset b {font:clamp(16px,1.7vw,26px) var(--dt-font-code);display:flex;align-items:center;gap:5px}
+.gl-reset svg {font-size:14px}
+.gl-reset [data-changed=true] b {color:var(--feature)}
+.gl-reset [data-changed=true] small {text-decoration:line-through}
+@media(prefers-reduced-motion:no-preference) {
+ .gl-head,.gl-feature {transition:left .36s var(--dt-ease-out),top .36s var(--dt-ease-out)}
+ .gl-track span:last-child,.gl-reset b,.gl-command {animation:git-ink .25s ease-out}
+ @keyframes git-ink {from{opacity:.2;transform:translateY(4px)}}
+}
+@media(max-width:640px) {
+ .git-lab {gap:10px;padding:5px 12px 15px}
+ .gl-layers {grid-template-columns:1fr;gap:6px}
+ .gl-layers>div {display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 10px;align-items:center}
+ .gl-layers :is(textarea,code) {grid-column:1/-1;font-size:12px}
+ .gl-layers textarea {min-height:60px}
+ .gl-layers button {grid-area:1/2;margin:0}
+ .gl-reset>div {grid-template-columns:1fr auto auto;min-height:70px;gap:9px}
+ .gl-reset :is(small,strong,b) {font-size:12px}
+ .gl-options button {font-size:13px;padding-inline:8px}
+ .gl-strip {gap:4px}
+ .gl-strip code {font-size:12px}
+ .gl-graph {margin:0 37px}
+ .gl-graph button {font-size:13px;padding-inline:9px}
+ .gl-diff :is(ins,del) {font-size:12px}
+ .lesson-main .git-lab p {font-size:14px}
+}
+.gl-main::before,.gl-feature::after {content:"";position:absolute;left:50%;height:14px;border-left:1.5px solid currentColor}
+.gl-main::before {bottom:100%}
+.gl-feature::after {top:100%}
+.gl-reset small {overflow-wrap:anywhere}
+.gl-reset>div[data-changed=true] {background:color-mix(in srgb,var(--feature) 8%,#fff9)}
+@media(max-width:450px) {
+ .gl-methods {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .gl-methods button {grid-column:span 2}
+ .gl-methods button:nth-last-child(-n+2) {grid-column:span 3}
+ .gl-reset>div {min-height:58px}
+ .gl-graph {min-height:200px}
+}
+[data-theme=dark] .git-lab {
+ --ink:#edf4f0;--main:#8cd5c8;--feature:#ffad90;--head:#f3ca77;--muted:#b5c7c6;
+ background:radial-gradient(#9dc9c820 .8px,transparent 1px) 0 0/18px 18px,#11242a
+}
+[data-theme=dark] .gl-layers>div {background:#ffffff09}
+[data-theme=dark] .gl-layers textarea {background:#102126}
+[data-theme=dark] .gl-track span {background:#11242a}
+[data-theme=dark] .git-lab :is(.gl-action,.gl-layers button:not(:disabled),.gl-options button[aria-pressed=true]) {color:#102126}
+[data-theme=dark] .gl-diff del {color:var(--feature)}

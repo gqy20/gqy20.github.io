@@ -22,8 +22,6 @@
 .journey-projects details[open] summary {font-size:0}
 .journey-projects details[open] summary::before {content:'收起';font:14px var(--dt-font-sans)}
 .journey-work { min-width:0;position:relative;display:grid;place-items:center;aspect-ratio:1.32;width:100%;color:var(--dt-ink) }
-.journey-poster {display:grid;gap:12px;text-decoration:none;color:inherit;text-align:center;font:18px var(--dt-font-serif)}
-.journey-poster b {font:500 clamp(32px,4vw,66px) var(--dt-font-display)}
 @media(prefers-reduced-motion:no-preference) {
   .journey-index nav::before { transition:transform .3s var(--dt-ease-out) }
   .journey-index button,.journey-projects a { transition:color .18s }

@@ -126,7 +126,8 @@
 .lesson-heading h1 {font:600 clamp(32px,3.1vw,54px)/1.25 var(--dt-font-serif);margin:0;white-space:nowrap}
 .lesson-heading>span,.lesson-foot small,.lesson-directory :is(small,time),.lesson-maker {font:14px var(--dt-font-code);color:var(--dt-muted)}
 .lesson-layout {display:grid;grid-template-columns:minmax(0,2.4fr) minmax(290px,1fr);gap:clamp(26px,4.3vw,84px);align-items:start}
-.lesson-main {min-width:0;scroll-margin:16px}
+.lesson-main {min-width:0}
+.lesson-shell {scroll-margin:12px}
 .lesson-shell button {background:none;cursor:pointer;color:inherit;border:0;padding:0;font:inherit}
 .lesson-screen {aspect-ratio:16/9;position:relative;border-radius:15px;overflow:hidden;background:var(--dt-surface);box-shadow:0 16px 42px -26px #17181166}
 .lesson-screen iframe,.lesson-cover,.lesson-cover img {width:100%;height:100%;display:block;border:0}
@@ -179,4 +180,39 @@
   .git-course-title-mark__glyphs {clip-path:none}
   .git-course-title-mark__path {stroke-dashoffset:0}
   .git-course-title-mark__node {opacity:1}
+}
+.lesson-directory li {position:relative}
+.lesson-directory li>button:first-child span {padding-right:28px}
+.lesson-directory li button.lesson-lab-link {position:absolute;top:50%;right:56px;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:44px;grid-template-columns:1fr;padding:0;color:var(--dt-accent);font-size:17px}
+.lesson-heading {position:relative}
+.lesson-modes {display:flex;align-items:center;border-radius:50px;isolation:isolate;position:absolute;left:50%;translate:-50%;padding:4px;background:color-mix(in srgb,var(--dt-ink) 6%,transparent)}
+.lesson-modes::before {content:'';background:var(--dt-bg);position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);box-shadow:0 1px 6px #0001;z-index:-1;border-radius:32px}
+.lesson-modes[data-lab-mode=true]::before {transform:translateX(100%)}
+.lesson-modes button {width:90px;min-height:38px;font:500 15px var(--dt-font-sans);border-radius:26px}
+.lesson-modes [aria-pressed=true] {color:var(--dt-accent)}
+.git-loading {min-height:425px;display:grid;place-items:center;color:var(--dt-muted)}
+@media(prefers-reduced-motion:no-preference){.lesson-modes::before{transition:transform .22s var(--dt-ease-out)}}
+@media(max-width:740px){
+ .lesson-heading:has(.lesson-modes)>span {display:none}
+ .lesson-modes {position:relative;left:auto;translate:none;margin-left:auto}
+ .lesson-modes button {width:clamp(60px,16vw,84px);font-size:13px}
+}
+@media(max-width:380px){
+ .lesson-directory li>button:first-child {gap:7px;padding-inline:8px;font-size:14px}
+ .lesson-directory li button.lesson-lab-link {right:47px}
+}
+.lesson-peek {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4%;background:var(--dt-surface);color:var(--dt-ink);--peek-main:#1f6869;--peek-branch:#a45f49}
+[data-theme=dark] .lesson-peek {--peek-main:#84d1c6;--peek-branch:#ffad90}
+.lesson-peek small {font:14px var(--dt-font-code);color:var(--dt-accent)}
+.lesson-peek strong {font:600 clamp(20px,2vw,34px) var(--dt-font-serif)}
+.lesson-peek svg {width:84%;height:49%}
+.lesson-peek text {text-anchor:middle;font:20px var(--dt-font-code);fill:currentColor}
+@media(prefers-reduced-motion:no-preference) {
+ .lesson-peek,.peek-in {animation:lesson-fade .32s ease-out both}
+ .peek-path {stroke-dasharray:1;animation:lesson-draw 1s ease-out both}
+ .peek-head {animation:lesson-head 1.3s var(--dt-ease-out) both}
+ .peek-replay {animation:lesson-replay 1.1s var(--dt-ease-out) both}
+ @keyframes lesson-draw {from {stroke-dashoffset:1}}
+ @keyframes lesson-head {from {transform:translateX(-165px)}}
+ @keyframes lesson-replay {to {transform:translate(126px,77px)}}
 }

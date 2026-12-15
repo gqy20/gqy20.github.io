@@ -1,0 +1,138 @@
+{
+  "02": {
+    "clean": {
+      "workingTree": [
+        "app.js"
+      ],
+      "index": [],
+      "repository": [
+        "C0"
+      ]
+    },
+    "modified": {
+      "workingTree": [
+        "app.js:modified"
+      ],
+      "index": [],
+      "repository": [
+        "C0"
+      ]
+    },
+    "staged": {
+      "workingTree": [
+        "app.js:v1"
+      ],
+      "index": [
+        "app.js:v1"
+      ],
+      "repository": [
+        "C0"
+      ]
+    },
+    "stagedAndModified": {
+      "workingTree": [
+        "app.js:v2"
+      ],
+      "index": [
+        "app.js:v1"
+      ],
+      "repository": [
+        "C0"
+      ]
+    },
+    "committed": {
+      "workingTree": [
+        "app.js:v2:uncommitted"
+      ],
+      "index": [],
+      "repository": [
+        "C0",
+        "C1:v1"
+      ]
+    }
+  },
+  "04": {
+    "base": {
+      "main": "C2",
+      "headBranch": "main",
+      "commits": [
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    "withFeature": {
+      "main": "C2",
+      "feature": "C2",
+      "headBranch": "main",
+      "commits": [
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    "switched": {
+      "main": "C2",
+      "feature": "C2",
+      "headBranch": "feature",
+      "commits": [
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    "committed": {
+      "main": "C2",
+      "feature": "C3",
+      "headBranch": "feature",
+      "commits": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ]
+    }
+  },
+  "08": {
+    "start": {
+      "head": "C3",
+      "index": "v3",
+      "workingTree": "v3-dirty",
+      "branch": "main"
+    },
+    "soft": {
+      "head": "C2",
+      "index": "v3",
+      "workingTree": "v3-dirty",
+      "branch": "main"
+    },
+    "mixed": {
+      "head": "C2",
+      "index": "v2",
+      "workingTree": "v3-dirty",
+      "branch": "main"
+    },
+    "hard": {
+      "head": "C2",
+      "index": "v2",
+      "workingTree": "v2",
+      "branch": "main"
+    },
+    "reverted": {
+      "head": "R1",
+      "commits": [
+        "C1",
+        "C2",
+        "C3",
+        "R1"
+      ],
+      "branch": "main"
+    },
+    "restored": {
+      "head": "C3",
+      "index": "v3",
+      "workingTree": "v3",
+      "branch": "main"
+    }
+  }
+}

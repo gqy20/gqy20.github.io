@@ -1,3 +1,4 @@
+import './CitationPreview.css'
 import { useState } from 'react'
 import { papers } from './papers.js'
 
