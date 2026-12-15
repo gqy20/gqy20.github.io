@@ -20,8 +20,8 @@ node scripts/notify-search.mjs preview
 - `Build and Deploy` 在部署前对比线上和本地的 `search-revisions.json`。首次上线缺少清单时以站点地图全部地址为准。后续按标题、摘要、正文和链接识别变化。只更新样式、构建资源、验证文件或项目快照顺序时不会重复推送。移出站点地图的链接不再推送。
 - 主分支部署完成后，`verify-search` 检查每个待推送页面的 HTTP 状态、规范地址和内容版本，遇到重定向或旧缓存会重试读取。检查通过后，Actions 摘要列出本次链接。两个平台独立通知，网站部署不依赖通知结果。
 - [IndexNow](https://www.indexnow.org/documentation?hl=en) 通过 `public/indexnow.txt` 声明公开验证值。脚本核对线上文件后向 IndexNow 提交一批链接。HTTP 202 表示请求已接收、等待处理。
-- 百度推送需要在[仓库 Actions Secrets](https://github.com/gqy20/gqy20.github.io/settings/secrets/actions) 新建 `BAIDU_PUSH_TOKEN`。值为百度后台重置后的准入密钥。不要写入代码、聊天、公开变量或前端环境。缺少密钥时会跳过。只通过 HTTPS 请求，证书校验失败时请用摘要中的链接手动提交。注意百度 API 与手动提交共享当日配额。
-- 查看 [Actions](https://github.com/gqy20/gqy20.github.io/actions/workflows/deploy.yml) 中的接收数量、百度剩余配额与失败提示。若请求超时或部分成功，先核对平台反馈。确认没有接收且仍是当前版本时可单独重跑失败任务。比较基准是上次部署的内容，后续普通部署不会自动补交未接收的旧链接。密钥较晚配置时可使用 `urls.txt` 补交。
+- 百度推送需要在[仓库 Actions Secrets](https://github.com/gqy20/gqy20.github.io/settings/secrets/actions) 新建 `BAIDU_PUSH_TOKEN`。值为百度后台重置后的准入密钥。不要写入代码、聊天、公开变量或前端环境。缺少密钥时会跳过。使用百度后台提供的 HTTP 推送接口，禁止重定向。密钥通过 Secret 注入，但网络传输为明文，需定期轮换。注意百度 API 与手动提交共享当日配额。
+- 查看 [Actions](https://github.com/gqy20/gqy20.github.io/actions/workflows/deploy.yml) 中的接收数量、百度剩余配额与失败提示。若请求超时或部分成功，先核对平台反馈。确认没有接收且仍是当前版本时可单独重跑失败任务。比较基准是上次部署的内容，后续普通部署不会自动补交未接收的旧链接。补交时在 Build and Deploy 手动运行中填写 baidu_pending，值为从当前 search-revisions.json 中选出的未接收网址与摘要组成的 JSON 对象。该模式仅核对并推送百度，不触发网站部署或 IndexNow。
 
 ## 站外链接
 

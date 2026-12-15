@@ -2,13 +2,41 @@ name: Build and Deploy
 on:
   push:
     branches: [ main ]
-  workflow_dispatch: # 允许手动触发
+  workflow_dispatch:
+    inputs:
+      baidu_pending:
+        description: '仅补交百度，填写待核对的 URL 与内容摘要 JSON，留空则正常部署'
+        type: string
+        required: false
 concurrency:
   group: portfolio-pages
   cancel-in-progress: false
 
 jobs:
+  resubmit-baidu:
+    if: github.ref == 'refs/heads/main' && inputs.baidu_pending != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - id: verify
+        env:
+          SEARCH_PENDING: ${{ inputs.baidu_pending }}
+        run: node scripts/notify-search.mjs verify
+      - name: Submit verified URLs to Baidu
+        env:
+          SEARCH_URLS: ${{ steps.verify.outputs.urls }}
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+        run: node scripts/notify-search.mjs baidu
+
   build-and-deploy:
+    if: inputs.baidu_pending == ''
     outputs:
       pending: ${{ steps.search.outputs.pending }}
     runs-on: ubuntu-latest

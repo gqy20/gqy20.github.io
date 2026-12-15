@@ -78,7 +78,7 @@ export async function baidu(urls, token, request = fetch) {
   validate(urls)
   if (!urls.length) return
   if (!token) return '未配置 BAIDU_PUSH_TOKEN，可使用 verify-search 的清单手动提交百度。'
-  const endpoint = new URL('https://data.zz.baidu.com/urls')
+  const endpoint = new URL('http://data.zz.baidu.com/urls')
   endpoint.searchParams.set('site', origin)
   endpoint.searchParams.set('token', token)
   let response
@@ -88,7 +88,7 @@ export async function baidu(urls, token, request = fetch) {
     })
   } catch {
     // Never print request URLs or third-party error bodies containing the token.
-    throw new Error('百度 HTTPS 请求或响应异常，请检查证书及接口状态。可使用清单手动提交。')
+    throw new Error('百度请求异常，请先核对平台接收记录，避免重复推送。')
   }
   if (response.status !== 200) throw new Error('百度 HTTP ' + response.status)
   const result = await response.json().catch(() => null)

@@ -76,11 +76,14 @@ describe('搜索通知', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
-  it('百度使用 HTTPS，按行推送并记录配额，区分部分接收和失败', async () => {
+  it('百度使用平台提供的 HTTP 接口，按行推送并记录配额，区分部分接收和失败', async () => {
     const request = vi.fn(jsonResponse({success:2, remain:48}))
     expect(await baidu([home,article], 'example', request)).toContain('剩余配额 48')
     const [url, options] = request.mock.calls[0]
-    expect(url.origin).toBe('https://data.zz.baidu.com')
+    expect(url.origin).toBe('http://data.zz.baidu.com')
+    expect(url.pathname).toBe("/urls")
+    expect(url.searchParams.get("token")).toBe("example")
+    expect(options.headers["Content-Type"]).toBe("text/plain")
     expect(url.searchParams.get('site')).toBe(origin)
     expect(options).toMatchObject({method:'POST', redirect:'error', body:home + '\n' + article})
     await expect(baidu([home], 'example', jsonResponse({success:0,remain:0,not_valid:[home]}))).rejects.toThrow(home)
