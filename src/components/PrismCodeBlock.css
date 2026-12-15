@@ -1,3 +1,5 @@
+@import '../styles/language-colors.css';
+
 .prism-code-block {
   --syntax-comment:#a1b0c5;
   --syntax-key:#c6aff4;
@@ -100,15 +102,4 @@
   background:var(--language-ink);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dt-ink) 15%,transparent);
 }
-.prism-language[data-language="python"] { --language-ink:#3776ab }
-.prism-language[data-language="go"] { --language-ink:#00acd7 }
-.prism-language[data-language="bash"] { --language-ink:#5d9c42 }
-.prism-language[data-language="yaml"] { --language-ink:#c64e50 }
-.prism-language[data-language="json"] { --language-ink:#788392 }
-.prism-language[data-language="javascript"] { --language-ink:#e8bd25 }
-.prism-language:is([data-language="typescript"],[data-language="tsx"]) { --language-ink:#3178c6 }
-.prism-language[data-language="jsx"] { --language-ink:#36b3d1 }
-.prism-language[data-language="css"] { --language-ink:#9561ba }
-.prism-language:is([data-language="html"],[data-language="markup"]) { --language-ink:#e34c26 }
-.prism-language:is([data-language="markdown"],[data-language="xml"]) { --language-ink:#5573ab }
 .prism-language[data-language="text"]::before { display:none }

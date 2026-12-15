@@ -1,84 +1,89 @@
 .site-masthead {
   --nav-color:var(--pen,var(--dt-ink));
   --nav-mark:var(--red,var(--dt-accent));
-  --nav-rule:var(--plan-rule,var(--dt-line));
-  display:flex;align-items:center;justify-content:space-between;
-  position:relative; padding:0 0 0 1.2vw;
-  min-height:clamp(68px,8vh,90px);
-  font:600 clamp(16px,1.35vw,21px) var(--dt-font-serif);
+  --nav-paper:var(--paper,var(--dt-bg));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:relative;
+  min-height:clamp(74px,8vh,92px);
+  font:600 clamp(16px,1.2vw,19px) var(--dt-font-serif);
   color:var(--nav-color);
-  border-bottom:1px solid var(--nav-rule);
 }
-.page-header { width:min(94vw,1600px); margin:0 auto 1rem; }
-.masthead-origin,.site-masthead nav,.masthead-tools { display:flex; align-items:center; }
-.site-masthead nav { gap:clamp(18px,2.35vw,40px); }
+.page-header { width:min(94vw,1600px);margin:0 auto 1rem }
+.masthead-origin,.masthead-tools,.masthead-appearance { display:flex;align-items:center }
+.masthead-origin { margin-right:auto;padding-left:1.2vw }
 .site-masthead :is(a,button) {
-  position:relative; display:inline-flex; align-items:center; justify-content:center;
-  min-height:44px; min-width:44px; text-decoration:none; color:inherit;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  min-width:40px;
+  text-decoration:none;
+  color:inherit;
 }
-.site-masthead .plan-logo { font:600 clamp(25px,2.2vw,38px) var(--dt-font-display); gap:.4em; }
-.site-masthead .plan-logo svg { font-size:1.5em; color:var(--nav-mark); }
-.site-masthead nav > a::after {
-  content:""; position:absolute; left:calc(50% - 2px); bottom:1px;
-  width:5px; height:5px; border-radius:50%; background:currentColor; opacity:0;
-}
-.site-masthead nav > a[aria-current]::after { opacity:1; }
-.site-masthead :is(a,button):is(:hover,:focus-visible,[aria-current]) { color:var(--nav-mark); }
-.masthead-appearance { display:flex; align-items:center; margin-left:16px; position:relative; }
-.masthead-appearance .theme-toggle { position:relative; inset:auto; z-index:auto; color:color-mix(in srgb,var(--nav-color) 75%,transparent); }
-.masthead-appearance::before { content:""; position:absolute; left:-8px; top:13px; height:18px; width:1px; background:var(--nav-rule); }
-.masthead-tools :is(a,button) { padding:0; border-radius:50%; }
-@media(pointer:fine) and (min-width:741px) {
-  .masthead-tools :is(a,button) { min-width:38px; }
-}
-.masthead-tools :is(a,button) { font-size:20px; }
-.masthead-tools svg { width:20px; height:20px; stroke-width:1.8; }
-.masthead-origin .back-control { margin-left:1.25em; color:var(--dt-muted); font:500 14px var(--dt-font-sans); }
-.masthead-origin .back-control::before {
-  content:""; height:16px; width:1px; background:var(--nav-rule); position:absolute; left:-.6em;
-}
-@media(max-width:850px) {
-  .site-masthead nav { gap:10px; margin-left:auto; }
-}
-@media(max-width:740px) {
-  .site-masthead { flex-wrap:wrap; padding:0; font-size:15px; }
-  .page-header { width:90vw; margin-bottom:.75rem; }
-  .masthead-origin { margin-top:4px; }
-  .site-masthead .plan-logo { font-size:23px; }
-  .site-masthead nav { width:100%; gap:0; justify-content:space-between; }
-  .site-masthead nav > a::after { bottom:4px; width:4px; height:4px; }
-  .masthead-appearance { order:-1; margin:4px 0 0 auto; }
-  .masthead-appearance::before { display:none; }
-  .masthead-origin { order:-2; }
-  .masthead-origin .back-control { font-size:13px; gap:4px; margin-left:1em; padding-inline:4px; }
-}
-@media(prefers-reduced-motion:no-preference) {
-  .site-masthead nav a,.masthead-tools button { transition:transform .2s,color .2s; }
-  .site-masthead nav > a:is(:hover,:focus-visible) { transform:translateY(-2px); }
-}
+.site-masthead .plan-logo { font:600 clamp(25px,2.2vw,38px) var(--dt-font-display);gap:.4em }
+.site-masthead .plan-logo svg { font-size:1.5em;color:var(--nav-mark) }
+.site-masthead :is(a,button):is(:hover,:focus-visible) { color:var(--nav-mark) }
+.masthead-origin .back-control { margin-left:1.25em;color:var(--dt-muted);font:500 14px var(--dt-font-sans) }
+.masthead-origin .back-control::before { content:"";height:16px;width:1px;background:var(--dt-line);position:absolute;left:-.6em }
+.masthead-origin .back-control:is(:hover,:focus-visible,:active) svg { transform:none }
+.masthead-origin .room-mark-window { stroke:var(--nav-mark) }
 
-/* Keep section links fixed when the home-only terminal shortcut disappears. */
-@media(min-width:851px) {
-  .site-masthead .masthead-appearance { position:absolute; right:0; }
-  .site-masthead nav { margin-inline:auto; }
-  .masthead-origin { position:absolute; left:1.2vw; }
-  .site-masthead .masthead-tools { position:absolute; right:104px; }
-  .site-masthead { padding-inline:0; }
+.masthead-links {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  isolation:isolate;
+  width:clamp(300px,26vw,410px);
+  padding:4px;
+  border-radius:40px;
+  background:color-mix(in srgb,var(--nav-color) 6%,var(--nav-paper));
 }
-.masthead-origin .back-control:is(:hover,:focus-visible,:active) svg { transform:none; }
-.masthead-origin .room-mark-window { stroke:var(--nav-mark); }
+.masthead-cursor {
+  position:absolute;
+  inset:4px auto 4px 4px;
+  width:calc((100% - 8px)/4);
+  border-radius:inherit;
+  background:var(--nav-color);
+  z-index:-1;
+}
+.site-masthead .masthead-links a { min-width:0;min-height:38px;border-radius:30px }
+.site-masthead .masthead-links a:not([aria-current]):is(:hover,:focus-visible) { background:color-mix(in srgb,var(--nav-color) 6%,transparent);color:var(--nav-mark) }
+.site-masthead .masthead-links a[aria-current="page"] { color:var(--nav-paper) }
+.masthead-appearance { margin-left:15px;position:relative }
+.masthead-appearance .theme-toggle { position:relative;inset:auto;z-index:auto;color:color-mix(in srgb,var(--nav-color) 75%,transparent) }
+.masthead-appearance::before { content:"";position:absolute;left:-8px;height:16px;width:1px;background:var(--dt-line) }
+.masthead-tools :is(a,button) { padding:0;border-radius:50%;font-size:20px }
+.masthead-tools svg { width:20px;height:20px;stroke-width:1.8 }
+@media(max-width:940px) {
+  .site-masthead { flex-wrap:wrap;font-size:15px;padding:6px 0 10px;row-gap:5px }
+  .page-header { width:90vw;margin-bottom:.5rem }
+  .masthead-origin { padding:0 }
+  .site-masthead .plan-logo { font-size:23px }
+  .masthead-links { position:relative;order:1;left:auto;transform:none;width:100%;max-width:none }
+  .site-masthead .masthead-links a { min-height:36px }
+  .masthead-appearance { margin-left:8px }
+  .masthead-appearance::before { left:-4px }
+  .masthead-origin .back-control { margin-left:1em;padding-inline:4px }
+  .masthead-origin .back-control::before { left:-.5em }
+}
+@media(max-width:430px) {
+  .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:36px;min-width:36px }
+  .masthead-tools svg { width:18px;height:18px }
+  .masthead-origin .back-control span { display:none }
+  .masthead-origin .back-control { margin-left:4px;min-width:34px }
+  .masthead-origin .back-control::before { display:none }
+}
 @media(max-width:349px) {
-  .site-masthead nav > a { min-width:36px; }
+  .site-masthead .plan-logo { font-size:20px }
+  .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:33px;min-width:33px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .masthead-tools svg { transition:transform .18s var(--dt-ease-out); }
-  .masthead-tools :is(a,button):is(:hover,:focus-visible) svg { transform:scale(1.1); }
-  .masthead-tools :is(a,button):active svg { transform:scale(.94); }
-}
-
-/* Keep the appearance controls on the brand row on small phones. */
-@media(max-width:360px) {
-  .masthead-origin .back-control span { display:none; }
-  .masthead-origin .back-control { margin-left:8px; }
-  .masthead-origin .back-control::before { display:none; }
+  .masthead-links a,.masthead-tools svg { transition:color .18s,transform .2s var(--dt-ease-out) }
+  .masthead-tools :is(a,button):is(:hover,:focus-visible) svg { transform:scale(1.1) }
+  .masthead-tools :is(a,button):active svg { transform:scale(.94) }
 }

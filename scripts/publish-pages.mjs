@@ -22,7 +22,8 @@ const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 const postPath = p => '/blog/' + encodeURIComponent(p.slug) + '/'
 const projectPath = name => showcasePath(encodeURIComponent(name.toLowerCase()))
 const topicPath = t => '/topics/' + t.slug + '/'
-const nav = `<nav>${link('/', 'gqy20')} ${link('/projects/', '项目')} ${link('/blog/', '博客')} ${link('/courses/git/', '课程')} ${link('/about/', '关于')}</nav>`
+const sections = `${link('/projects/', '项目')} ${link('/blog/', '博客')} ${link('/courses/git/', '课程')} ${link('/about/', '关于')}`
+const nav = `<nav>${link('/', 'gqy20')} ${sections}</nav>`
 const topicLinks = topics.map(t => link(topicPath(t), t.title)).join(' · ')
 const topicList = '<h2>按主题阅读</h2>' + topicLinks
 const postList = posts => posts.map(p => `<p>${link(postPath(p), p.title)}<br>${esc(p.excerpt)}</p>`).join('')
@@ -111,7 +112,8 @@ ${style}
   }
 
   const home = `<main class="blueprint">
-  ${nav.replace('<nav>', '<nav class="site-masthead plan-header">')}
+  <header class="site-masthead plan-header"><div class="masthead-origin"><a class="plan-logo" href="/">gqy20</a></div>
+  <nav class="masthead-links" aria-label="首页导航">${sections}</nav></header>
   <div class="plan-hero"><div class="plan-intro"><span class="plan-id">Turning curiosity into code.</span>
   <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1><p>${tagline}<br>${interests}</p></div>
   <div class="plan-map"><a href="/#/study"><img src="/study/blueprint.webp" width="1254" height="1254" alt="进入书房"

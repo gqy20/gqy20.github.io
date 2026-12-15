@@ -9,7 +9,7 @@ const portfolioConfig = {
     { id: 'ai-devtools', label: 'AI 开发工具', shortLabel: '开发工具' },
     { id: 'domain-tools', label: '领域应用', shortLabel: '领域' }
   ],
-  featured: ['TrumanWorld', 'IssueLab', 'biotools_agent', 'zotero_cli'],
+  featured: ['TrumanWorld', 'IssueLab', 'article-mcp', 'bitcat'],
   fallbackTrackByCategory: {
     MCP工具: 'tool-interfaces',
     AI应用: 'agent-systems',

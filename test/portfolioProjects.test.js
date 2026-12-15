@@ -69,10 +69,9 @@ describe('Portfolio Projects Utils', () => {
       sortBy: 'updated'
     })
 
-    expect(model.featured.map(p => p.name)).toEqual(['TrumanWorld'])
+    expect(model.featured.map(p => p.name)).toEqual(['TrumanWorld', 'article-mcp'])
     expect(model.filtered.map(p => p.name)).toEqual(['article-mcp'])
     expect(model.trackCounts.find(t => t.id === 'tool-interfaces').count).toBe(1)
-    expect(model.directoryGroups.map(group => group.id)).toEqual(['tool-interfaces'])
   })
 
   it('searches project names, descriptions, tracks, and narrative text', () => {
@@ -85,41 +84,31 @@ describe('Portfolio Projects Utils', () => {
     expect(model.filtered.map(p => p.name)).toEqual(['article-mcp'])
   })
 
-  it('builds a compact directory grouped by portfolio track', () => {
-    const model = getProjectViewModel(projects, { searchTerm: '', sortBy: 'updated' })
-
-    expect(
-      model.directoryGroups.map(g => [g.id, g.projects.map(p => p.name)])
-    ).toEqual([
-      ['agent-systems', ['TrumanWorld']],
-      ['tool-interfaces', ['article-mcp']],
-      ['ai-devtools', ['cc-insights']]
-    ])
+  it("orders all projects across categories by update date and stars", () => {
+    const order = sortBy => getProjectViewModel(projects, {sortBy}).filtered.map(p => p.name)
+    expect(order("updated")).toEqual(["cc-insights", "article-mcp", "TrumanWorld"])
+    expect(order("stars")).toEqual(["article-mcp", "TrumanWorld", "cc-insights"])
   })
 
   it('directory search can include featured systems', () => {
     const model = getProjectViewModel(projects, { searchTerm: '小镇', sortBy: 'updated' })
 
-    expect(model.directoryGroups.map(g => g.projects.map(p => p.name))).toEqual([['TrumanWorld']])
+    expect(model.filtered.map(p => p.name)).toEqual(['TrumanWorld'])
   })
 
   it('sorts the directory by project name', () => {
     const model = getProjectViewModel(projects, { searchTerm: '', sortBy: 'name' })
 
-    expect(model.directoryGroups.flatMap(group => group.projects.map(project => project.name))).toEqual([
-      'TrumanWorld',
-      'article-mcp',
-      'cc-insights'
-    ])
+    expect(model.filtered.map(p => p.name)).toEqual(["article-mcp", "cc-insights", "TrumanWorld"])
   })
 })
 
 it('目录与筛选按同一个项目集合计数，精选只出现一次', () => {
   for (const searchTerm of ['', '小镇', 'MCP', 'no-such-project']) {
     const result = getProjectViewModel(projects, { searchTerm })
-    const names = result.directoryGroups.flatMap(group => group.projects.map(p => p.name))
+    const names = result.filtered.map(p => p.name)
     expect(new Set(names).size).toBe(names.length)
     expect(result.trackCounts.reduce((n, track) => n + track.count, 0)).toBe(names.length)
-    expect(names.length).toBe(result.filtered.length)
+    expect(names.length).toBeLessThanOrEqual(projects.length)
   }
 })

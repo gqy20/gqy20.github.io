@@ -8,7 +8,6 @@ import blog from '../../src/data/blog/index.json'
 
 vi.mock('../../src/components/DeferredVisuals', () => ({
   BlogVisual: () => null,
-  ProjectVisual: () => null,
 }))
 
 afterEach(() => {
@@ -30,6 +29,7 @@ it('目录等待时可以搜索，失败后仍保留工具栏和输入值', asyn
   let fail
   vi.stubGlobal('fetch', () => new Promise((_, reject) => { fail = reject }))
   render(<MemoryRouter initialEntries={['/projects?view=all']}><Projects /></MemoryRouter>)
+  fireEvent.click(screen.getByRole("button", {name:"搜索项目"}))
   const search = screen.getByRole('searchbox')
   const heading = screen.getByText('开源项目')
   fireEvent.change(search, { target: { value: 'agent' } })

@@ -98,10 +98,5 @@ export const getProjectViewModel = (projects, options = {}) => {
     if (selectedTrack === 'featured') return project.isFeatured
     return selectedTrack === 'all' || project.portfolioTrack.id === selectedTrack
   }), sortBy)
-  const directoryGroups = tracks.map(track => ({
-    ...track,
-    projects: filtered.filter(project => project.portfolioTrack.id === track.id)
-  })).filter(group => group.projects.length)
-
-  return { featured, filtered, trackCounts, directoryGroups }
+  return { featured, filtered, trackCounts }
 }

@@ -7,11 +7,11 @@
 .profile-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6vw; align-items:center; }
 .profile-text { min-width:0; }
 .profile-meta,.profile-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px 22px; }
-.profile-meta { font:500 14px var(--dt-font-mono); color:var(--dt-muted); }
+.profile-meta { font:400 13px/1.6 var(--dt-font-code); color:var(--dt-muted); }
 .profile-meta strong { color:var(--dt-accent); font:600 15px var(--dt-font-sans); }
 .profile-wrap h1 {
-  margin:22px 0; font:600 clamp(42px,5.4vw,86px)/1.09 var(--dt-font-display);
-  letter-spacing:-.04em; overflow-wrap:anywhere; outline:none;
+  margin:22px 0; font:500 clamp(42px,5.4vw,86px)/1.12 var(--dt-font-display);
+  letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance; outline:none;
 }
 .profile-text h2 { font:600 clamp(22px,2vw,32px)/1.45 var(--dt-font-serif); text-wrap:balance; }
 .profile-text p { margin:14px 0 0; color:var(--dt-muted); font:400 clamp(16px,1.26vw,20px)/1.95 var(--dt-font-sans); max-width:32em; }

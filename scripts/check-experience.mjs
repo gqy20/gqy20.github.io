@@ -6,6 +6,7 @@ const browser = await chromium.launch({ channel:'chrome' })
 const base = process.env.WEBSITE_URL || 'http://127.0.0.1:5417'
 const page = await browser.newPage({ viewport:{width:1366,height:850}, reducedMotion:'reduce' })
 const errors = []
+await page.route('https://cloud.umami.is/**', route => route.abort())
 page.on('pageerror', e => errors.push(e.message))
 const go = path => page.goto(new URL(path,base).href)
 const button = name => page.getByRole('button',{name,exact:true})
@@ -83,7 +84,19 @@ try {
   for (const theme of ['light','dark']) {
     await page.setViewportSize(theme === 'light' ? {width:320,height:740} : {width:1440,height:900})
     await page.evaluate(value=>localStorage.setItem('gqy20-theme',value),theme)
+    await go('/#/projects')
     await page.reload()
+    await page.locator('.featured-showcase').waitFor()
+    await button('全部项目').click()
+    const rows = page.locator('.directory-item')
+    await rows.first().waitFor()
+    assert.equal(await rows.count(), allProjects.length)
+    assert.ok((await rows.first().boundingBox()).y <= (theme === 'light' ? 280 : 220))
+    await button('项目排序方式').click()
+    await button('Stars').click()
+    await page.locator('.directory-list[data-sort=stars]').waitFor()
+    const stars = (await page.locator('.directory-stars').allTextContents()).map(Number)
+    assert.deepEqual(stars, allProjects.map(p => p.stars ?? 0).sort((a,b) => b-a))
     const failures = await page.evaluate(async names => {
       const bad = []
       for (const name of names) {
