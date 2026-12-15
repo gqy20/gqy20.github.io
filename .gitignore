@@ -1,6 +1,8 @@
 # Dependencies
 node_modules/
 npm-debug.log*
+pnpm-debug.log*
+.pnpm-store/
 yarn-debug.log*
 yarn-error.log*
 
@@ -59,7 +61,6 @@ performance-badge.json
 *.png
 !public/blog/260721_manim_agent_*.png
 PROFILE
-pnpm-lock.yaml
 
 # Claude Code local (worktrees / settings)
 .claude/

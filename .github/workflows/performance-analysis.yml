@@ -15,6 +15,8 @@ on:
       - 'scripts/**'
       - '.github/workflows/performance-analysis.yml'
       - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/actions/setup-project/action.yml'
       - 'vite.config.js'
       - 'tailwind.config.js'
   pull_request:
@@ -25,12 +27,13 @@ on:
       - 'scripts/**'
       - '.github/workflows/performance-analysis.yml'
       - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/actions/setup-project/action.yml'
       - 'vite.config.js'
       - 'tailwind.config.js'
 
 env:
   WEBSITE_URL: 'http://127.0.0.1:4173'
-  NODE_VERSION: '24'
   LIGHTHOUSE_CHROME_FLAGS: >-
     --headless=new
     --no-sandbox
@@ -47,22 +50,13 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-
+    - uses: ./.github/actions/setup-project
     - name: Build site
-      run: npm run build
+      run: pnpm build
 
     - name: Start preview server
       run: |
-        npm run preview -- --host 127.0.0.1 --port 4173 > performance-preview.log 2>&1 &
+        pnpm preview --host 127.0.0.1 --port 4173 > performance-preview.log 2>&1 &
         for _ in {1..30}; do
           if curl -fsS "${{ env.WEBSITE_URL }}" >/dev/null; then
             exit 0
@@ -72,9 +66,6 @@ jobs:
 
         cat performance-preview.log
         exit 1
-
-    - name: Install Lighthouse
-      run: npm install -g lighthouse@13.8.0
 
     - name: Create reports directory
       run: mkdir -p performance-reports
@@ -93,7 +84,7 @@ jobs:
         for attempt in $(seq 1 "$max_attempts"); do
           echo "Running Lighthouse attempt ${attempt}/${max_attempts}: ${output_path}"
 
-          if lighthouse "${args[@]}"; then
+          if pnpm run lighthouse "${args[@]}"; then
             exit 0
           fi
 
@@ -130,13 +121,13 @@ jobs:
     - name: Exercise first and repeat interactions
       run: node scripts/measure-flows.mjs --repeat
 
-    - name: Verify portfolio interactions
-      run: node scripts/check-experience.mjs
-
     - name: Summarize medians and ranges
       run: |
         node scripts/performance-report.mjs
         cat performance-reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Verify portfolio interactions
+      run: node scripts/check-experience.mjs
 
     - name: Upload Performance Reports
       if: always()

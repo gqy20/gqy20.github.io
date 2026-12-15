@@ -62,6 +62,7 @@ export default function ToolHints() {
     function enter(event) {
       const next = find(event.target)
       const keyboard = event.type === 'focusin'
+      if (keyboard && !next) return hide()
       if (!next || event.pointerType === 'touch' || event.buttons) return
       // A disappearing modal can send both focusin and a synthetic pointerover
       // to the launcher, even when the pointer has not moved.
@@ -92,7 +93,7 @@ export default function ToolHints() {
 
     function escape(event) {
       if (event.key !== 'Escape' || !anchor) return
-      if (visible && !event.target.closest?.(".q-stage")) {
+      if (visible && !event.target.closest?.(".q-stage, .st-terminal textarea")) {
         event.preventDefault()
         event.stopPropagation()
       }

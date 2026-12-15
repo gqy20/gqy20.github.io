@@ -12,6 +12,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LuTerminal } from 'react-icons/lu'
 import { RecoveryBoundary } from './Recovery.jsx'
+import { remember } from './study/ambience.js'
 import './QuickTerminal.css'
 
 const Studio = lazy(() => import('./study/studio/Studio.jsx'))
@@ -40,6 +41,7 @@ export function TerminalButton() {
       data-key="`"
       aria-keyshortcuts="`"
       aria-haspopup="dialog"
+      onBlur={(event) => { delete event.currentTarget.dataset.restored }}
       onClick={(event) => terminal?.open(event.currentTarget)}
     >
       <LuTerminal aria-hidden />
@@ -64,6 +66,7 @@ export function TerminalProvider({ children }) {
         event.defaultPrevented ||
         event.repeat ||
         event.isComposing ||
+        event.keyCode === 229 ||
         event.ctrlKey ||
         event.altKey ||
         event.metaKey ||
@@ -95,6 +98,16 @@ export function TerminalLayer() {
   const location = useLocation()
   const resume = useRef(null)
   const lastRoute = useRef(location)
+  // Native dialog restoration happens during removal. Finish only after React
+  // has committed the underlying page, never on a different history entry.
+  useLayoutEffect(() => {
+    if (terminal.active) return
+    const trigger = terminal.origin.current
+    terminal.origin.current = null
+    if (lastRoute.current.key !== location.key || !trigger?.isConnected || trigger.closest('[inert]')) return
+    if (trigger.matches('.plan-terminal')) trigger.dataset.restored = 'true'
+    trigger.focus({ preventScroll: true })
+  }, [terminal.active, terminal.origin, location.key])
   useLayoutEffect(() => {
     const previous = lastRoute.current
     if (previous.key === location.key) return
@@ -119,18 +132,9 @@ function ConsoleDialog({ terminal, resume, location }) {
     node.showModal()
     node.querySelector('.st-terminal textarea')?.focus({ preventScroll: true })
     return () => {
-      if (trigger?.matches?.('.plan-terminal')) {
-        trigger.dataset.restored = 'true'
-        trigger.addEventListener(
-          'blur',
-          () => {
-            delete trigger.dataset.restored
-          },
-          { once: true },
-        )
-      }
+      // Suppress the hint even if close() synchronously sends focusin.
+      if (trigger?.matches?.('.plan-terminal')) trigger.dataset.restored = 'true'
       node.close()
-      if (trigger?.isConnected && !trigger.closest('[inert]')) trigger.focus?.({ preventScroll: true })
     }
   }, [terminal.origin])
 
@@ -141,6 +145,10 @@ function ConsoleDialog({ terminal, resume, location }) {
     if (!path) return
     terminal.close()
     if (path === pathname + search || path === pathname.replace(/\/$/, '') + search) return
+    // A canonical URL loads another document and loses router state.
+    if (window.location.pathname !== '/' && path.startsWith('/blog/')) {
+      remember('terminalArticle', { path, time: Date.now() })
+    }
     resume.current = key
     navigate(path, { state: { sourcePanel: 'terminal', sourcePath: pathname + search } })
   }

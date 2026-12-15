@@ -96,6 +96,7 @@ it('悬浮先等待，相邻工具复用提示，Esc 优先收起提示', () => 
       <ToolHints />
       <button data-tip="打开台灯">灯</button>
       <button data-tip="搜索" data-key="Ctrl K">查</button>
+      <div className="st-terminal"><textarea aria-label="终端命令" /></div>
     </>)
     const [lamp, search] = container.querySelectorAll('button')
     const hint = container.querySelector('.tool-hint')
@@ -116,6 +117,15 @@ it('悬浮先等待，相邻工具复用提示，Esc 优先收起提示', () => 
     expect(leave).not.toHaveBeenCalled()
     fireEvent.keyDown(document, { key:'Escape' })
     expect(leave).toHaveBeenCalledTimes(1)
+    const field = container.querySelector("textarea")
+    fireEvent.pointerOver(lamp)
+    vi.advanceTimersByTime(310)
+    fireEvent.focusIn(field)
+    expect(hint.hasAttribute("data-visible")).toBe(false)
+    fireEvent.pointerOver(search)
+    vi.advanceTimersByTime(310)
+    fireEvent.keyDown(field, { key:"Escape" })
+    expect(leave).toHaveBeenCalledTimes(2)
   } finally {
     document.removeEventListener('keydown', leave)
     vi.useRealTimers()

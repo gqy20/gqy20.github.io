@@ -16,10 +16,9 @@ fullContent: false
 
 # 打造 AI 数学科普视频生成系统——"智绘科普"项目拆解
 
-> 在线演示：[https://manim.gqy20.top](https://manim.gqy20.top)
 > 源码仓库：[https://github.com/gqy20/manim-agent](https://github.com/gqy20/manim-agent)
 > 项目版本：manim-agent（Claude Agent SDK + Manim CE + FastAPI + Next.js + PostgreSQL）
-> 截图均来自 `https://manim.gqy20.top/tasks/ebb4acfb`（已完成任务：抛物线与二次函数，60s 高清，已配音）。
+> 截图均来自项目任务 `ebb4acfb`（已完成任务：抛物线与二次函数，60s 高清，已配音）。
 
 ---
 

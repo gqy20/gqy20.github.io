@@ -16,8 +16,12 @@
 | 静音 → 课程 → 播放 → 返回 | 媒体互斥和静音偏好 |
 | 关于 → 研究 → 作品 | 导航位置和内容对齐 |
 
-运行 `npm test`、`npm run build` 和 `node scripts/check-publish.mjs`。启动生产预览后按 [README](../README.md#开发和验证) 运行浏览器回归与交互计时。终端测试见 [TerminalDiscovery](../test/components/TerminalDiscovery.test.jsx) 和 [Studio](../test/components/Studio.test.jsx)。
+运行 `pnpm test`、`pnpm build` 和 `node scripts/check-publish.mjs`。启动生产预览后按 [README](../README.md#开发和验证) 运行浏览器回归与交互计时。终端测试见 [TerminalDiscovery](../test/components/TerminalDiscovery.test.jsx) 和 [Studio](../test/components/Studio.test.jsx)。
 
+
+## 自动化与真机的边界
+
+[浏览器检查](../scripts/check-experience.mjs) 从长文跳到关联项目，经终端打开原文，比对正文块。终端退出时分别断言焦点、恢复标记、轮廓与阴影。320 × 568 模拟中文输入与确认，运行星空后旋转视口，检查中断、恢复选区和继续输入。合成事件无法覆盖系统候选窗和软键盘。
 
 ## 性能基线
 
@@ -31,5 +35,13 @@
 移动 LCP 中位数目标 ≤ 2500 ms，CLS ≤ 0.1。真实用户 INP 按设备看第 75 百分位，目标 ≤ 200 ms。[本地诊断](../src/utils/sessionHealth.js)的最长事件时间不能作为 INP。
 
 [交互计时](../scripts/measure-flows.mjs) 在 CI 中加 `--repeat`，每种配置测三轮。分别运行普通动效和减少动效。稳定命中要求连续两帧目标位置一致、中心可以点击，另保留浏览器自动化的可见和可点击检查。后者涵盖工具轮询等待。旧报告的搜索目标是演示容器，新目标是可编辑输入框，不能直接对比分数。
+
+[f4c12f5 的三轮计时](https://github.com/gqy20/gqy20.github.io/actions/runs/49520450132) 在后续焦点检查失败前已完成。普通动效下的稳定命中中位数如下。回访超过目标时，性能报告发出警告。
+
+| 路径 | 首次 | 回访 | 回访目标 |
+| --- | ---: | ---: | ---: |
+| 进入书房 | 577 ms | 353 ms | ≤ 450 ms |
+| 搜索进入项目 | 199 ms | 104 ms | ≤ 350 ms |
+| 打开论文图谱 | 537 ms | 241 ms | ≤ 400 ms |
 
 首次进入书房时检查镜头结束前点击物件、滚轮折返和双指中断。项目页核对完整目录、全局排序、键盘切换精选、返回焦点和独立网址。搜索 plugins，改写 pytest 输出为 ETIMEDOUT，确认保留 test 阶段并显示 TIMEOUT。

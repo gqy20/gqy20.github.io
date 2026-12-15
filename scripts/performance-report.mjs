@@ -28,6 +28,7 @@ if (fs.existsSync(dir+'/flows.json')) {
     '|路径|动效|访问|可见检查|稳定命中|试点击检查|','|---|---|---|---|---|---|')
   const samples = JSON.parse(fs.readFileSync(dir+'/flows.json'))
   const groups = Object.groupBy(samples, item => [item.name,item.reducedMotion,item.visit].join('|'))
+  const targets = { study:450, search:350, atlas:400 }
   for (const [label,batch] of Object.entries(groups)) {
     const stats = ['visibleMs','hitMs','actionableMs'].map(field => {
       const values = batch.map(item=>item[field]).sort((a,b)=>a-b)
@@ -35,6 +36,11 @@ if (fs.existsSync(dir+'/flows.json')) {
       if (values.length !== 3 || values.some(n=>!Number.isFinite(n))) throw Error('Incomplete flow: '+label)
       return values[1]+' ('+values[0]+'–'+values[2]+')'
     })
+    const { name, reducedMotion, visit } = batch[0]
+    if (batch.length === 3 && reducedMotion === 'no-preference' && visit === 'repeat') {
+      const median = batch.map(sample => sample.hitMs).sort((a,b) => a-b)[1]
+      if (median > targets[name]) console.log('::warning::' + name + ' 回访稳定命中 ' + median + 'ms，目标 ' + targets[name] + 'ms')
+    }
     rows.push('|'+[label,...stats].join('|')+'|')
   }
 }

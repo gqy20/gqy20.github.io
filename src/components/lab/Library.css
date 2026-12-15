@@ -31,10 +31,10 @@
   background-image: radial-gradient(circle, #c3efff1a 0.8px, transparent 1px);
   background-size: 24px 24px;
   user-select: none;
+  touch-action: none;
 }
 .atlas[data-pan='true'] {
   cursor: grab;
-  touch-action: none;
 }
 .atlas[data-pan='true']:active {
   cursor: grabbing;

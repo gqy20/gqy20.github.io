@@ -2,7 +2,7 @@
 
 ## 工作方式
 
-- 使用 Node.js 24 和 npm。安装、预览与验证命令见 [README](README.md)。按仓库维护者的约定直接在 `main` 开发，保留工作区中已有的改动。
+- 使用 Node.js 24 和 pnpm。安装、预览与验证命令见 [README](README.md)。按仓库维护者的约定直接在 `main` 开发，保留工作区中已有的改动。
 - 当前体验、已完成的检查和待验证项见 [docs/ROADMAP.md](docs/ROADMAP.md)。区分本地浏览器模拟、真机验收和线上测量。
 - 页面保持图纸、书房和工作站的层级关系。避免叠加重复入口。切换场景后可沿原路径返回，保留来源、焦点和滚动位置。
 
@@ -27,7 +27,7 @@
 
 ### 添加新博客文章
 1. 复制 `src/data/blog/_TEMPLATE.md` 改名为 `YYMMDD_词1_词2_词3.md`(创建日期_标题关键词,≤3 个英文词、全小写、_ 分隔),填写 frontmatter + 正文(md frontmatter 是**唯一数据源**)
-2. 运行 `npm run sync-blog` 自动生成 `src/data/blog/index.json`(从各 md frontmatter 派生,**无需手动编辑 index.json**)。**实际无需手动跑** —— `lefthook` pre-commit 监听 `*.md` 改动,`git add` + `commit` 时会自动跑并把重新生成的 `index.json` stage 进本次 commit
+2. 运行 `pnpm sync-blog` 自动生成 `src/data/blog/index.json`(从各 md frontmatter 派生,**无需手动编辑 index.json**)。**实际无需手动跑** —— `lefthook` pre-commit 监听 `*.md` 改动,`git add` + `commit` 时会自动跑并把重新生成的 `index.json` stage 进本次 commit
 3. 规范:**文件名 = id = slug = 封面图名**(四者一致,如 `260628_git_claude_hooks`);`type`(survey=调研 / tutorial=实操)必填;`tags` **不超过 5 个**;`updated`≠`date` 时显示"更新于";`wordCount` 由脚本自动统计正文;`fullContent`(可选,默认 `false`)决定该文是否全文进 RSS `<content:encoded>`(短文/想让 reader 内直读全文的,显式写 `true`)
 4. 支持标准 Markdown、GitHub Flavored Markdown;` ```mermaid ` 代码块会自动渲染成图表(MermaidBlock 组件)
 5. 标题规范:纯阿拉伯多级编号(`##`=`1.` / `###`=`1.1` / `####`=`1.1.1`),H1 与"参考链接"附录不编号;**标题禁 emoji**(编号用阿拉伯数字而非 `1️⃣`,不用 `⭐🆕🔵` 等装饰图标),emoji 仅留给 callout 引用块(💡⚠️📊)、行内强调、表格状态符(✅❌);正文交叉引用写"第 N 节"并随编号同步
@@ -36,6 +36,6 @@
 
 ## 发布前检查
 
-1. 运行 `npm test`、`npm run build` 和 `node scripts/check-publish.mjs`。
+1. 运行 `pnpm test`、`pnpm build` 和 `node scripts/check-publish.mjs`。
 2. 启动生产预览，设置 `WEBSITE_URL` 指向预览地址，运行 `node scripts/check-experience.mjs`。修改加载或转场时再运行 `node scripts/measure-flows.mjs`。
 3. 推送到 `main` 后检查 Build and Deploy 与 Performance Analysis。性能报告采用每种设备三次冷启动的中位数。调整节流或视口后，单独记录新基线。

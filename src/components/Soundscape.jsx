@@ -46,8 +46,9 @@ export default function Soundscape({ children }) {
       return
     }
     meter.current = mixer.analyser
+    let away = false
     const sync = () => {
-      if (document.hidden) {
+      if (away || document.hidden) {
         if (context.state === 'running') context.suspend().catch(() => report('error'))
       } else if (context.state === 'running') {
         mixer.play(engine.current.scene)
@@ -64,10 +65,16 @@ export default function Soundscape({ children }) {
       if (context.state === 'running') { report('active'); sync() }
       else report('waiting')
     }
+    const hide = () => { away = true; sync() }
+    const show = () => { away = false; sync() }
+    window.addEventListener('pagehide', hide)
+    window.addEventListener('pageshow', show)
     document.addEventListener('visibilitychange', sync)
     document.addEventListener('pointerup', wake, true)
     document.addEventListener('keydown', wake, true)
     return () => {
+      window.removeEventListener('pagehide', hide)
+      window.removeEventListener('pageshow', show)
       document.removeEventListener('visibilitychange', sync)
       document.removeEventListener('pointerup', wake, true)
       document.removeEventListener('keydown', wake, true)

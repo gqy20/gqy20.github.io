@@ -18,10 +18,12 @@ function jump(article, mark) {
   window.scrollTo(0, window.scrollY + top + height * mark.fraction - 94)
 }
 
-export function useReadingPlace(articleRef, slug, loaded, fromCatalog) {
+export function useReadingPlace(articleRef, slug, loaded, fromCatalog, entry) {
   const [focused, setFocused] = useState(false)
   const [size, setSize] = useState(lastSize)
   const anchor = useRef(null)
+  const mode = useRef(focused)
+  useLayoutEffect(() => { mode.current = focused }, [focused])
   function changeLayout(op) {
     const article = articleRef.current
     if (article && article.getBoundingClientRect().bottom > 94 && article.getBoundingClientRect().top < 94) anchor.current = blockAt(article)
@@ -37,9 +39,18 @@ export function useReadingPlace(articleRef, slug, loaded, fromCatalog) {
     const article = articleRef.current
     const key = 'reading:' + slug
     saveVisit('article', slug)
-    if (fromCatalog) {
-      const mark = savedProgress(slug)
-      if (mark) jump(article, mark)
+    const handoff = readStudy('terminalArticle')
+    if (handoff) remember('terminalArticle', null)
+    const viaTerminal = handoff?.path === '/blog/' + slug && Date.now() - handoff.time < 60000
+    const last = readStudy('readingPlace')
+    const returning = last?.slug === slug && (viaTerminal || fromCatalog ||
+      (entry !== 'default' && last.entry === entry) || window.history.state?.readingSlug === slug)
+    if (returning || fromCatalog || viaTerminal) {
+      const mark = returning ? last.mark : savedProgress(slug)
+      if (returning && last.focused !== mode.current) {
+        anchor.current = mark
+        setFocused(last.focused)
+      } else if (mark) jump(article, mark)
       else window.scrollTo(0, readStudy(key, 0))
     }
     let timer
@@ -66,17 +77,27 @@ export function useReadingPlace(articleRef, slug, loaded, fromCatalog) {
         changeLayout(() => setFocused(false))
       }
     }
+    // Store just the last article in this tab. Static links can unload the
+    // document before the debounced scroll write or React cleanup runs.
+    function leave(event) {
+      store()
+      const mark = article.getBoundingClientRect().top < 94 ? blockAt(article) : null
+      remember('readingPlace', { slug, entry, mark, focused: mode.current })
+      if (event?.type === 'pagehide') {
+        window.history.replaceState({ ...window.history.state, readingSlug: slug }, '')
+      }
+    }
     window.addEventListener('scroll', scroll, { passive: true })
-    window.addEventListener('pagehide', store)
+    window.addEventListener('pagehide', leave)
     window.addEventListener('keydown', escape)
     return () => {
       clearTimeout(timer)
-      store()
-      window.removeEventListener('pagehide', store)
+      leave()
+      window.removeEventListener('pagehide', leave)
       window.removeEventListener('scroll', scroll)
       window.removeEventListener('keydown', escape)
     }
-  }, [loaded, slug, fromCatalog, articleRef])
+  }, [loaded, slug, fromCatalog, articleRef, entry])
 
   return {
     focused, size, toggle: () => changeLayout(() => setFocused(!focused)),

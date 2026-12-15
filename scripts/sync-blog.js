@@ -1,5 +1,5 @@
 // 从 src/data/blog/*.md 的 frontmatter + 正文自动生成 index.json
-// 用法: npm run sync-blog
+// 用法: pnpm sync-blog
 // md frontmatter 是唯一数据源;readTime/wordCount 由本脚本从正文自动计算,frontmatter 不写。
 import fs from 'fs'
 import path from 'path'

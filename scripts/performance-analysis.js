@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -47,7 +47,11 @@ async function runLighthouseAnalysis(formFactor = 'mobile') {
   const reportPath = path.join(REPORTS_DIR, `lighthouse-${formFactor}.json`);
 
   try {
-    execSync(`lighthouse "${WEBSITE_URL}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --form-factor=${formFactor} --output=json --output-path="${reportPath}"`, {
+    execFileSync('pnpm', [
+      'run', 'lighthouse', WEBSITE_URL,
+      '--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage',
+      `--form-factor=${formFactor}`, '--output=json', `--output-path=${reportPath}`
+    ], {
       stdio: 'pipe',
       cwd: process.cwd()
     });

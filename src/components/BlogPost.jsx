@@ -28,7 +28,7 @@ function BackToBlog({ className }) {
 
 const BlogPost = () => {
   const { slug } = useParams()
-  const { state } = useLocation()
+  const { state, key } = useLocation()
   const post = allPosts.find(item => item.slug === slug)
   const related = Object.keys(profiles).filter(name => post?.projects?.includes(name.toLowerCase()))
   const [illustrated, setIllustrated] = useState(null)
@@ -47,7 +47,7 @@ const BlogPost = () => {
   const articleRef = useRef(null)
   const rootRef = useRef(null)
   const [indexed, setIndexed] = useState(null)
-  const reader = useReadingPlace(articleRef, slug, !!content && indexed === slug, !!state?.sourcePanel)
+  const reader = useReadingPlace(articleRef, slug, !!content && indexed === slug, !!state?.sourcePanel, key)
 
   useLayoutEffect(() => {
     setIllustrated(null)

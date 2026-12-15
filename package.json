@@ -1,6 +1,10 @@
 {
   "name": "gqy20-portfolio",
   "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "pnpm": {
+    "ignoredBuiltDependencies": ["lefthook"]
+  },
   "version": "2.0.0",
   "type": "module",
   "homepage": "https://gqy20.github.io",
@@ -10,13 +14,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist",
     "sync-blog": "node scripts/sync-blog.js",
+    "lighthouse": "pnpm dlx lighthouse@13.8.0",
     "perf:check": "node scripts/performance-analysis.js",
-    "perf:quick": "lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --only-categories=performance",
-    "perf:full": "lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --output=html --output-path=./lighthouse-report.html",
-    "perf:mobile": "lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --form-factor=mobile --output=json --output-path=./lighthouse-mobile.json",
-    "perf:desktop": "lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --form-factor=desktop --output=json --output-path=./lighthouse-desktop.json",
+    "perf:quick": "pnpm run lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --only-categories=performance",
+    "perf:full": "pnpm run lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --output=html --output-path=./lighthouse-report.html",
+    "perf:mobile": "pnpm run lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --form-factor=mobile --output=json --output-path=./lighthouse-mobile.json",
+    "perf:desktop": "pnpm run lighthouse https://home.gqy20.top --chrome-flags=\"--headless --no-sandbox --disable-dev-shm-usage\" --form-factor=desktop --output=json --output-path=./lighthouse-desktop.json",
     "prepare": "lefthook install"
   },
   "dependencies": {
@@ -47,7 +51,6 @@
     "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.4.21",
     "feed": "^5.2.1",
-    "gh-pages": "^6.1.0",
     "gray-matter": "^4.0.3",
     "jsdom": "^29.0.2",
     "lefthook": "^2.1.9",

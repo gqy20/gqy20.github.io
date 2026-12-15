@@ -18,6 +18,7 @@ it('25 条分三天处理，重复部署不重复通知，已删除网址出队'
   const state = initial(), services = mock()
   await drain(state,pages,today,services)
   expect(state.baidu.queue).toEqual(urls.slice(10))
+  expect(services.report).toHaveBeenCalledWith('百度 · 2026-12-15 · 当日可用配额 0 条')
   await drain(state,pages,today,services)
   expect(services.baidu).toHaveBeenCalledOnce()
   expect(services.indexnow).toHaveBeenCalledOnce()

@@ -18,7 +18,7 @@
 
 ## 博客
 
-从[模板](../src/data/blog/_TEMPLATE.md)创建 Markdown，填写标题、日期、摘要和发布状态。用真实的 GitHub 仓库链接建立关联，避免仅以相似名称猜测。执行 `npm run sync-blog`，检查生成的 [index.json](../src/data/blog/index.json)，连同原文提交。提交钩子也会同步索引。
+从[模板](../src/data/blog/_TEMPLATE.md)创建 Markdown，填写标题、日期、摘要和发布状态。用真实的 GitHub 仓库链接建立关联，避免仅以相似名称猜测。执行 `pnpm sync-blog`，检查生成的 [index.json](../src/data/blog/index.json)，连同原文提交。提交钩子也会同步索引。
 
 先保证无脚本时正文、代码和来源可以阅读，再添加按需加载的交互。按[质量清单](QUALITY.md)核对窄屏、正文目录、推荐内容和返回的位置。
 
@@ -37,4 +37,4 @@
 
 课程名称与季别从 vid-agent 的 course.json 和 outline.md 读取，分集题目来自 episode JSON。只有 B 站公开合集与作者 ID 匹配的视频进入目录。时长采用平台值，含片头和片尾。新分集先核实公开视频并将公开封面保存为 `public/courses/git/epNN.webp`，再运行 `node scripts/sync-git-course.mjs <vid-agent 根目录>`。第二参数可指定已下载的公开 API 响应目录，每个文件以 BV 号加 .data 命名。核对 gitLessons.json 的变更，在 gitCourse.js 编辑短标题与导读。构建无需访问制作仓库或外部 API。
 
-第 02、04、08 集支持 `?episode=04&mode=lab` 形式的练习链接。视频和实验共用章节地址，默认只记住上次选择的章节。打开章节默认展示视频，点击集名或「视频」播放，试管按钮或明确的实验链接才进入练习。在同一集切换观看和动手时保留操作，刷新后重新开始，示例文件不上传。导入脚本同时按许可字段提取三个实验的状态快照。修改实验逻辑后运行 `npm test -- test/gitLab.test.js test/components/CourseLab.test.jsx`，用隔离的临时 Git 仓库核对模拟结果。
+第 02、04、08 集支持 `?episode=04&mode=lab` 形式的练习链接。视频和实验共用章节地址，默认只记住上次选择的章节。打开章节默认展示视频，点击集名或「视频」播放，试管按钮或明确的实验链接才进入练习。在同一集切换观看和动手时保留操作，刷新后重新开始，示例文件不上传。导入脚本同时按许可字段提取三个实验的状态快照。修改实验逻辑后运行 `pnpm test test/gitLab.test.js test/components/CourseLab.test.jsx`，用隔离的临时 Git 仓库核对模拟结果。

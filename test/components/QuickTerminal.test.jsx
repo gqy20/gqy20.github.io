@@ -60,6 +60,8 @@ function run(el, cmd) {
 it('全局快捷键避开编辑器，退出保留焦点、选区和网址', async () => {
   mount()
   const sample = screen.getByLabelText('编辑示例')
+  fireEvent.keyDown(document, { key: '`', keyCode: 229 })
+  expect(screen.queryByRole('dialog')).toBeNull()
   press(sample, '`')
   expect(screen.queryByRole('dialog')).toBeNull()
   const trigger = screen.getByRole('button', { name: '快捷终端' })
@@ -72,6 +74,7 @@ it('全局快捷键避开编辑器，退出保留焦点、选区和网址', asyn
   field.setSelectionRange(2, 6)
   press(field, 'Escape')
   expect(document.activeElement).toBe(trigger)
+  expect(trigger.dataset.restored).toBe("true")
   expect(screen.queryByRole('dialog')).toBeNull()
   press(trigger, '`')
   const again = await editor()

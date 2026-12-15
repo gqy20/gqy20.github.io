@@ -77,6 +77,7 @@ export default function AtlasMap({
   const restore = useRef(restored)
   const previous = useRef(null)
   const drag = useRef(null)
+  const pinch = useRef(null)
   const hold = useRef(null)
   const [size, setSize] = useState([980, 620])
   const [hover, setHover] = useState(null)
@@ -186,7 +187,7 @@ export default function AtlasMap({
             ? 'smooth'
             : 'instant',
       })
-  }, [width, height, chosen, neighborhood, size])
+  }, [width, height, chosen, neighborhood, size, zoom])
   useLayoutEffect(() => {
     const el = viewport.current
     function wheel(e) {
@@ -213,6 +214,39 @@ export default function AtlasMap({
       el.removeEventListener('wheel', wheel)
     }
   }, [group, setZoom, zoom, width, height, base, points])
+  function pinchZoom(e) {
+    const touches = e.touches
+    if (touches.length !== 2) {
+      pinch.current = null
+      return
+    }
+    const [a, b] = touches
+    const el = viewport.current
+    const box = el.getBoundingClientRect()
+    const x = (a.clientX + b.clientX) / 2 - box.left
+    const y = (a.clientY + b.clientY) / 2 - box.top
+    const distance = Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+    if (!pinch.current) {
+      // A second finger cancels both long-press and drag-to-compare.
+      clearTimeout(hold.current)
+      const state = drag.current
+      if (state?.moved && state.p) setPoints(prev => ({ ...prev, [state.p.id]: state.original }))
+      drag.current = { moved: true }
+      setDrop(null)
+      pinch.current = { distance, zoom, u:(el.scrollLeft + x) / width, v:(el.scrollTop + y) / height }
+      return
+    }
+    const start = pinch.current
+    const level = Math.round(4 * start.zoom * distance / start.distance) / 4
+    const next = Math.max(group ? 1 : .75, Math.min(2, level))
+    if (next === zoom) {
+      el.scrollLeft = width * start.u - x
+      el.scrollTop = height * start.v - y
+      return
+    }
+    anchor.current = { x, y, u:start.u, v:start.v }
+    setZoom(next)
+  }
   function begin(e, p) {
     if (!e.isPrimary || e.button !== 0) return
     const el = viewport.current
@@ -286,6 +320,10 @@ export default function AtlasMap({
         className="atlas"
         data-pan={width > size[0] || height > size[1]}
         style={{ width, height }}
+        onTouchStart={pinchZoom}
+        onTouchMove={pinchZoom}
+        onTouchEnd={pinchZoom}
+        onTouchCancel={pinchZoom}
         onPointerDown={(e) => begin(e, null)}
         onPointerMove={move}
         onPointerUp={finish}

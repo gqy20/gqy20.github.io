@@ -84,8 +84,23 @@ try {
   assert.ok(await output.evaluate(el => el === document.activeElement))
   await page.locator('.profile-notes a').first().click()
   await page.locator(".post-projects").waitFor()
+  const articlePath = new URL(page.url()).pathname
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    window.scrollTo(0, 2400)
+  })
+  const original = await readingBlock()
+  assert.ok(original > 0)
   await page.locator('.post-projects a[href="/projects/cc_plugins/"]').click()
   await page.locator('.profile-notes').waitFor()
+  await button('快捷终端').click()
+  const command = page.getByLabel('终端命令')
+  await command.fill('open ' + articlePath.replace(/\/$/, ''))
+  await command.press('Enter')
+  await page.locator('.post-projects').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(new URL(page.url()).pathname, articlePath)
+  assert.equal(await readingBlock(), original, 'Lost the paragraph on a terminal return')
   await go('/#/study?project=trumanworld&lab=1&trial=3')
   await button('保存实验票根').click()
   const saved = await ticket()
@@ -134,8 +149,18 @@ try {
   const launcher = button('快捷终端')
   async function checkRestoredLauncher() {
     await page.waitForTimeout(350)
-    assert.ok(await launcher.evaluate(el => el === document.activeElement &&
-      getComputedStyle(el).outlineWidth === '0px' && getComputedStyle(el).boxShadow === 'none'))
+    const state = await launcher.evaluate(el => ({
+      focused: el === document.activeElement,
+      active: document.activeElement?.outerHTML.slice(0, 160),
+      restored: el.dataset.restored,
+      outline: getComputedStyle(el).outlineWidth,
+      shadow: getComputedStyle(el).boxShadow,
+    }))
+    const diagnostic = JSON.stringify(state)
+    assert.equal(state.focused, true, diagnostic)
+    assert.equal(state.restored, 'true', diagnostic)
+    assert.equal(state.outline, '0px', diagnostic)
+    assert.equal(state.shadow, 'none', diagnostic)
     assert.equal(await page.locator('.tool-hint[data-visible]').count(),0)
   }
   await checkRestoredLauncher()
@@ -149,6 +174,33 @@ try {
   assert.ok(await button('全站搜索').evaluate(el => el === document.activeElement))
   await page.keyboard.press('Shift+Tab')
   assert.ok(await launcher.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineWidth !== '0px'))
+
+  // Exercise the IME event sequence separately from physical-device checks.
+  await page.setViewportSize({width:320,height:568})
+  await page.keyboard.press('`')
+  await input.evaluate(field => {
+    field.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}))
+  })
+  await input.fill('echo 中文草稿')
+  await input.press('Enter')
+  assert.equal(await input.inputValue(), 'echo 中文草稿')
+  await input.evaluate(field => {
+    field.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}))
+    field.setSelectionRange(5,7)
+  })
+  await button('命令帮助').click()
+  await page.getByLabel('搜索命令').fill('sky')
+  await page.getByLabel('搜索命令').press('Enter')
+  await page.locator('.q-stage').waitFor()
+  await page.setViewportSize({width:568,height:320})
+  await page.keyboard.press('Escape')
+  await page.locator('.q-stage').waitFor({state:'hidden'})
+  assert.deepEqual(await input.evaluate(el => [el === document.activeElement, el.value,
+    el.selectionStart, el.selectionEnd]), [true, 'echo 中文草稿', 5, 7])
+  await page.keyboard.insertText('星空')
+  assert.equal(await input.inputValue(), 'echo 星空草稿')
+  await input.press('Escape')
+  await input.waitFor({state:'hidden'})
 
   const {allProjects} = JSON.parse(fs.readFileSync('src/data/projects.json'))
   for (const theme of ['light','dark']) {

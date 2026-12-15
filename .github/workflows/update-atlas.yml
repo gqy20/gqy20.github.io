@@ -17,10 +17,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: npm
+      - uses: ./.github/actions/setup-project
       - name: Refresh arXiv and OpenAlex data
         run: |
           pipx install uv==0.12.17
@@ -31,9 +28,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/sync-discussions.sh
       - name: Check snapshot and interactions
-        run: |
-          npm ci
-          npm test -- test/components/Lab.test.jsx
+        run: pnpm test test/components/Lab.test.jsx
       - name: Update the snapshot and run the normal deployment checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

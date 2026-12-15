@@ -51,20 +51,20 @@ open
 
 ## 开发和验证
 
-使用 Node.js 24、React 19、Vite 8 和 React Router 7。在仓库根目录运行以下命令。
+使用 Node.js 24、React 19、Vite 8 和 React Router 7。首次使用可运行 `corepack enable pnpm`，版本由 `package.json` 的 `packageManager` 固定。依赖变更时一并提交 `pnpm-lock.yaml`。
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 开发服务器默认监听 5173 端口。要验证正式构建中的静态项目页、文章和订阅源，运行以下命令。
 
 ```sh
-npm test
-npm run build
+pnpm test
+pnpm build
 node scripts/check-publish.mjs
-npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+pnpm preview --host 127.0.0.1 --port 4173 --strictPort
 ```
 
 保持预览服务器运行，在另一个终端执行浏览器回归。脚本使用 Playwright Core 和本机 Google Chrome。
@@ -76,6 +76,8 @@ node scripts/measure-flows.mjs
 ```
 
 第一项检查无脚本分享页、实验恢复、图谱缩放、终端补全和项目路由。第二项测量书房、搜索和图谱的首次与再次进入时间，输出到 `performance-reports/flows.json`。计时包含自动化等待开销，不能直接当作 INP。
+
+运行 `pnpm perf:check` 可按需下载并运行固定版本的 Lighthouse。推送到 `main` 后，GitHub Actions 使用同一份锁文件安装依赖，将验证后的 `dist` 发布到 Pages。
 
 ## 文档导航
 

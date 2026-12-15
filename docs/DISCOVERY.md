@@ -13,7 +13,7 @@
 在本地运行以下两条命令可以预览变化。预览只读取线上版本，不调用推送接口。
 
 ```sh
-npm run build
+pnpm build
 node scripts/notify-search.mjs preview
 ```
 
@@ -39,4 +39,4 @@ node scripts/notify-search.mjs preview
 - 专题在 `src/data/topics.js` 中维护。项目名保持仓库大小写，文章使用 slug。项目数据来自 `projects.json` 和 `projectProfiles.js`。站点地图优先选择有专题、案例、文章或课程关联的项目。其他项目可从目录访问。
 - `src/data/projectSearch.js` 使用小写仓库名维护功能标题和具体示例。功能标题用于搜索和分享，保留页面原有的叙事标题。核实示例后才加入站点地图。GitHub 上指向本站同一项目的 Homepage 不再当作外部演示。
 - 构建同时输出 [项目索引](https://home.gqy20.top/projects.json)、[文章索引](https://home.gqy20.top/blog/index.json)、[文本导航](https://home.gqy20.top/llms.txt)、RSS 和 Atom。只有公开且明确设置 `fullContent: true` 的文章才额外生成 Markdown 全文。
-- 运行 `npm run build` 和 `node scripts/check-publish.mjs`。在生产预览中关闭 JavaScript，抽查首页、专题、文章正文和项目链接。开启 JavaScript 后检查交互和返回路径。构建检查无法判断搜索平台实际收录情况。
+- 运行 `pnpm build` 和 `node scripts/check-publish.mjs`。在生产预览中关闭 JavaScript，抽查首页、专题、文章正文和项目链接。开启 JavaScript 后检查交互和返回路径。构建检查无法判断搜索平台实际收录情况。

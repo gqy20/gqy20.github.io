@@ -536,3 +536,25 @@ it('每个街道半格都可以抵达任一建筑，不会在同一列的两个�
     }
   expect(invalid).toEqual([])
 })
+
+it('双指缩放图谱使用同一组缩放档位，松手后不会打开论文', async () => {
+  render(<MemoryRouter initialEntries={['/study?project=article-mcp&lab=1']}>
+    <Home page="study" />
+  </MemoryRouter>)
+  const zoom = await screen.findByRole('button', { name: '放大图谱' }, { timeout: 12000 })
+  const atlas = document.querySelector('.atlas')
+  const span = width => ({ touches: [
+    { clientX: 150 - width / 2, clientY: 120 },
+    { clientX: 150 + width / 2, clientY: 120 },
+  ] })
+  fireEvent.touchStart(atlas, span(80))
+  fireEvent.touchMove(atlas, span(180))
+  expect(zoom.disabled).toBe(true)
+  fireEvent.touchEnd(atlas, { touches: [] })
+  fireEvent.click(atlas.querySelector('.atlas-paper'), { detail: 1 })
+  expect(document.querySelector('.atlas-note')).toBeNull()
+  fireEvent.touchStart(atlas, span(180))
+  fireEvent.touchMove(atlas, span(60))
+  expect(screen.getByRole('button', { name: '缩小图谱' }).disabled).toBe(true)
+  fireEvent.touchCancel(atlas, { touches: [] })
+})

@@ -63,6 +63,7 @@ export async function drain(state, current, today, services) {
       }
     }
     if (baidu) item.queue = item.queue.filter(url => item.seen[url] !== current[url])
+    if (baidu) services.report('百度 · ' + today + ' · 当日可用配额 ' + item.remaining + ' 条')
     const waiting = baidu ? item.queue : Object.keys(changes(item.seen,current))
     services.report(engine + ' 待处理 ' + waiting.length + ' 条' + (waiting.length ? '\n\n' + waiting.join('\n') : ''))
   }

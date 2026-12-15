@@ -394,6 +394,9 @@ export default function Terminal({
 
   function key(e) {
     if (e.nativeEvent.isComposing || composing || e.keyCode === 229) {
+      // Leave native IME confirmation alone. A plain Enter delivered before
+      // compositionend would otherwise insert a newline in the textarea.
+      if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) e.preventDefault()
       e.stopPropagation()
       return
     }
