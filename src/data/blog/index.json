@@ -54,7 +54,7 @@
       "projects": [
         "quick-template"
       ],
-      "wordCount": 1937
+      "wordCount": 1929
     },
     {
       "id": "260721_manim_agent",
@@ -83,7 +83,7 @@
     },
     {
       "id": "260629_agent_sdk_patterns",
-      "title": "我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式",
+      "title": "Claude Agent SDK：14 个项目里的 9 种工程模式",
       "type": "survey",
       "date": "2026-06-29",
       "updated": "2026-06-29",
@@ -117,7 +117,7 @@
         "cc_plugins",
         "skills_demo"
       ],
-      "wordCount": 6246
+      "wordCount": 6238
     },
     {
       "id": "260628_git_claude_hooks",

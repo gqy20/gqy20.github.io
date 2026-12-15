@@ -246,5 +246,5 @@ LangGraph 把 SDK 藏在模型决策里的东西全部摊开:步骤是节点、�
 - [LangGraph 文档](https://langchain-ai.github.io/langgraph/) —— StateGraph、ToolNode、interrupt 的官方参考
 - [`quick-template`](https://github.com/gqy20/quick-template) —— 本文 ReviewState / 假模型 / resume 示例的来源模板
 - [Claude Agent SDK (Python)](https://github.com/anthropics/claude-agent-sdk-python) —— 对照的另一条 runtime
-- [我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式](/blog/260629_agent_sdk_patterns) —— SDK 侧的设计模式,本文的前置阅读
+- [Claude Agent SDK：14 个项目里的 9 种工程模式](/blog/260629_agent_sdk_patterns) —— SDK 侧的设计模式,本文的前置阅读
 - [别靠 Prompt 管住 Agent:权限、沙箱,和两个真实的坑](/blog/261214_agent_sandbox) —— 工具授权分层与脱敏的展开

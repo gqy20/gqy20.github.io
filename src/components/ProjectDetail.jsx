@@ -3,7 +3,7 @@ import { showcasePath } from "../data/showcase.js"
 import ReturnLink from "./study/ReturnLink.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { LuBookOpen, LuGithub, LuLayers, LuSearch } from 'react-icons/lu'
+import { LuGithub, LuLayers, LuSearch } from 'react-icons/lu'
 import PageHeader from './PageHeader.jsx'
 import BackControl from './ui/BackControl.jsx'
 import { InlineNotice } from './Recovery.jsx'
@@ -15,7 +15,7 @@ import blog from '../data/blog/index.json'
 import { featured } from './study/featured.js'
 import { projectSearch } from './study/links.js'
 import { turnPage } from './study/turnPage.js'
-import { readingNote } from './study/readingNotes.js'
+import ReadingLinks from './ReadingLinks.jsx'
 import { readStudy, remember } from './study/ambience.js'
 import { usePageSound } from './Soundscape.jsx'
 import FeaturedCover from "./study/FeaturedCover.jsx"
@@ -93,13 +93,8 @@ function Profile({ project }) {
         <div className="profile-archive"><LuLayers aria-hidden /><span>{project.fullName || name}</span>
           {updatedAt && <time dateTime={updatedAt}>更新于 {updatedAt.slice(0,10)}</time>}</div>}
     </div>
-    {posts.length > 0 && <section className="profile-notes">
-      <h2>相关文章</h2>
-      <div>{posts.map(post => <Link key={post.slug} to={'/blog/' + post.slug}
-        state={{ sourcePanel:'profile', sourcePath:pathname }}>
-        <LuBookOpen aria-hidden />{readingNote(post)[0]}
-      </Link>)}</div>
-    </section>}
+    <ReadingLinks posts={posts} className="profile-notes" heading="相关文章"
+      state={{ sourcePanel: 'profile', sourcePath: pathname }} />
   </div>
 }
 

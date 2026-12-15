@@ -33,7 +33,7 @@ export default function App({ standalone }) {
 
 const pageTitles = {
   study: '书房', projects: '开源项目', about: '关于我', archive: '工程档案', journey: '成长历程',
-  blog: '技术笔记', courses: '看得见的 Git', components: '组件预览',
+  blog: '博客', courses: '看得见的 Git', components: '组件预览',
 }
 const homepageTitle = document.title
 const entryPath = window.location.pathname

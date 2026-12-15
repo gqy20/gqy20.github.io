@@ -1,6 +1,6 @@
 ---
 id: "260629_agent_sdk_patterns"
-title: "我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式"
+title: "Claude Agent SDK：14 个项目里的 9 种工程模式"
 type: "survey"
 date: "2026-06-29"
 updated: "2026-06-29"
@@ -13,7 +13,7 @@ slug: "260629_agent_sdk_patterns"
 fullContent: true
 ---
 
-# 我用 Claude Agent SDK 搭了 14 个项目,总结出 9 个反复出现的模式
+# Claude Agent SDK：14 个项目里的 9 种工程模式
 
 > 一份跨项目、跨语言、跨框架的骨架清单:从单一 SDK 调用到能稳定运行的 Agent 系统,中间隔着这 9 个我反复重写过的工程模式。
 

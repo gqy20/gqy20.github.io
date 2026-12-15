@@ -311,7 +311,7 @@ function Lookup({ dismiss, initial, visit }) {
 
 const shortNames = {
   '/projects?view=all': '项目',
-  '/blog': '文章',
+  '/blog': '博客',
   '/courses/git': '课程',
   '/journey': '历程',
   '/about': '关于',

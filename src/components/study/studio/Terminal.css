@@ -23,7 +23,7 @@
 .st-terminal button:enabled:hover { color:var(--signal); background:none; text-decoration:underline; text-underline-offset:.3em; }
 .st-terminal .sh-art {
   width:min(100%, 820px, 120dvh);
-  font-family:monospace;
+  font-family:var(--dt-font-mono);
   font-size:min(1.8vw,18px,1.76dvh);
   line-height:1.1;
   color:#94ecd7;
@@ -46,6 +46,7 @@
 .sh-command > :first-child { color:var(--signal); }
 .sh-command > :last-child,.sh-editor > * {
   font:inherit; text-align:left; white-space:pre-wrap; word-break:break-all;
+  font-variant-ligatures:none;
   overflow-wrap:anywhere; tab-size:4; letter-spacing:normal;
 }
 .sh-editor { display:grid; position:relative; min-width:0; }
@@ -87,7 +88,7 @@
 
 .sh-prompt {
   display:flex; flex-wrap:wrap; align-items:center; gap:0 1.2ch;
-  color:#91deca; font:500 .88em/1.7 var(--dt-font-mono); overflow-wrap:anywhere;
+  color:#91deca; font:400 .88em/1.7 var(--dt-font-mono); overflow-wrap:anywhere;
 }
 .sh-host span { color:#a0bdd4; }
 .sh-prompt em,.sh-prompt small { color:#ffca90; font:inherit; }

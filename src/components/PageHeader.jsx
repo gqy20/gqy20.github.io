@@ -9,7 +9,7 @@ import './PageHeader.css'
 
 const links = [
   ['projects', '项目'],
-  ['blog', '文章'],
+  ['blog', '博客'],
   ['courses/git', '课程'],
   ['about', '关于'],
 ]

@@ -48,7 +48,7 @@ async function openComputerProjects() {
 
 async function openShelf() {
   if (!document.querySelector('.study-layer')) fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
-  fireEvent.click(await screen.findByRole('button', { name: '书架 · 文章' }))
+  fireEvent.click(await screen.findByRole('button', { name: '书架 · 博客' }))
 }
 
 function mountHome() {
@@ -96,7 +96,7 @@ describe('书房', () => {
     const open = vi.fn()
     render(<RoomHarness open={open} />)
     await act(async () => {})
-    for (const label of ['电脑 · 项目', '书房目录', /精选项目/, '书架 · 文章', '软木板 · 历程', '手记 · 关于我', '笔记本 · 课程']) click(label)
+    for (const label of ['电脑 · 项目', '书房目录', /精选项目/, '书架 · 博客', '软木板 · 历程', '手记 · 关于我', '笔记本 · 课程']) click(label)
     expect(open.mock.calls.flat()).toEqual(['projects','projects','articles','history','about','course'])
   })
 })
@@ -377,7 +377,7 @@ describe('书房链接和访问记忆', () => {
   it('键盘焦点接替电脑上的鼠标高亮', async () => {
     render(<LiveRoom open={vi.fn()} />)
     const pc = await screen.findByRole('button', { name: '电脑 · 项目' })
-    const books = screen.getByRole('button', { name: '书架 · 文章' })
+    const books = screen.getByRole('button', { name: '书架 · 博客' })
     fireEvent.pointerMove(pc)
     expect(pc.hasAttribute('data-highlight')).toBe(true)
     books.focus()

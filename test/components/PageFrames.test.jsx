@@ -49,9 +49,26 @@ it('首次进入文章时返回和标题即刻可见，正文失败保留原位�
     <Routes><Route path="/blog/:slug" element={<BlogPost />} /></Routes>
   </MemoryRouter>)
   const title = screen.getByRole('heading', { name: post.title })
-  const back = screen.getByRole('link', { name: /笔记列表/ })
+  const back = screen.getByRole('link', { name: /博客列表/ })
   expect(screen.getByText('专注阅读').disabled).toBe(true)
   await screen.findByText('重试正文')
   expect(screen.getByRole('heading', { name: post.title })).toBe(title)
   expect(back.isConnected).toBe(true)
+})
+
+it('博客导航与筛选保留公开链接，列表不挂载封面和标签', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  const { default: Blog } = await import('../../src/components/Blog')
+  const { container } = render(<MemoryRouter initialEntries={['/blog']}>
+    <Routes><Route path="/blog" element={<Blog />} /></Routes>
+  </MemoryRouter>)
+  expect(screen.getByRole('link', { name:'博客' }).getAttribute('href')).toBe('/blog/')
+  expect(screen.getByRole('heading', { name:'博客' })).toBeDefined()
+  expect(container.querySelector('.blog-cover, .blog-tags')).toBeNull()
+  const list = () => [...container.querySelectorAll('.blog-item-link')].map(a => a.getAttribute('href'))
+  const published = blog.posts.filter(p => p.published !== false)
+  const path = p => '/blog/' + p.slug + '/'
+  expect(list()).toEqual(published.map(path))
+  fireEvent.click(screen.getByRole('button',{name:'调研'}))
+  expect(list()).toEqual(published.filter(p => p.type === 'survey').map(path))
 })

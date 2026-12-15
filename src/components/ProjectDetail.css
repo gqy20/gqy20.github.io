@@ -6,7 +6,7 @@
 .profile-wrap { width:min(88vw,1250px); margin:auto; padding:clamp(42px,10vh,136px) 0 60px; }
 .profile-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6vw; align-items:center; }
 .profile-text { min-width:0; }
-.profile-meta,.profile-actions,.profile-notes div { display:flex; align-items:center; flex-wrap:wrap; gap:6px 22px; }
+.profile-meta,.profile-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px 22px; }
 .profile-meta { font:500 14px var(--dt-font-mono); color:var(--dt-muted); }
 .profile-meta strong { color:var(--dt-accent); font:600 15px var(--dt-font-sans); }
 .profile-wrap h1 {
@@ -16,12 +16,12 @@
 .profile-text h2 { font:600 clamp(22px,2vw,32px)/1.45 var(--dt-font-serif); text-wrap:balance; }
 .profile-text p { margin:14px 0 0; color:var(--dt-muted); font:400 clamp(16px,1.26vw,20px)/1.95 var(--dt-font-sans); max-width:32em; }
 .profile-actions { margin-top:24px; }
-.profile-actions :is(a,button),.profile-notes a {
+.profile-actions :is(a,button) {
   border:0; background:none; padding:0; color:inherit; display:inline-flex; align-items:center;
   gap:9px; min-height:44px; text-decoration:none; font:550 16px/1.6 var(--dt-font-sans); cursor:pointer;
 }
-.profile-actions button,.profile-actions a:hover,.profile-notes a:hover { color:var(--dt-accent); }
-.profile-actions svg,.profile-notes svg { width:21px; height:21px; flex:none; }
+.profile-actions button,.profile-actions a:hover { color:var(--dt-accent); }
+.profile-actions svg { width:21px; height:21px; flex:none; }
 .profile-hero > :is(.profile-placeholder,.profile-live,.profile-archive,.project-demo) { min-height:clamp(320px,28vw,410px); }
 .profile-archive,.profile-placeholder,.profile-live { display:grid; align-content:center; background:var(--dt-surface); border-radius:18px; }
 .profile-archive { justify-items:center; gap:18px; color:var(--dt-muted); font:500 15px var(--dt-font-mono); }
@@ -30,9 +30,6 @@
 .profile-live button { border:0; cursor:pointer; color:inherit; }
 .profile-live .scene-query input { width:0; color:var(--ink); }
 .profile-notes { margin-top:clamp(42px,9vh,110px); }
-.profile-notes h2 { font:600 16px var(--dt-font-serif); color:var(--dt-muted); margin-bottom:10px; }
-.profile-notes div { column-gap:36px; }
-.profile-notes svg { color:var(--dt-accent); }
 @media (max-width:840px) {
   .profile-hero { grid-template-columns:minmax(0,1fr); gap:26px; }
   .profile-wrap { width:min(90vw,620px); padding-block:32px; }

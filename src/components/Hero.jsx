@@ -23,7 +23,7 @@ const SECTIONS = [
   { id: 'work',      num: '04', label: 'WORK', text: '代表作' },
   { id: 'course',    num: '05', label: 'COURSE', text: '课程' },
   { id: 'stages',    num: '06', label: 'STAGES', text: '成长历程' },
-  { id: 'writing',   num: '07', label: 'WRITING', text: '文章' },
+  { id: 'writing',   num: '07', label: 'WRITING', text: '博客' },
   { id: 'elsewhere', num: '08', label: 'ELSEWHERE', text: '联系方式' },
 ]
 

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { accounts, interests, introduction, tagline } from '../src/data/identity.js'
 import { topics } from '../src/data/topics.js'
 import { profiles } from '../src/data/projectProfiles.js'
+import { readingNote } from "../src/components/study/readingNotes.js"
 import portfolio from '../src/data/project-portfolio.js'
 import { showcases, showcasePath } from '../src/data/showcase.js'
 import { timelineStages } from '../src/data/timeline.js'
@@ -21,7 +22,7 @@ const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 const postPath = p => '/blog/' + encodeURIComponent(p.slug) + '/'
 const projectPath = name => showcasePath(encodeURIComponent(name.toLowerCase()))
 const topicPath = t => '/topics/' + t.slug + '/'
-const nav = `<nav>${link('/', 'gqy20')} ${link('/projects/', '项目')} ${link('/blog/', '文章')} ${link('/courses/git/', '课程')} ${link('/about/', '关于')}</nav>`
+const nav = `<nav>${link('/', 'gqy20')} ${link('/projects/', '项目')} ${link('/blog/', '博客')} ${link('/courses/git/', '课程')} ${link('/about/', '关于')}</nav>`
 const topicLinks = topics.map(t => link(topicPath(t), t.title)).join(' · ')
 const topicList = '<h2>按主题阅读</h2>' + topicLinks
 const postList = posts => posts.map(p => `<p>${link(postPath(p), p.title)}<br>${esc(p.excerpt)}</p>`).join('')
@@ -133,7 +134,11 @@ ${style}
     `<h1>${course.title}</h1><p>${course.description}</p>` + course.episodes.filter(e => e.url).map(e =>
       `<h2>${link(e.url,e.number + ' · ' + e.title)}</h2><p>${esc(e.description)}</p>`).join('') + link('/projects/vid-agent/', '课程制作工具 vid-agent'),
     { type:'Course', data:{ provider:author, hasPart:course.episodes.filter(e => e.url).map(e => ({ '@type':'VideoObject', name:e.title, url:e.url, description:e.description, thumbnailUrl:site+e.cover })) } })
-  page('/blog/', '技术文章', 'AI 编程、Claude Agent SDK、检索与工具开发的实战笔记。', '<h1>技术文章</h1>' + postList(posts) + topicList)
+  const blogList = posts.map(p => {
+    const [title, intro] = readingNote(p)
+    return `<p><small>${esc(p.date)} · ${esc(p.readTime || "")}</small><br>${link(postPath(p), title)}<br>${esc(intro || "")}</p>`
+  }).join("")
+  page("/blog/", "博客", "AI 编程、Claude Agent SDK、检索与工具开发的实战笔记。", "<h1>博客</h1>" + blogList + topicList)
   page('/projects/', '开源项目', '探索智能体协作、MCP 工具、科研工作流与开发工具。', '<h1>开源项目</h1>' + projectList(projects.map(p => p.name).sort()) + topicList)
 
   links.push('\n## 专题\n')
@@ -141,7 +146,7 @@ ${style}
     const related = posts.filter(p => t.posts.includes(p.slug))
     page(topicPath(t), t.title, t.intro,
       `<h1>${t.title}</h1><p>${t.intro}</p><h2>开源实践</h2>${projectList(t.projects)}
-      <h2>延伸阅读</h2>${postList(related)}${topicList}`, {interactive:false, attr:'data-topic="true"', parent:['/blog/', '技术文章']})
+      <h2>延伸阅读</h2>${postList(related)}${topicList}`, {interactive:false, attr:'data-topic="true"', parent:['/blog/', '博客']})
   }
   const mentions = (p,name) => p.projects?.some(id => id.toLowerCase() === name.toLowerCase())
   links.push('\n## 文章\n')
@@ -151,7 +156,7 @@ ${style}
     page(postPath(p), p.title, p.excerpt,
       `<article><h1>${esc(p.title)}</h1><p>${link('/about/', '葛庆宇')} · ${esc(p.date)}</p>${html}</article>` +
       (related.length ? '<h2>相关项目</h2>' + related.map(r => link(projectPath(r.name),r.name)).join(' · ') : ''),
-      {type:'BlogPosting', attr:`data-post="${esc(p.id)}"`, parent:['/blog/', '技术文章'],
+      {type:'BlogPosting', attr:`data-post="${esc(p.id)}"`, parent:['/blog/', '博客'],
         image:p.coverImage || undefined, date:p.updated || p.date,
         data:{ headline:p.title, author, datePublished:p.date, dateModified:p.updated || p.date, keywords:p.tags }})
     if (full) write('blog/' + p.slug + '.md', '# ' + p.title + '\n\n' + body + '\n')

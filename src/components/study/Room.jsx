@@ -20,7 +20,7 @@ import { Monitor } from './PlanLife.jsx'
 
 const objects = [
   { id: 'projects', name: '电脑', action: '项目', label: '工作站 · 精选项目', Icon: LuMonitor },
-  { id: 'articles', name: '书架', action: '文章', label: '技术笔记', Icon: LuLibrary },
+  { id: 'articles', name: '书架', action: '博客', label: '博客', Icon: LuLibrary },
   { id: 'history', name: '软木板', action: '历程', label: '成长历程', Icon: LuPin },
   { id: 'course', name: '笔记本', action: '课程', label: '看得见的 Git', Icon: LuNotebookPen, extra: true },
   { id: 'about', name: '手记', action: '关于我', label: '关于我', Icon: LuBookMarked, extra: true },

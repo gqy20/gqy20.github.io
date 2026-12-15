@@ -28,7 +28,7 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project, hel
             {project.latestRelease?.tagName && <span data-tip="最新发布">{project.latestRelease.tagName}</span>}
           </> : <>
             {total != null && <span data-tip="收录项目"><LuFolderGit2 />{total}</span>}
-            <span data-tip="技术笔记"><LuBookOpen />{notes.posts.length}</span>
+            <span data-tip="博客"><LuBookOpen />{notes.posts.length}</span>
           </>}
           {!ai && !!session.members?.length && <span data-tip="本次会话的智能体"><LuBot />{session.members.length}</span>}
           {!!context?.tasks && !task && <span data-tip="进行中的任务"><LuActivity />{context.tasks}</span>}

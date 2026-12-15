@@ -1,6 +1,6 @@
 # 葛庆宇的交互书房
 
-[访问首页](https://home.gqy20.top/) · [项目目录](https://home.gqy20.top/projects/) · [技术笔记](https://home.gqy20.top/blog/) · [Git 课程](https://home.gqy20.top/courses/git/) · [路线图](docs/ROADMAP.md)
+[访问首页](https://home.gqy20.top/) · [项目目录](https://home.gqy20.top/projects/) · [博客](https://home.gqy20.top/blog/) · [Git 课程](https://home.gqy20.top/courses/git/) · [路线图](docs/ROADMAP.md)
 
 [葛庆宇 Qingyu Ge（gqy20）](https://home.gqy20.top/about/) · 我喜欢把好奇心写成代码。
 

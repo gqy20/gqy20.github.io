@@ -10,7 +10,7 @@ export const projectPath = name => '/projects/' + encodeURIComponent(name)
 const places = [
   ['书房', '/study', '小猫 咖啡 绿植 窗边'],
   ['全部项目', '/projects?view=all', '开源 代码'],
-  ['技术笔记', '/blog', '博客 文章'],
+  ['博客', '/blog', '技术笔记 文章'],
   ['看得见的 Git', '/courses/git', '课程 视频'],
   ['成长历程', '/journey', '时间线'],
   ['关于我', '/about', '葛庆宇 Qingyu Ge'],

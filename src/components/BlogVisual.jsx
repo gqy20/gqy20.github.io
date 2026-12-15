@@ -1,17 +1,13 @@
+import { illustrations } from './study/readingNotes.js'
 import { useRef } from 'react'
 import { gsap, useGSAP } from '../lib/gsap.js'
 import './BlogVisual.css'
 
-const VISUALS = {
-  '260721_manim_agent': ManimAgentVisual,
-  '260629_agent_sdk_patterns': AgentPatternsVisual,
-  '260628_git_claude_hooks': HooksVisual,
-  '260627_rag_kb_survey': RagVisual
-}
+const VISUALS = { manim: ManimAgentVisual, patterns: AgentPatternsVisual, hooks: HooksVisual, rag: RagVisual }
 
 export default function BlogVisual({ postId, className = '' }) {
   const rootRef = useRef(null)
-  const visualId = VISUALS[postId] ? postId : '260629_agent_sdk_patterns'
+  const visualId = illustrations[postId]
   const Visual = VISUALS[visualId]
 
   useGSAP(() => {
@@ -38,7 +34,7 @@ export default function BlogVisual({ postId, className = '' }) {
           .to('.bv-pop', { opacity: 1, y: 0, duration: 0.42, stagger: 0.1 }, 0.55)
       }
 
-      if (visualId === '260721_manim_agent') {
+      if (visualId === 'manim') {
         timeline
           .set('.bv-manim-stage', { autoAlpha: 0.28, y: 4 }, 0)
           .set('.bv-manim-detail', { autoAlpha: 0.22, y: 2 }, 0)
@@ -55,7 +51,7 @@ export default function BlogVisual({ postId, className = '' }) {
           .to('.bv-manim-code', { scale: 1.08, duration: 0.24, yoyo: true, repeat: 1, transformOrigin: 'center' }, 'pipeline+=2.82')
           .to('.bv-manim-check', { opacity: 1, scale: 1, duration: 0.34 }, 'pipeline+=3.2')
           .to('.bv-manim-play', { opacity: 1, scale: 1, duration: 0.4 }, 'pipeline+=3.62')
-      } else if (visualId === '260629_agent_sdk_patterns') {
+      } else if (visualId === 'patterns') {
         timeline
           .set('.bv-agent-cap', { opacity: 0.24, scale: 0.78, transformOrigin: 'center' }, 0)
           .set('.bv-tool-node, .bv-agent-result', { opacity: 0.22, x: 8 }, 0)
@@ -80,7 +76,7 @@ export default function BlogVisual({ postId, className = '' }) {
             ]
           }, 2.05)
           .to('.bv-trace-dot', { opacity: 0, duration: 0.35 }, 6.75)
-      } else if (visualId === '260628_git_claude_hooks') {
+      } else if (visualId === 'hooks') {
         timeline
           .set('.bv-hook-packet', { x: -92, opacity: 0 }, 0)
           .set('.bv-hook-gate', { rotation: -18, transformOrigin: 'center' }, 0)
@@ -118,6 +114,7 @@ export default function BlogVisual({ postId, className = '' }) {
     return () => mm.revert()
   }, { scope: rootRef, dependencies: [visualId] })
 
+  if (!Visual) return null
   return (
     <div className={`blog-visual ${className}`.trim()} ref={rootRef} aria-hidden="true">
       <Visual />

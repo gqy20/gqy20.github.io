@@ -166,14 +166,14 @@
 
 /* 代码样式 */
 .markdown-inline-code {
-  background: var(--dt-code-inline-bg);
-  color: var(--primary-color);
-  padding: 0.1rem 0.3rem;
-  border-radius: 3px;
-  font-family: var(--dt-font-mono);
-  font-size: 0.85em;
-  border: 1px solid var(--dt-accent-line);
-  font-weight: 500;
+  color:var(--dt-ink);
+  background:var(--dt-code-inline-bg);
+  padding:.1em .32em;
+  border-radius:4px;
+  font:400 .9em/1.5 var(--dt-font-code);
+  font-variant-ligatures:none;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
 }
 
 /* 代码块样式由 PrismCodeBlock 组件处理 */

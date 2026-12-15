@@ -1,5 +1,5 @@
 import { copyText } from '../utils/clipboard.js'
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import Prism from 'prismjs'
 
 // 静态 import 全部需要的语言包 — prismjs 的 components/* 是 UMD 脚本
@@ -9,6 +9,8 @@ import Prism from 'prismjs'
 import 'prismjs/components/prism-javascript'
 import 'prismjs/components/prism-typescript'
 import 'prismjs/components/prism-jsx'
+import 'prismjs/components/prism-tsx'
+import 'prismjs/components/prism-go'
 import 'prismjs/components/prism-python'
 import 'prismjs/components/prism-yaml'
 import 'prismjs/components/prism-css'
@@ -17,34 +19,19 @@ import 'prismjs/components/prism-json'
 import 'prismjs/components/prism-markup'   // html / xml / markup
 import 'prismjs/components/prism-markdown'
 
-import { FaCheck, FaCode, FaCopy } from 'react-icons/fa'
-import {
-  SiGnubash,
-  SiCss,
-  SiHtml5,
-  SiJavascript,
-  SiJson,
-  SiMarkdown,
-  SiPython,
-  SiReact,
-  SiTypescript,
-  SiYaml
-} from 'react-icons/si'
+import { LuCheck, LuCopy, LuWrapText } from 'react-icons/lu'
 import './PrismCodeBlock.css'
 
 // 别名 → 实际语言 key(react-markdown 给的 className 可能是 js/ts/py/yml 等)
 const LANG_ALIAS = {
   js: 'javascript',
   ts: 'typescript',
-  jsx: 'jsx',
-  tsx: 'jsx',
+  golang: 'go',
   py: 'python',
   yml: 'yaml',
   sh: 'bash',
   shell: 'bash',
   zsh: 'bash',
-  xml: 'markup',
-  html: 'markup',
   md: 'markdown'
 }
 
@@ -82,6 +69,10 @@ const getLanguageDisplayName = (lang) => {
     javascript: 'JavaScript',
     typescript: 'TypeScript',
     jsx: 'JSX',
+    tsx: 'TSX',
+    go: 'Go',
+    xml: 'XML',
+    html: 'HTML',
     python: 'Python',
     yaml: 'YAML',
     css: 'CSS',
@@ -94,94 +85,61 @@ const getLanguageDisplayName = (lang) => {
   return languageNames[lang] || lang.toUpperCase()
 }
 
-// 语言 → Simple Icons logo 映射(单色,currentColor 适配主题色)。
-// 没匹配到的语言用 FaCode 兜底。jsx/tsx 复用 SiReact(JSX/TSX 多数场景就是 React)。
-const LANG_ICON_MAP = {
-  javascript: SiJavascript,
-  js: SiJavascript,
-  typescript: SiTypescript,
-  ts: SiTypescript,
-  jsx: SiReact,
-  tsx: SiReact,
-  python: SiPython,
-  py: SiPython,
-  css: SiCss,
-  html: SiHtml5,
-  xml: SiHtml5,
-  markup: SiHtml5,
-  json: SiJson,
-  yaml: SiYaml,
-  yml: SiYaml,
-  markdown: SiMarkdown,
-  md: SiMarkdown,
-  bash: SiGnubash,
-  sh: SiGnubash,
-  shell: SiGnubash,
-  zsh: SiGnubash
-}
-
-const getLanguageIcon = (lang) => LANG_ICON_MAP[lang] || FaCode
-
 const PrismCodeBlock = ({ children, className }) => {
-  const [isCopied, setIsCopied] = useState(false)
-  const [manual, setManual] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const [wrap, setWrap] = useState(false)
+  const [overflow, setOverflow] = useState(false)
+  const pre = useRef(null)
+  const timer = useRef(null)
+  const code = String(children ?? '').replace(/\n$/, '')
+  const language = resolveLanguage(className)
+  const name = getLanguageDisplayName(language)
+  const html = useMemo(() => language === 'text' ? escapeHtml(code) : highlight(code, language), [code, language])
 
-  // 同步解析语言 + 高亮(放到 useMemo,只在 children/language 变化时重算)
-  const { language, lineCount, highlightedHtml } = useMemo(() => {
-    const lang = resolveLanguage(className)
-    const code = String(children || '').replace(/\n$/, '')  // 去掉末尾换行(Prism 习惯)
-    const lines = code.split('\n').length
-    const html = lang === 'text' || !code ? escapeHtml(code) : highlight(code, lang)
-    return { language: lang, lineCount: lines, highlightedHtml: html }
-  }, [children, className])
+  useEffect(() => {
+    if (wrap) return
+    const el = pre.current
+    const measure = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [wrap, code])
 
-  const copyCode = useCallback(async () => {
-    const textToCopy = String(children || '').replace(/\n$/, '')
-    if (!textToCopy) return
-    const copied = await copyText(textToCopy)
-    setManual(!copied)
-    setIsCopied(copied)
-    if (copied) setTimeout(() => setIsCopied(false), 2000)
-  }, [children])
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  const LangIcon = getLanguageIcon(language)
+  async function copyCode() {
+    const copied = await copyText(code)
+    clearTimeout(timer.current)
+    setFeedback(copied ? 'copied' : 'manual')
+    if (copied) timer.current = setTimeout(() => setFeedback(''), 1800)
+  }
 
+  const copied = feedback === 'copied'
+  const wrapLabel = wrap ? '保留原始行' : '自动换行'
   return (
     <div className="prism-code-block">
       <div className="prism-code-header">
-        <div className="prism-code-info">
-          <span className="prism-language-badge">
-            <LangIcon className="prism-lang-icon" aria-hidden="true" />
-            {getLanguageDisplayName(language)}
-          </span>
-          <span className="prism-code-lines">{lineCount} 行</span>
-        </div>
-        <div className="prism-code-actions">
-          <button
-            onClick={copyCode}
-            className="prism-action-button"
-            data-tip={isCopied ? undefined : '复制代码'} data-copied={isCopied || undefined}
-            aria-label={isCopied ? '已复制' : '复制代码'}
-          >
-            {isCopied ? <FaCheck /> : <FaCopy />}
+        <span className="prism-language" data-language={language}>{name}</span>
+        {(overflow || wrap) && (
+          <button type="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)}
+            data-tip={wrapLabel} aria-label={wrapLabel}>
+            <LuWrapText aria-hidden />
           </button>
-        </div>
+        )}
+        <button type="button" onClick={copyCode} data-copied={copied || undefined}
+          data-tip={copied ? undefined : '复制代码'} aria-label={copied ? '已复制' : '复制代码'}>
+          {copied ? <LuCheck aria-hidden /> : <LuCopy aria-hidden />}
+        </button>
       </div>
-
-      {/* 用 dangerouslySetInnerHTML 渲染高亮结果 — 避免 React 重渲 children 时
-          用 textContent 覆盖 Prism 写入的 token span */}
-      {manual && <div className="manual-copy" role="status">
+      <pre ref={pre} className="prism-source" data-wrap={wrap || undefined}
+        tabIndex={overflow && !wrap ? 0 : undefined} aria-label={name + ' 代码'}>
+        <code className={'language-' + language} dangerouslySetInnerHTML={{ __html: html }} />
+      </pre>
+      {feedback === 'manual' && <div className="manual-copy" role="status">
         请手动复制代码
-        <textarea readOnly aria-label="代码内容" value={String(children)} onFocus={e => e.target.select()} />
+        <textarea readOnly aria-label="代码内容" value={code} onFocus={e => e.target.select()} />
       </div>}
-      <div className="prism-code-content">
-        <pre className={`language-${language}`}>
-          <code
-            className={`language-${language}`}
-            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
-          />
-        </pre>
-      </div>
     </div>
   )
 }

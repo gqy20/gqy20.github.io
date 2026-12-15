@@ -70,6 +70,8 @@
   --dt-font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, 'Iowan Old Style', Georgia, serif;
   --dt-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --dt-font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, 'Liberation Mono', monospace;
+  --dt-font-code: 'Maple Mono', var(--dt-font-mono);
+  --dt-font-terminal: 'JetBrains Mono', var(--dt-font-mono);
 
   /* ════════════════════════════════════════════════════════════
      兼容层（其他组件可能引用这些老变量名）

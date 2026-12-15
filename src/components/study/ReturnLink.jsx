@@ -10,7 +10,7 @@ const names = {
   archive: "工程档案",
   search: '搜索',
   catalog: '项目目录',
-  blog: '笔记列表',
+  blog: '博客列表',
   articles: '书架',
   history: '软木板',
   course: '笔记本',

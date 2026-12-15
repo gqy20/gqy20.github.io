@@ -60,6 +60,7 @@
 .ws-wolf .st-testimony small { font-size:13px; }
 .ws-pool .st-controls { max-width:calc((100dvh - 310px)*1.846); margin-inline:auto; }
 .studio .st-shell {
+  --dt-font-mono: var(--dt-font-terminal);
   z-index:6; position:absolute; inset:0; display:flex; flex-direction:column;
   background:#09161e; color:#e1e9e8; font:clamp(16px,1.32vw,21px)/1.65 var(--dt-font-mono),monospace;
 }

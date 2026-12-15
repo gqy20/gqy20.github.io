@@ -37,8 +37,8 @@ function Shelf({ book }) {
   const last = lastVisit('article')
   return <>
     <div className="sheet-heading">
-      <h2 id="sheet-title" tabIndex={-1}>技术笔记</h2>
-      <StudyLink to="/blog">全部文章</StudyLink>
+      <h2 id="sheet-title" tabIndex={-1}>书架</h2>
+      <StudyLink to="/blog">博客</StudyLink>
     </div>
     <div className="sheet-scroll shelf-list">
       {blog.posts.map(post => {

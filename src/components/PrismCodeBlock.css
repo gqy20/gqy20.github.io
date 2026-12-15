@@ -1,241 +1,114 @@
-/* Prism.js 代码块样式 - 兼容现有设计系统 */
 .prism-code-block {
-  margin: 16px 0;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--dt-line);
-  background-color: var(--dt-surface);
-  box-shadow: var(--dt-shadow-card);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  --syntax-comment:#a1b0c5;
+  --syntax-key:#c6aff4;
+  --syntax-call:#eabb86;
+  --syntax-value:#a6cfff;
+  --syntax-string:#9dd9bd;
+  --syntax-mark:#c6d2e4;
+  --syntax-base:#dce5f1;
+  --inset:16px;
+  min-width:0;
+  margin:1.25em 0;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--dt-surface-2) 70%,var(--dt-bg));
 }
-
-.prism-code-block:hover {
-  border-color: var(--dt-line-strong);
-  box-shadow: var(--dt-shadow-toast);
+[data-theme="light"] .prism-code-block {
+  --syntax-comment:#616a73;
+  --syntax-key:#754480;
+  --syntax-call:#8c431c;
+  --syntax-value:#285684;
+  --syntax-string:#206451;
+  --syntax-mark:#485664;
+  --syntax-base:#203048;
+  background:color-mix(in srgb,var(--dt-ink) 4.5%,var(--dt-surface));
 }
-
-/* 代码头部 - 语言标识和操作按钮 */
 .prism-code-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 14px;
-  background: var(--dt-surface-2);
-  border-bottom: 1px solid var(--dt-line);
-  min-height: 36px;
+  display:flex;
+  align-items:center;
+  padding:2px 6px 0 var(--inset);
+  gap:2px;
+  color:var(--dt-muted);
+}
+.prism-language {
+  --language-ink:var(--dt-muted);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-right:auto;
+  font:400 12px/1.2 var(--dt-font-terminal);
+  user-select:none;
+}
+.prism-code-header button {
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:28px;
+  color:inherit;
+  border:0;
+  padding:0;
+  background:transparent;
+  border-radius:6px;
+  cursor:pointer;
+}
+.prism-code-header svg { width:15px;height:15px }
+.prism-code-header button:is(:hover,:focus-visible,[aria-pressed=true]) {
+  color:var(--dt-ink);
+  background:var(--dt-code-inline-bg);
+}
+.prism-code-header [data-copied] { color:var(--syntax-string) }
+.prism-code-block .prism-source {
+  margin:0;
+  padding:4px var(--inset) 14px;
+  border:0;
+  color:var(--syntax-base);
+  background:none;
+  font:400 15px/1.7 var(--dt-font-code);
+  overflow-x:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--dt-line-strong) transparent;
+  white-space:pre;
+  overflow-wrap:normal;
+  tab-size:4;
+}
+.prism-code-block .prism-source[data-wrap] { white-space:pre-wrap;overflow-wrap:anywhere }
+.prism-source code { font:inherit;font-variant-ligatures:none;color:inherit;white-space:inherit;overflow-wrap:inherit }
+.prism-source :is(.comment,.prolog,.doctype,.cdata) { color:var(--syntax-comment) }
+.prism-source :is(.punctuation,.operator,.entity) { color:var(--syntax-mark) }
+.prism-source :is(.tag,.selector,.important,.atrule,.keyword,.builtin,.deleted) { color:var(--syntax-key) }
+.prism-source :is(.function,.boolean,.number,.constant) { color:var(--syntax-call) }
+.prism-source :is(.class-name,.property,.attr-name,.namespace,.symbol,.key,.variable,.url) { color:var(--syntax-value) }
+.prism-source :is(.string,.char,.attr-value,.regex,.inserted) { color:var(--syntax-string) }
+@media(max-width:600px) {
+  .prism-code-block { --inset:12px }
+  .prism-code-block .prism-source { font-size:13.5px }
+}
+@media(pointer:coarse) {
+  .prism-code-header button { width:40px;height:34px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .prism-code-header button { transition:color .16s,background .16s }
+  .prism-code-header [data-copied] svg { animation:copy-tick .18s ease-out }
+  @keyframes copy-tick { from { transform:scale(.75);opacity:0 } }
 }
 
-.prism-code-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* The marker identifies the language. Syntax colors always describe the token. */
+.prism-language::before {
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--language-ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dt-ink) 15%,transparent);
 }
-
-.prism-language-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  color: var(--dt-dim);
-  border: 1px solid var(--dt-line);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  line-height: 1;
-}
-
-.prism-lang-icon {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  /* Simple Icons 默认 fill="currentColor",靠父级 color 跟主题走 */
-}
-
-.prism-code-lines {
-  color: var(--dt-dim);
-  font-size: 12px;
-  opacity: 0.9;
-  font-family: var(--dt-font-mono);
-}
-
-.prism-code-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.prism-action-button {
-  background: transparent;
-  border: 1px solid var(--dt-line);
-  color: var(--dt-muted);
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 32px;
-}
-
-.prism-action-button:hover:not(:disabled) {
-  background: var(--dt-accent-soft);
-  border-color: var(--dt-accent-line);
-  color: var(--dt-accent);
-  transform: translateY(-1px);
-}
-
-.prism-action-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.prism-action-button:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-/* 加载状态 */
-.prism-loading-skeleton {
-  padding: 16px;
-  background: linear-gradient(90deg,
-    var(--border-color) 25%,
-    rgba(128, 128, 128, 0.1) 50%,
-    var(--border-color) 75%
-  );
-  background-size: 200% 100%;
-  animation: prism-loading 1.5s infinite;
-  border-radius: 8px;
-  margin: 8px 0;
-}
-
-@keyframes prism-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.prism-loading-text {
-  text-align: center;
-  color: var(--text-color);
-  opacity: 0.7;
-  font-size: 14px;
-  padding: 20px;
-  font-family: var(--dt-font-mono);
-}
-
-/* 代码内容区域 */
-.prism-code-content pre[class*="language-"] {
-  margin: 0;
-  padding: 20px;
-  background: var(--dt-surface);
-  color: var(--dt-ink);
-  font-family: var(--dt-font-mono);
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-x: auto;
-  white-space: pre;
-  word-wrap: normal;
-  -webkit-overflow-scrolling: touch;
-}
-
-.prism-code-content code[class*="language-"] {
-  background: none;
-  padding: 0;
-  border: none;
-  font-size: inherit;
-  color: inherit;
-  font-family: inherit;
-  white-space: pre;
-  word-wrap: normal;
-}
-
-/* Prism.js token 配色 — Tomorrow Night 主题(经典暗色,高对比度)
-   替换:原来手写全是蓝色系,辨识度低;现在按 token 语义用不同色相 */
-.prism-code-block .token.comment,
-.prism-code-block .token.prolog,
-.prism-code-block .token.doctype,
-.prism-code-block .token.cdata {
-  color: #8b949e;
-  font-style: italic;
-}
-
-.prism-code-block .token.punctuation { color: #c9d1d9; }
-
-.prism-code-block .token.tag,
-.prism-code-block .token.attr-name,
-.prism-code-block .token.namespace,
-.prism-code-block .token.deleted { color: #e2777a; }
-
-.prism-code-block .token.boolean,
-.prism-code-block .token.number,
-.prism-code-block .token.function { color: #f08d49; }
-
-.prism-code-block .token.property,
-.prism-code-block .token.class-name,
-.prism-code-block .token.constant,
-.prism-code-block .token.symbol { color: #f8c555; }
-
-.prism-code-block .token.selector,
-.prism-code-block .token.important,
-.prism-code-block .token.atrule,
-.prism-code-block .token.keyword,
-.prism-code-block .token.builtin { color: #cc99cd; }
-
-.prism-code-block .token.string,
-.prism-code-block .token.char,
-.prism-code-block .token.attr-value,
-.prism-code-block .token.regex,
-.prism-code-block .token.variable { color: #7ec699; }
-
-.prism-code-block .token.operator,
-.prism-code-block .token.entity,
-.prism-code-block .token.url { color: #67cdcc; }
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .prism-code-header {
-    padding: 10px 12px;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-
-  .prism-code-actions {
-    align-self: flex-end;
-  }
-
-  .prism-code-content pre[class*="language-"] {
-    padding: 16px;
-    font-size: 13px;
-  }
-
-  .prism-language-badge {
-    font-size: 11px;
-    padding: 3px 8px;
-  }
-}
-
-/* 注：浅色分支已移除。整站统一 dt-* 暗色体系（变量本身即暗色值，
-   且 .app 无 .dark class），保留 :not(.dark) 白色分支会误触发，导致代码块发白。 */
-
-/* 滚动条美化 */
-.prism-code-content pre[class*="language-"]::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
-}
-
-.prism-code-content pre[class*="language-"]::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 4px;
-}
-
-.prism-code-content pre[class*="language-"]::-webkit-scrollbar-thumb {
-  background: var(--dt-scroll-thumb);
-  border-radius: 4px;
-}
-
-.prism-code-content pre[class*="language-"]::-webkit-scrollbar-thumb:hover {
-  background: var(--dt-scroll-thumb-hover);
-}
+.prism-language[data-language="python"] { --language-ink:#3776ab }
+.prism-language[data-language="go"] { --language-ink:#00acd7 }
+.prism-language[data-language="bash"] { --language-ink:#5d9c42 }
+.prism-language[data-language="yaml"] { --language-ink:#c64e50 }
+.prism-language[data-language="json"] { --language-ink:#788392 }
+.prism-language[data-language="javascript"] { --language-ink:#e8bd25 }
+.prism-language:is([data-language="typescript"],[data-language="tsx"]) { --language-ink:#3178c6 }
+.prism-language[data-language="jsx"] { --language-ink:#36b3d1 }
+.prism-language[data-language="css"] { --language-ink:#9561ba }
+.prism-language:is([data-language="html"],[data-language="markup"]) { --language-ink:#e34c26 }
+.prism-language:is([data-language="markdown"],[data-language="xml"]) { --language-ink:#5573ab }
+.prism-language[data-language="text"]::before { display:none }
