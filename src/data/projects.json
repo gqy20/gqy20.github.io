@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-14T23:41:18.909Z",
+  "lastUpdated": "2026-12-15T17:14:54.492Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 140,
@@ -39,7 +39,7 @@
           "mcp"
         ],
         "isArchived": false,
-        "size": 1997,
+        "size": 2002,
         "license": "MIT License",
         "latestRelease": null,
         "latestTag": {
@@ -230,6 +230,48 @@
     ],
     "AI应用": [
       {
+        "id": 1232906183,
+        "name": "bitcat",
+        "fullName": "gqy20/bitcat",
+        "description": "A small desktop AI companion that can chat, watch tasks, manage reminders, observe your screen, and react as a pet.",
+        "url": "https://github.com/gqy20/bitcat",
+        "homepage": null,
+        "language": "Rust",
+        "stars": 1,
+        "forks": 0,
+        "issues": 3,
+        "createdAt": "2026-05-08T11:52:27Z",
+        "updatedAt": "2026-12-15T05:59:54Z",
+        "category": "AI应用",
+        "priority": 2,
+        "tags": [
+          "AI",
+          "机器学习"
+        ],
+        "topics": [
+          "ai-companion",
+          "anthropic",
+          "desktop-companion",
+          "desktop-pet",
+          "rust",
+          "tauri",
+          "windows"
+        ],
+        "isArchived": false,
+        "size": 145942,
+        "license": "MIT License",
+        "latestRelease": {
+          "tagName": "v0.2.0",
+          "name": "BitCat v0.2.0",
+          "publishedAt": "2026-09-16T09:30:01Z",
+          "prerelease": false,
+          "draft": false
+        },
+        "latestTag": null,
+        "totalReleases": 5,
+        "totalTags": 5
+      },
+      {
         "id": 1285578893,
         "name": "vid-agent",
         "fullName": "gqy20/vid-agent",
@@ -330,7 +372,7 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 10990,
+        "size": 7835,
         "license": "MIT License",
         "latestRelease": null,
         "latestTag": null,
@@ -386,7 +428,7 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 1148,
+        "size": 1270,
         "license": null,
         "latestRelease": {
           "tagName": "v0.2.1",
@@ -556,48 +598,6 @@
         "latestTag": null,
         "totalReleases": 0,
         "totalTags": 0
-      },
-      {
-        "id": 1232906183,
-        "name": "bitcat",
-        "fullName": "gqy20/bitcat",
-        "description": "A small desktop AI companion that can chat, watch tasks, manage reminders, observe your screen, and react as a pet.",
-        "url": "https://github.com/gqy20/bitcat",
-        "homepage": null,
-        "language": "Rust",
-        "stars": 1,
-        "forks": 0,
-        "issues": 3,
-        "createdAt": "2026-05-08T11:52:27Z",
-        "updatedAt": "2026-10-02T18:48:29Z",
-        "category": "AI应用",
-        "priority": 2,
-        "tags": [
-          "AI",
-          "机器学习"
-        ],
-        "topics": [
-          "ai-companion",
-          "anthropic",
-          "desktop-companion",
-          "desktop-pet",
-          "rust",
-          "tauri",
-          "windows"
-        ],
-        "isArchived": false,
-        "size": 145924,
-        "license": "MIT License",
-        "latestRelease": {
-          "tagName": "v0.2.0",
-          "name": "BitCat v0.2.0",
-          "publishedAt": "2026-09-16T09:30:01Z",
-          "prerelease": false,
-          "draft": false
-        },
-        "latestTag": null,
-        "totalReleases": 5,
-        "totalTags": 5
       },
       {
         "id": 1318528333,
@@ -912,6 +912,34 @@
     ],
     "科研工具": [
       {
+        "id": 1147668906,
+        "name": "IssueLab",
+        "fullName": "gqy20/IssueLab",
+        "description": "基于 GitHub Issues 的多智能体科研讨论网络，支持受控协作区触发跨仓库数字分身协作。",
+        "url": "https://github.com/gqy20/IssueLab",
+        "homepage": null,
+        "language": "Python",
+        "stars": 12,
+        "forks": 6,
+        "issues": 71,
+        "createdAt": "2026-02-02T04:09:50Z",
+        "updatedAt": "2026-12-15T05:59:56Z",
+        "category": "科研工具",
+        "priority": 3,
+        "tags": [
+          "科研",
+          "学术"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 1909,
+        "license": "MIT License",
+        "latestRelease": null,
+        "latestTag": null,
+        "totalReleases": 0,
+        "totalTags": 0
+      },
+      {
         "id": 1111722253,
         "name": "pdfget",
         "fullName": "gqy20/pdfget",
@@ -978,34 +1006,6 @@
         "latestTag": null,
         "totalReleases": 3,
         "totalTags": 3
-      },
-      {
-        "id": 1147668906,
-        "name": "IssueLab",
-        "fullName": "gqy20/IssueLab",
-        "description": "基于 GitHub Issues 的多智能体科研讨论网络，支持受控协作区触发跨仓库数字分身协作。",
-        "url": "https://github.com/gqy20/IssueLab",
-        "homepage": null,
-        "language": "Python",
-        "stars": 12,
-        "forks": 6,
-        "issues": 71,
-        "createdAt": "2026-02-02T04:09:50Z",
-        "updatedAt": "2026-11-14T18:32:12Z",
-        "category": "科研工具",
-        "priority": 3,
-        "tags": [
-          "科研",
-          "学术"
-        ],
-        "topics": [],
-        "isArchived": false,
-        "size": 1885,
-        "license": "MIT License",
-        "latestRelease": null,
-        "latestTag": null,
-        "totalReleases": 0,
-        "totalTags": 0
       }
     ],
     "Web开发": [
@@ -1030,7 +1030,7 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 2550,
+        "size": 2552,
         "license": null,
         "latestRelease": {
           "tagName": "v0.5.1",
@@ -1064,12 +1064,12 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 328,
+        "size": 784,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.3.0",
-          "name": "v0.3.0",
-          "publishedAt": "2026-12-14T08:17:06Z",
+          "tagName": "v0.4.1",
+          "name": "v0.4.1",
+          "publishedAt": "2026-12-15T16:12:10Z",
           "prerelease": false,
           "draft": false
         },
@@ -1372,7 +1372,7 @@
         ],
         "topics": [],
         "isArchived": false,
-        "size": 19618,
+        "size": 19690,
         "license": null,
         "latestRelease": null,
         "latestTag": null,
@@ -1381,6 +1381,33 @@
       }
     ],
     "其他项目": [
+      {
+        "id": 1084972160,
+        "name": "cc_plugins",
+        "fullName": "gqy20/cc_plugins",
+        "description": "Specialized collection of development plugins designed for expert analysis and research workflows",
+        "url": "https://github.com/gqy20/cc_plugins",
+        "homepage": null,
+        "language": "Python",
+        "stars": 2,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2025-10-28T12:18:33Z",
+        "updatedAt": "2026-12-15T05:59:54Z",
+        "category": "其他项目",
+        "priority": 7,
+        "tags": [
+          "python"
+        ],
+        "topics": [],
+        "isArchived": false,
+        "size": 1664,
+        "license": "MIT License",
+        "latestRelease": null,
+        "latestTag": null,
+        "totalReleases": 0,
+        "totalTags": 0
+      },
       {
         "id": 1125693327,
         "name": "quick-template",
@@ -1415,33 +1442,6 @@
         },
         "totalReleases": 0,
         "totalTags": 1
-      },
-      {
-        "id": 1084972160,
-        "name": "cc_plugins",
-        "fullName": "gqy20/cc_plugins",
-        "description": "Specialized collection of development plugins designed for expert analysis and research workflows",
-        "url": "https://github.com/gqy20/cc_plugins",
-        "homepage": null,
-        "language": "Python",
-        "stars": 2,
-        "forks": 0,
-        "issues": 0,
-        "createdAt": "2025-10-28T12:18:33Z",
-        "updatedAt": "2026-11-02T09:54:05Z",
-        "category": "其他项目",
-        "priority": 7,
-        "tags": [
-          "python"
-        ],
-        "topics": [],
-        "isArchived": false,
-        "size": 1663,
-        "license": "MIT License",
-        "latestRelease": null,
-        "latestTag": null,
-        "totalReleases": 0,
-        "totalTags": 0
       },
       {
         "id": 1388013717,
@@ -1829,7 +1829,7 @@
         "mcp"
       ],
       "isArchived": false,
-      "size": 1997,
+      "size": 2002,
       "license": "MIT License",
       "latestRelease": null,
       "latestTag": {
@@ -2018,6 +2018,48 @@
       "totalTags": 5
     },
     {
+      "id": 1232906183,
+      "name": "bitcat",
+      "fullName": "gqy20/bitcat",
+      "description": "A small desktop AI companion that can chat, watch tasks, manage reminders, observe your screen, and react as a pet.",
+      "url": "https://github.com/gqy20/bitcat",
+      "homepage": null,
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "issues": 3,
+      "createdAt": "2026-05-08T11:52:27Z",
+      "updatedAt": "2026-12-15T05:59:54Z",
+      "category": "AI应用",
+      "priority": 2,
+      "tags": [
+        "AI",
+        "机器学习"
+      ],
+      "topics": [
+        "ai-companion",
+        "anthropic",
+        "desktop-companion",
+        "desktop-pet",
+        "rust",
+        "tauri",
+        "windows"
+      ],
+      "isArchived": false,
+      "size": 145942,
+      "license": "MIT License",
+      "latestRelease": {
+        "tagName": "v0.2.0",
+        "name": "BitCat v0.2.0",
+        "publishedAt": "2026-09-16T09:30:01Z",
+        "prerelease": false,
+        "draft": false
+      },
+      "latestTag": null,
+      "totalReleases": 5,
+      "totalTags": 5
+    },
+    {
       "id": 1285578893,
       "name": "vid-agent",
       "fullName": "gqy20/vid-agent",
@@ -2118,7 +2160,7 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 10990,
+      "size": 7835,
       "license": "MIT License",
       "latestRelease": null,
       "latestTag": null,
@@ -2174,7 +2216,7 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 1148,
+      "size": 1270,
       "license": null,
       "latestRelease": {
         "tagName": "v0.2.1",
@@ -2344,48 +2386,6 @@
       "latestTag": null,
       "totalReleases": 0,
       "totalTags": 0
-    },
-    {
-      "id": 1232906183,
-      "name": "bitcat",
-      "fullName": "gqy20/bitcat",
-      "description": "A small desktop AI companion that can chat, watch tasks, manage reminders, observe your screen, and react as a pet.",
-      "url": "https://github.com/gqy20/bitcat",
-      "homepage": null,
-      "language": "Rust",
-      "stars": 1,
-      "forks": 0,
-      "issues": 3,
-      "createdAt": "2026-05-08T11:52:27Z",
-      "updatedAt": "2026-10-02T18:48:29Z",
-      "category": "AI应用",
-      "priority": 2,
-      "tags": [
-        "AI",
-        "机器学习"
-      ],
-      "topics": [
-        "ai-companion",
-        "anthropic",
-        "desktop-companion",
-        "desktop-pet",
-        "rust",
-        "tauri",
-        "windows"
-      ],
-      "isArchived": false,
-      "size": 145924,
-      "license": "MIT License",
-      "latestRelease": {
-        "tagName": "v0.2.0",
-        "name": "BitCat v0.2.0",
-        "publishedAt": "2026-09-16T09:30:01Z",
-        "prerelease": false,
-        "draft": false
-      },
-      "latestTag": null,
-      "totalReleases": 5,
-      "totalTags": 5
     },
     {
       "id": 1318528333,
@@ -2698,6 +2698,34 @@
       "totalTags": 0
     },
     {
+      "id": 1147668906,
+      "name": "IssueLab",
+      "fullName": "gqy20/IssueLab",
+      "description": "基于 GitHub Issues 的多智能体科研讨论网络，支持受控协作区触发跨仓库数字分身协作。",
+      "url": "https://github.com/gqy20/IssueLab",
+      "homepage": null,
+      "language": "Python",
+      "stars": 12,
+      "forks": 6,
+      "issues": 71,
+      "createdAt": "2026-02-02T04:09:50Z",
+      "updatedAt": "2026-12-15T05:59:56Z",
+      "category": "科研工具",
+      "priority": 3,
+      "tags": [
+        "科研",
+        "学术"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 1909,
+      "license": "MIT License",
+      "latestRelease": null,
+      "latestTag": null,
+      "totalReleases": 0,
+      "totalTags": 0
+    },
+    {
       "id": 1111722253,
       "name": "pdfget",
       "fullName": "gqy20/pdfget",
@@ -2766,34 +2794,6 @@
       "totalTags": 3
     },
     {
-      "id": 1147668906,
-      "name": "IssueLab",
-      "fullName": "gqy20/IssueLab",
-      "description": "基于 GitHub Issues 的多智能体科研讨论网络，支持受控协作区触发跨仓库数字分身协作。",
-      "url": "https://github.com/gqy20/IssueLab",
-      "homepage": null,
-      "language": "Python",
-      "stars": 12,
-      "forks": 6,
-      "issues": 71,
-      "createdAt": "2026-02-02T04:09:50Z",
-      "updatedAt": "2026-11-14T18:32:12Z",
-      "category": "科研工具",
-      "priority": 3,
-      "tags": [
-        "科研",
-        "学术"
-      ],
-      "topics": [],
-      "isArchived": false,
-      "size": 1885,
-      "license": "MIT License",
-      "latestRelease": null,
-      "latestTag": null,
-      "totalReleases": 0,
-      "totalTags": 0
-    },
-    {
       "id": 1492139330,
       "name": "dsh-figure-workbench",
       "fullName": "gqy20/dsh-figure-workbench",
@@ -2814,7 +2814,7 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 2550,
+      "size": 2552,
       "license": null,
       "latestRelease": {
         "tagName": "v0.5.1",
@@ -2848,12 +2848,12 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 328,
+      "size": 784,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.3.0",
-        "name": "v0.3.0",
-        "publishedAt": "2026-12-14T08:17:06Z",
+        "tagName": "v0.4.1",
+        "name": "v0.4.1",
+        "publishedAt": "2026-12-15T16:12:10Z",
         "prerelease": false,
         "draft": false
       },
@@ -3152,8 +3152,35 @@
       ],
       "topics": [],
       "isArchived": false,
-      "size": 19618,
+      "size": 19690,
       "license": null,
+      "latestRelease": null,
+      "latestTag": null,
+      "totalReleases": 0,
+      "totalTags": 0
+    },
+    {
+      "id": 1084972160,
+      "name": "cc_plugins",
+      "fullName": "gqy20/cc_plugins",
+      "description": "Specialized collection of development plugins designed for expert analysis and research workflows",
+      "url": "https://github.com/gqy20/cc_plugins",
+      "homepage": null,
+      "language": "Python",
+      "stars": 2,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2025-10-28T12:18:33Z",
+      "updatedAt": "2026-12-15T05:59:54Z",
+      "category": "其他项目",
+      "priority": 7,
+      "tags": [
+        "python"
+      ],
+      "topics": [],
+      "isArchived": false,
+      "size": 1664,
+      "license": "MIT License",
       "latestRelease": null,
       "latestTag": null,
       "totalReleases": 0,
@@ -3193,33 +3220,6 @@
       },
       "totalReleases": 0,
       "totalTags": 1
-    },
-    {
-      "id": 1084972160,
-      "name": "cc_plugins",
-      "fullName": "gqy20/cc_plugins",
-      "description": "Specialized collection of development plugins designed for expert analysis and research workflows",
-      "url": "https://github.com/gqy20/cc_plugins",
-      "homepage": null,
-      "language": "Python",
-      "stars": 2,
-      "forks": 0,
-      "issues": 0,
-      "createdAt": "2025-10-28T12:18:33Z",
-      "updatedAt": "2026-11-02T09:54:05Z",
-      "category": "其他项目",
-      "priority": 7,
-      "tags": [
-        "python"
-      ],
-      "topics": [],
-      "isArchived": false,
-      "size": 1663,
-      "license": "MIT License",
-      "latestRelease": null,
-      "latestTag": null,
-      "totalReleases": 0,
-      "totalTags": 0
     },
     {
       "id": 1388013717,
