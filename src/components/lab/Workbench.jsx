@@ -21,7 +21,7 @@ export function Export({ items, notes, decisions }) {
   )
 }
 
-export function Compare({ items, open, expanded, year = Infinity }) {
+export function Compare({ items, open, year = Infinity }) {
   if (items.length !== 2) return null
   const [a, b] = items
   const { path, common, shared } = comparePapers(
@@ -30,8 +30,7 @@ export function Compare({ items, open, expanded, year = Infinity }) {
     papers.filter((p) => p.year <= year),
   )
   return (
-    <details className="compare-papers" open={expanded}>
-      <summary>对比两篇论文</summary>
+    <div className="compare-papers" aria-label="论文对比" role="group">
       {items.map((p) => (
         <section key={p.id}>
           <button onClick={() => open(p.id)}>
@@ -68,7 +67,7 @@ export function Compare({ items, open, expanded, year = Infinity }) {
       ) : (
         <small>当前图谱没有收录可连接的引用路径。</small>
       )}
-    </details>
+    </div>
   )
 }
 

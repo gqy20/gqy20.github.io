@@ -1,3 +1,4 @@
+import { useQuickTerminal } from "../QuickTerminal.jsx"
 import { tagline, interests } from '../../data/identity.js'
 import { useRoomCamera } from "./useRoomCamera.js"
 import { usePageSound } from "../Soundscape.jsx"
@@ -57,13 +58,8 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
       if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return
       wake()
-      if (event.key === '\x60') {
-        event.preventDefault()
-        open('quick-terminal')
-      } else {
-        letters = event.key.length===1 ? (letters+event.key.toLowerCase()).slice(-6) : ''
-        if (letters==='coffee') surpriseWith({name:'coffee'})
-      }
+      letters = event.key.length===1 ? (letters+event.key.toLowerCase()).slice(-6) : ''
+      if (letters==='coffee') surpriseWith({name:'coffee'})
     }
     wake()
     window.addEventListener('keydown',key)
@@ -75,7 +71,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
       window.removeEventListener('pointermove',wake)
       window.removeEventListener('pointerdown',wake)
     }
-  },[active,open])
+  },[active])
   const [missing, setMissing] = useState(false)
   const [preview, setPreview] = useState(null)
   const paper = usePointerLight(active, '.pin')
@@ -165,6 +161,7 @@ export default function Home({ page = 'plan' }) {
   const ambience = useScene()
   const navigation = useDesk()
   const { desk, back } = navigation
+  const quick = useQuickTerminal()
   const { pathname } = useLocation()
   usePageSound(soundScene(pathname, desk, ambience.scene))
 
@@ -172,7 +169,7 @@ export default function Home({ page = 'plan' }) {
     <>
       <div inert={!!desk?.lab}>
         {page === 'archive' ? <Archive /> :
-          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk} ambience={ambience} />}
+          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!quick?.active} ambience={ambience} />}
       </div>
       <FolioLayer navigation={navigation} visible={!desk?.lab} ambience={ambience} />
       {desk?.lab && <RecoveryBoundary local={<div className="study-loading" role="alert">

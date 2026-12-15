@@ -391,22 +391,24 @@
 .author-info>a:first-child { color:inherit;text-decoration:none }
 .author-info>a:first-child:hover { color:var(--dt-accent) }
 .author-info time { font:13px var(--dt-font-mono) }
-.author-info .back-at-end { margin-left:auto }
+.post-rail { display:contents }
+.blog-post-layout { display:flex;flex-direction:column;reading-flow:flex-visual }
+.blog-post-footer { order:1;margin-top:1rem }
+.post-return { order:2;margin-top:1rem }
 .post-projects { display:flex;gap:.25rem 1.5rem;align-items:baseline;margin:1rem 0 2.25rem }
 .post-projects h2 { flex:none;font:500 14px var(--dt-font-sans);color:var(--dt-muted);margin:0 }
 .post-projects div { display:flex;gap:.25rem 1rem;align-items:baseline;flex-wrap:wrap;min-width:0 }
 .post-projects a { color:var(--dt-ink);text-decoration:none;font:14px/2 var(--dt-font-mono);overflow-wrap:anywhere }
-.post-projects button { padding:0;border:0;background:none;font:14px/2 var(--dt-font-sans);color:var(--dt-muted);cursor:pointer }
-.post-projects :is(a,button):is(:hover,:focus-visible) { color:var(--dt-accent);text-decoration:underline;text-underline-offset:.25em }
+.post-projects a:is(:hover,:focus-visible) { color:var(--dt-accent);text-decoration:underline;text-underline-offset:.25em }
 .blog-post-footer .more-articles { margin-top:2.25rem }
 @media(max-width:600px) {
   .post-projects { gap:1rem }
   .author-info time { order:3;flex-basis:100% }
-  .post-projects :is(a,button) { line-height:2.6 }
+  .post-projects a { line-height:2.6 }
 }
 
 /* Move the byline into the left margin without changing its reading order. */
-@media (min-width:1240px) {
+@media (min-width:1240px) and (min-height:680px) {
   .blog-post:not(.reading-focus) .blog-post-shell {
     --post-gap:clamp(42px,4.2vw,94px);
     width:min(90vw,1600px);
@@ -415,16 +417,56 @@
   }
   .blog-post:not(.reading-focus) .blog-post-layout {
     display:grid;
-    grid-template-columns:clamp(120px,9vw,170px) minmax(0,1fr);
+    grid-template-columns:clamp(158px,12.5vw,210px) minmax(0,1fr);
     gap:1.4rem var(--post-gap);
     align-items:start;
   }
   .blog-post:not(.reading-focus) :is(.blog-post-title,.blog-post-main) { grid-column:2 }
   .blog-post:not(.reading-focus) .blog-post-title { font-size:clamp(30px,2.28vw,40px) }
-  .blog-post:not(.reading-focus) .post-byline {
+  .blog-post:not(.reading-focus) .post-rail {
     grid-area:1/1/3/2;
     position:sticky;
     top:2rem;
+    display:flex;
+    flex-direction:column;
+    height:calc(100dvh - 11rem);
+    min-width:0;
+  }
+  .blog-post:not(.reading-focus) .post-return {
+    order:0;
+    margin:0 0 .75rem -10px;
+    padding:0 10px;
+    gap:.7em;
+    font:500 clamp(14px,.9vw,16px) var(--dt-font-sans);
+    letter-spacing:normal;
+  }
+  .post-return.back-control svg { width:18px;height:18px }
+  .blog-post:not(.reading-focus) .post-rail .blog-post-footer {
+    margin-top:auto;
+    overflow:auto;
+    scrollbar-width:thin;
+    padding:4px;
+    margin-inline:-4px;
+    font-size:14px;
+  }
+  .blog-post:not(.reading-focus) .post-rail .author-info { gap:.2rem }
+  .blog-post:not(.reading-focus) .post-rail .post-projects { display:block;margin:1.25rem 0 0 }
+  .blog-post:not(.reading-focus) .post-rail .post-projects div { gap:0 .8rem;margin-top:.3rem;max-height:6.5rem;overflow:auto;scrollbar-width:thin }
+  .blog-post:not(.reading-focus) .post-rail .post-projects a { font-size:13px }
+  .blog-post:not(.reading-focus) .post-rail .more-articles { margin-top:1.25rem;gap:.6rem }
+  .blog-post:not(.reading-focus) .post-rail :is(.post-projects,.more-articles) h2 { font:500 13px/1.5 var(--dt-font-sans);letter-spacing:.06em }
+  .blog-post:not(.reading-focus) .post-rail .more-articles a { display:block;padding:2px 0;line-height:1.4;text-wrap:balance }
+  .blog-post:not(.reading-focus) .post-rail .more-articles small { font-size:11px;transition:color .18s }
+  .blog-post:not(.reading-focus) .post-rail .more-articles small::before { content:"\00a0\00a0" }
+  .post-rail .more-articles a:is(:hover,:focus-visible) small { color:var(--dt-accent) }
+  .blog-post:not(.reading-focus) .post-rail .reading-label { font:500 14px/1.55 var(--dt-font-sans);overflow-wrap:anywhere }
+  .blog-post:not(.reading-focus) .post-rail .reading-intro { display:none }
+  @media (max-height:780px) {
+    .blog-post:not(.reading-focus) .post-rail :is(.post-projects,.more-articles) { margin-top:.75rem }
+    .blog-post:not(.reading-focus) .post-rail :is(.blog-post-actions button,.post-return) { min-height:36px }
+  }
+  .blog-post:not(.reading-focus) .post-byline {
+    flex:none;
     margin:.55rem 0 0;
     flex-direction:column;
     align-items:flex-start;

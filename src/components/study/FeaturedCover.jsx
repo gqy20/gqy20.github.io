@@ -1,3 +1,4 @@
+import { TerminalButton } from "../QuickTerminal.jsx"
 import { showcasePath } from "../../data/showcase.js"
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -93,7 +94,7 @@ export default function FeaturedCover({ navigation, page = false }) {
     function move(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.target.closest?.('input,textarea,select,[contenteditable],.fold-menu') ||
-          document.querySelector('.site-search[open],.project-more [aria-expanded=true]')) return
+          document.querySelector('.home-console[open],.site-search[open],.project-more [aria-expanded=true]')) return
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       event.preventDefault()
       cycle(event.key === 'ArrowLeft' ? -1 : 1)
@@ -115,7 +116,7 @@ export default function FeaturedCover({ navigation, page = false }) {
       {page ? <HomeMark compact /> : <button className="cover-origin" aria-label={"返回" + parent} data-tip={parent} onClick={back}>
         {desk.fromStudio ? <LuMonitor aria-hidden /> : <RoomMark />}
       </button>}
-      {page && <SearchButton />}
+      {page && <><TerminalButton /><SearchButton /></>}
       <ProjectTools key={id} id={id} repo={url} {...{evidence,href,EvidenceIcon}}/>
     </header>
     <div className="sheet-scroll bench-body" ref={scroll}

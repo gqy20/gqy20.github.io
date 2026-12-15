@@ -1,3 +1,4 @@
+import { TerminalProvider, TerminalLayer } from "../../src/components/QuickTerminal.jsx"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useNavigate, useLocation } from 'react-router-dom'
@@ -58,7 +59,7 @@ function mountHome() {
     const { pathname } = useLocation()
     return <Home page={pathname === '/study' ? 'study' : 'plan'} />
   }
-  render(<MemoryRouter><Site /></MemoryRouter>)
+  render(<MemoryRouter><TerminalProvider><Site /><TerminalLayer /></TerminalProvider></MemoryRouter>)
   return () => act(() => navigate(-1))
 }
 

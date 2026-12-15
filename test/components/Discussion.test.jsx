@@ -21,6 +21,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('证据直接可读，选择对照发言会暂停播放', () => {
+  render(view())
+  expect(document.querySelector('.voice-evidence p').textContent).toBeTruthy()
+  expect(document.querySelector('details')).toBeNull()
+  fireEvent.click(button(/对照批判评审/))
+  expect(selected()).toBe('批判评审')
+  expect(button('继续讨论')).toBeDefined()
+})
+
 it('自动串起四条评论，停在小结；引用分歧生成草稿，不自动提交', () => {
   render(view())
   expect(selected()).toBe('主持人')

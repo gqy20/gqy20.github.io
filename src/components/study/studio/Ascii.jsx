@@ -80,12 +80,13 @@ const labels = {
   cat: '移动指针让小猫跟随',
 }
 
-export default function Ascii({ name, compact = false, fullscreen = false }) {
+export default function Ascii({ name, compact = false, fullscreen = false, keyboard }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const el = ref.current
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = { x: 0, y: 0 }
+    let paused = reduced.matches
     let timer,
       time = 0
     let cols, rows
@@ -112,26 +113,50 @@ export default function Ascii({ name, compact = false, fullscreen = false }) {
       const rect = el.getBoundingClientRect()
       pointer.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) - 0.5
       pointer.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) - 0.5
-      if (reduced.matches) paint()
+      if (paused) paint()
     }
     function sync() {
       clearInterval(timer)
       if (document.hidden) return
       size()
       paint()
-      if (!reduced.matches)
+      if (!paused)
         timer = setInterval(() => {
           time += 0.06
           paint()
         }, 60)
     }
+    function preference() {
+      paused = reduced.matches
+      sync()
+    }
+    if (keyboard)
+      keyboard.current = (key, event) => {
+        if (key === ' ' || key === 'Enter') {
+          if (!event.repeat) {
+            paused = !paused
+            sync()
+          }
+          return true
+        }
+        const direction = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[
+          key
+        ]
+        if (!direction) return false
+        const [dx, dy] = direction
+        pointer.x = Math.max(-0.5, Math.min(0.5, pointer.x + dx * 0.065))
+        pointer.y = Math.max(-0.5, Math.min(0.5, pointer.y + dy * 0.065))
+        if (name === 'sl' || name === 'rain') time = (time + 1000 + (dx - dy) * 0.18) % 1000
+        paint()
+        return true
+      }
     sync()
     document.fonts?.addEventListener?.('loadingdone', sync)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerdown', move)
     document.addEventListener('visibilitychange', sync)
     window.addEventListener('resize', sync)
-    reduced.addEventListener('change', sync)
+    reduced.addEventListener('change', preference)
     return () => {
       clearInterval(timer)
       document.fonts?.removeEventListener?.('loadingdone', sync)
@@ -139,8 +164,9 @@ export default function Ascii({ name, compact = false, fullscreen = false }) {
       el.removeEventListener('pointerdown', move)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('resize', sync)
-      reduced.removeEventListener('change', sync)
+      reduced.removeEventListener('change', preference)
+      if (keyboard) keyboard.current = null
     }
-  }, [name, compact, fullscreen])
+  }, [name, compact, fullscreen, keyboard])
   return <pre className={'sh-art ' + name} ref={ref} role="img" aria-label={labels[name]} />
 }

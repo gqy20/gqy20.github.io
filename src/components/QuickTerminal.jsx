@@ -1,0 +1,193 @@
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { LuTerminal } from 'react-icons/lu'
+import { RecoveryBoundary } from './Recovery.jsx'
+import './QuickTerminal.css'
+
+const Studio = lazy(() => import('./study/studio/Studio.jsx'))
+const Quick = createContext(null)
+const pages = {
+  study: '/study',
+  projects: '/projects',
+  blog: '/blog',
+  about: '/about',
+  courses: '/courses/git',
+  journey: '/journey',
+}
+
+export function useQuickTerminal() {
+  return useContext(Quick)
+}
+
+export function TerminalButton() {
+  const terminal = useQuickTerminal()
+  return (
+    <button
+      type="button"
+      className="plan-terminal"
+      aria-label="快捷终端"
+      data-tip="终端"
+      data-key="`"
+      aria-keyshortcuts="`"
+      aria-haspopup="dialog"
+      onClick={(event) => terminal?.open(event.currentTarget)}
+    >
+      <LuTerminal aria-hidden />
+    </button>
+  )
+}
+
+// A session lives in this React tree. Never serialize typed commands into a URL or browser storage.
+export function TerminalProvider({ children }) {
+  const session = useRef(null)
+  const origin = useRef(null)
+  const [active, setActive] = useState(false)
+  const open = useCallback((trigger) => {
+    if (document.querySelector('.home-console[open],.paper-studio[open],.site-search[open]')) return
+    origin.current = trigger
+    setActive(true)
+  }, [])
+  useEffect(() => {
+    function shortcut(event) {
+      if (
+        event.key !== '`' ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.target.closest?.('input,textarea,select,[contenteditable],.studio,.home-console')
+      )
+        return
+      if (
+        document.querySelector(
+          'dialog[open]:not(.study-sheet,.laboratory),.fold-trigger[aria-expanded=true]',
+        )
+      )
+        return
+      event.preventDefault()
+      open(document.activeElement)
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [open])
+  return (
+    <Quick.Provider value={{ active, open, session, origin, close: () => setActive(false) }}>
+      {children}
+    </Quick.Provider>
+  )
+}
+
+export function TerminalLayer() {
+  const terminal = useQuickTerminal()
+  const location = useLocation()
+  const resume = useRef(null)
+  const lastRoute = useRef(location)
+  useLayoutEffect(() => {
+    const previous = lastRoute.current
+    if (previous.key === location.key) return
+    lastRoute.current = location
+    if (resume.current === location.key) {
+      resume.current = null
+      terminal.open(document.activeElement)
+    } else if (terminal.active && previous.pathname !== location.pathname) terminal.close()
+  }, [location, terminal])
+  return terminal.active ? <ConsoleDialog terminal={terminal} resume={resume} location={location} /> : null
+}
+
+function ConsoleDialog({ terminal, resume, location }) {
+  const modal = useRef(null)
+  const navigate = useNavigate()
+  const { pathname, search, key, state } = location
+  const [view, setView] = useState('terminal')
+  const close = () => (view === 'terminal' ? terminal.close() : setView('terminal'))
+  useLayoutEffect(() => {
+    const node = modal.current
+    const trigger = terminal.origin.current
+    node.showModal()
+    node.querySelector('.st-terminal textarea')?.focus({ preventScroll: true })
+    return () => {
+      if (trigger?.matches?.('.plan-terminal')) {
+        trigger.dataset.restored = 'true'
+        trigger.addEventListener(
+          'blur',
+          () => {
+            delete trigger.dataset.restored
+          },
+          { once: true },
+        )
+      }
+      node.close()
+      if (trigger?.isConnected && !trigger.closest('[inert]')) trigger.focus?.({ preventScroll: true })
+    }
+  }, [terminal.origin])
+
+  function route(command) {
+    const path = command?.project
+      ? '/projects/' + encodeURIComponent(command.project)
+      : command?.path || pages[command]
+    if (!path) return
+    terminal.close()
+    if (path === pathname + search || path === pathname.replace(/\/$/, '') + search) return
+    resume.current = key
+    navigate(path, { state: { sourcePanel: 'terminal', sourcePath: pathname + search } })
+  }
+
+  const fallback = (
+    <div className="quick-opening">
+      <span>›_</span>
+      <button onClick={terminal.close}>esc</button>
+    </div>
+  )
+  return (
+    <dialog
+      ref={modal}
+      className="study-sheet paper-studio home-console"
+      aria-label="快捷终端"
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+    >
+      <div className="sheet-paper">
+        <RecoveryBoundary
+          local={
+            <div className="quick-opening">
+              终端加载失败<button onClick={terminal.close}>关闭</button>
+            </div>
+          }
+        >
+          <Suspense fallback={fallback}>
+            <Studio
+              quick
+              app={view}
+              back={close}
+              navigateApp={setView}
+              projects={() => route('projects')}
+              onRoute={route}
+              terminalSession={terminal.session}
+              page={{
+                pathname,
+                search,
+                desk: state?.desk,
+                lesson: document.querySelector('.git-course-page')?.dataset.lesson,
+              }}
+            />
+          </Suspense>
+        </RecoveryBoundary>
+      </div>
+    </dialog>
+  )
+}

@@ -1,8 +1,9 @@
+import { contextFor, lessonCommand, lessonTerms, numbered, relatedResult } from "./pageContext.js"
 import { manual, surprises } from './discovery.js'
 import { readingNote } from '../readingNotes.js'
 import { assistant, skills } from './assistant.js'
 import { toys, flags, experiment } from './experiments.js'
-import blog from '../../../data/blog/index.json'
+import blog from '../../../data/blog/index.json' with { type: 'json' }
 
 export const commands = [
   ...toys,
@@ -10,6 +11,7 @@ export const commands = [
   'demo', 'shuffle', 'whoami', 'git', 'papers', 'skills', 'fortune', '?',
   'env',
   'open',
+  'related', 'learn', 'journey',
   'ai',
   'help',
   'echo',
@@ -113,25 +115,23 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
     }
     return '/' + parts.join('/')
   }
-  const entries = (dir) => [
-    ...new Set(
-      Object.keys(files).flatMap((key) => {
-        const prefix = dir === '/' ? '/' : dir + '/'
-        if (!key.startsWith(prefix)) return []
-        const [name, child] = key.slice(prefix.length).split('/')
-        return [name + (child ? '/' : '')]
-      }),
-    ),
-  ]
   const target = path(args[0])
   const missing = '找不到 ' + target
   if (toys.includes(cmd.toLowerCase())) return experiment(cmd.toLowerCase(), args, source, previous.members)
   switch (cmd.toLowerCase()) {
-    case 'open':
-      return context.project
-        ? { action: { project: context.project.name } }
-        : { text: '先进入项目目录，例如 cd ~/projects/cc_plugins', error: true }
-    case 'env':
+    case "open": {
+      if (!args.length && context.project) return {action:{project:context.project.name}}
+      if (args.length > 1) return {text:'open [编号或路径]',error:true}
+      if (/^\d+$/.test(args[0])) {
+        const item = contextFor(cwd)?.items[Number(args[0])-1]
+        return item ? {action:{path:item.path}} : {text:'没有这个编号，输入 ls 查看列表',error:true}
+      }
+      const page = (target !== '/' || files['/README.md']) && contextFor(target.replace(/\/README\.md$/, "") || '/')
+      return page ? {action:{path:page.path}} : {text:"进入项目、课程或文章目录后再试，或输入 open /projects",error:true}
+    }
+    case "related": return relatedResult(contextFor(cwd)?.items || [],args.join(' '))
+    case "learn": return lessonCommand(args,cwd)
+    case "env":
       return {
         text: [
           'SHELL=qsh',
@@ -151,7 +151,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
         ].join('\n'),
       }
     case 'ai':
-      return assistant(args, source, files, context)
+      return assistant(args, source, files, { ...context, page:cwd==='/' && !files['/README.md'] ? null : contextFor(cwd) })
     case 'neofetch': {
       const seconds = Math.floor(performance.now() / 1000)
       return {
@@ -194,13 +194,20 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       const post = posts[Math.floor(Math.random() * posts.length)]
       return post ? { text: readingNote(post).join('\n') + '\n' + post.date } : { text:'暂无笔记' }
     }
-    case 'ls':
-      return entries(target).length ? { text: entries(target).join('   ') } : { text: missing, error: true }
+    case 'ls': {
+      const names = entries(target,files)
+      if (!names.length) return {text:missing,error:true}
+      const page = names.includes('README.md') ? contextFor(target) : null
+      if (!page?.items.length || args.length) return {text:names.join('   ')}
+      const children = new Set(page.items.map(item=>item.dir+'/'))
+      const extras = names.filter(name=>!children.has((cwd==='/'?'':cwd)+'/'+name))
+      return {text:[extras.join('   '),numbered(page.items),'open <编号>  ·  related'].filter(Boolean).join('\n')}
+    }
     case 'pwd':
       return { text: cwd }
     case 'cd': {
       const dir = args.length ? target : '/'
-      return entries(dir).length ? { cwd: dir } : { text: missing, error: true }
+      return entries(dir,files).length ? { cwd: dir } : { text: missing, error: true }
     }
     case 'cat':
       if (!args.length) return { animation: 'cat' }
@@ -235,6 +242,17 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
   }
 }
 
+function entries(dir,files) {
+  const prefix = dir==='/' ? '/' : dir+'/'
+  const names = new Set()
+  for (const key of Object.keys(files)) {
+    if (!key.startsWith(prefix)) continue
+    const [name, child] = key.slice(prefix.length).split('/')
+    names.add(name + (child ? '/' : ''))
+  }
+  return [...names]
+}
+
 export function completions(line, cwd, files, ai = false) {
   if (ai && line.startsWith('/')) return skills.map((s) => '/' + s).filter((x) => x.startsWith(line))
   const pipe = line.lastIndexOf('|')
@@ -246,22 +264,22 @@ export function completions(line, cwd, files, ai = false) {
   if (parseInput(line).pending) return []
   const prefix = line.slice(0, Math.max(line.lastIndexOf(' '), line.lastIndexOf('\n')) + 1)
   const word = line.slice(prefix.length)
+  if (prefix === "learn " || prefix === "learn git ") return ["learn git",...lessonTerms.map(t=>'learn git '+t)].filter(s=>s.startsWith(line))
   if (prefix === 'ai ') return skills.filter((c) => c.startsWith(word)).map((c) => prefix + c)
   if (prefix === 'ai arena ')
     return ['pool', 'wolf', 'relay', 'maze'].filter((c) => c.startsWith(word)).map((c) => prefix + c)
   if (flags[prefix.trim()] && Object.hasOwn(flags, prefix.trim()))
     return flags[prefix.trim()].filter((c) => c.startsWith(word)).map((c) => prefix + c)
-  if (!prefix) return commands.filter((c) => c.startsWith(word))
+  if (!prefix) return commands.filter(c => c.startsWith(word) && (c !== "related" || cwd!=='/' || word.startsWith('rela')))
   if (prefix === 'git ' || prefix === 'projects ' || prefix === 'help ')
     return ['git graph', 'projects --orbit', 'help --all'].filter(cmd => cmd.startsWith(line))
   if (prefix === 'watch ')
     return ['status', 'plans', 'shots', 'clues'].filter((c) => c.startsWith(word)).map((c) => prefix + c)
-  if (!/^(ls|cd|cat|grep) /.test(line)) return []
+  if (!/^(ls|cd|cat|grep|open) /.test(line)) return []
   const dir = word.slice(0, word.lastIndexOf('/') + 1)
-  const list = runCommand('ls ' + (dir || '.'), cwd, files, []).text
-  if (list.startsWith('找不到 ')) return []
-  return list
-    .split('   ')
+  const targetDir = dir ? runCommand('cd ' + dir, cwd, files, []).cwd : cwd
+  if (!targetDir) return []
+  return entries(targetDir,files)
     .map((n) => dir + n)
     .filter((n) => n.startsWith(word) && (!line.startsWith('cd ') || n.endsWith('/')))
     .map((n) => prefix + n)

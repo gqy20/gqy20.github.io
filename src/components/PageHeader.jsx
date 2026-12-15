@@ -1,6 +1,7 @@
+import { TerminalButton } from "./QuickTerminal.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuGithub, LuTerminal } from 'react-icons/lu'
+import { LuGithub } from 'react-icons/lu'
 import HomeMark from './ui/HomeMark.jsx'
 import { useSectionLinks } from '../hooks/useSectionLinks.js'
 import { GITHUB_URL } from '../data/social.js'
@@ -20,7 +21,7 @@ let previousSection = -1
 
 export default function PageHeader({ open, onLogo }) {
   const { pathname } = useLocation()
-  const section = pathname.split('/')[1]
+  const section = pathname.startsWith('/topics/') ? 'blog' : pathname.split('/')[1]
   const active = links.findIndex(([path]) => section === path.split('/')[0])
   const cursor = useRef(null)
   useLayoutEffect(() => {
@@ -72,20 +73,7 @@ export default function PageHeader({ open, onLogo }) {
         ))}
       </nav>
       <div className="masthead-tools" role="group" aria-label="快捷操作">
-        {home && (
-          <button
-            className="plan-terminal"
-            type="button"
-            aria-label="快捷终端"
-            data-tip="终端"
-            data-key="`"
-            aria-keyshortcuts="`"
-            aria-haspopup="dialog"
-            onClick={() => open('quick-terminal')}
-          >
-            <LuTerminal aria-hidden />
-          </button>
-        )}
+        <TerminalButton />
         <SearchButton />
         <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" data-tip="GitHub">
           <LuGithub aria-hidden />

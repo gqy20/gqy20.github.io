@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LuChevronDown, LuCodeXml, LuX } from 'react-icons/lu'
-import './ui/FoldMenu.css'
+import { LuX } from 'react-icons/lu'
 import './MermaidBlock.css'
 
 // mermaid 单例:首次用到才动态 import,不进主 bundle
@@ -68,9 +67,7 @@ export default function MermaidBlock({ chart }) {
       <div className="mermaid-block mermaid-block--error">
         <p className="mermaid-error-msg" role="alert">图表未能显示</p>
         <button className="state-button" onClick={() => setAttempt(n => n + 1)}>重试图表</button>
-        <details><summary><LuCodeXml aria-hidden />图表源码<LuChevronDown className="fold-chevron" aria-hidden /></summary>
-          <pre className="mermaid-error-src">{chart}</pre>
-        </details>
+        <pre aria-label="图表源码" className="mermaid-error-src">{chart}</pre>
       </div>
     )
   }

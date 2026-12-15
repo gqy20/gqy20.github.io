@@ -99,9 +99,8 @@ export default function ProjectDemo({ profile, compact = false }) {
     : ['$ ' + command, ...steps.slice(1)]
   return <div className={'project-demo' + (compact ? ' mini-demo' : '')} data-kind={kind}>
     {!compact && <div className="demo-controls">
-      {hook ? samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
-        onClick={() => { setSample(i); setDraft(null); setStep(steps.length-1); pause(true) }}>{label}</button>)
-        : <small>流程示意</small>}
+      {hook && samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
+        onClick={() => { setSample(i); setDraft(null); setStep(steps.length-1); pause(true) }}>{label}</button>)}
       <button className="demo-replay" aria-label={done?'重播示例':paused?'继续示例':'暂停示例'}
         data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(hook ? 1 : 0); pause(!done && !paused) }}>
         {done?<LuRotateCcw/>:paused?<LuPlay/>:<LuPause/>}

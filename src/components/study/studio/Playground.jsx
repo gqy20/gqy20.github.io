@@ -10,7 +10,7 @@ const hints = {
   life: '拖动画细胞 · 空格暂停',
 }
 
-export default function Playground({ job }) {
+export default function Playground({ job, keyboard }) {
   const canvas = useRef(null)
   const control = useRef(null)
   const [buttons, setButtons] = useState([])
@@ -35,13 +35,30 @@ export default function Playground({ job }) {
     // Keep one simulation alive across resizes. Free fields use the entire
     // viewport, fixed grids use a uniform scale and the same inverse for input.
     const fluid = ['sky', 'stars', 'swarm'].includes(job.experiment)
-    let view, scale, left, top
+    let view,
+      scale,
+      left,
+      top,
+      cursor = false
     function paint(dt = 0) {
       time += dt
       ctx.resetTransform()
       ctx.clearRect(0, 0, el.width, el.height)
       ctx.setTransform(scale, 0, 0, scale, left, top)
       scene.paint(time, pointer, dt, media.matches && stopped, view)
+      if (cursor) {
+        ctx.save()
+        ctx.setTransform(scale, 0, 0, scale, left, top)
+        ctx.beginPath()
+        ctx.arc(pointer.x * view.width, pointer.y * view.height, 8, 0, Math.PI * 2)
+        ctx.strokeStyle = '#071621'
+        ctx.lineWidth = 4
+        ctx.stroke()
+        ctx.strokeStyle = '#ffdd93'
+        ctx.lineWidth = 2
+        ctx.stroke()
+        ctx.restore()
+      }
     }
     function resize() {
       const width = el.clientWidth || 800
@@ -76,6 +93,7 @@ export default function Playground({ job }) {
         }, 1000 / 30)
     }
     function move(e) {
+      cursor = false
       const r = el.getBoundingClientRect()
       const old = { ...pointer }
       const x = (((e.clientX - r.left) / r.width) * el.width - left) / (scale * view.width)
@@ -122,10 +140,40 @@ export default function Playground({ job }) {
       scene.controls[key](time)
       paint()
     }
-    function keydown(e) {
-      if (e.code !== 'Space' || e.repeat || e.target.closest?.('button,textarea,input')) return
-      e.preventDefault()
-      control.current('pause')
+    keyboard.current = (key, event) => {
+      const sky = ['sky', 'stars'].includes(job.experiment)
+      const maze = job.experiment === 'maze'
+      const direction = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[key]
+      const command = Object.keys(scene.controls)[Number(key) - 1]
+      if (key === ' ') {
+        if (!event.repeat) control.current('pause')
+      } else if (command) control.current(command)
+      else if (scene.wheel && ['+', '=', '-'].includes(key)) {
+        scene.wheel(key === '-' ? 150 : -150)
+      } else if (direction) {
+        const [dx, dy] = direction
+        if (maze && !cursor) {
+          pointer.x = (21 + 1.5 * 17) / view.width
+          pointer.y = (39 + 1.5 * 17) / view.height
+        }
+        cursor = true
+        const old = { ...pointer }
+        const clamp = (n) => Math.min(0.9999, Math.max(0, n))
+        const distance = maze ? 17 : event.shiftKey ? 7 : 21
+        pointer.x = clamp(old.x + (distance * dx) / view.width)
+        pointer.y = clamp(old.y + (distance * dy) / view.height)
+        if (sky) {
+          if (dx) scene.drag({ x: old.x + dx * 0.045 }, old)
+          if (dy) scene.wheel(dy * 100)
+        } else if (event.shiftKey) scene.drag?.(pointer, old)
+      } else if (key === 'Enter') {
+        cursor = true
+        if (scene.tap) scene.tap(pointer, view)
+        else if (scene.drag) scene.drag(pointer)
+        else control.current('跟随')
+      } else return false
+      paint()
+      return true
     }
     function preference() {
       stopped = media.matches
@@ -138,8 +186,6 @@ export default function Playground({ job }) {
     const observer = new ResizeObserver(resize)
     observer.observe(el)
     resize()
-    const terminal = el.closest('.sh-job')
-    terminal.addEventListener('keydown', keydown)
     media.addEventListener('change', preference)
     sync()
     return () => {
@@ -148,7 +194,7 @@ export default function Playground({ job }) {
       for (const [type, fn] of Object.entries(events)) el.removeEventListener(type, fn)
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', sync)
-      terminal.removeEventListener('keydown', keydown)
+      keyboard.current = null
     }
   }, [job])
   if (!buttons) return <pre role="alert">画布不可用，请更换浏览器后再试。</pre>
@@ -157,7 +203,12 @@ export default function Playground({ job }) {
       <canvas ref={canvas} width="800" height="420" aria-label={job.experiment + ' · ' + hint} />
       <div className="q-stage-controls">
         {buttons.map((k) => (
-          <button key={k} onClick={() => control.current(k)}>
+          <button
+            key={k}
+            data-shortcut={buttons.indexOf(k) + 1}
+            aria-keyshortcuts={String(buttons.indexOf(k) + 1)}
+            onClick={() => control.current(k)}
+          >
             {k}
           </button>
         ))}

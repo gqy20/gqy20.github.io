@@ -55,6 +55,16 @@
 .masthead-appearance::before { content:"";position:absolute;left:-8px;height:16px;width:1px;background:var(--dt-line) }
 .masthead-tools :is(a,button) { padding:0;border-radius:50%;font-size:20px }
 .masthead-tools svg { width:20px;height:20px;stroke-width:1.8 }
+.masthead-tools .plan-terminal:focus-visible {
+  outline:2px solid var(--nav-mark);
+  outline-offset:-3px;
+  box-shadow:none;
+}
+.site-masthead .plan-terminal[data-restored]:focus-visible {
+  outline:none;
+  box-shadow:none;
+}
+.site-masthead .plan-terminal[data-restored]:focus-visible:not(:hover) { color:inherit }
 @media(max-width:940px) {
   .site-masthead { flex-wrap:wrap;font-size:15px;padding:6px 0 10px;row-gap:5px }
   .page-header { width:90vw;margin-bottom:.5rem }
@@ -75,6 +85,6 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .masthead-links a,.masthead-tools svg { transition:color .18s,transform .2s var(--dt-ease-out) }
-  .masthead-tools :is(a,button):is(:hover,:focus-visible) svg { transform:scale(1.1) }
+  .masthead-tools :is(a,button):is(:hover,:focus-visible:not([data-restored])) svg { transform:scale(1.1) }
   .masthead-tools :is(a,button):active svg { transform:scale(.94) }
 }

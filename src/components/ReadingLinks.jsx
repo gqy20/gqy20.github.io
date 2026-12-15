@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { readingNote } from './study/readingNotes.js'
 import './ReadingLinks.css'
 
-export default function ReadingLinks({ posts, heading, className, state }) {
+export default function ReadingLinks({ posts, heading, className, state, preview = false }) {
   if (!posts.length) return null
   const direct = document.querySelector('#root[data-post], #root[data-project]')
   return (
@@ -11,14 +11,15 @@ export default function ReadingLinks({ posts, heading, className, state }) {
       {posts.map(post => {
         const [title, intro] = readingNote(post)
         const path = '/blog/' + post.slug
+        const hint = preview ? intro : undefined
         const label = <>
           <span className="reading-label">{title}</span>
           <small>{post.readTime}</small>
-          {intro && <span className="reading-intro">{intro}</span>}
+          {intro && <span className="reading-intro" data-tip-inline="">{intro}</span>}
         </>
         return direct
-          ? <a key={post.id} href={path + '/'}>{label}</a>
-          : <Link key={post.id} to={path} state={state}>{label}</Link>
+          ? <a key={post.id} data-tip={hint} href={path + '/'}>{label}</a>
+          : <Link key={post.id} data-tip={hint} to={path} state={state}>{label}</Link>
       })}
     </nav>
   )

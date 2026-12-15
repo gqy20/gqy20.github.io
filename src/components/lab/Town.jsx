@@ -280,8 +280,8 @@ export default function Town({ capture, active, inspect, select, record, paper, 
               </strong>
               {original && <small>无干预时 · {places[original.people[person.id].goal].name}</small>}
             </div>
-            <details className="decision-archive">
-              <summary>决定记录 · {person.decisions.length}</summary>
+            <div className="decision-archive">
+              <h4 className="lab-caption">决定记录 · {person.decisions.length}</h4>
               {person.decisions
                 .slice()
                 .reverse()
@@ -297,7 +297,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                     {d.reason} → {places[d.goal].name}
                   </button>
                 ))}
-            </details>
+            </div>
             <h3>相识 · {person.friends.size}</h3>
             <div className="lab-tags">
               {[...person.friends].map((id) => (
@@ -467,12 +467,11 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                 setTick(n)
               }}
             />
-            <details>
-              <summary>模拟规则</summary>
+            <div className="lab-context" aria-label="模拟规则" role="note">
               <p>
                 每格五分钟。消息沿邻里与相遇关系传播，居民按工作、休息与天气调整路线。两条时间线起点相同，回溯后添加事件会替换后续干预。
               </p>
-            </details>
+            </div>
           </>
         )}
       </LabSide>

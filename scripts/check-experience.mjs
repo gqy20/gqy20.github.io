@@ -19,14 +19,50 @@ try {
     assert.ok(await staticPage.locator('main img').evaluate(img=>img.naturalWidth===1200))
   }
   await staticPage.close()
+  for (const [width,height] of [[1366,768],[390,844],[844,390]]) {
+    await page.setViewportSize({width,height})
+    await go('/courses/git/?episode=02')
+    await page.locator('.lesson-cover').waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    for (const practice of [false,true]) {
+      if (practice) {
+        await button('动手试试').click()
+        await page.locator('.git-lab').waitFor()
+      }
+      assert.ok(await page.evaluate(()=>{
+        const main = document.documentElement
+        const panel = document.querySelector('.lesson-screen,.lesson-practice:not([hidden])')
+        const bounds = panel.getBoundingClientRect()
+        return scrollY === 0 && main.scrollHeight <= innerHeight+1 && main.scrollWidth <= innerWidth+1 &&
+          bounds.height > 140 && bounds.top >= 0 && bounds.bottom <= innerHeight+1 &&
+          panel.scrollHeight <= panel.clientHeight+1
+      }), 'Course overflow at '+width+'×'+height+' in '+(practice?'practice':'video'))
+    }
+    if (width<=900) {
+      await button('课程目录').click()
+      await button('第二季').click()
+      await page.keyboard.press('Escape')
+      await page.locator('.lesson-drawer').waitFor({state:'hidden'})
+      await page.locator('.git-lab').waitFor()
+    }
+  }
+  await page.setViewportSize({width:1366,height:850})
   await go('/about/')
   await page.locator('.note-page').waitFor()
   await page.keyboard.press('Escape')
-  await page.locator('.plan-terminal').waitFor()
+  await page.locator('.note-page').waitFor({state:'hidden'})
+  await page.locator('.plan-header .plan-terminal').waitFor()
   await page.locator('.site-masthead a[href="/blog/"]').click()
   await page.locator('.blog-item-link').first().click()
   await page.locator(".blog-post-content .markdown-content").waitFor()
   await page.locator('.author-info').waitFor()
+  assert.ok(await page.evaluate(() => {
+    const bounds = selector => document.querySelector(selector).getBoundingClientRect()
+    const links = bounds('.blog-post-footer')
+    return bounds('.post-return').top >= bounds('.blog-post-actions').bottom &&
+      links.top >= bounds('.post-return').bottom && links.bottom <= innerHeight &&
+      links.right < bounds('.blog-post-content').left
+  }), 'Article links must fit below the controls in the left rail')
   // In reduced motion the layout change must not move the reading anchor.
   const readingBlock = () => page.evaluate(() => [...document.querySelectorAll('.markdown-content > *')]
     .findIndex(block => block.getBoundingClientRect().bottom > 94))
@@ -48,7 +84,6 @@ try {
   assert.ok(await output.evaluate(el => el === document.activeElement))
   await page.locator('.profile-notes a').first().click()
   await page.locator(".post-projects").waitFor()
-  if (!await page.locator('.post-projects a[href="/projects/cc_plugins/"]').count()) await page.locator(".post-projects button").click()
   await page.locator('.post-projects a[href="/projects/cc_plugins/"]').click()
   await page.locator('.profile-notes').waitFor()
   await go('/#/study?project=trumanworld&lab=1&trial=3')
@@ -81,8 +116,39 @@ try {
   await input.press('ArrowDown')
   await input.press('Escape')
   assert.equal(await input.inputValue(),'cd projects/')
+  await input.fill('help')
+  await input.press('Enter')
+  await page.getByLabel('搜索命令').waitFor()
+  for (const key of ['ArrowRight','ArrowRight','ArrowDown']) await page.keyboard.press(key)
+  assert.equal(await page.locator('.q-list [aria-selected=true] b').innerText(),'git graph')
+  await page.keyboard.press('Enter')
+  const selectedProject = page.locator('.q-graph .q-controls [aria-live=polite]')
+  await selectedProject.waitFor()
+  const first = await selectedProject.innerText()
+  await page.keyboard.press('ArrowRight')
+  assert.notEqual(await selectedProject.innerText(),first)
+  await page.keyboard.press('Escape')
+  assert.ok(await input.evaluate(el => el===document.activeElement))
   await input.press('Escape')
   await page.locator('.st-shell').waitFor({state:'hidden'})
+  const launcher = button('快捷终端')
+  async function checkRestoredLauncher() {
+    await page.waitForTimeout(350)
+    assert.ok(await launcher.evaluate(el => el === document.activeElement &&
+      getComputedStyle(el).outlineWidth === '0px' && getComputedStyle(el).boxShadow === 'none'))
+    assert.equal(await page.locator('.tool-hint[data-visible]').count(),0)
+  }
+  await checkRestoredLauncher()
+  // Reopen by shortcut while the launcher still has focus.
+  await page.keyboard.press('`')
+  await input.waitFor()
+  await input.press('Escape')
+  await input.waitFor({state:'hidden'})
+  await checkRestoredLauncher()
+  await page.keyboard.press('Tab')
+  assert.ok(await button('全站搜索').evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Shift+Tab')
+  assert.ok(await launcher.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineWidth !== '0px'))
 
   const {allProjects} = JSON.parse(fs.readFileSync('src/data/projects.json'))
   for (const theme of ['light','dark']) {

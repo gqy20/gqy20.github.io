@@ -65,7 +65,7 @@ function Profile({ project }) {
         <h1 tabIndex={-1} ref={heading}>{name}</h1>
         {profile?.title && <h2>{profile.title}</h2>}
         {summary && <p>{summary}</p>}
-        {example && <details className="profile-example"><summary>使用场景</summary><p>{example}</p></details>}
+        {example && <p className="profile-example">{example}</p>}
         <div className="profile-actions">
           {handsOn && <Link to={'/study?studio=' + handsOn}>在工作站体验</Link>}
           {name === 'vid-agent' && <Link to="/courses/git">观看 Git 课程</Link>}

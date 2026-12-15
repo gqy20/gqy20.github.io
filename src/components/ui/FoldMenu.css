@@ -23,7 +23,7 @@
 .fold-menu button:focus-visible { outline: 2px solid var(--fold-mark); outline-offset: -2px; }
 .fold-menu svg { flex: none; font-size: 18px; }
 .fold-menu .fold-chevron { font-size: 16px; }
-[aria-expanded=true] > .fold-chevron, details[open] > summary .fold-chevron { rotate: 180deg; }
+[aria-expanded=true] > .fold-chevron { rotate: 180deg; }
 .fold-panel {
   position: absolute;
   z-index: 5;

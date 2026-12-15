@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LuCheck, LuGithub, LuLayoutGrid, LuLink2, LuSlidersHorizontal, LuTicket } from 'react-icons/lu'
+import { LuBookOpen, LuCheck, LuGithub, LuLayoutGrid, LuLink2, LuSlidersHorizontal, LuTicket } from 'react-icons/lu'
 import { SoundButton } from '../Soundscape.jsx'
 import { Link } from 'react-router-dom'
 import FoldMenu from '../ui/FoldMenu.jsx'
@@ -59,14 +59,19 @@ export default function LabBar({ desk, put, leave, control, label, change, recei
     <FoldMenu className="lab-switch" id="lab-projects" label={'切换项目 · ' + current.name}
       trigger={<><current.Icon aria-hidden /><span>{current.name}</span></>}>
       {close => <>
-        <Link onClick={close} to={"/projects/" + current.name}><current.Icon aria-hidden />当前项目介绍</Link>
-        {featured.map(({ id, Icon, name, caption }) =>
-        <button key={id} aria-pressed={id===desk.project} onClick={() => { close(); change(id) }}>
-          <Icon aria-hidden /><span>{name}<small>{caption}</small></span>
-          {id === desk.project && <LuCheck aria-hidden />}
-        </button>
-      )}
-        <Link onClick={close} to="/projects?view=all"><LuLayoutGrid aria-hidden />全部项目</Link>
+        {featured.map(({ id, Icon, name, caption }) => (
+          <button key={id} type="button" aria-pressed={id === desk.project} onClick={() => { close(); change(id) }}>
+            <Icon aria-hidden />
+            <span>{name}<small>{caption}</small></span>
+            {id === desk.project && <LuCheck className="lab-current" aria-hidden />}
+          </button>
+        ))}
+        <Link onClick={close} to={'/projects/' + current.name} aria-label={current.name + ' 项目介绍'}>
+          <LuBookOpen aria-hidden /><span>项目介绍</span>
+        </Link>
+        <Link onClick={close} to="/projects?view=all">
+          <LuLayoutGrid aria-hidden /><span>全部项目</span>
+        </Link>
       </>}
     </FoldMenu>
     <div className="lab-utilities">

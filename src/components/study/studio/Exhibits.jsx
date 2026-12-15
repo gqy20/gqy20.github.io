@@ -1,8 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { profiles } from '../../../data/projectProfiles.js'
 import { tagline } from '../../../data/identity.js'
 import { skills } from './assistant.js'
 
+// Commands own their selection. The shell handles only focus and dismissal.
+function useKeys(keyboard, handle) {
+  useLayoutEffect(() => {
+    keyboard.current = handle
+    return () => {
+      keyboard.current = null
+    }
+  })
+}
+
+function nextItem(key, index, count) {
+  if (key === 'Home') return 0
+  if (key === 'End') return count - 1
+  const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, PageUp: -8, PageDown: 8 }[key]
+  return delta ? (((index + delta) % count) + count) % count : null
+}
 const colors = ['#85e8cb', '#ffbf83', '#9abff5', '#cdabff', '#ee98ae', '#ccd772']
 function polar(i, count, radius) {
   const a = (2 * Math.PI * i) / count - Math.PI / 2
@@ -26,7 +42,7 @@ function Controls({ items, index, select, children }) {
 }
 
 // The explorer uses actual repository creation dates, not a generated commit log.
-function Repositories({ projects, kind, open }) {
+function Repositories({ projects, kind, open, keyboard }) {
   const [index, select] = useState(0)
   const [group, setGroup] = useState('')
   const groups = [...new Set(projects.map((p) => p.category))]
@@ -34,6 +50,26 @@ function Repositories({ projects, kind, open }) {
     .filter((p) => !group || p.category === group)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const current = items[index] || items[0]
+  useKeys(keyboard, (key) => {
+    if (!current) return false
+    if (kind === 'graph' && ['ArrowUp', 'ArrowDown'].includes(key)) {
+      const row = groups[nextItem(key, groups.indexOf(current.category), groups.length)]
+      const candidates = items
+        .map((project, i) => (project.category === row ? i : -1))
+        .filter((i) => i >= 0)
+      select(candidates.reduce((near, i) => (Math.abs(i - index) < Math.abs(near - index) ? i : near)))
+    } else if (kind === 'skills' && ['ArrowUp', 'ArrowDown'].includes(key)) {
+      const categories = ['', ...groups]
+      setGroup(categories[nextItem(key, categories.indexOf(group), categories.length)])
+      select(0)
+    } else if (key === 'Enter') open(current.name)
+    else {
+      const next = nextItem(key, index, items.length)
+      if (next == null) return false
+      select(next)
+    }
+    return true
+  })
   if (!current) return <p>还没有项目数据。</p>
   const points = items.map((project, i) => {
     const radius = 66 + (i % 4) * 34
@@ -81,7 +117,13 @@ function Repositories({ projects, kind, open }) {
             </>
           )}
           {points.map(([x, y], i) => (
-            <g key={items[i].name} onPointerEnter={() => select(i)} onClick={() => select(i)}>
+            <g
+              key={items[i].name}
+              onPointerMove={(event) => {
+                if (event.movementX || event.movementY) select(i)
+              }}
+              onClick={() => select(i)}
+            >
               <circle cx={x} cy={y} r="12" fill="transparent">
                 <title>{items[i].name}</title>
               </circle>
@@ -98,7 +140,9 @@ function Repositories({ projects, kind, open }) {
         </svg>
       )}
       <Controls items={items} index={index} select={select}>
-        <button onClick={() => open(current.name)}>{current.name}</button>
+        <button aria-live="polite" onClick={() => open(current.name)}>
+          {current.name}
+        </button>
         <small>
           {current.createdAt.slice(0, 10)} · {current.category}
         </small>
@@ -109,7 +153,7 @@ function Repositories({ projects, kind, open }) {
   )
 }
 
-function Papers() {
+function Papers({ keyboard }) {
   const [papers, setPapers] = useState(null)
   const [index, select] = useState(0)
   useEffect(() => {
@@ -130,21 +174,48 @@ function Papers() {
       current = false
     }
   }, [])
-  if (!papers?.length) return <p>{papers ? '未能读取引用图谱' : '正在读取论文…'}</p>
-  const paper = papers[index]
-  const links = papers.filter((p) => paper.refs?.includes(p.id) || p.refs?.includes(paper.id))
+  const paper = papers?.[index]
+  const links = papers?.filter((p) => paper.refs?.includes(p.id) || p.refs?.includes(paper.id)) || []
+  const [branch, highlight] = useState(-1)
+  const list = useRef(null)
+  const source = useRef(null)
+  function visit(next) {
+    highlight(-1)
+    select(next)
+  }
+  useKeys(keyboard, (key) => {
+    if (!paper) return false
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      if (!links.length) return false
+      const next = nextItem(key, branch < 0 && key === 'ArrowUp' ? 0 : branch, links.length)
+      highlight(next)
+      list.current.children[next]?.scrollIntoView?.({ block: 'nearest' })
+    } else if (key === 'Enter' && links[branch]) visit(papers.indexOf(links[branch]))
+    else if (key === 'Enter' || key === 'o') source.current.click()
+    else {
+      const next = nextItem(key, index, papers.length)
+      if (next == null) return false
+      visit(next)
+    }
+    return true
+  })
+  if (!paper) return <p>{papers ? '未能读取引用图谱' : '正在读取论文…'}</p>
   return (
     <>
-      <Controls items={papers} index={index} select={select}>
-        <a href={paper.url} target="_blank" rel="noreferrer">
+      <Controls items={papers} index={index} select={visit}>
+        <a ref={source} href={paper.url} target="_blank" rel="noreferrer">
           {paper.name}
         </a>
         <small>{paper.year}</small>
       </Controls>
       <p>{paper.summary}</p>
-      <div className="q-branches">
+      <div className="q-branches" ref={list}>
         {links.map((p, i) => (
-          <button key={p.id} onClick={() => select(papers.indexOf(p))}>
+          <button
+            key={p.id}
+            aria-current={branch === i || undefined}
+            onClick={() => visit(papers.indexOf(p))}
+          >
             <small>
               {i === links.length - 1 ? '└' : '├'}─ {paper.refs?.includes(p.id) ? '引用' : '被引'}
             </small>{' '}
@@ -156,7 +227,7 @@ function Papers() {
   )
 }
 
-function useSteps(length) {
+function useSteps(length, keyboard, toggle) {
   const [step, set] = useState(0)
   const [play, playing] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
@@ -173,18 +244,26 @@ function useSteps(length) {
       document.removeEventListener('visibilitychange', sync)
     }
   }, [step, play, length])
+  function playback() {
+    if (step === length - 1) {
+      set(0)
+      playing(true)
+    } else playing(!play)
+  }
+  useKeys(keyboard, (key) => {
+    if (key === 'Enter') toggle()
+    else if (key === ' ') playback()
+    else {
+      const next = nextItem(key, step, length)
+      if (next == null) return false
+      playing(false)
+      set(next)
+    }
+    return true
+  })
   const controls = (
     <div className="q-controls">
-      <button
-        onClick={() => {
-          if (step === length - 1) {
-            set(0)
-            playing(true)
-          } else playing(!play)
-        }}
-      >
-        {step === length - 1 ? '重播' : play ? '暂停' : '播放'}
-      </button>
+      <button onClick={playback}>{step === length - 1 ? '重播' : play ? '暂停' : '播放'}</button>
       <button
         disabled={step === length - 1}
         onClick={() => {
@@ -202,9 +281,9 @@ function useSteps(length) {
   return [step, controls]
 }
 
-function Debate({ topic, members }) {
-  const [step, controls] = useSteps(5)
+function Debate({ topic, members, keyboard }) {
   const [vote, setVote] = useState(false)
+  const [step, controls] = useSteps(5, keyboard, () => setVote(!vote))
   const turns = [
     '先做小规模实验，比较能否更快完成任务。',
     '如果只记录成功案例，结论会偏向预期。',
@@ -228,9 +307,9 @@ function Debate({ topic, members }) {
   )
 }
 
-function Society({ topic }) {
-  const [step, controls] = useSteps(5)
+function Society({ topic, keyboard }) {
   const [closed, setClosed] = useState(false)
+  const [step, controls] = useSteps(5, keyboard, () => setClosed(!closed))
   const agents = ['咖啡馆', '花店', '图书馆', '公园', '车站', '码头', '剧院', '广场']
   const routes = closed ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 7, 2, 6, 3, 5, 4]
   const known = routes.slice(0, 1 + step * (closed ? 1 : 2))
@@ -279,11 +358,17 @@ function Society({ topic }) {
   )
 }
 
-function Memories({ memory }) {
+function Memories({ memory, keyboard }) {
   const [size, setSize] = useState(2)
   const items = memory.length
     ? memory
     : ['沿着小路走到书房', '记得给绿植浇水', '窗外下起小雨', '把书签留在第七页']
+  useKeys(keyboard, (key) => {
+    const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key]
+    if (!delta) return false
+    setSize(Math.max(0, Math.min(items.length, Math.min(size, items.length) + delta)))
+    return true
+  })
   return (
     <>
       <p>{memory.length ? '会话记忆' : '示例记忆 · ai remember 一句话'}</p>
@@ -306,13 +391,58 @@ function Memories({ memory }) {
   )
 }
 
-export default function Exhibit({ job, session, projects, action }) {
+function Related({ items, keyboard, open }) {
+  const [index, select] = useState(0)
+  const list = useRef(null)
+  useKeys(keyboard, (key) => {
+    if (key === 'Enter') {
+      open(items[index])
+      return true
+    }
+    const next = nextItem(key, index, items.length)
+    if (next == null) return false
+    select(next)
+    list.current.children[next]?.scrollIntoView?.({ block: 'nearest' })
+    return true
+  })
+  return (
+    <div ref={list} className="q-results" role="group" aria-label="关联内容">
+      {items.map((item, i) => (
+        <button
+          type="button"
+          key={item.dir}
+          aria-current={i === index ? 'true' : undefined}
+          onFocus={() => select(i)}
+          onPointerMove={(event) => {
+            if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) select(i)
+          }}
+          onClick={() => open(item)}
+        >
+          <small>{item.kind}</small>
+          <span>{item.title}</span>
+          <code>{item.dir}</code>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default function Exhibit({ job, session, projects, action, keyboard }) {
   const kind = job.exhibit
   let body
-  if (kind === 'papers') body = <Papers />
-  if (kind === 'debate') body = <Debate topic={job.topic} members={session.members || []} />
-  if (kind === 'society') body = <Society topic={job.topic} />
-  if (kind === 'memory') body = <Memories memory={session.memory || []} />
+  if (kind === 'related')
+    body = (
+      <Related
+        items={job.items}
+        keyboard={keyboard}
+        open={(item) => action({ path: item.path }, session)}
+      />
+    )
+  if (kind === 'papers') body = <Papers keyboard={keyboard} />
+  if (kind === 'debate')
+    body = <Debate keyboard={keyboard} topic={job.topic} members={session.members || []} />
+  if (kind === 'society') body = <Society keyboard={keyboard} topic={job.topic} />
+  if (kind === 'memory') body = <Memories keyboard={keyboard} memory={session.memory || []} />
   if (kind === 'coffee')
     body = (
       <>
@@ -331,6 +461,13 @@ export default function Exhibit({ job, session, projects, action }) {
       </div>
     )
   if (['orbit', 'graph', 'skills'].includes(kind))
-    body = <Repositories projects={projects} kind={kind} open={(project) => action({ project }, session)} />
+    body = (
+      <Repositories
+        keyboard={keyboard}
+        projects={projects}
+        kind={kind}
+        open={(project) => action({ project }, session)}
+      />
+    )
   return <div className={'q-exhibit q-' + kind}>{body}</div>
 }

@@ -87,7 +87,7 @@ export default function Frame({
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [overlay, view, leave, setOverlay, switchView, folder, quick])
-  const returnLabel = desktop || !switchView ? '返回书房' : '返回工作站'
+  const returnLabel = quick ? '返回终端' : desktop || !switchView ? '返回书房' : '返回工作站'
   const close = leave || back
   return (
     <div
@@ -99,10 +99,10 @@ export default function Frame({
         <header className="st-head">
           {!full && (
             <button aria-label={returnLabel} data-tip={returnLabel} className="st-origin" onClick={close}>
-              {desktop || !switchView ? <RoomMark /> : <LuMonitor aria-hidden />}
+              {quick ? <LuTerminal aria-hidden /> : desktop || !switchView ? <RoomMark /> : <LuMonitor aria-hidden />}
             </button>
           )}
-          <h2 id="sheet-title" tabIndex={-1}>
+          <h2 id={quick ? "quick-title" : "sheet-title"} tabIndex={-1}>
             {full ? '终端' : desktop ? '工作站' : apps.find(([id]) => id === view)?.[1] || '工作站'}
           </h2>
           {!full && <span className="st-local">本地模拟</span>}

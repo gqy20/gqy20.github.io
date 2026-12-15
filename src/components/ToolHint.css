@@ -49,3 +49,9 @@ button[data-copied] { color:var(--dt-accent); }
   button[data-copied] svg { animation:copy-done .28s ease-out; }
   @keyframes copy-done { from { scale:.65; } 62% { scale:1.15; } }
 }
+.tool-hint[data-preview] > div {
+  max-width:min(19rem,calc(100vw - 16px));
+  padding:10px 14px;
+  font:400 13px/1.65 var(--dt-font-sans);
+  text-wrap:pretty;
+}

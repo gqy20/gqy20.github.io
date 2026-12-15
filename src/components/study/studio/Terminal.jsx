@@ -1,3 +1,4 @@
+import { pageFiles } from './pageContext.js'
 import { SoundButton } from '../../Soundscape.jsx'
 import { cycleFocus } from './cycleFocus.js'
 import { CommandGuide, Preview, Syntax } from './CommandGuide.jsx'
@@ -7,14 +8,13 @@ import Exhibit from './Exhibits.jsx'
 import './Discovery.css'
 import Playground from './Playground.jsx'
 import { useProjectsData } from '../../../hooks/useProjectsData.js'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { completions, runCommand, parseInput } from './shell.js'
 import Ascii from './Ascii.jsx'
 import './Terminal.css'
 import { LuBookOpen, LuBot, LuCircleHelp, LuFolderGit2, LuMoon, LuSun, LuActivity } from 'react-icons/lu'
 import { readStudy, sceneAt, scenes } from '../ambience.js'
 import notes from '../../../data/blog/index.json'
-import { profiles } from '../../../data/projectProfiles.js'
 
 function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
   const path = '~' + (cwd === '/' ? '' : cwd)
@@ -96,22 +96,43 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
   )
 }
 
-export default function Terminal({ files: workspace, action, session, update, draft, setDraft, context }) {
+function keysFor(job) {
+  if (job.animation) return '方向键移动 · 空格暂停'
+  if (job.experiment) {
+    if (['sky', 'stars'].includes(job.experiment)) return '左右旋转 · 上下缩放 · Enter 点亮 · 空格暂停'
+    const tap = { maze: '设终点', life: '画细胞', sand: '放置', bonsai: '换季', swarm: '跟随' }
+    return '方向键移动 · Enter ' + tap[job.experiment] + ' · 空格暂停'
+  }
+  if (job.watch) return '方向键滚动 · Q 停止'
+  return {
+    related: '上下选择 · Enter 打开 · Esc 退出',
+    graph: '左右选项目 · 上下换类别 · Enter 打开',
+    orbit: '方向键切换 · Enter 打开项目',
+    skills: '上下切分类 · 左右选项目 · Enter 打开',
+    papers: '左右换论文 · 上下选引用 · Enter 打开',
+    society: '方向键切步骤 · 空格播放 · Enter 切换路径',
+    debate: '方向键切步骤 · 空格播放 · Enter 质疑',
+    memory: '方向键调整记忆窗口',
+    coffee: 'Enter 打开阅读推荐',
+    whoami: 'Enter 打开关于我',
+  }[job.exhibit]
+}
+
+export default function Terminal({
+  files: workspace,
+  action,
+  session,
+  update,
+  draft,
+  setDraft,
+  context,
+  caret,
+}) {
   const { lines, history, cwd, mode = false } = session
   const { data } = useProjectsData()
   const total = data?.totalProjects ?? data?.allProjects?.length
   const project = data?.allProjects?.find((item) => cwd === '/projects/' + item.name)
-  const catalog = useMemo(
-    () =>
-      Object.fromEntries(
-        (data?.allProjects || []).map((item) => [
-          '/projects/' + item.name + '/README.md',
-          [item.name, profiles[item.name]?.summary || item.description, item.url].join('\n'),
-        ]),
-      ),
-    [data],
-  )
-  const files = { ...workspace, ...catalog }
+  const files = { ...workspace, ...pageFiles }
   const modeTime = readStudy('time', 'auto')
   const scene = modeTime === 'auto' ? sceneAt(new Date().getHours()) : modeTime
   const mirror = useRef(null)
@@ -128,13 +149,23 @@ export default function Terminal({ files: workspace, action, session, update, dr
   const input = useRef(null)
   const log = useRef(null)
   const stage = useRef(null)
+  const keyboard = useRef(null)
   const sceneName =
     running?.experiment ||
     running?.animation ||
     (['orbit', 'graph', 'society'].includes(running?.exhibit) ? running.exhibit : null)
   const immersive = Boolean(sceneName)
   const guideRange = useRef(null)
-  const restoreRange = useRef(null)
+  const restoreRange = useRef(caret?.current ?? null)
+  useLayoutEffect(() => {
+    const field = input.current
+    return () => {
+      if (caret)
+        caret.current = field.value
+          ? [field.selectionStart, field.selectionEnd, field.selectionDirection]
+          : null
+    }
+  }, [caret])
   const savedScroll = useRef(null)
   const cursor = useRef(history.length)
   const saved = useRef('')
@@ -267,7 +298,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
     setGuide(true)
   }
 
-  function chooseCommand(cmd, insert) {
+  function chooseCommand(cmd, insert, fromKeyboard = false) {
     setGuide(false)
     setRunning(null)
     setHovered('')
@@ -276,7 +307,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
       suspended.current = null
       restoreRange.current = [cmd.length, cmd.length, 'none']
       editLine(cmd)
-    } else if (discover.reduced || cmd === 'demo') {
+    } else if (fromKeyboard || discover.reduced || cmd === 'demo') {
       submit(cmd, true)
     } else {
       setSelection(cmd)
@@ -342,6 +373,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
       failed: !!result.error,
       history: next,
       cwd: result.cwd || cwd,
+      manualDirectory: result.cwd ? result.cwd !== '/' : session.manualDirectory,
       mode: result.mode ?? mode,
       members: result.members ?? session.members,
       memory: result.memory ?? session.memory,
@@ -377,7 +409,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
       e.stopPropagation()
       return
     }
-    if (immersive && e.key === 'Tab') return cycleFocus(e, stage.current)
+    if (running && e.key === 'Tab') return cycleFocus(e, stage.current)
     if (!immersive && ((e.key === '?' && !draft && !running) || e.key === 'F1')) {
       e.preventDefault()
       e.stopPropagation()
@@ -395,14 +427,38 @@ export default function Terminal({ files: workspace, action, session, update, dr
     const cancel =
       e.ctrlKey && e.key.toLowerCase() === 'c' && (immersive || !window.getSelection()?.toString())
     if (running) {
-      if (
-        cancel ||
-        ['Escape', 'q'].includes(e.key) ||
-        (e.key === 'Enter' && !e.target.closest('button, a, input'))
-      ) {
+      if (cancel || ['Escape', 'q'].includes(e.key)) {
         e.preventDefault()
         e.stopPropagation()
         stop()
+        return
+      }
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.target.closest('input,select,textarea') ||
+        (e.target.closest('a,button') && ['Enter', ' '].includes(e.key))
+      )
+        return
+      const handle = () => {
+        if (keyboard.current?.(e.key, e)) return true
+        if (running.exhibit && ['coffee', 'whoami'].includes(running.exhibit) && e.key === 'Enter') {
+          stage.current.querySelector('.q-exhibit button')?.click()
+          return true
+        }
+        if (running.watch && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) {
+          log.current.scrollTop +=
+            (e.key.endsWith('Down') ? 1 : -1) * (e.key.startsWith('Page') ? log.current.clientHeight : 44)
+          return true
+        }
+        return false
+      }
+      if (handle()) {
+        e.preventDefault()
+        e.stopPropagation()
+        if (e.key.startsWith('Arrow')) stage.current?.focus({ preventScroll: true })
       }
       return
     }
@@ -495,7 +551,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
       onClick={(e) => {
         if (e.target.closest('button, a, input, textarea, .q-guide') || window.getSelection()?.toString())
           return
-        if (immersive) stage.current?.focus({ preventScroll: true })
+        if (running) stage.current?.focus({ preventScroll: true })
         else if (!running && !guide) input.current.focus({ preventScroll: true })
       }}
     >
@@ -553,6 +609,7 @@ export default function Terminal({ files: workspace, action, session, update, dr
           {immersive && (
             <div className="q-stage-head">
               <span>{sceneName}</span>
+              <small className="q-key-tip">{keysFor(running)}</small>
               <SoundButton />
               <button
                 onClick={stop}
@@ -565,12 +622,19 @@ export default function Terminal({ files: workspace, action, session, update, dr
               </button>
             </div>
           )}
+          {!immersive && <small className="q-key-tip">{keysFor(running)}</small>}
           {running.exhibit ? (
-            <Exhibit job={running} projects={data?.allProjects || []} session={session} action={action} />
+            <Exhibit
+              job={running}
+              keyboard={keyboard}
+              projects={data?.allProjects || []}
+              session={session}
+              action={action}
+            />
           ) : running.experiment ? (
-            <Playground job={running} />
+            <Playground job={running} keyboard={keyboard} />
           ) : running.animation ? (
-            <Ascii name={running.animation} fullscreen />
+            <Ascii name={running.animation} keyboard={keyboard} fullscreen />
           ) : (
             <pre className="st-live">{live}</pre>
           )}

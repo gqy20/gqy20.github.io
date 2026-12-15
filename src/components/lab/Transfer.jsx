@@ -87,8 +87,8 @@ export default function Transfer({ local, restore }) {
           </p>
           {preview.conflicts.size > 0 && (
             <>
-              <details>
-                <summary>{preview.conflicts.size} 篇有不同的批注或判断</summary>
+              <div className="transfer-conflicts">
+                <strong>{preview.conflicts.size} 篇有不同的批注或判断</strong>
                 {[...preview.conflicts].map((id) => (
                   <div key={id} className="transfer-conflict">
                     <b>{local.index.get(id)?.name || id}</b>
@@ -113,7 +113,7 @@ export default function Transfer({ local, restore }) {
                     })}
                   </div>
                 ))}
-              </details>
+              </div>
               <div role="group" aria-label="冲突时优先使用" className="lab-tags">
                 <button aria-pressed={!fileFirst} onClick={() => setFileFirst(false)}>
                   本机优先

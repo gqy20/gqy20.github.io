@@ -6,6 +6,7 @@
 
 - [Home](../src/components/study/Home.jsx) 保留图纸与书房。[镜头](../src/components/study/useRoomCamera.js) 将手势进度、路由提交和动画收尾分开处理。
 - [useDesk](../src/components/study/useDesk.js) 管理弹层与实验室的历史条目。切换同层标签替换当前条目。跨层打开内容时保存来源，返回时恢复焦点。
+- [快捷终端](../src/components/QuickTerminal.jsx) 用原生模态层覆盖当前页面，按需加载工作站。会话由路由内的共享组件持有，输入和输出只留在内存。页面目录与可打开的站内路径由 [pageContext](../src/components/study/studio/pageContext.js) 生成。
 - [目录](../src/components/Projects.jsx) 的筛选和排序写入网址。[useCatalog](../src/hooks/useCatalog.js) 按历史条目记录滚动位置与焦点。搜索词和选中项由[搜索面板](../src/components/ui/SiteSearch.jsx)在页面会话内恢复。
 - [实验室](../src/components/lab/Laboratory.jsx) 共用小镇、讨论与图谱的导航。公开实验参数只通过 [links.js](../src/components/study/links.js) 编解码。最近实验票根、批注与私人资料不加入网址或公开仓库。
 

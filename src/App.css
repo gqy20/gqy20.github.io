@@ -284,7 +284,7 @@ body > div, body > div > div, body > div > div > main {
 }
 
 /* The paper palette continues from the plan into the reading and catalog pages. */
-[data-theme=light] .page-content:is([data-section=blog],[data-section=projects],[data-section=courses],[data-section=journey]) {
+[data-theme=light] .page-content:is([data-section=blog],[data-section=topics],[data-section=projects],[data-section=courses],[data-section=journey]) {
   --dt-bg: #fffaf0;
   --dt-ink: #132240;
   --dt-accent: #aa3917;

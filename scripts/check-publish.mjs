@@ -29,7 +29,13 @@ function checkPage(file, url, post) {
   assert.ok(cover, 'Missing cover for ' + url)
   assert.equal(doc.querySelector('meta[name="twitter:image"]')?.content, cover)
   checkAsset(cover)
-  if (!doc.querySelector('#root[data-topic]')) assert.ok(doc.querySelector('script[type=module][src]'), 'Missing app entry for ' + url)
+  assert.ok(doc.querySelector('script[type=module][src]'), 'Missing app entry for ' + url)
+  if (url.startsWith(origin+'/topics/')) {
+    const topic = topics.find(t=>url.endsWith('/'+t.slug+'/'))
+    assert.equal(doc.querySelector('.masthead-links [aria-current]')?.textContent,'博客')
+    assert.equal(doc.querySelectorAll('.topic-work').length,topic.projects.length)
+    assert.equal(doc.querySelectorAll('.topic-note').length,topic.posts.length)
+  }
   for (const el of doc.querySelectorAll('script[src], img[src], link[rel=stylesheet]')) {
     checkAsset(el.src || el.href)
   }

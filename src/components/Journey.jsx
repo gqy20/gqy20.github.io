@@ -1,3 +1,4 @@
+import {useQuickTerminal} from './QuickTerminal.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { timelineStages as stages } from '../data/timeline.js'
@@ -16,19 +17,9 @@ function Stage({ stage, active }) {
         <p>{stage.stageInsight}</p>
         <div className="journey-projects">
           <ProjectLink name={lead.name} className="journey-lead" />
-          {others.slice(0, 2).map((p) => (
+          {others.map((p) => (
             <ProjectLink key={p.name} name={p.name} />
           ))}
-          {others.length > 2 && (
-            <details>
-              <summary aria-label={'更多' + stage.label + '项目'}>+{others.length - 2}</summary>
-              <div>
-                {others.slice(2).map((p) => (
-                  <ProjectLink key={p.name} name={p.name} />
-                ))}
-              </div>
-            </details>
-          )}
         </div>
       </div>
       <JourneyPreview id={stage.id} active={active} />
@@ -41,23 +32,30 @@ export default function Journey() {
   const navigate = useNavigate()
   const selected = new URLSearchParams(search).get('stage')
   const [active, setActive] = useState(0)
+  const terminalOpen = useQuickTerminal()?.active
   const observed = useRef()
   const entries = useRef(null)
   const rail = useRef(null)
+  const wheel = useRef({ delta: 0, last: 0, locked: false })
   useLayoutEffect(() => {
+    if (terminalOpen) return
     const items = Array.from(entries.current.children)
     const initial = stages.findIndex((s) => s.id === selected)
     if (selected !== observed.current) {
-      if (initial >= 0) items[initial].scrollIntoView({ block: 'start', behavior: 'instant' })
+      observed.current = selected
+      if (initial > 0) items[initial].scrollIntoView({ block: 'center', behavior: 'instant' })
       else window.scrollTo(0, 0)
     }
     let frame, timer
-    function update() {
-      const line = innerHeight * 0.45
-      const index = Math.max(
+    function nearest() {
+      const line = (innerHeight + (innerWidth <= 1000 ? rail.current.parentElement.offsetHeight : 0)) / 2
+      return Math.max(
         0,
         items.findLastIndex((el) => el.getBoundingClientRect().top <= line),
       )
+    }
+    function update() {
+      const index = nearest()
       setActive(index)
       clearTimeout(timer)
       const id = stages[index].id
@@ -72,20 +70,56 @@ export default function Journey() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(update)
     }
+    function step(event) {
+      if (
+        !event.cancelable ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.shiftKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      const index = nearest()
+      const height = innerHeight - (innerWidth <= 1000 ? rail.current.parentElement.offsetHeight : 0)
+      // Let long chapters scroll naturally, including stages with many project links.
+      if (items[index].offsetHeight > height || height < 540) return
+      const input = wheel.current
+      const now = performance.now()
+      const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1)
+      if (now - input.last > 160 || input.delta * dy < 0) {
+        input.delta = 0
+        input.locked = false
+      }
+      input.last = now
+      const next = index + Math.sign(dy)
+      if (!items[next]) return
+      event.preventDefault()
+      input.delta += dy
+      if (input.locked || Math.abs(input.delta) < 32) return
+      input.locked = true
+      jump(next)
+    }
     update()
+    window.addEventListener('wheel', step, { passive: false })
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
+      window.removeEventListener('wheel', step)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [selected, state, navigate])
+  }, [selected, state, navigate, terminalOpen])
   function jump(i) {
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    if (i === 0) return window.scrollTo({ top: 0, behavior })
     entries.current.children[i].scrollIntoView({
-      block: 'start',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+      behavior,
     })
   }
   return (
@@ -125,7 +159,7 @@ export default function Journey() {
         </aside>
         <div ref={entries} className="journey-pages">
           {stages.map((s, i) => (
-            <Stage key={s.id} stage={s} active={active === i} />
+            <Stage key={s.id} stage={s} active={!terminalOpen && active === i} />
           ))}
         </div>
       </div>

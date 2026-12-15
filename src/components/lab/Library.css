@@ -293,13 +293,7 @@
   color: var(--mint);
   font-size: 15px;
 }
-.research details {
-  margin-top: 12px;
-}
-.atlas-note summary svg {
-  display: inline;
-  vertical-align: middle;
-}
+.atlas-note { display:block }
 .atlas-note textarea {
   display: block;
   width: 100%;

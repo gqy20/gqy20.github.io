@@ -162,12 +162,15 @@ function Sketch({ command }) {
     </div>
   )
 }
+const categories = ['试一试', '智能体', '探索', '动画', '工作站', '命令', '全部']
+
 export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSaver }) {
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const [group, setGroup] = useState(ai ? '智能体' : '试一试')
   const search = useRef(null)
   const list = useRef(null)
+  const tabs = useRef(null)
   const items = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return groups
@@ -198,7 +201,18 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
     if (!items.length) return
     const i = (next + items.length) % items.length
     setIndex(i)
+    search.current.focus({ preventScroll: true })
     list.current.children[i]?.scrollIntoView?.({ block: 'nearest' })
+  }
+  function switchGroup(name) {
+    setGroup(name)
+    setIndex(0)
+    list.current.scrollTop = 0
+    tabs.current?.children[categories.indexOf(name)]?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+    })
+    search.current.focus({ preventScroll: true })
   }
   function key(e) {
     e.stopPropagation()
@@ -211,13 +225,31 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
     if (e.key === 'Tab' && (e.shiftKey || e.target !== search.current || !command)) {
       return cycleFocus(e, e.currentTarget)
     }
-    if (e.target !== search.current) return
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (query) return
+      e.preventDefault()
+      if (ai) return move(index + (e.key === 'ArrowRight' ? 1 : -1))
+      const next = categories.indexOf(group) + (e.key === 'ArrowRight' ? 1 : -1)
+      switchGroup(categories[(next + categories.length) % categories.length])
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       move(index + (e.key === 'ArrowDown' ? 1 : -1))
+    } else if (e.key === 'PageDown' || e.key === 'PageUp') {
+      e.preventDefault()
+      const rows = Math.max(
+        1,
+        Math.floor(list.current.clientHeight / (list.current.firstChild?.offsetHeight || 40)),
+      )
+      move(Math.max(0, Math.min(items.length - 1, index + (e.key === 'PageDown' ? rows : -rows))))
+    } else if (!query && ['Home', 'End'].includes(e.key)) {
+      e.preventDefault()
+      move(e.key === 'Home' ? 0 : items.length - 1)
+    } else if (e.target !== search.current) {
+      return
     } else if (((e.key === 'Tab' && !e.shiftKey) || e.key === 'Enter') && command) {
       e.preventDefault()
-      choose(command, e.key === 'Tab')
+      choose(command, e.key === 'Tab', true)
     }
   }
   return (
@@ -233,6 +265,9 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
           <LuSearch aria-hidden />
           <input
             type="search"
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
             ref={search}
             placeholder={ai ? '搜索本地助手命令' : '搜索命令或玩法'}
             aria-label="搜索命令"
@@ -261,18 +296,9 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
           </button>
         </div>
         {!ai && !query.trim() && (
-          <div className="q-groups">
-            {['试一试', '智能体', '探索', '动画', '工作站', '命令', '全部'].map((name) => (
-              <button
-                key={name}
-                aria-pressed={group === name}
-                onClick={() => {
-                  setGroup(name)
-                  setIndex(0)
-                  list.current.scrollTop = 0
-                  search.current.focus({ preventScroll: true })
-                }}
-              >
+          <div className="q-groups" ref={tabs} role="group" aria-label="命令分类">
+            {categories.map((name) => (
+              <button key={name} aria-pressed={group === name} onClick={() => switchGroup(name)}>
                 {name}
               </button>
             ))}
@@ -286,8 +312,8 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
               aria-selected={i === index}
               id={'q-item-' + i}
               tabIndex={-1}
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') setIndex(i)
+              onPointerMove={(e) => {
+                if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setIndex(i)
               }}
               onClick={() => choose(cmd, false)}
             >
@@ -302,6 +328,7 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
             {preview ? <Preview command={preview} sketch /> : <div className="q-preview" />}
             <div>
               <button onClick={() => choose(command, true)}>Tab　填入</button>
+              <small className="q-key-tip">{!query && !ai && '左右切组 · '}上下选择</small>
               <button onClick={() => choose(command, false)}>↵　运行</button>
             </div>
           </div>

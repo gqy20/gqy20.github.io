@@ -30,6 +30,8 @@ function clock(seconds) {
   return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 
+export const gitExperiments = new Set(["02","04","08"])
+
 const episodes = lessons.episodes.map(e=>({
   ...e, short:topics[+e.number-1] || e.topic, description:descriptions[+e.number-1] || e.title,
   duration:clock(e.seconds), cover:'/courses/git/ep'+e.number+'.webp',

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { pageDirectory, resumeShell } from "./pageContext.js"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   LuMoon,
   LuPlay,
@@ -37,6 +38,7 @@ function IconButton({ icon: Icon, label, ...props }) {
 
 export default function Studio({
   terminalSession,
+  page,
   entryKey,
   back,
   projects,
@@ -53,13 +55,18 @@ export default function Studio({
   const overlay = navigateOverlay ? overlayMode : localOverlay
   const setOverlay = navigateOverlay || setLocalOverlay
   const [draft, setDraft] = useState(() => terminalSession?.current?.draft || '')
+  const caret = useRef(terminalSession?.current?.caret?.current ?? null)
   const terminal = view === 'terminal' || !!overlay
   const desktop = view === 'desktop'
   const [pool, setPool] = useState(() => readStudy('studio-pool', fresh))
   const [wolf, setWolf] = useState(() => readStudy('studio-wolf') || newCase())
-  const [shell, setShell] = useState(() => entryKey && returningShell?.key === entryKey ? returningShell.value : terminalSession?.current?.shell || blankShell)
-  useEffect(() => {
-    if (terminalSession) terminalSession.current = { shell, draft }
+  const [shell, setShell] = useState(() => {
+    if (entryKey && returningShell?.key === entryKey) return returningShell.value
+    if (page) return resumeShell(terminalSession?.current, pageDirectory(page))
+    return terminalSession?.current?.shell || blankShell
+  })
+  useLayoutEffect(() => {
+    if (terminalSession) terminalSession.current = { shell, draft, caret }
   }, [terminalSession, shell, draft])
   useEffect(() => { returningShell = null }, [])
   const [seek, setSeek] = useState(null)
@@ -197,12 +204,14 @@ export default function Studio({
     setPool({ ...pool, selected: i, stage: scores[i] == null ? 'ready' : 'done' })
   }
   function action(cmd, session) {
-    if (cmd?.project) {
+    if (terminalSession && session) terminalSession.current = {shell:session,draft:""}
+    if (cmd?.project || cmd?.path) {
       if (entryKey) returningShell = { key: entryKey, value: session }
       return onRoute?.(cmd)
     }
-    if (['study', 'about', 'blog', 'courses'].includes(cmd)) return onRoute?.(cmd)
+    if (['study', 'about', 'blog', 'courses', 'journey'].includes(cmd)) return onRoute?.(cmd)
     if (quick && (cmd === 'coffee' || cmd === 'pet')) {
+      if (page?.pathname !== "/") return onRoute?.({path:cmd==="pet"?"/projects/bitcat":"/blog"})
       window.dispatchEvent(new CustomEvent('plan-surprise', { detail: cmd }))
       return leave()
     }
@@ -285,6 +294,7 @@ export default function Studio({
           <Terminal
             context={{ tasks: Number(moving && !paused) + Number(solving), poolStatus, wolfStatus: wolf.started ? wolfStatus : "待命", claims: wolf.started ? claims : [], pool: { table, plan: plans[selected], error } }}
             files={files}
+            caret={caret}
             session={shell}
             update={setShell}
             action={action}

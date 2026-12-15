@@ -128,15 +128,22 @@ body:has(.laboratory[open]) {
   font: 16px/1.85 var(--dt-font-serif);
   margin: 10px 0 18px;
 }
-.lab-side small,
-.lab-side details {
+.lab-side small {
   color: var(--muted);
   font-size: 14px;
 }
-.lab-side summary {
-  cursor: pointer;
-  min-height: 44px;
-  line-height: 44px;
+.lab-caption {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:16px 0 8px;
+  color:var(--mint);
+  font:500 14px/1.5 var(--dt-font-sans);
+}
+.lab-side .lab-context p {
+  margin:8px 0;
+  color:var(--muted);
+  font:14px/1.75 var(--dt-font-sans);
 }
 .lab-tags {
   display: flex;

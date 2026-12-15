@@ -1,3 +1,4 @@
+import { TerminalButton } from "../QuickTerminal.jsx"
 import FeaturedCover from "./FeaturedCover.jsx"
 import { SoundButton } from "../Soundscape.jsx"
 import { usePointerLight } from '../../hooks/usePointerLight.js'
@@ -134,7 +135,7 @@ export default function FolioLayer({ navigation, ...props }) {
       setPrevious(null)
       return
     }
-    const duration = previous.desk.panel === "studio" && !previous.desk.quick ? 470 : 300
+    const duration = previous.desk.panel === "studio" ? 470 : 300
     const timer = setTimeout(() => setPrevious(null), duration)
     return () => clearTimeout(timer)
   }, [active, navigation, previous])
@@ -150,13 +151,13 @@ function Folio({ navigation, visible, leaving, ambience }) {
   const { desk, close, back } = navigation
   const { panel, origin } = desk
   useLayoutEffect(() => {
-    if (!navigation.inside || !visible || !origin || desk.quick) return
+    if (!navigation.inside || !visible || !origin) return
     const layer = document.querySelector(".study-layer")
     if (!layer) return
     layer.querySelector(".study-room").style.transformOrigin = origin.x + "px " + origin.y + "px"
     layer.dataset.focus = panel
     return () => { delete layer.dataset.focus }
-  }, [navigation.inside, visible, origin, panel, desk.quick])
+  }, [navigation.inside, visible, origin, panel])
   const dialog = useRef(null)
   useLayoutEffect(() => {
     if (!leaving) return
@@ -192,7 +193,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
 
   function content() {
     if (panel === 'studio' || desk.fromStudio) {
-      const projects = () => desk.quick ? navigation.terminalRoute('projects') : navigation.open('projects')
+      const projects = () => navigation.open("projects")
       const fallback = (failed) => desk.fromStudio ? null : <StudioFrame back={back} projects={projects}>
         <div className="st-loading" role={failed ? "alert" : "status"}>
           {failed ? "工作站未能打开，可先浏览精选项目。" : "›_"}
@@ -206,10 +207,9 @@ function Folio({ navigation, visible, leaving, ambience }) {
               onRoute={navigation.terminalRoute}
               terminalSession={navigation.terminalSession}
               entryKey={key}
-              quick={desk.quick}
               overlayMode={desk.overlay}
               navigateOverlay={overlay => navigation.put({ ...desk, overlay }, !!desk.overlay)}
-              navigateApp={app => navigation.put({ ...desk, app, quick:false, overlay: null }, !!desk.app)} />
+              navigateApp={app => navigation.put({ ...desk, app, overlay: null }, !!desk.app)} />
           </Suspense>
         </RecoveryBoundary>
         {desk.fromStudio && <FeaturedCover navigation={navigation} />}
@@ -226,7 +226,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
   }
 
   return (
-    <dialog className={'study-sheet paper-' + panel + (desk.quick ? ' home-console' : '') + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
+    <dialog className={'study-sheet paper-' + panel + (desk.fromStudio ? ' from-studio' : '') + (leaving ? ' closing' : '')} ref={dialog} aria-labelledby="sheet-title"
       style={origin && { '--ox': origin.x + 'px', '--oy': origin.y + 'px', '--monitor-w':origin.width ? origin.width / window.innerWidth : .12, '--monitor-h':origin.height ? origin.height / window.innerHeight : .12 }}
       onCancel={e => {
         e.preventDefault()
@@ -238,6 +238,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
       onClick={e => { if (!leaving && e.target === e.currentTarget) close() }}>
       <div className="sheet-paper" ref={paper}>
         <div className="paper-light" data-light aria-hidden />
+        {panel === "about" && <TerminalButton />}
         {panel !== "studio" && panel !== "projects" && <SoundButton />}
         {panel!=='studio' && <SheetGrip onDismiss={back} />}
         <PaperLinks active={visible && !leaving}>{content()}</PaperLinks>

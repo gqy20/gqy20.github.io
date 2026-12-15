@@ -6,7 +6,6 @@
 }
 .project-demo button { color:inherit; font:inherit; border:0; background:none; cursor:pointer; min-height:44px; min-width:44px; padding:0; }
 .demo-controls,.demo-stages { display:flex; align-items:center; gap:14px; color:#aec0cd; }
-.demo-controls small { font-size:14px; }
 .demo-controls .demo-replay { margin-left:auto; display:grid; place-items:center; font-size:18px; }
 .project-demo button:is(:hover,:focus-visible,[aria-pressed=true]) { color:var(--amber); }
 .project-demo button:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }

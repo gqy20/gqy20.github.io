@@ -1,3 +1,6 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import TopicBody from '../src/components/TopicBody.js'
 import { projectSearchInfo, projectSearchTitle } from "../src/data/projectSearch.js"
 import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
@@ -74,7 +77,7 @@ export function publishPages(dir, posts, articles) {
   const revisions = {}
   const links = [`# 葛庆宇 Qingyu Ge (gqy20)\n\n> Turning curiosity into code. AI Agents · Developer Tools · Open Source\n\n${interests}\n`]
   function page(route, title, description, body, {
-    type = 'CollectionPage', data = {}, parent, attr = 'data-page="true"', interactive = true,
+    type = 'CollectionPage', data = {}, parent, attr = 'data-page="true"',
     image = '/study/share.jpg', alt = siteName, date, inSitemap = true,
   } = {}) {
     const url = site + route
@@ -91,6 +94,11 @@ export function publishPages(dir, posts, articles) {
       links.push(`- [${title}](${url}): ${description}`)
     }
     const label = esc(title + (type === 'SoftwareSourceCode' ? '｜gqy20 · 葛庆宇' : ' · 葛庆宇'))
+    const topic = route.startsWith('/topics/')
+    const header = topic ? `<header class="site-masthead page-header">
+      <div class="masthead-origin"><a class="plan-logo" href="/">gqy20</a></div>
+      <nav class="masthead-links" aria-label="主导航"><span class="masthead-cursor" style="transform:translateX(100%)"></span>
+      ${sections.replace('href="/blog/"','aria-current="page" href="/blog/"')}</nav></header>` : nav
     const html = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -105,9 +113,9 @@ ${common}
 <meta name="twitter:image" content="${cover}"><meta name="twitter:image:alt" content="${esc(alt)}">
 <meta name="twitter:description" content="${esc(description)}">
 ${graph}
-${assets.filter(tag => interactive || !/module/.test(tag)).join('\n')}
+${assets.join('\n')}
 ${style}
-</head><body><div id="root" ${attr}><main class="static-post">${nav}${body}</main></div></body></html>`
+</head><body><div id="root" ${attr}><main class="${topic?'topic-page':'static-post'}">${header}${body}</main></div></body></html>`
     write(decodeURIComponent(route) + 'index.html', html)
     if (inSitemap) revisions[url] = revision(html)
   }
@@ -149,10 +157,8 @@ ${style}
 
   links.push('\n## 专题\n')
   for (const t of topics) {
-    const related = posts.filter(p => t.posts.includes(p.slug))
-    page(topicPath(t), t.title, t.intro,
-      `<h1>${t.title}</h1><p>${t.intro}</p><h2>开源实践</h2>${projectList(t.projects)}
-      <h2>延伸阅读</h2>${postList(related)}${topicList}`, {interactive:false, attr:'data-topic="true"', parent:['/blog/', '博客']})
+    const body = renderToStaticMarkup(createElement(TopicBody, {topic:t,posts}))
+    page(topicPath(t), t.title, t.intro, body, {parent:['/blog/', '博客']})
   }
   const mentions = (p,name) => p.projects?.some(id => id.toLowerCase() === name.toLowerCase())
   links.push('\n## 文章\n')

@@ -1,0 +1,23 @@
+.study-sheet.home-console[open] {
+  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;border-radius:0;background:#09161e;color:#def5f1;
+  box-shadow:none;animation:none;overscroll-behavior:contain;
+}
+.home-console .sheet-paper {height:100%;padding:0;background:#09161e}
+.home-console::backdrop {background:#09161e}
+.quick-opening {display:flex;align-items:center;justify-content:space-between;padding:2vh 3vw;font:18px var(--dt-font-code)}
+.plan-terminal {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:40px;background:none;border:0;color:inherit;cursor:pointer;font-size:20px}
+.plan-terminal[data-restored]:focus-visible {outline:none;box-shadow:none}
+.paper-about .sheet-paper > .plan-terminal {position:absolute;top:2px;right:44px;z-index:3;color:var(--ink)}
+@media(max-width:380px){
+ .site-masthead .masthead-tools .plan-terminal {min-width:32px;width:32px}
+}
+body:has(.paper-about[open]) .blueprint .plan-terminal {visibility:hidden}
+.paper-about .sheet-paper > .sound-toggle {top:2px;bottom:auto}
+.study-sheet button.plan-terminal[data-restored]:focus-visible {outline:none;box-shadow:none}
+@media(max-width:440px){
+  .cover .bench-top .plan-terminal {min-width:36px;width:36px}
+}
+.archive-tools {display:flex;align-items:center;gap:4px}
+.archive-tools .plan-terminal {color:var(--dt-muted)}
+.archive-tools .plan-terminal:hover {color:var(--dt-accent)}

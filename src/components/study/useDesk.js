@@ -1,3 +1,4 @@
+import { useQuickTerminal } from '../QuickTerminal.jsx'
 import blog from '../../data/blog/index.json'
 import { useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -16,12 +17,21 @@ export function useDesk() {
   const base = pathname === '/about' ? (inside ? '/study' : '/') : pathname
   const desk = useMemo(() => {
     if (pathname === '/about') {
-      return { panel: 'about', depth: 0, ...state?.desk, section: new URLSearchParams(search).get('section') }
+      return {
+        panel: 'about',
+        depth: 0,
+        ...state?.desk,
+        section: new URLSearchParams(search).get('section'),
+      }
     }
     if (state?.desk) return state.desk
     const app = new URLSearchParams(search).get('studio')
     if (pathname === '/study' && app != null) {
-      return { panel: 'studio', depth: 0, app: ['pool', 'wolf', 'terminal'].includes(app) ? app : undefined }
+      return {
+        panel: 'studio',
+        depth: 0,
+        app: ['pool', 'wolf', 'terminal'].includes(app) ? app : undefined,
+      }
     }
     return projectFromSearch(search)
   }, [pathname, state, search])
@@ -29,7 +39,8 @@ export function useDesk() {
   useEffect(() => {
     if (project) saveVisit('project', project)
   }, [project])
-  const terminalSession = useRef(null)
+  const localSession = useRef(null)
+  const terminalSession = useQuickTerminal()?.session || localSession
   const opener = useRef(null)
   const returnLabel = useRef(desk?.opener)
   const afterTerminal = useRef(null)
@@ -52,17 +63,15 @@ export function useDesk() {
       const search =
         next.panel === 'projects'
           ? projectSearch(next)
-          : next.quick
-            ? ''
-            : next.panel === 'studio'
-              ? next.app
-                ? '?studio=' + next.app
-                : '?studio'
-              : about && next.section
-                ? '?section=' + next.section
-                : ''
+          : next.panel === 'studio'
+            ? next.app
+              ? '?studio=' + next.app
+              : '?studio'
+            : about && next.section
+              ? '?section=' + next.section
+              : ''
       navigate(
-        { pathname: about ? '/about' : desk?.quick && !next.quick ? '/study' : base, search },
+        { pathname: about ? '/about' : base, search },
         {
           replace,
           state: { ...state, inside, desk: { ...next, depth } },
@@ -88,10 +97,6 @@ export function useDesk() {
       }
       const rect = el?.getBoundingClientRect()
       const origin = rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
-      if (id === 'quick-terminal') {
-        put({ panel: 'studio', app: 'terminal', quick: true, opener: returnLabel.current })
-        return
-      }
       if (inside && id === 'projects' && !desk) {
         const screen = document.querySelector('.room-world .screen-memory')?.getBoundingClientRect()
         const monitor =
@@ -129,7 +134,7 @@ export function useDesk() {
   }
 
   const back = useCallback(() => {
-    if (desk?.panel === 'studio' && !desk.quick && desk.app && desk.depth === 0)
+    if (desk?.panel === 'studio' && desk.app && desk.depth === 0)
       return put({ ...desk, app: undefined }, true)
     if (desk?.lab && desk.depth === 0 && state?.fromCatalog && desk.inspect == null) {
       navigate(-1)
@@ -174,9 +179,9 @@ export function useDesk() {
   }, [])
 
   function terminalRoute(command) {
-    if (command?.project) {
-      navigate('/projects/' + encodeURIComponent(command.project), {
-        state: { sourcePanel:'terminal', sourcePath:pathname + search },
+    if (command?.project || command?.path) {
+      navigate(command.path || '/projects/' + encodeURIComponent(command.project), {
+        state: { sourcePanel: 'terminal', sourcePath: pathname + search },
       })
       return
     }
@@ -187,13 +192,11 @@ export function useDesk() {
       about: '/about',
       blog: '/blog',
       courses: '/courses/git',
+      journey: '/journey',
     }
     const target = paths[command]
     if (!target) return
-    if (desk?.quick) {
-      remember('planScroll', window.scrollY)
-      navigate(target, { replace: true, state: { fromPlan: true } })
-    } else if (command === 'study') close()
+    if (command === 'study') close()
     else navigate(target)
   }
 

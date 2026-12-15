@@ -21,7 +21,7 @@ export const skills = [
 const guide = [
   '本地模拟 · /exit 退出',
   '/arena pool   /arena wolf   /arena relay   /arena maze',
-  '/explain  击球复盘     /analyze  证词复核',
+  '/explain  页面说明或击球复盘     /analyze  证词复核',
   '/fork 0.3  试算偏差    /diff  对比两杆',
   '/spawn 20 | swarm     /ps  查看伙伴',
   '/remember 一句话      /memory   /forget',
@@ -87,6 +87,7 @@ export function assistant(args, source, files, context) {
     case 'analyze':
       return analyze(source ?? files['/wolf/chat.log'] ?? '', context)
     case 'explain': {
+      if (context.page && source == null && !(context.cwd === "/" && files["/pool/shots.log"] && !files["/pool/shots.log"].startsWith("暂无"))) return {text:context.page.explanation}
       const log = files['/pool/shots.log']
       if (!pool || !log || log.startsWith('暂无')) return { text: '还没有击球记录，先试试 relay。' }
       if (source != null && source !== log) return { text: '请传入本局的完整记录：shots | ai explain' }

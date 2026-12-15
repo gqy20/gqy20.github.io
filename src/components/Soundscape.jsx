@@ -1,3 +1,4 @@
+import { useQuickTerminal } from "./QuickTerminal.jsx"
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { LuVolumeX, LuVolume1, LuVolumeOff } from 'react-icons/lu'
@@ -21,7 +22,8 @@ export function usePageSound(scene) {
 export default function Soundscape({ children }) {
   const { pathname } = useLocation()
   const [override, select] = useState(null)
-  const scene = override || soundScene(pathname)
+  const baseScene = override || soundScene(pathname)
+  const scene = useQuickTerminal()?.active && baseScene !== "silent" ? "terminal" : baseScene
   const [enabled, setEnabled] = useState(() => {
     try { return localStorage.getItem(preference) !== 'off' } catch { return true }
   })

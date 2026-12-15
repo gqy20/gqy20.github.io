@@ -74,12 +74,11 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
       </div>
       <div className="voice-detail" onPointerDown={pause} onFocus={pause}>
         <Transcript {...{ thread, player }} />
-        {!ended && <details className="voice-evidence" key={speaker.link} onToggle={e=>{if(e.currentTarget.open) pause()}}>
-          <summary>核对证据</summary>
+        {!ended && <div className="voice-evidence">
           <p>{thread.summary}</p>
           {exploreTown && thread.number === 61 && <button onClick={exploreTown}>看消息如何改变居民的日程</button>}
-          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>对照{thread.voices[i].role}的发言：{thread.voices[i].title}</button>)}
-        </details>}
+          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>对照{thread.voices[i].role}｜{thread.voices[i].title}</button>)}
+        </div>}
         {ended ? (
           <button
             className="lab-primary compare-voices"
@@ -137,10 +136,7 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             ))}
           </div>
           {draft.links.length > 0 && (
-            <details>
-              <summary>预览 Markdown</summary>
-              <pre>{text}</pre>
-            </details>
+            <pre aria-label="Markdown 预览">{text}</pre>
           )}
           <small>仅在本地编辑。复制后可在 GitHub 自行发布。</small>
           <button

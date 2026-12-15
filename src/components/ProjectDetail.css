@@ -16,10 +16,7 @@
 .profile-text h2 { font:600 clamp(22px,2vw,32px)/1.45 var(--dt-font-serif); text-wrap:balance; }
 .profile-text p { margin:14px 0 0; color:var(--dt-muted); font:400 clamp(16px,1.26vw,20px)/1.95 var(--dt-font-sans); max-width:32em; }
 .profile-actions { margin-top:24px; }
-.profile-example { margin-top:14px;color:var(--dt-muted);font:400 15px/1.6 var(--dt-font-sans) }
-.profile-example summary { cursor:pointer;width:fit-content }
-.profile-example summary:is(:hover,:focus-visible) { color:var(--dt-accent) }
-.profile-example p { margin-top:6px;font-size:16px }
+.profile-text .profile-example { margin-top:8px;font-size:15px;line-height:1.7 }
 .profile-actions :is(a,button) {
   border:0; background:none; padding:0; color:inherit; display:inline-flex; align-items:center;
   gap:9px; min-height:44px; text-decoration:none; font:550 16px/1.6 var(--dt-font-sans); cursor:pointer;

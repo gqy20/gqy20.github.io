@@ -358,9 +358,7 @@
   margin: 6px 0;
   font-size: 14px;
 }
-.lab-side .compare-papers summary {
-  color: var(--mint);
-}
+
 .paper-path {
   line-height: 1.65;
 }
@@ -494,7 +492,8 @@
 .research-transfer .lab-primary {
   margin-right: 10px;
 }
-.research-transfer summary {
+.transfer-conflicts > strong {
+  display:block;
   line-height: 1.6;
   padding-block: 8px;
 }
@@ -588,7 +587,7 @@
   .research .lab-side[data-level='1']:has(.research-transfer section) {
     --rest: 72%;
   }
-  .research-transfer details[open] {
+  .transfer-conflicts {
     max-height: 22dvh;
     overflow: auto;
   }
@@ -715,10 +714,7 @@
   white-space: nowrap;
   border-radius: 4px;
 }
-.pair-result .compare-papers summary {
-  font-weight: 650;
-  font-size: 18px;
-}
+
 .pair-result .compare-papers section button {
   color: var(--cream);
   font: 600 19px var(--dt-font-display);

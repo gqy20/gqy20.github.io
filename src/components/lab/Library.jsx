@@ -505,7 +505,7 @@ export default function Library({
             <button className="atlas-catalog" onClick={() => setPair([])}>
               回到 {chosen.name}
             </button>
-            <Compare items={pair} open={open} expanded year={year} />
+            <Compare items={pair} open={open} year={year} />
           </div>
         ) : chosen ? (
           <PaperDetails
@@ -696,8 +696,8 @@ export default function Library({
                 ))}
               </div>
             )}
-            <details>
-              <summary>数据来源</summary>
+            <div className="lab-context">
+              <h4 className="lab-caption">数据来源</h4>
               <p>
                 按 arXiv 首次提交日期排列。精选 {papers.length} 篇，候选 {catalog.length - papers.length}{' '}
                 篇由 article-mcp 解析，尚未逐篇复核。
@@ -706,7 +706,7 @@ export default function Library({
                 实线取自 OpenAlex
                 收录的引用，圆点大小按被引量对数缩放。虚线只表示共同标签。图谱只展示精选论文。
               </p>
-            </details>
+            </div>
           </>
         )}
       </LabSide>
@@ -808,10 +808,8 @@ function PaperDetails({
           到小镇观察居民记忆
         </button>
       )}
-      <details className="atlas-note" open={!!data?.note || undefined}>
-        <summary>
-          <LuNotebookPen /> 我的批注
-        </summary>
+      <label className="atlas-note">
+        <span className="lab-caption"><LuNotebookPen aria-hidden /> 我的批注</span>
         <textarea
           rows={3}
           maxLength={1600}
@@ -820,7 +818,7 @@ function PaperDetails({
           aria-label="论文批注"
           onChange={(e) => edit({ note: e.target.value })}
         />
-      </details>
+      </label>
       {error && <small role="alert">本地存储不可用，改动仅在当前页面保留。</small>}
       {edges.length > 0 && (
         <>

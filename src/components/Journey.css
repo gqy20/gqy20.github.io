@@ -8,19 +8,15 @@
 .journey-index button small { font:13px var(--dt-font-code);opacity:.75 }
 .journey-index :is(button[aria-current],button:hover) { color:var(--dt-accent) }
 .journey-index button[aria-current] { font-weight:600 }
-.journey-entry { display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:4%;min-height:clamp(530px,78svh,900px);align-items:center;scroll-margin-top:10svh;padding:5vh 0 }
-.journey-entry:last-child { margin-bottom:11svh }
+.journey-entry { display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:4%;min-height:clamp(530px,78svh,900px);align-items:center;padding:5vh 0 }
+
 .journey-copy time { font:15px var(--dt-font-code);color:var(--dt-accent);letter-spacing:.06em }
 .journey-copy h2 { font:600 clamp(32px,3vw,54px)/1.32 var(--dt-font-serif);margin:.52em 0;text-wrap:balance }
 .journey-copy p { font:400 clamp(16px,1.19vw,20px)/1.95 var(--dt-font-sans);color:var(--dt-muted);max-width:26em;text-wrap:pretty }
-.journey-projects,.journey-projects details div { display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap }
+.journey-projects { display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap }
 .journey-projects { margin-top:1.45em;position:relative;font:14px var(--dt-font-code) }
-.journey-projects :is(a,summary) { color:var(--dt-muted);cursor:pointer;text-decoration:none;min-height:42px;display:inline-flex;align-items:center;list-style:none;overflow-wrap:anywhere }
-.journey-projects :is(.journey-lead,a:hover,summary:hover) { color:var(--dt-accent) }
-.journey-projects summary::-webkit-details-marker {display:none}
-.journey-projects details[open] { width:100% }
-.journey-projects details[open] summary {font-size:0}
-.journey-projects details[open] summary::before {content:'收起';font:14px var(--dt-font-sans)}
+.journey-projects a { color:var(--dt-muted);cursor:pointer;text-decoration:none;min-height:42px;display:inline-flex;align-items:center;list-style:none;overflow-wrap:anywhere }
+.journey-projects :is(.journey-lead,a:hover) { color:var(--dt-accent) }
 .journey-work { min-width:0;position:relative;display:grid;place-items:center;aspect-ratio:1.32;width:100%;color:var(--dt-ink) }
 @media(prefers-reduced-motion:no-preference) {
   .journey-index nav::before { transition:transform .3s var(--dt-ease-out) }
@@ -33,7 +29,6 @@
   .journey-index nav {max-width:none;grid-template-columns:repeat(var(--count),1fr)}
   .journey-index nav::before {inset:2px auto auto 0;height:40px;width:calc(100% / var(--count));transform:translateX(calc(var(--step) * 100%))}
   .journey-index button {justify-content:center;padding:0;min-height:44px;font-size:15px;gap:8px}
-  .journey-entry {scroll-margin-top:110px}
 }
 @media(max-width:740px) {
   .journey-index button small {display:none}
@@ -43,4 +38,23 @@
   .journey-copy p {line-height:1.8}
   .journey-work {max-width:460px;margin:auto}
   .journey-projects {margin-top:8px;gap:0 13px;font-size:13px}
+}
+
+/* Native snapping keeps touch momentum, trackpad direction and keyboard scrolling. */
+html:has(.page-journey) {scroll-snap-type:y mandatory}
+.journey-entry {scroll-snap-align:center;scroll-margin:0;scroll-snap-stop:always}
+.journey-entry:first-child {scroll-snap-align:start;scroll-margin-top:155px}
+.journey-entry:last-child {margin-bottom:0;padding-bottom:5vh}
+.journey-pages {padding-bottom:11svh}
+@media(min-width:1001px) {
+  .journey-index {top:clamp(16px,calc(50svh - 193px),40svh);padding-top:0}
+  .journey-entry:first-child {min-height:max(530px,calc(100svh - 184px))}
+}
+@media(max-width:1000px) {
+  html:has(.page-journey) {scroll-padding-top:108px}
+  .journey-pages {padding-bottom:40svh}
+  .journey-entry:first-child {scroll-margin-top:140px}
+}
+@media(max-height:580px) {
+  html:has(.page-journey) {scroll-snap-type:y proximity}
 }

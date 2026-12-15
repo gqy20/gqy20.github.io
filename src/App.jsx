@@ -1,3 +1,6 @@
+import { TerminalProvider, TerminalLayer } from "./components/QuickTerminal.jsx"
+import './components/TopicPage.css'
+import { topics } from './data/topics.js'
 import { projectSearchTitle } from "./data/projectSearch.js"
 import { CatTaskProvider } from "./components/BitCatTask.jsx"
 import Soundscape from "./components/Soundscape.jsx"
@@ -19,6 +22,7 @@ import "./App.css"
 const Projects = lazy(() => import('./components/Projects'))
 const ProjectDetail = lazy(() => import('./components/ProjectDetail.jsx'))
 const Blog = lazy(() => import('./components/Blog'))
+const TopicPage = lazy(() => import('./components/TopicPage.jsx'))
 const BlogPost = lazy(() => import('./components/BlogPost'))
 const Journey = lazy(() => import('./components/Journey'))
 const GitCourse = lazy(() => import('./components/GitCourse'))
@@ -28,7 +32,7 @@ const ComponentTest = lazy(() => import('./components/ComponentTest.jsx'))
 export default function App({ standalone }) {
   const Router = standalone ? BrowserRouter : HashRouter
   return (
-    <Router><Soundscape><CatTaskProvider><Site /></CatTaskProvider></Soundscape></Router>
+    <Router><TerminalProvider><Soundscape><CatTaskProvider><Site /><TerminalLayer /></CatTaskProvider></Soundscape></TerminalProvider></Router>
   )
 }
 
@@ -47,6 +51,7 @@ function PageTitle() {
     const preview = projectFromSearch(search)
     let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
+    if (page === 'topics') title = topics.find(t => t.slug === slug)?.title || '专题未找到'
     if (page === "projects" && slug) title = projectSearchTitle(featured.find(p => p.id === slug.toLowerCase())?.name || slug) + '｜gqy20'
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
@@ -90,6 +95,7 @@ function Site() {
                   <Route path="/projects/:name" element={<ProjectDetail />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<BlogPost />} />
+                  <Route path="/topics/:slug" element={<TopicPage />} />
                     <Route path="/journey" element={<Journey />} />
                     <Route path="/courses/git" element={<GitCourse />} />
                     <Route path="/components" element={<ComponentTest />} />

@@ -29,6 +29,9 @@ export default function ToolHints() {
     function show() {
       if (!anchor?.isConnected || !anchor.dataset.tip || anchor.closest('[inert]')) return hide()
       if (anchor.hasAttribute('data-icon-tip') && anchor.querySelector('span')?.offsetWidth) return hide()
+      const inline = anchor.querySelector('[data-tip-inline]')
+      if (inline?.offsetWidth) return hide()
+      bubble.toggleAttribute('data-preview', !!inline)
       const rect = anchor.getBoundingClientRect()
       if (!rect.width || !rect.height) return hide()
       label.textContent = anchor.dataset.tip
@@ -38,10 +41,13 @@ export default function ToolHints() {
       clearTimeout(closeTimer)
       if (bubble.showPopover && !bubble.matches(':popover-open')) bubble.showPopover()
       const { offsetWidth: width, offsetHeight: height } = bubble.firstElementChild
-      const left = Math.max(8, Math.min(rect.left + (rect.width - width) / 2, innerWidth - width - 8))
+      const beside = inline && rect.right + width + 20 <= innerWidth
+      const left = beside ? rect.right + 12 : Math.max(8, Math.min(rect.left + (rect.width - width) / 2, innerWidth - width - 8))
       const bottom = anchor.closest('.site-masthead')?.getBoundingClientRect().bottom ?? rect.bottom
       const above = bottom + height + 14 > innerHeight && rect.top > height + 8
-      const top = above ? rect.top - height - 6 : bottom + 6
+      const top = beside
+        ? Math.max(8, Math.min(rect.top + (rect.height - height) / 2, innerHeight - height - 8))
+        : above ? rect.top - height - 6 : bottom + 6
       bubble.style.width = width + 'px'
       bubble.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)'
       bubble.toggleAttribute('data-slide', visible)
@@ -57,6 +63,12 @@ export default function ToolHints() {
       const next = find(event.target)
       const keyboard = event.type === 'focusin'
       if (!next || event.pointerType === 'touch' || event.buttons) return
+      // A disappearing modal can send both focusin and a synthetic pointerover
+      // to the launcher, even when the pointer has not moved.
+      if (next.dataset.restored && event.type !== 'pointermove') {
+        if (!keyboard) next.addEventListener('pointermove', enter, { once:true })
+        return
+      }
       if (!keyboard && find(event.relatedTarget) === next) return
       if (next === anchor && visible) { clearTimeout(timer); return }
       if (keyboard && !next.matches(':focus-visible')) return

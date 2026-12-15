@@ -211,21 +211,33 @@ const BlogPost = () => {
               <span key={index}>{phrase}</span>
             ))}
           </h1>
-          <div className="post-byline">
-            <time dateTime={post.date}>{post.date.replaceAll('-', '.')}</time>
-            <span>{post.readTime}</span>
-            <div className="blog-post-actions">
-              {illustrations[post.id] && !reader.focused &&
-                <button aria-expanded={illustrated === slug} aria-controls="post-illustration"
-                  onClick={() => setIllustrated(illustrated === slug ? null : slug)}>
-                  <LuImages aria-hidden />图解
-                </button>}
-              <button disabled={!content} aria-pressed={reader.focused} onClick={reader.toggle}>
-                <LuGlasses aria-hidden />专注阅读
-              </button>
-              <button onClick={handleShare} data-tip="分享" aria-label="分享"><LuShare2 aria-hidden /><span>分享</span></button>
+          <div className="post-rail">
+            <div className="post-byline">
+              <time dateTime={post.date}>{post.date.replaceAll('-', '.')}</time>
+              <span>{post.readTime}</span>
+              <div className="blog-post-actions">
+                {illustrations[post.id] && !reader.focused &&
+                  <button aria-expanded={illustrated === slug} aria-controls="post-illustration"
+                    onClick={() => setIllustrated(illustrated === slug ? null : slug)}>
+                    <LuImages aria-hidden />图解
+                  </button>}
+                <button disabled={!content} aria-pressed={reader.focused} onClick={reader.toggle}>
+                  <LuGlasses aria-hidden />专注阅读
+                </button>
+                <button onClick={handleShare} data-tip="分享" aria-label="分享"><LuShare2 aria-hidden /><span>分享</span></button>
+              </div>
+              {manualLink && <input className="manual-link" aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
             </div>
-            {manualLink && <input className="manual-link" aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
+            {content && <BackToBlog className="post-return" />}
+            {content && <footer className="blog-post-footer">
+              <div className="author-info">
+                <a href="/about/">葛庆宇 Qingyu Ge</a>
+                {post.updated && post.updated !== post.date &&
+                  <time dateTime={post.updated}>更新于 {post.updated}</time>}
+              </div>
+              <RelatedProjects key={slug} names={related} />
+              <ReadingLinks preview posts={relatedNotes(post, allPosts, topics)} heading="延伸阅读" className="more-articles" />
+            </footer>}
           </div>
           <div className="blog-post-main">
             {illustrations[post.id] && !reader.focused && (
@@ -256,16 +268,6 @@ const BlogPost = () => {
                 </RecoveryBoundary>}
             </article>
 
-            {content && <footer className="blog-post-footer">
-              <div className="author-info">
-                <a href="/about/">葛庆宇 Qingyu Ge</a>
-                {post.updated && post.updated !== post.date &&
-                  <time dateTime={post.updated}>更新于 {post.updated}</time>}
-                <BackToBlog className="back-at-end" />
-              </div>
-              <RelatedProjects key={slug} names={related} />
-              <ReadingLinks posts={relatedNotes(post, allPosts, topics)} heading="延伸阅读" className="more-articles" />
-            </footer>}
           </div>
         </div>
         <aside className="blog-post-aside">
@@ -314,17 +316,13 @@ const TocItem = memo(function TocItem({ item, isActive, onSelect }) {
 export default BlogPost
 
 function RelatedProjects({ names }) {
-  const [expanded, setExpanded] = useState(false)
   if (!names.length) return null
   return <nav className="post-projects" aria-label="相关项目">
     <h2>相关项目</h2>
     <div>
-      {(expanded ? names : names.slice(0,3)).map(name =>
+      {names.map(name =>
         <a key={name} href={'/projects/' + encodeURIComponent(name.toLowerCase()) + '/'}>{name}</a>
       )}
-      {names.length > 3 && <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-        {expanded ? '收起' : '另有 ' + (names.length - 3) + ' 个'}
-      </button>}
     </div>
   </nav>
 }

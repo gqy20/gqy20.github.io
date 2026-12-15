@@ -1,3 +1,4 @@
+import { TerminalButton } from "./QuickTerminal.jsx"
 import { tagline, interests } from '../data/identity.js'
 import { Link } from "react-router-dom"
 import { projectPath } from "../utils/findContent.js"
@@ -130,7 +131,7 @@ export default function Hero() {
     <div className="home" ref={rootRef}>
       <aside className="home-sidebar">
         <div className="home-identity">
-          <HomeMark compact />
+          <div className="archive-tools"><HomeMark compact /><TerminalButton /></div>
           <h1 className="home-name">
             <span className="home-name__zh">葛庆宇</span>
             <span className="home-name__en">Qingyu Ge</span>
