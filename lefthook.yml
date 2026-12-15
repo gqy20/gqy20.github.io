@@ -1,10 +1,18 @@
-# lefthook:本地 git hooks 配置
-# - pnpm install 时通过 package.json 的 `prepare` 脚本自动安装
-# - 改 *.md → 自动跑 sync-blog 重生 index.json → stage 到本次 commit
+# pnpm install runs prepare to register these hooks in each clone.
 pre-commit:
-  parallel: true
   commands:
     sync-blog:
       glob: "src/data/blog/*.md"
-      run: pnpm sync-blog
-      stage_fixed: true
+      run: pnpm sync-blog && git add -- src/data/blog/index.json
+    check-staged:
+      run: git diff --cached --check
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit "{1}"
+
+pre-push:
+  commands:
+    check-hooks:
+      run: node --check commitlint.config.mjs && pnpm exec lefthook validate
