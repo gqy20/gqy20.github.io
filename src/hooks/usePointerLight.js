@@ -48,7 +48,6 @@ export function usePointerLight(enabled, targets, audio) {
       glow.style.transform = 'translate3d(' + (x - area.left) + 'px,' + (y - area.top) + 'px,0)'
       if (glass) {
         const offset = (x - glass.left) / glass.width
-        audio?.current?.mixer.listen(Math.max(0,1 - Math.hypot(offset - .5, (y - glass.top) / glass.height - .45) * 1.55))
         reflection.style.setProperty('--shift', (offset - .5) * 60 + '%')
         reflection.style.setProperty('--drift-x', (x - area.left - area.width / 2) * .014 + 'px')
         reflection.style.setProperty('--drift-y', (y - area.top - area.height / 2) * .016 + 'px')
@@ -92,7 +91,6 @@ export function usePointerLight(enabled, targets, audio) {
     }
     function reset() {
       highlight(null)
-      audio?.current?.mixer.listen(0)
       cancelAnimationFrame(frame)
       frame = 0
       x = null

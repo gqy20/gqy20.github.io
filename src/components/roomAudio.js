@@ -34,7 +34,7 @@ export function roomAudio(context, output) {
       const gain = context.createGain()
       Object.assign(voice, { source, gain })
       source.buffer = buffer
-      gain.gain.value = name === "purr" ? .16 : name === "mug" ? .085 : .12
+      gain.gain.value = name === "purr" ? .07 : name === "mug" ? .045 : .065
       source.connect(gain)
       const panner = context.createStereoPanner?.()
       if (panner) {

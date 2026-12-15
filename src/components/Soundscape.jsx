@@ -106,10 +106,10 @@ export function SoundButton() {
   const audio = useContext(AudioState)
   if (!audio || audio.status === 'unsupported') return null
   const { enabled, status, toggle, meter, scene } = audio
-  const label = !enabled ? '开启环境音' : status === 'error' ? '重试环境音' :
-    status === 'waiting' && scene !== 'silent' ? '播放环境音' : '关闭环境音'
+  const label = !enabled ? '开启声音' : status === 'error' ? '重试声音' :
+    status === 'waiting' && scene !== 'silent' ? '播放声音' : '关闭声音'
   return (
-    <button type="button" className="sound-toggle" aria-label="环境音" aria-pressed={enabled}
+    <button type="button" className="sound-toggle" aria-label="声音" aria-pressed={enabled}
       data-scene={scene} data-status={enabled ? status : 'muted'} data-tip={label} onClick={toggle}>
       {enabled && status === 'waiting' ? <LuVolume1 aria-hidden /> : enabled && (scene === 'silent' || status === 'error') ? <LuVolumeOff aria-hidden /> : enabled ? <Meter key={scene} playing={(status === 'playing' || status === 'active') && scene !== 'silent'} meter={meter} /> : <LuVolumeX aria-hidden />}
     </button>

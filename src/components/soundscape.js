@@ -1,28 +1,28 @@
-import { roomAudio } from "./roomAudio.js"
-// Relative levels after loudness normalization. Shared layers keep their playhead.
-const mixes = {
-  home: { piano: .21, birds: .055 },
-  day: { birds: .19, wind: .05 },
-  noon: { stream: .15, birds: .08 },
-  dusk: { 'summer-night': .13, wind: .07 },
-  night: { rain: .23, fireplace: .065 },
-  projects: { boat: .13, wind: .06 },
-  trumanworld: { birds: .09, 'coffee-shop': .065 },
-  issuelab: { 'coffee-shop': .09, rain: .12 },
-  'article-mcp': { stream: .12, piano: .06 },
-  blog: { fireplace: .13, wind: .04 },
-  reading: { rain: .095 },
-  courses: { stream: .095 },
-  about: { piano: .16, fireplace: .075 },
-  journey: { boat: .1, piano: .1 },
-  archive: { 'summer-night': .1, fireplace: .05 },
-  studio: { wind: .06, rain: .09 },
-  terminal: { wind: .06 },
-  pool: { 'coffee-shop': .11 },
-  wolf: { 'summer-night': .1, rain: .08 },
-  coffee: { 'coffee-shop': .07, piano: .09 },
-  drawer: { boat: .08, birds: .07 },
-  silent: {},
+import { roomAudio } from './roomAudio.js'
+
+// One instrumental per scene. Related pages share a playhead and change gain only.
+const scores = {
+  home: ['piano', .19],
+  day: ['piano', .16],
+  noon: ['plains', .16],
+  dusk: ['town', .14],
+  night: ['stars', .15],
+  projects: ['plains', .16],
+  trumanworld: ['town', .15],
+  issuelab: ['quiet', .12],
+  'article-mcp': ['quiet', .12],
+  blog: ['quiet', .14],
+  reading: ['quiet', .10],
+  courses: ['piano', .12],
+  about: ['piano', .15],
+  journey: ['plains', .15],
+  archive: ['piano', .13],
+  studio: ['stars', .12],
+  terminal: ['stars', .09],
+  pool: ['town', .13],
+  wolf: ['stars', .12],
+  coffee: ['piano', .13],
+  drawer: ['piano', .12],
 }
 
 export function soundScene(pathname, desk, time) {
@@ -33,87 +33,95 @@ export function soundScene(pathname, desk, time) {
     const aliases = { articles:'blog', history:'journey', course:'courses' }
     return aliases[desk.panel] || desk.panel
   }
-  if (pathname === '/study') return time || 'silent'
-  if (pathname.startsWith('/blog/')) return 'reading'
-  return pathname.split('/')[1] || 'home'
+  const path = pathname.replace(/\/$/, '')
+  if (path === '/study') return time || 'silent'
+  if (path.startsWith('/blog/')) return 'reading'
+  const project = path.match(/^\/projects\/(trumanworld|issuelab|article-mcp)$/i)
+  if (project) return project[1].toLowerCase()
+  return path.split('/')[1] || 'home'
 }
 
 export function createMixer(context, report) {
-  const layers = new Map()
   const analyser = context.createAnalyser()
   analyser.fftSize = 256
   analyser.connect(context.destination)
   const effects = roomAudio(context, analyser)
-  function listen(proximity) {
-    for (const [name, layer] of layers) {
-      if (!layer.source || !["birds","stream","rain","summer-night","wind"].includes(name)) continue
-      const amount = Math.round(proximity * 12) / 12
-      if (layer.near === amount) continue
-      layer.near = amount
-      fade(layer, layer.volume * (1 + amount * .55))
-      layer.pan?.pan.setTargetAtTime(-amount * .25, context.currentTime, .22)
-    }
+  const positions = new Map()
+  const fading = new Set()
+  let current, pending
+
+  function fade(track, volume, seconds = .4) {
+    const param = track.gain.gain
+    param.cancelScheduledValues(context.currentTime)
+    param.setTargetAtTime(volume, context.currentTime, seconds)
   }
 
-  function fade(layer, volume) {
+  function retire(track, silent = false) {
+    if (!track) return
     const now = context.currentTime
-    const param = layer.gain.gain
-    param.cancelScheduledValues(now)
-    param.setTargetAtTime(volume, now, volume ? .34 : .18)
+    positions.set(track.name, (now - track.started) % track.source.buffer.duration)
+    fade(track, 0, silent ? .035 : .4)
+    fading.add(track)
+    track.source.onended = () => {
+      fading.delete(track)
+      track.gain.disconnect()
+    }
+    track.source.stop(now + (silent ? .18 : 2))
   }
 
-  async function start(name, layer) {
+  async function load(track) {
     try {
-      const response = await fetch('/audio/' + name + '.mp3', { signal:layer.abort.signal })
+      const response = await fetch('/audio/' + track.name + '.mp3', { signal:track.abort.signal })
       if (!response.ok) throw new Error('Audio HTTP ' + response.status)
-      const buffer = await context.decodeAudioData(await response.arrayBuffer())
-      if (layers.get(name) !== layer) return
+      const bytes = await response.arrayBuffer()
+      if (pending !== track) return
+      const buffer = await context.decodeAudioData(bytes)
+      if (pending !== track) return
       const source = context.createBufferSource()
+      const gain = context.createGain()
       source.buffer = buffer
       source.loop = true
-      source.connect(layer.gain)
-      layer.pan = context.createStereoPanner?.()
-      layer.gain.connect(layer.pan || analyser)
-      layer.pan?.connect(analyser)
-      layer.source = source
-      fade(layer, layer.volume)
-      source.start()
+      gain.gain.value = 0
+      source.connect(gain)
+      gain.connect(analyser)
+      const offset = positions.get(track.name) || 0
+      source.start(0, offset)
+      // Keep the old piece playing until its replacement is decoded.
+      retire(current)
+      current = { name:track.name, source, gain, started:context.currentTime - offset }
+      pending = null
+      fade(current, track.volume)
       report('playing')
     } catch (error) {
-      if (layers.get(name) !== layer) return
-      layers.delete(name)
-      console.warn('Sound unavailable', name, error)
-      if (!layers.size) report('error')
+      if (pending !== track) return
+      pending = null
+      console.warn('Music unavailable', track.name, error)
+      report('error')
     }
   }
 
   function play(scene) {
-    effects.enable(["day","noon","dusk","night"].includes(scene), scene === "silent")
-    listen(0)
-    const mix = mixes[scene] || mixes.silent
-    for (const [name, layer] of layers) {
-      if (mix[name]) continue
-      layers.delete(name)
-      layer.abort.abort()
-      if (layer.source) {
-        fade(layer, 0)
-        layer.source.onended = () => { layer.gain.disconnect(); layer.pan?.disconnect() }
-        layer.source.stop(context.currentTime + .95)
-      }
+    effects.enable(['day','noon','dusk','night'].includes(scene), scene === 'silent')
+    const [name, volume] = scores[scene] || []
+    if (pending && pending.name !== name) {
+      pending.abort.abort()
+      pending = null
     }
-    for (const [name, volume] of Object.entries(mix)) {
-      const existing = layers.get(name)
-      if (existing) {
-        existing.volume = volume
-        if (existing.source) fade(existing, volume)
-        continue
-      }
-      const layer = { gain:context.createGain(), volume, abort:new AbortController() }
-      layer.gain.gain.value = 0
-      layers.set(name, layer)
-      start(name, layer)
+    if (!name) {
+      // A video can start while a previous scene is still fading out.
+      for (const track of fading) fade(track, 0, .035)
+      retire(current, true)
+      current = null
+    } else if (current?.name === name) {
+      fade(current, volume)
+      report('playing')
+    } else if (pending) {
+      pending.volume = volume
+    } else {
+      pending = { name, volume, abort:new AbortController() }
+      load(pending)
     }
   }
 
-  return { analyser, play, effects, listen, close() { play('silent'); context.close() } }
+  return { analyser, play, effects, close() { play('silent'); context.close() } }
 }

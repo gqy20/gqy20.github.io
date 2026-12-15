@@ -1,22 +1,18 @@
-# 环境音来源
+# 轻音乐与物件音效
 
-本目录仅保存站点使用的片段。原录音经截取、高低通滤波、响度调整、循环接缝交叉淡化和 MP3 转码。各文件沿用下列授权。
+## 页面配乐
 
-除钢琴外，音源来自 [Blanket 的固定版本](https://github.com/rafaelmardojai/blanket/tree/0555c2f8df2c3e250279703e79cecf9c349fd7db/data/resources/sounds)，参见[逐条授权表](https://github.com/rafaelmardojai/blanket/blob/0555c2f8df2c3e250279703e79cecf9c349fd7db/SOUNDS_LICENSING.md)。
+以下作品均来自 OpenGameArt，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 使用。本站仅加载当前场景的一首配乐。曲目交接时短暂交叉淡化，浏览器中不叠加餐厅、街道或其他环境录音。
 
-| 文件 | 原作与作者 | 授权 |
-| --- | --- | --- |
-| rain.mp3 | [rain ambience](https://freesound.org/people/alex36917/sounds/524605/) · alex36917，Porrumentzio 编辑 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| birds.mp3 | [Birds](https://freesound.org/people/kvgarlic/sounds/156826/) · kvgarlic，Porrumentzio 编辑 | CC0 |
-| boat.mp3 | [Boat](https://freesound.org/people/Falcet/sounds/439365/) · Falcet，Porrumentzio 编辑 | CC0 |
-| wind.mp3 | [Wind](https://freesound.org/people/felix.blume/sounds/217506/) · felix.blume，Porrumentzio 编辑 | CC0 |
-| stream.mp3 | [Stream](https://freesound.org/people/gluckose/sounds/333987/) · gluckose | CC0 |
-| summer-night.mp3 | [Crickets Chirping At Night](https://soundbible.com/2083-Crickets-Chirping-At-Night.html) · Lisa Redfern | Public Domain |
-| coffee-shop.mp3 | [Restaurant Ambiance](https://soundbible.com/1664-Restaurant-Ambiance.html) · stephan | Public Domain |
-| fireplace.mp3 | [Fireplace](https://soundbible.com/1543-Fireplace.html) · ezwa | Public Domain |
-| piano.mp3 | [First Light Particles](https://opengameart.org/node/182244) · Yoiyami | CC0 |
+| 本地文件 | 曲目与作者 | 场景 | 循环长度 |
+| --- | --- | --- | --- |
+| piano.mp3 | [First Light Particles](https://opengameart.org/node/182244) · Yoiyami | 首页、晨光、关于、课程、咖啡与抽屉 | 77.5 秒 |
+| plains.mp3 | [Sunset Plains](https://opengameart.org/node/182253) · Yoiyami | 午后、项目目录、成长历程 | 105 秒 |
+| town.mp3 | [Forget Me Not in F Major](https://opengameart.org/content/forget-me-not) · Kistol | 黄昏、小镇、台球厅 | 124.1 秒 |
+| stars.mp3 | [Starfield Romance](https://opengameart.org/node/182246) · Yoiyami | 雨夜、工作站、终端、狼人杀 | 77 秒 |
+| quiet.mp3 | [The Budding of Consciousness](https://opengameart.org/node/182247) · Yoiyami | 博客、阅读、讨论与图谱 | 77 秒 |
 
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+保留原首页钢琴片段。Forget Me Not 采用作者的循环版。其他三首取原始 WAV 开头 110 秒或 82 秒，首尾交叉淡化 5 秒。新增曲目统一调整响度，转为 32 kHz 立体声 MP3。实际音量见 [场景配置](../../src/components/soundscape.js)。
 
 ## 物件近场音
 
