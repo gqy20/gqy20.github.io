@@ -2,6 +2,8 @@
 
 ## 工作方式
 
+- 按 [提交规范](README.md#提交规范) 拆分改动。每个提交使用 `type(scope): description`，必须填写作用域。标题最多 72 个字符，描述用小写英文动词开头，不加句号。示例 `fix(blog): restore reading position`。
+
 - 使用 Node.js 24 和 pnpm。安装、预览与验证命令见 [README](README.md)。按仓库维护者的约定直接在 `main` 开发，保留工作区中已有的改动。
 - 当前体验、已完成的检查和待验证项见 [docs/ROADMAP.md](docs/ROADMAP.md)。区分本地浏览器模拟、真机验收和线上测量。
 - 页面保持图纸、书房和工作站的层级关系。避免叠加重复入口。切换场景后可沿原路径返回，保留来源、焦点和滚动位置。

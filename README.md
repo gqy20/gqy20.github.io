@@ -79,6 +79,24 @@ node scripts/measure-flows.mjs
 
 运行 `pnpm perf:check` 可按需下载并运行固定版本的 Lighthouse。推送到 `main` 后，GitHub Actions 使用同一份锁文件安装依赖，将验证后的 `dist` 发布到 Pages。
 
+## 提交规范
+
+`git clone` 会带上 [Lefthook 配置](lefthook.yml) 和 [Commitlint 规则](commitlint.config.mjs)。在新克隆中运行 `pnpm install --frozen-lockfile`，项目的 `prepare` 脚本会安装本地钩子。若安装时跳过了脚本，运行 `pnpm exec lefthook install` 补装。使用自定义 Git 钩子目录时，可用 `git rev-parse --git-path hooks` 确认实际位置。
+
+提交标题采用 `type(scope): description`，最多 72 个字符。用英文冒号和一个空格分隔。描述以小写英文动词开头，说明具体变化，末尾不加句号。不同功能尽量分开提交。
+
+```text
+fix(terminal): restore focus on exit
+feat(blog): preview related articles on hover
+ci(actions): cache pnpm dependencies
+```
+
+- 类型可选 `feat`、`fix`、`perf`、`refactor`、`style`、`docs`、`test`、`build`、`ci`、`chore`。
+- 页面和功能可选 `home`、`blog`、`about`、`journey`、`courses`、`study`、`terminal`、`search`、`navigation`、`projects`、`atlas`、`issuelab`、`town`、`ui`、`theme`、`audio`、`seo`。
+- 工程维护可选 `deps`、`build`、`actions`、`hooks`、`config`、`roadmap`。
+
+提交前检查暂存差异中的空白错误与冲突标记，博客变更会同步文章索引。提交时检查标题，推送前检查钩子配置。CI 复查主分支推送和 PR 中新增的非合并提交。直接推送时，CI 失败会阻止部署，提交仍然保留在远端。
+
 ## 文档导航
 
 [路线图](docs/ROADMAP.md) · [设计规范](docs/DESIGN.md) · [架构](docs/ARCHITECTURE.md) · [内容维护](docs/CONTENT.md) · [质量与回归](docs/QUALITY.md) · [检索与收录](docs/DISCOVERY.md)
