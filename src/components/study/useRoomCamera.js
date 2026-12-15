@@ -105,7 +105,9 @@ export function useRoomCamera(navigation, paused) {
       position.current = value
       scene.draw(value)
       // At .68 the room has reached its final size. Only the mask and paint remain.
-      room.toggleAttribute('data-settled', inside && gesture.current == null && value >= .68)
+      const settled = inside && gesture.current == null && value >= .68
+      if (settled) visited.current = true
+      room.toggleAttribute("data-settled", settled)
     }
     function finish(target) {
       clear()

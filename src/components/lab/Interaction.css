@@ -144,15 +144,6 @@
   .laboratory .lab-side:not([data-dragging]) {
     transition: height 0.24s cubic-bezier(0.2, 0.75, 0.22, 1);
   }
-  .lab-room:not([hidden]) {
-    animation: lab-swap 0.22s ease-out;
-  }
-  @keyframes lab-swap {
-    from {
-      opacity: 0.45;
-      transform: translateY(5px);
-    }
-  }
   .sheet-grip::before {
     transition:
       opacity 0.16s,

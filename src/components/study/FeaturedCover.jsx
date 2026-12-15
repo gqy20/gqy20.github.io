@@ -78,9 +78,9 @@ export default function FeaturedCover({ navigation, returnControl }) {
   const parent = desk.fromStudio ? '工作站' : desk.opener === '关于我' ? '手记' : navigation.inside ? '书房' : '首页'
   useEffect(() => {
     if (desk.lab || navigator.connection?.saveData) return
-    const timer = setTimeout(() => import("../lab/Laboratory.jsx").catch(() => {}), 200)
+    const timer = setTimeout(() => import("../lab/Laboratory.jsx").catch(() => {}), id === "article-mcp" ? 0 : 200)
     return () => clearTimeout(timer)
-  }, [desk.lab])
+  }, [desk.lab, id])
   function cycle(delta) {
     changeProject(featured[(current + delta + featured.length) % featured.length].id)
   }

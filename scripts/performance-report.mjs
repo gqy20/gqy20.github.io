@@ -24,9 +24,18 @@ for (const device of ['mobile','desktop']) {
     console.log('::warning::'+device+' 超出性能预算，检查三次原始报告')
 }
 if (fs.existsSync(dir+'/flows.json')) {
-  rows.push('', '## 浏览器路径（单次诊断，毫秒）', '', '稳定命中取页面内连续两帧位置相同且中心可点的时刻。可见检查与试点击耗时包含自动化等待。首次与重复使用同一标签页。', '',
+  rows.push('', '## 浏览器路径（毫秒）', '', '稳定命中取页面内连续两帧位置相同且中心可点的时刻。可见检查与试点击耗时包含自动化等待。每轮首次与重复使用同一标签页，多轮显示中位数和范围。', '',
     '|路径|动效|访问|可见检查|稳定命中|试点击检查|','|---|---|---|---|---|---|')
-  for (const item of JSON.parse(fs.readFileSync(dir+'/flows.json')))
-    rows.push('|'+[item.name,item.reducedMotion,item.visit,item.visibleMs,item.hitMs ?? '—',item.actionableMs].join('|')+'|')
+  const samples = JSON.parse(fs.readFileSync(dir+'/flows.json'))
+  const groups = Object.groupBy(samples, item => [item.name,item.reducedMotion,item.visit].join('|'))
+  for (const [label,batch] of Object.entries(groups)) {
+    const stats = ['visibleMs','hitMs','actionableMs'].map(field => {
+      const values = batch.map(item=>item[field]).sort((a,b)=>a-b)
+      if (values.length === 1) return values[0] ?? '—'
+      if (values.length !== 3 || values.some(n=>!Number.isFinite(n))) throw Error('Incomplete flow: '+label)
+      return values[1]+' ('+values[0]+'–'+values[2]+')'
+    })
+    rows.push('|'+[label,...stats].join('|')+'|')
+  }
 }
 fs.writeFileSync(dir+'/summary.md', rows.join('\n')+'\n')

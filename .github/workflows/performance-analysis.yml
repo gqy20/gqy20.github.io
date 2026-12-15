@@ -128,7 +128,7 @@ jobs:
         done
 
     - name: Exercise first and repeat interactions
-      run: node scripts/measure-flows.mjs
+      run: node scripts/measure-flows.mjs --repeat
 
     - name: Verify portfolio interactions
       run: node scripts/check-experience.mjs

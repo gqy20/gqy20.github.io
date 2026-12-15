@@ -507,7 +507,7 @@ body:has(.laboratory[open]) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .laboratory[open]:not([data-framed=true]) {
-    animation: lab-open 0.3s ease-out;
+    animation: lab-open 0.18s ease-out;
   }
   .walker {
     transition:
@@ -529,8 +529,7 @@ body:has(.laboratory[open]) {
   }
   @keyframes lab-open {
     from {
-      opacity: 0;
-      transform: scale(0.975);
+      opacity: 0.35;
     }
   }
   @keyframes walking {

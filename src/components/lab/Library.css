@@ -330,7 +330,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .atlas-paper,
   .atlas-cluster {
-    animation: arrive 0.4s ease-out;
+    animation: atlas-arrive 0.18s ease-out;
     transition: opacity 0.2s;
   }
   .atlas-paper i,
@@ -345,10 +345,9 @@
   .atlas-paper[data-new='true'] i:empty::after {
     animation: glimpse 2.5s alternate infinite;
   }
-  @keyframes arrive {
+  @keyframes atlas-arrive {
     from {
-      opacity: 0;
-      scale: 0.7;
+      opacity: 0.35;
     }
   }
   @keyframes glimpse {

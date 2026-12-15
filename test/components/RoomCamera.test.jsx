@@ -93,3 +93,15 @@ it('镜头落稳就允许操作，点击收尾，第二次进入更快', () => {
   act(() => vi.advanceTimersByTime(240))
   expect(container.querySelector('.room-scene').hasAttribute('data-settled')).toBe(true)
 })
+
+it('落稳后立即返回也算回访，不重复首访镜头', () => {
+  const stage = inside => <Stage navigation={{inside}} />
+  const {container, rerender} = render(stage(false))
+  rerender(stage(true))
+  act(() => vi.advanceTimersByTime(450))
+  rerender(stage(false))
+  act(() => vi.advanceTimersByTime(350))
+  rerender(stage(true))
+  act(() => vi.advanceTimersByTime(240))
+  expect(container.querySelector('.room-scene').hasAttribute('data-settled')).toBe(true)
+})
