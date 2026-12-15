@@ -235,7 +235,9 @@ async function fetchGitHubProjects() {
         fullName: repo.full_name,
         description: repo.description || `暂无描述 - ${repo.language || '未知语言'}项目`,
         url: repo.html_url,
-        homepage: repo.homepage || null, // 新增：homepage字段
+        // A GitHub backlink to this project's own page is not an external demo.
+        homepage: repo.homepage?.replace(/\/$/, '') === 'https://home.gqy20.top/projects/' + repo.name.toLowerCase()
+          ? null : repo.homepage || null,
         language: repo.language || 'Unknown',
         stars: repo.stargazers_count,
         forks: repo.forks_count,

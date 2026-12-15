@@ -1,3 +1,4 @@
+import { projectSearchInfo } from "../data/projectSearch.js"
 import { CatTask } from "./BitCatTask.jsx"
 import { showcasePath } from "../data/showcase.js"
 import ReturnLink from "./study/ReturnLink.jsx"
@@ -59,6 +60,7 @@ export default function ProjectDetail() {
 function Profile({ project }) {
   const { name, language, url, homepage, isArchived, license, updatedAt } = project
   const profile = profiles[name]
+  const example = projectSearchInfo[name.toLowerCase()]?.[1]
   const { key, pathname } = useLocation()
   const heading = useRef(null)
   const posts = blog.posts.filter(post => post.published !== false && post.projects?.includes(name.toLowerCase()))
@@ -81,6 +83,7 @@ function Profile({ project }) {
         <h1 tabIndex={-1} ref={heading}>{name}</h1>
         {profile?.title && <h2>{profile.title}</h2>}
         {summary && <p>{summary}</p>}
+        {example && <details className="profile-example"><summary>使用场景</summary><p>{example}</p></details>}
         <div className="profile-actions">
           {handsOn && <Link to={'/study?studio=' + handsOn}>在工作站体验</Link>}
           {name === 'vid-agent' && <Link to="/courses/git">观看 Git 课程</Link>}

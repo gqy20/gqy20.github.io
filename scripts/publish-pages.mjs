@@ -1,3 +1,4 @@
+import { projectSearchInfo, projectSearchTitle } from "../src/data/projectSearch.js"
 import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,7 +17,7 @@ const person = {
   alternateName: ['Qingyu Ge', 'gqy20'], url: site + '/about/', sameAs: Object.values(accounts),
 }
 const author = { '@id': person['@id'] }
-const website = { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name: siteName, author }
+const website = { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name: siteName, alternateName:'gqy20', author }
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 const postPath = p => '/blog/' + encodeURIComponent(p.slug) + '/'
@@ -89,7 +90,7 @@ export function publishPages(dir, posts, articles) {
       urls.push(`<url><loc>${url}</loc>${date ? '<lastmod>' + date.slice(0,10) + '</lastmod>' : ''}</url>`)
       links.push(`- [${title}](${url}): ${description}`)
     }
-    const label = esc(title + ' · 葛庆宇')
+    const label = esc(title + (type === 'SoftwareSourceCode' ? '｜gqy20 · 葛庆宇' : ' · 葛庆宇'))
     const html = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -119,7 +120,10 @@ ${style}
   <div class="plan-map"><a href="/#/study"><img src="/study/blueprint.webp" width="1254" height="1254" alt="进入书房"
   srcset="${index.match(/imagesrcset="([^"]+)"/)[1]}" sizes="${index.match(/imagesizes="([^"]+)"/)[1]}"></a></div></div>
   <section class="plan-index"><h2>精选项目</h2>${showcases.map(p => link(projectPath(p.name),p.name)).join(' ')}</section></main>`
-  const homepage = index.replace('</head>', common + verification() + jsonLD([]) + '</head>')
+  const homepage = index.replace('</head>', common + verification() + jsonLD([{
+    '@type':'ProfilePage', url:site+'/', mainEntity:author, isPartOf:{'@id':website['@id']},
+    name:'葛庆宇 Qingyu Ge（gqy20）',
+  }]) + '</head>')
     .replace('<div id="home-preview"></div>', home)
   write('index.html', homepage)
   revisions[site + '/'] = revision(homepage)
@@ -172,13 +176,15 @@ ${style}
     const story = portfolio.projects[name]?.narrative
     const related = posts.filter(p => mentions(p,name))
     const groups = topics.filter(t => t.projects.includes(name))
-    const inSitemap = !!(demo || story || related.length || groups.length || name === 'vid-agent')
+    const [purpose, example] = projectSearchInfo[name.toLowerCase()] || []
+    const inSitemap = !!(demo || story || related.length || groups.length || name === 'vid-agent' || example)
     const image = demo && '/covers/' + demo.id + '.jpg'
-    page(route, name + ' · ' + profile.title, profile.summary,
+    page(route, purpose ? projectSearchTitle(name) : name + ' · ' + profile.title, profile.summary,
       `<h1>${esc(name)}</h1><p>${esc(profile.summary)}</p>
       ${demo ? `<img src="${image}" alt="${esc(demo.alt)}" width="1200" height="630">
       ${link('/#/study?project=' + demo.id + '&lab=1','进入实验室')} · ` : ''}
       ${link(url,'GitHub 源码')}<h2>${esc(profile.title)}</h2>
+      ${example ? '<p>'+esc(example)+'</p>' : ''}
       ${story ? '<p>' + esc(story.problem) + '</p><p>' + esc(story.built.join(' · ')) + '</p>' : ''}
       ${profile.steps ? '<p>' + esc(profile.steps.join(' → ')) + '</p>' : ''}
       ${profile.command ? '<pre><code>' + esc(profile.command) + '</code></pre>' : ''}

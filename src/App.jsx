@@ -1,3 +1,4 @@
+import { projectSearchTitle } from "./data/projectSearch.js"
 import { CatTaskProvider } from "./components/BitCatTask.jsx"
 import Soundscape from "./components/Soundscape.jsx"
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
@@ -46,7 +47,7 @@ function PageTitle() {
     const preview = projectFromSearch(search)
     let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
-    if (page === "projects" && slug) title = featured.find(p => p.id === slug.toLowerCase())?.name || slug
+    if (page === "projects" && slug) title = projectSearchTitle(featured.find(p => p.id === slug.toLowerCase())?.name || slug) + '｜gqy20'
     if (preview) {
       title = featured.find(p => p.id === preview.project).name
       if (preview.lab) title += ' · 实验室'

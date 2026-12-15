@@ -1,4 +1,5 @@
 import { revision } from './search-revisions.mjs'
+import { projectSearchInfo, projectSearchTitle } from '../src/data/projectSearch.js'
 import { topics } from "../src/data/topics.js"
 import { showcases, showcasePath } from "../src/data/showcase.js"
 import assert from 'node:assert/strict'
@@ -47,6 +48,13 @@ function checkPage(file, url, post) {
     assert.ok(doc.querySelector('article')?.textContent.trim().length > post.title.length, 'Missing body for ' + url)
   } else if (doc.querySelector("#root[data-project]")) {
     const name = doc.querySelector("h1").textContent
+    assert.ok(doc.title.includes('gqy20'))
+    assert.ok(doc.title.includes(projectSearchTitle(name)))
+    const example = projectSearchInfo[name.toLowerCase()]?.[1]
+    if (example) {
+      assert.ok(doc.querySelector('main').textContent.includes(example))
+      assert.ok(urls.includes(url))
+    }
     assert.ok(doc.title.includes(name) && doc.querySelector("main p").textContent)
     assert.ok(doc.querySelector("meta[property=\"og:image:alt\"]")?.content)
     if (showcases.some(p => p.name === name)) assert.equal(doc.querySelector("main img").src, cover)
