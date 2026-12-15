@@ -35,7 +35,8 @@ it('全站搜索命中项目后直达详情，返回时恢复原来的搜索输�
   expect(screen.getByRole('heading', { level:1 }).textContent).toBe('cc_plugins')
   expect(document.querySelectorAll('.profile-notes a')).toHaveLength(2)
   expect(screen.queryByRole('searchbox')).toBeNull()
-  fireEvent.click(screen.getByRole('link', { name:'返回搜索' }))
+  expect(screen.queryByRole('link', { name:'返回搜索' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name:'全站搜索' }))
   expect(screen.getByRole('combobox').value).toBe('plugins')
   expect(screen.getByRole('option', { selected:true }).textContent).toContain('cc_plugins')
   fireEvent.keyDown(screen.getByRole('combobox'), { key:'Escape' })
@@ -57,7 +58,7 @@ it('每个项目名都能找到正确的独立地址，缺少简介时仍可浏�
 it('直接打开大小写不同的地址可阅读项目，并提供目录回退', () => {
   show('/projects/CC_PLUGINS')
   expect(screen.getByRole('heading', { level:1 }).textContent).toBe('cc_plugins')
-  expect(screen.getByRole('link', { name:'返回项目目录' }).getAttribute('href')).toBe('/projects?view=all')
+  expect(screen.getByRole('link', { name:'项目' }).getAttribute('href')).toBe('/projects/?view=all')
   fireEvent.click(screen.getByRole('button', { name:'权限' }))
   fireEvent.click(screen.getByRole('button', { name:'归类错误' }))
   expect(screen.getByText(/PERMISSION/)).toBeTruthy()

@@ -118,3 +118,8 @@ body:has(.site-search[open]) { overflow: hidden; }
   @keyframes search-sample-in { from { opacity:0; transform:translateY(5px); } }
 }
 .site-search:not([data-preview-space]) .search-sample { display:none; }
+.open-search { position:relative }
+html[data-search-resume] .open-search::after {
+  content:"";position:absolute;top:7px;right:5px;width:5px;height:5px;
+  border-radius:50%;background:var(--signal,var(--dt-accent));pointer-events:none;
+}

@@ -28,7 +28,7 @@ it('图纸链接保留原生地址和点击返回行为', () => {
   const { exit } = renderBar()
   const link = screen.getByRole('link', { name: '图纸首页' })
   expect(link.getAttribute('href')).toBe('#/')
-  expect(link.textContent).toContain('首页')
+  expect(link.textContent).toBe('')
   expect(link.querySelector('.plan-peek img')).toBeTruthy()
   fireEvent.click(link)
   expect(exit).toHaveBeenCalledTimes(1)
@@ -55,7 +55,7 @@ it('时段拖动先预览，松开再提交，取消不覆盖时段', () => {
   expect(setMode).toHaveBeenLastCalledWith('night')
 })
 
-it('内容页共享栏目位置，保留进入时的来源链接', () => {
+it('内容页保留栏目和首页入口，不额外显示来源按钮', () => {
   render(
     <MemoryRouter
       initialEntries={[{ pathname: '/courses/git', state: { sourcePanel: 'course', sourcePath: '/study' } }]}
@@ -63,7 +63,7 @@ it('内容页共享栏目位置，保留进入时的来源链接', () => {
       <PageHeader />
     </MemoryRouter>,
   )
-  expect(screen.getByRole('link', { name: '返回笔记本' }).getAttribute('href')).toBe('/study')
+  expect(screen.queryByRole('link', { name: '返回笔记本' })).toBeNull()
   expect(screen.getByRole('link', { name: '返回首页' }).getAttribute('href')).toBe('#/')
   expect(screen.getByRole('link', { name: '课程' }).getAttribute('aria-current')).toBe('page')
   expect(screen.getByRole('button', { name: '全站搜索' })).toBeTruthy()
@@ -120,4 +120,17 @@ it('悬浮先等待，相邻工具复用提示，Esc 优先收起提示', () => 
     document.removeEventListener('keydown', leave)
     vi.useRealTimers()
   }
+})
+
+it('详情页只保留品牌和栏目入口，当前栏目保留目录筛选地址', () => {
+  const {container} = render(
+    <MemoryRouter initialEntries={[{pathname:'/projects/cc_plugins',
+      state:{sourcePanel:'catalog',sourcePath:'/projects?view=all&sort=stars'}}]}>
+      <PageHeader />
+    </MemoryRouter>,
+  )
+  expect(container.querySelector('.masthead-origin').childElementCount).toBe(1)
+  const tab = screen.getByRole('link', {name:'项目'})
+  expect(tab.getAttribute('href')).toBe('/projects/?view=all&sort=stars')
+  expect(tab.getAttribute('data-tip')).toBe('返回项目目录')
 })

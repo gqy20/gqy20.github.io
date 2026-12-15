@@ -26,10 +26,6 @@
 .site-masthead .plan-logo { font:600 clamp(25px,2.2vw,38px) var(--dt-font-display);gap:.4em }
 .site-masthead .plan-logo svg { font-size:1.5em;color:var(--nav-mark) }
 .site-masthead :is(a,button):is(:hover,:focus-visible) { color:var(--nav-mark) }
-.masthead-origin .back-control { margin-left:1.25em;color:var(--dt-muted);font:500 14px var(--dt-font-sans) }
-.masthead-origin .back-control::before { content:"";height:16px;width:1px;background:var(--dt-line);position:absolute;left:-.6em }
-.masthead-origin .back-control:is(:hover,:focus-visible,:active) svg { transform:none }
-.masthead-origin .room-mark-window { stroke:var(--nav-mark) }
 
 .masthead-links {
   position:absolute;
@@ -68,15 +64,10 @@
   .site-masthead .masthead-links a { min-height:36px }
   .masthead-appearance { margin-left:8px }
   .masthead-appearance::before { left:-4px }
-  .masthead-origin .back-control { margin-left:1em;padding-inline:4px }
-  .masthead-origin .back-control::before { left:-.5em }
 }
 @media(max-width:430px) {
   .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:36px;min-width:36px }
   .masthead-tools svg { width:18px;height:18px }
-  .masthead-origin .back-control span { display:none }
-  .masthead-origin .back-control { margin-left:4px;min-width:34px }
-  .masthead-origin .back-control::before { display:none }
 }
 @media(max-width:349px) {
   .site-masthead .plan-logo { font-size:20px }

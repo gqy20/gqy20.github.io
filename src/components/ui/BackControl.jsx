@@ -1,14 +1,14 @@
-import { LuArrowLeft } from 'react-icons/lu'
+import { LuHouse } from 'react-icons/lu'
 import './BackControl.css'
 
 // Keep the full action available to assistive technology even when the header
-// only has room for the arrow. Use a real link for navigable destinations.
+// only has room for the destination icon. Use a real link for navigable destinations.
 export default function BackControl({
   as: Tag = 'button',
   label,
   name,
   className = '',
-  icon: Icon = LuArrowLeft,
+  icon: Icon = LuHouse,
   ...props
 }) {
   const destination = label.replace(/^返回/, '')

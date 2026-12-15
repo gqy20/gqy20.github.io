@@ -122,7 +122,6 @@ export default function RoomBar({
         }}
       >
         <RoomMark />
-        <span>首页</span>
         <span className="plan-peek" aria-hidden="true">
           <img
             src="/study/blueprint-480.webp"

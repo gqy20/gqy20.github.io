@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { lazy, Suspense, useLayoutEffect, useEffect, useState, useMemo, useRef } from 'react'
-import ReturnLink from './study/ReturnLink.jsx'
+import HomeMark from './ui/HomeMark.jsx'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import { timelineStages } from '../data/timeline.js'
 import { RecoveryBoundary } from './Recovery.jsx'
@@ -70,7 +70,7 @@ export default function TimelineSection() {
       {/* Vertical dial — sticky, aligned with panel content */}
       <aside className="tl-dial-col" aria-label="阶段导航">
         <nav className="tl-dial">
-          <ReturnLink className="tl-dial__home" label="首页" />
+          <HomeMark className="tl-dial__home" compact />
           <h1 className="tl-dial__page-title"><span className="dial-desktop">成长历程</span><span className="dial-mobile">{timelineStages.find(stage => stage.id === activeStage)?.label}</span></h1>
           <div className="tl-dial__track">
             <span className="tl-dial__progress" aria-hidden="true" />

@@ -124,6 +124,7 @@ const BlogPost = () => {
     let scrollRafId = 0
     const compute = () => {
       scrollRafId = 0
+      if (!articleRef.current || !bar?.isConnected) return
       const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, window.scrollY / range)) + ')'
       const liveHeads = articleRef.current.querySelectorAll('h2, h3')
@@ -202,7 +203,7 @@ const BlogPost = () => {
       {/* 分享 toast */}
       {toast && <div role="status" className="blog-toast">{toast}</div>}
 
-      <PageHeader returnControl={<BackToBlog className="back-button" />} />
+      <PageHeader />
       <div className="blog-post-shell">
         <div className="blog-post-layout">
           <h1 className="blog-post-title">

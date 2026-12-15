@@ -2,7 +2,7 @@ import { tagline, interests } from '../data/identity.js'
 import { Link } from "react-router-dom"
 import { projectPath } from "../utils/findContent.js"
 import { ChapterIndex } from './ui/FoldMenu.jsx'
-import ReturnLink from './study/ReturnLink.jsx'
+import HomeMark from './ui/HomeMark.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import blogIndex from '../data/blog/index.json'
@@ -130,7 +130,7 @@ export default function Hero() {
     <div className="home" ref={rootRef}>
       <aside className="home-sidebar">
         <div className="home-identity">
-          <ReturnLink to="/about" label="关于我" />
+          <HomeMark compact />
           <h1 className="home-name">
             <span className="home-name__zh">葛庆宇</span>
             <span className="home-name__en">Qingyu Ge</span>

@@ -12,7 +12,7 @@
   border: 1px solid var(--dt-line-strong);
   background: var(--dt-surface);
   color: var(--dt-accent);
-  font-size: 0.95rem;
+  font: 12px var(--dt-font-code);
   cursor: pointer;
   animation: scroll-top-enter 220ms var(--dt-ease-out) both;
   box-shadow: var(--dt-shadow-toast);

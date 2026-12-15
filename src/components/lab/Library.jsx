@@ -604,7 +604,7 @@ export default function Library({
             )}
             {group && (
               <button className="atlas-all" onClick={() => filter('')}>
-                ← 全部主题
+                全部主题
               </button>
             )}
             {queuePanel}

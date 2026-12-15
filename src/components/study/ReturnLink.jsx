@@ -1,4 +1,4 @@
-import { LuBookOpen, LuCoffee, LuNotebookPen, LuLibrary } from 'react-icons/lu'
+import { LuSearch, LuBookOpen, LuCoffee, LuNotebookPen, LuLibrary } from 'react-icons/lu'
 import RoomMark from '../ui/RoomMark.jsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BackControl from '../ui/BackControl.jsx'
@@ -24,7 +24,7 @@ export default function ReturnLink({ to = '/', label = '返回首页', className
   const navigate = useNavigate()
   const panel = names[state?.sourcePanel]
   const icon = panel
-    ? { blog: LuBookOpen, articles: LuLibrary, coffee: LuCoffee, course: LuNotebookPen }[state.sourcePanel] ||
+    ? { search: LuSearch, blog: LuBookOpen, articles: LuLibrary, coffee: LuCoffee, course: LuNotebookPen }[state.sourcePanel] ||
       RoomMark
     : to === '/blog'
       ? LuBookOpen

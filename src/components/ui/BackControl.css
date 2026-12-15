@@ -35,33 +35,11 @@
   outline: 2px solid var(--back-active);
   outline-offset: -2px;
 }
-:is(.lab-header, .lab-detail) .back-control {
-  --back-color: #f6ebd8;
-  --back-active: #ffc076;
-}
-.study-sheet .back-control {
-  --back-color: var(--ink);
-  --back-active: var(--signal);
-}
-@media (max-width: 760px) {
-  :is(.bench-top, .lab-header) .back-control span {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .back-control {
     transition:
       background-color 0.16s,
       color 0.16s;
-  }
-  .back-control svg {
-    transition: transform 0.2s ease-out;
-  }
-  .back-control:is(:hover, :focus-visible) svg {
-    transform: translateX(-3px);
-  }
-  .back-control:active svg {
-    transform: translateX(-5px) scale(0.92);
   }
 }
 .back-control.back-control:focus-visible {

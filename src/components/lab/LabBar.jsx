@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { LuCheck, LuGithub, LuLayers, LuLink2, LuSlidersHorizontal, LuTicket } from 'react-icons/lu'
+import { LuCheck, LuGithub, LuLayoutGrid, LuLink2, LuSlidersHorizontal, LuTicket } from 'react-icons/lu'
 import { SoundButton } from '../Soundscape.jsx'
-import BackControl from '../ui/BackControl.jsx'
+import { Link } from 'react-router-dom'
 import FoldMenu from '../ui/FoldMenu.jsx'
 import { featured } from '../study/featured.js'
 import { simulate, TrialControls } from '../study/Experiment.jsx'
@@ -56,15 +56,18 @@ export default function LabBar({ desk, put, leave, control, label, change, recei
   const url = projectLink(desk)
   const showConditions = desk.inspect == null && !desk.personal && !desk.labParent
   return <header className="lab-header">
-    <BackControl icon={LuLayers} label={label} ref={control} onClick={leave} />
     <FoldMenu className="lab-switch" id="lab-projects" label={'切换项目 · ' + current.name}
       trigger={<><current.Icon aria-hidden /><span>{current.name}</span></>}>
-      {close => featured.map(({ id, Icon, name, caption }) =>
+      {close => <>
+        <Link onClick={close} to={"/projects/" + current.name}><current.Icon aria-hidden />当前项目介绍</Link>
+        {featured.map(({ id, Icon, name, caption }) =>
         <button key={id} aria-pressed={id===desk.project} onClick={() => { close(); change(id) }}>
           <Icon aria-hidden /><span>{name}<small>{caption}</small></span>
           {id === desk.project && <LuCheck aria-hidden />}
         </button>
       )}
+        <Link onClick={close} to="/projects?view=all"><LuLayoutGrid aria-hidden />全部项目</Link>
+      </>}
     </FoldMenu>
     <div className="lab-utilities">
       {!desk.personal && !desk.trail && <button className="save-ticket" aria-label="保存实验票根" data-tip="保存到抽屉"
@@ -82,6 +85,7 @@ export default function LabBar({ desk, put, leave, control, label, change, recei
       {showConditions && <FoldMenu key={desk.project} className="lab-adjust" id="lab-conditions" label="模拟条件" trigger={<LuSlidersHorizontal />}>
         {close => <Conditions desk={desk} put={put} close={close} />}
       </FoldMenu>}
+      <button className="lab-exit" ref={control} onClick={leave} aria-label={"返回" + label} aria-keyshortcuts="Escape" data-tip={"返回" + label}>esc</button>
     </div>
   </header>
 }

@@ -26,7 +26,6 @@ body:has(.featured-page) .app > :is(.theme-toggle,.sound-toggle) { display:none;
   padding:max(12px,env(safe-area-inset-top)) 4vw max(20px,env(safe-area-inset-bottom));
   box-sizing:border-box;
 }
-.cover .back-control { --back-color:var(--dim); --back-active:var(--signal); }
 .cover .project-tools,.cover-tools { display:flex; align-items:center; color:var(--dim); gap:0; }
 .cover .project-tools :is(button,a) { display:inline-flex; align-items:center; justify-content:center; color:inherit; }
 .cover .project-tools :is(button,a):hover { color:var(--signal); }
@@ -81,4 +80,16 @@ body:has(.featured-page) .app > :is(.theme-toggle,.sound-toggle) { display:none;
   .cover .bench-nav button,.cover .ink-action { transition:background-color .18s,color .18s; }
   @keyframes cover-in { from { opacity:0; transform:translateY(9px) scale(.987); } }
   @keyframes cover-out { to { opacity:0; transform:scale(.985); } }
+}
+
+.cover .cover-origin,.cover .cover-directory,.cover .bench-top .open-search {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--dim);font-size:20px;
+}
+.cover .cover-origin svg { width:26px;height:26px }
+.cover .bench-top > :first-child { margin-right:auto }
+.cover :is(.cover-origin,.cover-directory,.open-search):is(:hover,:focus-visible) { color:var(--signal) }
+@media(max-width:410px) {
+  .cover .bench-nav button { font-size:12px;letter-spacing:-.04em }
+  .cover .bench-nav { gap:2px }
 }

@@ -391,9 +391,6 @@ body:has(.laboratory[open]) {
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     padding: 0 4px;
   }
-  .lab-header .back-control span {
-    display: none;
-  }
   .lab-badge {
     font-size: 11px;
   }

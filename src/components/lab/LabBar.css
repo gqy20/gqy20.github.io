@@ -29,7 +29,7 @@
 .lab-conditions > div:last-of-type button:first-child { background:var(--gold); color:var(--navy); }
 .lab-conditions > div:last-of-type button:last-child { width:44px; flex:none; }
 @media(max-width:780px) {
-  .laboratory .lab-header { grid-template-columns:44px minmax(0,1fr) auto; min-height:56px; }
+  .laboratory .lab-header { grid-template-columns:minmax(0,1fr) auto; min-height:56px; }
   .lab-switch { justify-self:start; }
   .lab-switch .fold-panel { left:0; }
   .lab-header .lab-source,.lab-utilities .lab-badge { display:none; }
@@ -51,4 +51,16 @@
 @media(max-width:410px) {
   .lab-header .lab-utilities > button,.lab-utilities .lab-adjust .fold-trigger {width:36px;min-width:36px;padding:0}
   .lab-switch .fold-trigger span {font-size:14px}
+}
+@media(min-width:781px) {
+  .lab-header .lab-switch { grid-column:2 }
+}
+.lab-switch .fold-panel a { display:flex;align-items:center;gap:14px;padding:10px 14px;color:inherit;text-decoration:none;min-height:44px;border-radius:8px }
+.lab-switch .fold-panel a:is(:hover,:focus-visible) { color:var(--gold);background:var(--fold-tint) }
+.lab-header .lab-utilities .lab-exit { font:14px var(--dt-font-code);color:var(--cream) }
+.lab-header .lab-exit:is(:hover,:focus-visible) { color:var(--gold) }
+@media(max-width:480px) {
+  .lab-switch { min-width:0 }
+  .lab-switch .fold-trigger { max-width:100%;font-size:15px }
+  .lab-switch .fold-trigger span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
 }

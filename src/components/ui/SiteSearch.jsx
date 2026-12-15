@@ -27,22 +27,40 @@ export default function SiteSearch() {
   const location = useLocation()
   const navigate = useNavigate()
   const entries = useRef(new Map())
+  const entryId = location.key + ":" + location.pathname + location.search
+  const resume = useRef(null)
   const [open, setOpen] = useState(null)
   const dismiss = useCallback(() => setOpen(null), [])
   useLayoutEffect(() => {
-    const saved = entries.current.get(location.key)
-    entries.current.delete(location.key)
+    const saved = entries.current.get(entryId)
+    entries.current.delete(entryId)
     setOpen(saved || null)
-  }, [location.key])
+    resume.current = location.state?.searchOrigin ? entries.current.get(location.state.searchOrigin) : null
+    // A static result loads a new document. Consume its tab-local handoff once.
+    try {
+      const handoff = JSON.parse(sessionStorage.getItem('search:handoff'))
+      sessionStorage.removeItem('search:handoff')
+      if (handoff?.url === window.location.href && Date.now() - handoff.time < 60000)
+        resume.current = handoff.snapshot
+    } catch { /* Browsing with storage disabled still supports in-page searches. */ }
+    const html = document.documentElement
+    html.toggleAttribute('data-search-resume', !!resume.current?.query)
+    return () => html.removeAttribute('data-search-resume')
+  }, [entryId, location.state?.searchOrigin])
   function visit(event, result, snapshot) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
-    if (document.querySelector('#root[data-post],#root[data-project],#root[data-page]')) return
+    if (document.querySelector('#root[data-post],#root[data-project],#root[data-page]')) {
+      try {
+        sessionStorage.setItem('search:handoff', JSON.stringify({url:event.currentTarget.href, time:Date.now(), snapshot}))
+      } catch { /* Follow the canonical link even without storage. */ }
+      return
+    }
     event.preventDefault()
     const sourcePath = location.pathname + location.search
     if (sourcePath === result.path) return dismiss()
-    entries.current.set(location.key, snapshot)
+    entries.current.set(entryId, snapshot)
     dismiss()
-    navigate(result.path, { state:{ sourcePanel:'search', sourcePath, fromCatalog:result.type === '实验室' } })
+    navigate(result.path, { state:{ sourcePanel:'search', sourcePath, searchOrigin:entryId, fromCatalog:result.type === '实验室' } })
   }
   useEffect(() => {
     function show(event) {
@@ -50,7 +68,10 @@ export default function SiteSearch() {
         if ((!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== 'k' || event.isComposing) return
         event.preventDefault()
       }
-      if (!document.querySelector('dialog[open]')) setOpen({})
+      if (document.querySelector('dialog[open]')) return
+      setOpen(resume.current || {})
+      resume.current = null
+      document.documentElement.removeAttribute('data-search-resume')
     }
     window.addEventListener('site-search', show)
     window.addEventListener('keydown', show)

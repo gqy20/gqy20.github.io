@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { LuGithub, LuTerminal } from 'react-icons/lu'
-import { PiGraphLight } from 'react-icons/pi'
+import HomeMark from './ui/HomeMark.jsx'
+import { useSectionLinks } from '../hooks/useSectionLinks.js'
 import { GITHUB_URL } from '../data/social.js'
-import ReturnLink from './study/ReturnLink.jsx'
 import { SearchButton } from './ui/SiteSearch.jsx'
 import { ThemeSlot } from './ThemeToggle.jsx'
 import './PageHeader.css'
@@ -18,8 +18,8 @@ const links = [
 // Routes mount their own headers. Keep only the last committed position for the next slide.
 let previousSection = -1
 
-export default function PageHeader({ open, onLogo, returnControl }) {
-  const { pathname, state } = useLocation()
+export default function PageHeader({ open, onLogo }) {
+  const { pathname } = useLocation()
   const section = pathname.split('/')[1]
   const active = links.findIndex(([path]) => section === path.split('/')[0])
   const cursor = useRef(null)
@@ -38,8 +38,7 @@ export default function PageHeader({ open, onLogo, returnControl }) {
       { duration: 280, easing: 'cubic-bezier(.22,.76,.26,1)' },
     )
   }, [active])
-  const navigate = useNavigate()
-  const standalone = window.location.pathname !== '/'
+  const link = useSectionLinks()
   const home = !!open
   function handle(event, action) {
     if (!action || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -50,16 +49,7 @@ export default function PageHeader({ open, onLogo, returnControl }) {
   return (
     <header className={'site-masthead ' + (home ? 'plan-header' : 'page-header')}>
       <div className="masthead-origin">
-        <a
-          className="plan-logo"
-          href={standalone ? '/' : '#/'}
-          aria-label={home ? 'gqy20' : '返回首页'}
-          onClick={(e) => handle(e, onLogo)}
-        >
-          <PiGraphLight aria-hidden />
-          gqy20
-        </a>
-        {returnControl || (!home && state?.sourcePanel && <ReturnLink className="page-header__home" />)}
+        <HomeMark className="plan-logo" home={home} onClick={(event) => handle(event, onLogo)} />
       </div>
       <nav className="masthead-links" aria-label={home ? '首页导航' : '主导航'}>
         <span
@@ -72,19 +62,10 @@ export default function PageHeader({ open, onLogo, returnControl }) {
         {links.map(([path, label]) => (
           <a
             key={path}
-            href={'/' + path + '/'}
+            {...link(path)}
             aria-current={section === path.split('/')[0] ? 'page' : undefined}
             aria-haspopup={path === 'about' ? 'dialog' : undefined}
-            onClick={(e) =>
-              handle(
-                e,
-                path === 'about' && home
-                  ? () => open('about')
-                  : standalone
-                    ? null
-                    : () => navigate('/' + path),
-              )
-            }
+            {...(path === "about" && home ? {onClick:event => handle(event, () => open("about"))} : {})}
           >
             {label}
           </a>

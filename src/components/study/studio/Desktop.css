@@ -185,3 +185,5 @@
   .studio.is-terminal .st-shell { animation:terminal-enter .2s ease-out; }
   @keyframes terminal-enter { from { opacity:.2; transform:translateY(-10px); } }
 }
+.studio .st-head button.st-origin { width:44px;min-height:44px;padding:0;justify-content:center }
+.studio .st-head .st-origin svg { width:25px;height:25px }

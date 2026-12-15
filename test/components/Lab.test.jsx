@@ -257,9 +257,9 @@ it('在线结果可收藏并送审，返回后保留检索结果', async () => {
   click('.research .lab-primary')
   click('.atlas-queue .lab-primary')
   expect(dialog.querySelector('.review-slip strong').textContent).toBe('Testing retrieval')
-  click('.lab-header .back-control')
+  click('.lab-header .lab-exit')
   expect(dialog.querySelector('.research h2').textContent).toBe('Testing retrieval')
-  click('.lab-header .back-control')
+  click('.lab-header .lab-exit')
   expect(dialog.querySelector('.atlas-remote button').textContent).toContain('Testing retrieval')
 })
 
@@ -507,7 +507,7 @@ it('阅读路径的每一跳都有实际引用，打开论文后能回到原处'
   fireEvent.click(d.querySelector('.trail-path button:nth-child(3)'))
   fireEvent.click(d.querySelector('.reading-trail .lab-primary'))
   expect(d.querySelector('.research h2').textContent).toContain('Mem0')
-  fireEvent.click(d.querySelector('.lab-header .back-control'))
+  fireEvent.click(d.querySelector('.lab-header .lab-exit'))
   expect(d.querySelector('.trail-caption').textContent).toContain('Mem0')
 })
 it('IssueLab 展示的评论时间与引用来源逐一匹配', async () => {

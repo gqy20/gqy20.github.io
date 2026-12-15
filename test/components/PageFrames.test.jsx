@@ -41,7 +41,7 @@ it('目录等待时可以搜索，失败后仍保留工具栏和输入值', asyn
   expect(search.value).toBe('agent')
 })
 
-it('首次进入文章时返回和标题即刻可见，正文失败保留原位重试', async () => {
+it('首次进入文章时栏目和标题即刻可见，正文失败保留原位重试', async () => {
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network')))
   const post = blog.posts[0]
@@ -49,7 +49,9 @@ it('首次进入文章时返回和标题即刻可见，正文失败保留原位�
     <Routes><Route path="/blog/:slug" element={<BlogPost />} /></Routes>
   </MemoryRouter>)
   const title = screen.getByRole('heading', { name: post.title })
-  const back = screen.getByRole('link', { name: /博客列表/ })
+  const back = screen.getByRole('link', { name: '博客' })
+  expect(back.getAttribute('href')).toBe('/blog/')
+  expect(back.getAttribute('aria-current')).toBe('page')
   expect(screen.getByText('专注阅读').disabled).toBe(true)
   await screen.findByText('重试正文')
   expect(screen.getByRole('heading', { name: post.title })).toBe(title)

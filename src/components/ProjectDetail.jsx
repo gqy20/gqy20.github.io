@@ -1,12 +1,10 @@
 import { projectSearchInfo } from "../data/projectSearch.js"
 import { CatTask } from "./BitCatTask.jsx"
 import { showcasePath } from "../data/showcase.js"
-import ReturnLink from "./study/ReturnLink.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { LuGithub, LuLayers, LuSearch } from 'react-icons/lu'
+import { LuGithub, LuLayers } from 'react-icons/lu'
 import PageHeader from './PageHeader.jsx'
-import BackControl from './ui/BackControl.jsx'
 import { InlineNotice } from './Recovery.jsx'
 import { useProjectsData } from '../hooks/useProjectsData.js'
 import { getPortfolioTrack } from '../utils/portfolioProjects.js'
@@ -15,7 +13,6 @@ import { profiles } from '../data/projectProfiles.js'
 import blog from '../data/blog/index.json'
 import { featured } from './study/featured.js'
 import { projectSearch } from './study/links.js'
-import { turnPage } from './study/turnPage.js'
 import ReadingLinks from './ReadingLinks.jsx'
 import { readStudy, remember } from './study/ambience.js'
 import { usePageSound } from './Soundscape.jsx'
@@ -23,22 +20,6 @@ import FeaturedCover from "./study/FeaturedCover.jsx"
 import ProjectDemo from './ProjectDemo.jsx'
 import './ProjectDetail.css'
 
-function DetailBack() {
-  const { state } = useLocation()
-  const navigate = useNavigate()
-  if (document.querySelector("#root[data-project]")) return <BackControl as="a" href="/projects/?view=all" icon={LuLayers} label="项目目录" />
-  const search = state?.sourcePanel === 'search'
-  if (['about', 'archive', 'terminal'].includes(state?.sourcePanel)) return <ReturnLink className="page-header__home" />
-  const from = search || state?.sourcePanel === 'catalog'
-  return <BackControl className="page-header__home" as={Link} icon={search ? LuSearch : LuLayers}
-    to={from ? state.sourcePath : '/projects?view=all'} label={search ? '搜索' : '项目目录'}
-    onClick={event => {
-      if (!from || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-      event.preventDefault()
-      if (search) navigate(-1)
-      else turnPage('back', () => navigate(-1))
-    }} />
-}
 
 export default function ProjectDetail() {
   const { name } = useParams()
@@ -48,7 +29,7 @@ export default function ProjectDetail() {
   usePageSound(demo?.id || 'projects')
   if (demo) return <FeaturedPage demo={demo} />
   return <section className="project-detail">
-    <PageHeader returnControl={<DetailBack />} />
+    <PageHeader />
     {project ? <Profile key={name} project={project} /> :
       <div className="profile-wrap">
         {loading ? <div className="profile-hero" role="status"><h1>{name}</h1><div className="profile-placeholder" aria-label="读取项目" /></div> :
@@ -119,6 +100,6 @@ function FeaturedPage({ demo }) {
     },
   }
   return <section className="featured-page">
-    <FeaturedCover navigation={navigation} returnControl={<DetailBack />} />
+    <FeaturedCover navigation={navigation} page />
   </section>
 }

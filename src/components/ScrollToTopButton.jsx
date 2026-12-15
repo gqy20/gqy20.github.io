@@ -18,12 +18,11 @@ const ScrollToTopButton = () => {
     <button
       type="button"
       className="scroll-top-btn"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
       aria-label="返回顶部"
+      data-tip="回到顶部"
     >
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="m18 15-6-6-6 6" />
-      </svg>
+      <span aria-hidden="true">TOP</span>
     </button>
   )
 }

@@ -1,7 +1,8 @@
+import RoomMark from "../../ui/RoomMark.jsx"
 import { SoundButton } from "../../Soundscape.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import {
-  LuArrowLeft,
+  LuMonitor,
   LuFolderOpen,
   LuTerminal,
   LuMoon,
@@ -97,9 +98,8 @@ export default function Frame({
       {!folder && (
         <header className="st-head">
           {!full && (
-            <button aria-label={returnLabel} onClick={close}>
-              <LuArrowLeft />
-              {desktop ? '书房' : '桌面'}
+            <button aria-label={returnLabel} data-tip={returnLabel} className="st-origin" onClick={close}>
+              {desktop || !switchView ? <RoomMark /> : <LuMonitor aria-hidden />}
             </button>
           )}
           <h2 id="sheet-title" tabIndex={-1}>

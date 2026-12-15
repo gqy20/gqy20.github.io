@@ -27,7 +27,8 @@ export function useCatalog(ready = true) {
       return
     }
     const el = root.current
-    const saved = readStudy('catalog:' + pathname + entry.current)
+    const standalone = window.location.pathname !== '/'
+    const saved = standalone ? window.history.state?.catalogPlace : readStudy('catalog:' + pathname + entry.current)
     const items = () => [...el.querySelectorAll('a, button, input')]
     if (saved) {
       const target = saved.project && items().find(item => item.dataset.projectLink === saved.project)
@@ -35,12 +36,24 @@ export function useCatalog(ready = true) {
       focus?.focus({ preventScroll: true })
     }
     window.scrollTo(0, saved?.y || 0)
-    return () => {
-      remember('catalog:' + pathname + entry.current, {
+    function save() {
+      const place = {
         y: window.scrollY, focus: items().indexOf(document.activeElement),
         project: el.querySelector('[data-project-origin]')?.dataset.projectLink || document.activeElement?.dataset.projectLink,
-      })
+      }
+      if (standalone) window.history.replaceState({...window.history.state, catalogPlace:place}, '')
+      else remember('catalog:' + pathname + entry.current, place)
     }
+    // Native links leave the document without unmounting the React tree.
+    if (standalone) {
+      function beforeFollow(event) {
+        if (event.target.closest?.('a[href]:not([target])') && event.button === 0 &&
+          !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) save()
+      }
+      document.addEventListener('click', beforeFollow, true)
+      return () => document.removeEventListener('click', beforeFollow, true)
+    }
+    return save
   }, [pathname, ready])
 
   return { root, params, update }

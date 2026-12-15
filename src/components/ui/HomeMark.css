@@ -1,0 +1,7 @@
+.home-mark {
+  display:inline-flex;justify-content:center;align-items:center;flex:none;
+  min-width:44px;min-height:44px;gap:.38em;text-decoration:none;
+  color:inherit;font:600 clamp(21px,1.8vw,30px) var(--dt-font-display);
+}
+.home-mark svg { font-size:1.4em;color:var(--signal,var(--dt-accent)) }
+.home-mark:is(:hover,:focus-visible) { color:var(--dt-accent) }

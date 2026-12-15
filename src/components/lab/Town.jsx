@@ -2,7 +2,7 @@ import MemoryMap from './MemoryMap.jsx'
 import { LuNetwork, LuMap, LuHistory } from 'react-icons/lu'
 import LabSide from './LabSide.jsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LuPlay, LuPause, LuColumns2, LuUndo2, LuRotateCcw } from 'react-icons/lu'
+import { LuPlay, LuPause, LuColumns2, LuListMinus, LuRotateCcw } from 'react-icons/lu'
 import { transmissions, DAY, interventions, places, worldAt, timeLabel } from './town.js'
 import TownMap, { eventIcons as icons } from './TownMap.jsx'
 import { simulate } from '../study/Experiment.jsx'
@@ -456,7 +456,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                   aria-label="撤销上次事件"
                   onClick={() => setEvents(events.slice(0, -1))}
                 >
-                  <LuUndo2 />
+                  <LuListMinus />
                 </button>
               )}
             </h3>
