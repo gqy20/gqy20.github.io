@@ -81,6 +81,7 @@ describe('搜索通知', () => {
     expect(await baidu([home,article], 'example', request)).toContain('剩余配额 48')
     const [url, options] = request.mock.calls[0]
     expect(url.origin).toBe('http://data.zz.baidu.com')
+    expect(url.search).toBe('?site=' + origin + '&token=example')
     expect(url.pathname).toBe("/urls")
     expect(url.searchParams.get("token")).toBe("example")
     expect(options.headers["Content-Type"]).toBe("text/plain")
@@ -88,6 +89,8 @@ describe('搜索通知', () => {
     expect(options).toMatchObject({method:'POST', redirect:'error', body:home + '\n' + article})
     await expect(baidu([home], 'example', jsonResponse({success:0,remain:0,not_valid:[home]}))).rejects.toThrow(home)
     await expect(baidu([home], 'example', jsonResponse({},401))).rejects.toThrow('401')
+    await expect(baidu([home], 'example', jsonResponse({message:'site init fail'},400))).rejects.toThrow('站点初始化失败')
+    await expect(baidu([home], 'example', jsonResponse({message:'example'},400))).rejects.not.toThrow('example')
     const broken = vi.fn(async url => { throw new Error(String(url)) })
     await expect(baidu([home], 'example', broken)).rejects.not.toThrow('example')
     expect(broken).toHaveBeenCalledTimes(1)

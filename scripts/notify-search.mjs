@@ -78,9 +78,8 @@ export async function baidu(urls, token, request = fetch) {
   validate(urls)
   if (!urls.length) return
   if (!token) return '未配置 BAIDU_PUSH_TOKEN，可使用 verify-search 的清单手动提交百度。'
-  const endpoint = new URL('http://data.zz.baidu.com/urls')
-  endpoint.searchParams.set('site', origin)
-  endpoint.searchParams.set('token', token)
+  // Baidu treats an encoded site (https%3A%2F%2F...) as a different site.
+  const endpoint = new URL('http://data.zz.baidu.com/urls?site=' + origin + '&token=' + encodeURIComponent(token))
   let response
   try {
     response = await request(endpoint, {
@@ -90,8 +89,16 @@ export async function baidu(urls, token, request = fetch) {
     // Never print request URLs or third-party error bodies containing the token.
     throw new Error('百度请求异常，请先核对平台接收记录，避免重复推送。')
   }
-  if (response.status !== 200) throw new Error('百度 HTTP ' + response.status)
   const result = await response.json().catch(() => null)
+  if (response.status !== 200) {
+    const reason = new Map([
+      ['site init fail', '站点初始化失败'], ['site not exists', '未找到站点'],
+      ['token is need', '缺少密钥'], ['token is not valid', '密钥无效'],
+      ['token is wrong', '密钥错误'], ['over quota', '超出当天配额'],
+      ['over quota today', '超出当天配额'], ['only 2000 urls are allowed once', '单次提交过多'],
+    ]).get(result?.message)
+    throw new Error('百度 HTTP ' + response.status + (reason ? ' · ' + reason : ''))
+  }
   if (!result) throw new Error('百度未返回有效推送统计')
   const { success, remain, not_same_site = [], not_valid = [] } = result
   if (!Number.isInteger(success) || !Number.isInteger(remain)) throw new Error('百度未返回有效推送统计')
