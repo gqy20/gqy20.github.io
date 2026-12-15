@@ -279,7 +279,7 @@ export default function Hero() {
               <GitCourseGraph compact />
             </div>
             <div className="home-course-feature__copy">
-              <span className="home-course-feature__label">{GIT_COURSE.episodes.length} 集 · {GIT_COURSE.totalDuration} · 4K</span>
+              <span className="home-course-feature__label">{GIT_COURSE.episodes.length} 集 · {GIT_COURSE.totalDuration}</span>
               <h3>看得见的 Git</h3>
               <p>从对象、暂存区和 commit 开始，一路画到 branch、HEAD、merge、rebase 与撤销。</p>
               <span className="home-course-feature__link">进入课程</span>

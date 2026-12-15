@@ -134,10 +134,10 @@ ${style}
     <p>${link('/journey/', '成长历程')}</p>${Object.entries(accounts).map(([name,url]) => link(url, name)).join(' · ')}`,
     { type:'ProfilePage', data:{ mainEntity:author } })
   page('/journey/', '成长历程', '葛庆宇的开源项目时间线，从调用模型到构建 MCP 工具与智能体。',
-    '<h1>成长历程</h1>' + timelineStages.map(s => `<h2>${esc(s.theme)}</h2><p>${esc(s.period)}</p>` +
-      s.projects.map(p => `<p>${profiles[p.name] ? link(projectPath(p.name),p.name) : esc(p.name)} · ${esc(p.description)}</p>`).join('')).join(''))
+    '<h1>成长历程</h1>' + timelineStages.map(s => `<h2>${esc(s.theme)}</h2><p>${esc(s.period)} · ${esc(s.stageInsight)}</p>` +
+      s.projects.map(p => `<p>${profiles[p.name] ? link(projectPath(p.name),p.name) : esc(p.name)} · ${esc(profiles[p.name]?.title || p.name)}</p>`).join('')).join(''))
   page('/courses/git/', course.title, course.description,
-    `<h1>${course.title}</h1><p>${course.description}</p>` + course.episodes.filter(e => e.url).map(e =>
+    `<h1>${course.title}</h1><p>${course.description} · ${course.episodes.length} 集 · ${course.totalDuration}</p>` + course.episodes.filter(e => e.url).map(e =>
       `<h2>${link(e.url,e.number + ' · ' + e.title)}</h2><p>${esc(e.description)}</p>`).join('') + link('/projects/vid-agent/', '课程制作工具 vid-agent'),
     { type:'Course', data:{ provider:author, hasPart:course.episodes.filter(e => e.url).map(e => ({ '@type':'VideoObject', name:e.title, url:e.url, description:e.description, thumbnailUrl:site+e.cover })) } })
   const blogList = posts.map(p => {

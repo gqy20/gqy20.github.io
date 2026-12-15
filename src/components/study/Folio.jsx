@@ -64,22 +64,18 @@ function Corkboard() {
       <StudyLink to="/journey">完整时间线</StudyLink>
     </div>
     <div className="sheet-scroll board-notes">
-      {timelineStages.map((stage, i) => (
+      {timelineStages.map((stage) => (
         <StudyLink key={stage.id} to={'/journey?stage=' + stage.id}>
           <LuPin aria-hidden /><small>{stage.period}</small>
           <h3>{stage.theme}</h3>
-          <p>{stage.projects.filter(p => p.highlight).map(p => p.name).slice(0, 2).join(' · ') || stage.projects[0].name}</p>
-          <img onError={e => { e.currentTarget.hidden = true }} src={'/study/preview/' + ['day','noon','dusk','night'][i] + '.webp'} alt="" />
+          <p>{stage.projects.map(p => p.name).slice(0, 2).join(' · ') || stage.projects[0].name}</p>
+          <img onError={e => { e.currentTarget.hidden = true }} src={'/study/preview/' + stage.plate + '.webp'} alt="" />
         </StudyLink>
       ))}
     </div>
   </>
 }
 
-const lessons = {
-  '01': 'Git 保存了什么？', '02': 'git add 与暂存区', '03': '拆开一次提交', '04': '分支为什么这么快？',
-  '05': 'HEAD 指向谁？', '06': '合并与冲突', '07': 'rebase 如何改写历史', '08': '三种撤销方式',
-}
 
 function Notebook() {
   return <>
@@ -88,12 +84,11 @@ function Notebook() {
       <StudyLink to="/courses/git">进入课程</StudyLink>
     </div>
     <div className="sheet-scroll episodes">
-      {GIT_COURSE.episodes.map(ep => ep.url ?
-        <a href={ep.url} target="_blank" rel="noreferrer" className="sheet-row" key={ep.number}
-          aria-label={'第 ' + ep.number + ' 集，' + ep.title + '，' + ep.duration}>
-          <CourseCover episode={ep} />
-          <span><small>{ep.number}　·　{ep.duration}</small>{lessons[ep.number] || ep.title}</span>
-        </a> : <div className="sheet-row pending" key={ep.number}><CourseCover episode={ep} /><span><small>{ep.number}　·　待发布</small>{lessons[ep.number] || ep.title}</span></div>)}
+      {GIT_COURSE.episodes.map(ep => <StudyLink to={"/courses/git?episode=" + ep.number} className="sheet-row" key={ep.number}
+        aria-label={"第 " + ep.number + " 集，" + ep.title + "，" + ep.duration}>
+        <CourseCover episode={ep} />
+        <span><small>{ep.number}　·　{ep.duration}</small>{ep.short}</span>
+      </StudyLink>)}
     </div>
   </>
 }

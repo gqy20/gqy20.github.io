@@ -14,42 +14,6 @@
   --git-title-node-glow: rgba(185, 135, 35, 0.3);
 }
 
-.git-course-page *,
-.git-course-page *::before,
-.git-course-page *::after {
-  box-sizing: border-box;
-}
-
-.git-course-shell {
-  width: min(var(--w-layout), calc(100% - 2rem));
-  margin: 0 auto;
-}
-
-.git-course-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(420px, 1.18fr);
-  gap: clamp(2rem, 5vw, 5.5rem);
-  align-items: center;
-  min-height: min(660px, calc(100vh - 96px));
-  padding: clamp(3rem, 8vh, 6.5rem) 0;
-  border-bottom: 1px solid var(--dt-line);
-}
-
-.git-course-hero h1 {
-  margin: 0;
-  max-width: 9ch;
-  font-family: var(--dt-font-display);
-  font-size: clamp(3.1rem, 7vw, 6rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
-  text-wrap: balance;
-}
-
-.git-course-title-text {
-  white-space: nowrap;
-}
-
 .git-course-title-mark {
   position: relative;
   display: inline-block;
@@ -155,460 +119,64 @@
   100% { opacity: 0; transform: scale(1.85); }
 }
 
-.git-course-hero__lede {
-  max-width: 34rem;
-  margin: 1.6rem 0 0;
-  color: var(--dt-muted);
-  font-family: var(--dt-font-serif);
-  font-size: clamp(1rem, 1.35vw, 1.18rem);
-  line-height: 1.8;
-  text-wrap: pretty;
+.lesson-shell {width:min(90vw,1480px); margin:clamp(16px,3.5vh,52px) auto 0}
+.lesson-heading,.lesson-foot,.lesson-foot div,.lesson-seasons {display:flex;align-items:center}
+.lesson-heading,.lesson-foot {justify-content:space-between;gap:14px}
+.lesson-heading {margin-bottom:clamp(20px,3.5vh,42px)}
+.lesson-heading h1 {font:600 clamp(32px,3.1vw,54px)/1.25 var(--dt-font-serif);margin:0;white-space:nowrap}
+.lesson-heading>span,.lesson-foot small,.lesson-directory :is(small,time),.lesson-maker {font:14px var(--dt-font-code);color:var(--dt-muted)}
+.lesson-layout {display:grid;grid-template-columns:minmax(0,2.4fr) minmax(290px,1fr);gap:clamp(26px,4.3vw,84px);align-items:start}
+.lesson-main {min-width:0;scroll-margin:16px}
+.lesson-shell button {background:none;cursor:pointer;color:inherit;border:0;padding:0;font:inherit}
+.lesson-screen {aspect-ratio:16/9;position:relative;border-radius:15px;overflow:hidden;background:var(--dt-surface);box-shadow:0 16px 42px -26px #17181166}
+.lesson-screen iframe,.lesson-cover,.lesson-cover img {width:100%;height:100%;display:block;border:0}
+.lesson-cover img {object-fit:cover;position:absolute;inset:0}
+.lesson-cover .course-cover-text {display:grid;gap:12px;place-content:center;height:100%}
+.lesson-play {position:absolute;inset:auto 3.4% 6% auto;display:grid;place-items:center;width:clamp(46px,5.4vw,80px);aspect-ratio:1;background:#fffaf0;color:#192c3c;border-radius:50%;box-shadow:0 3px 22px #0002}
+.lesson-play svg {width:36%;height:36%;fill:currentColor;transform:translateX(5%)}
+.lesson-cover:is(:hover,:focus-visible) .lesson-play {background:#ac3b17;color:#fff;transform:scale(1.08)}
+.lesson-foot {margin-top:14px}
+.lesson-foot small {color:var(--dt-accent)}
+.lesson-foot :is(a,button) {min-width:40px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--dt-muted);font:14px var(--dt-font-sans)}
+.lesson-foot svg {font-size:18px}
+.lesson-foot :is(button,a):hover,.lesson-maker:hover {color:var(--dt-accent)}
+.lesson-main input {width:100%}
+.lesson-main h2 {margin:4px 0 10px;font:600 clamp(23px,2vw,34px)/1.45 var(--dt-font-serif);text-wrap:pretty}
+.lesson-main p {color:var(--dt-muted);font:16px/1.8 var(--dt-font-sans);margin:0}
+.lesson-directory {min-width:0}
+.lesson-seasons {isolation:isolate;position:relative;padding:4px;background:color-mix(in srgb,var(--dt-ink) 6%,transparent);border-radius:38px}
+.lesson-seasons button {flex:1;min-height:38px;font:500 15px var(--dt-font-sans);border-radius:28px}
+.lesson-seasons button[aria-pressed=true] {color:var(--dt-bg)}
+.lesson-seasons::before,.lesson-directory ol::before {content:'';position:absolute;z-index:-1;pointer-events:none}
+.lesson-seasons::before {background:var(--dt-ink);border-radius:28px;inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--count));transform:translateX(calc(100% * var(--selection)))}
+.lesson-directory ol {--row:clamp(50px,6.2vh,68px);margin:18px 0;position:relative;isolation:isolate;list-style:none;padding:0}
+.lesson-directory ol::before {height:var(--row);width:100%;top:0;left:0;border-radius:12px;background:var(--dt-accent-tint-hover);transform:translateY(calc(100% * var(--selection)))}
+.lesson-directory li button {text-align:left;width:100%;height:var(--row);display:grid;grid-template-columns:auto 1fr auto;gap:clamp(10px,1vw,19px);align-items:center;padding:0 14px;font:500 clamp(15px,1.16vw,18px) var(--dt-font-sans);border-radius:12px}
+.lesson-directory li :is(small,time) {font-size:13px}
+.lesson-directory li button:is(:hover,[aria-current]),.lesson-directory li button[aria-current] small {color:var(--dt-accent)}
+.lesson-maker {display:inline-flex;align-items:center;min-height:44px;font-size:13px;padding-left:14px;text-decoration:none}
+@media(max-width:900px) {
+  .lesson-layout {grid-template-columns:minmax(0,1fr);gap:24px}
+  .lesson-directory ol {margin-block:8px}
+  .lesson-foot {margin-top:5px}
+  .lesson-heading>span {font-size:12px}
+  .lesson-main h2 {margin-top:0;font-size:22px}
+  .lesson-main p {font-size:15px}
+  .lesson-screen {border-radius:10px}
 }
-
-.git-course-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 1.6rem 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--dt-dim);
-  font-family: var(--dt-font-mono);
-  font-size: 0.72rem;
+@media(max-width:470px) {
+  .lesson-heading h1 {font-size:clamp(24px,6.7vw,30px)}
+  .lesson-heading {gap:6px}
+  .lesson-heading>span {font-size:11px}
 }
-
-.git-course-facts li {
-  display: flex;
-  align-items: center;
-}
-
-.git-course-facts li:not(:last-child)::after {
-  content: '·';
-  margin: 0 0.7rem;
-  color: var(--dt-accent);
-}
-
-.git-course-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  margin-top: 2rem;
-  color: var(--dt-ink);
-  background: transparent;
-  font-family: var(--dt-font-sans);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color var(--dt-duration-fast) var(--dt-ease-out), gap var(--dt-duration-base) var(--dt-ease-out);
-}
-
-.git-course-jump:hover {
-  gap: 0.8rem;
-  color: var(--dt-accent);
-}
-
-.git-course-hero__visual {
-  position: relative;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--dt-line);
-  border-radius: 12px;
-  background: var(--dt-surface);
-  overflow: hidden;
-}
-
-.git-course-hero__visual::after {
-  content: '';
-  position: absolute;
-  inset: auto 10% 0;
-  height: 1px;
-  background: var(--dt-accent);
-  box-shadow: var(--dt-glow-accent);
-}
-
-.git-course-note {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2rem;
-  align-items: end;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
-  border-bottom: 1px solid var(--dt-line);
-}
-
-.git-course-note p {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--dt-muted);
-  font-family: var(--dt-font-serif);
-  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-  line-height: 1.8;
-  text-wrap: pretty;
-}
-
-.git-course-note span {
-  color: var(--dt-dim);
-  font-family: var(--dt-font-mono);
-  font-size: 0.7rem;
-  white-space: nowrap;
-}
-
-.git-course-episodes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.git-course-episode {
-  display: grid;
-  grid-template-columns: minmax(360px, 1.18fr) minmax(280px, 0.82fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: center;
-  padding: clamp(2rem, 5vw, 4.25rem) 0;
-  border-bottom: 1px solid var(--dt-line);
-}
-
-.git-course-episode__media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--dt-line-strong);
-  border-radius: 10px;
-  background: #080b12;
-  box-shadow: var(--dt-shadow-card);
-}
-
-.git-course-episode__media iframe,
-.git-course-episode__poster,
-.git-course-episode__poster img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.git-course-episode__media iframe {
-  border: 0;
-}
-
-.git-course-episode__poster {
-  position: relative;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  overflow: hidden;
-  background: transparent;
-}
-
-.course-cover-text + img {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-.git-course-episode__poster img {
-  object-fit: cover;
-  transition: opacity 180ms ease-out, transform 500ms var(--dt-ease-out), filter 300ms var(--dt-ease-out);
-}
-
-.git-course-episode__poster::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 58%, rgba(10, 14, 26, 0.48));
-  pointer-events: none;
-}
-
-.git-course-episode__poster:not(.git-course-episode__poster--pending):hover img,
-.git-course-episode__poster:not(.git-course-episode__poster--pending):focus-visible img {
-  transform: scale(1.025);
-  filter: saturate(1.05);
-}
-
-.git-course-episode__poster--pending {
-  cursor: default;
-}
-
-.git-course-episode__poster--pending::after {
-  background: rgba(10, 14, 26, 0.34);
-}
-
-.git-course-episode__play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(52px, 6vw, 68px);
-  height: clamp(52px, 6vw, 68px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 50%;
-  color: #17211f;
-  background: rgba(255, 253, 242, 0.9);
-  transform: translate(-50%, -50%);
-  transition: transform var(--dt-duration-base) var(--dt-ease-out), background-color var(--dt-duration-base) var(--dt-ease-out);
-}
-
-.git-course-episode__play svg {
-  margin-left: 3px;
-  font-size: 0.92rem;
-}
-
-.git-course-episode__poster:hover .git-course-episode__play,
-.git-course-episode__poster:focus-visible .git-course-episode__play {
-  background: #ffffff;
-  transform: translate(-50%, -50%) scale(1.08);
-}
-
-.git-course-episode__duration {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.65rem;
-  z-index: 1;
-  padding: 0.22rem 0.42rem;
-  border-radius: 4px;
-  color: #ffffff;
-  background: rgba(10, 14, 26, 0.78);
-  font-family: var(--dt-font-mono);
-  font-size: 0.67rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.git-course-episode__status {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 999px;
-  color: #17211f;
-  background: rgba(255, 253, 242, 0.92);
-  font-family: var(--dt-font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  transform: translate(-50%, -50%);
-}
-
-
-.git-course-episode__copy {
-  min-width: 0;
-}
-
-.git-course-episode__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 1rem;
-  margin-bottom: 0.95rem;
-  color: var(--dt-dim);
-  font-family: var(--dt-font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-}
-
-.git-course-episode__meta span:first-child {
-  color: var(--dt-accent);
-  font-weight: 700;
-}
-
-.git-course-episode h2 {
-  margin: 0;
-  color: var(--dt-ink);
-  font-family: var(--dt-font-serif);
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.git-course-episode__copy > p {
-  max-width: 56ch;
-  margin: 1rem 0 0;
-  color: var(--dt-muted);
-  font-family: var(--dt-font-sans);
-  font-size: 0.92rem;
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-
-.git-course-episode__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem 1.2rem;
-  margin-top: 1.5rem;
-}
-
-.git-course-episode__actions button,
-.git-course-episode__actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  min-height: 44px;
-  color: var(--dt-muted);
-  font-family: var(--dt-font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color var(--dt-duration-fast) var(--dt-ease-out);
-}
-
-.git-course-episode__actions button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.git-course-episode__actions button:hover,
-.git-course-episode__actions a:hover {
-  color: var(--dt-accent);
-}
-
-.git-course-episode__pending {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--dt-dim);
-  font-family: var(--dt-font-mono);
-  font-size: 0.73rem;
-}
-
-@media (max-width: 900px) {
-  .git-course-hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-
-  .git-course-hero__visual {
-    max-width: 760px;
-  }
-
-  .git-course-episode {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .git-course-episode__copy {
-    max-width: 680px;
-  }
-}
-
-@media (max-width: 640px) {
-  .git-course-shell {
-    width: min(100% - 1.25rem, var(--w-layout));
-  }
-
-  .git-course-hero {
-    gap: 2rem;
-    padding-top: 2.5rem;
-  }
-
-  .git-course-hero h1 {
-    font-size: clamp(2.8rem, 15vw, 4.2rem);
-  }
-
-  .git-course-note {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .git-course-episode {
-    padding: 2.25rem 0;
-  }
-
-  .git-course-episode__media {
-    border-radius: 7px;
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .git-course-title-mark__glyphs {
-    clip-path: inset(0);
-    animation: none;
-  }
-
-  .git-course-title-mark__path {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-
-  .git-course-title-mark__node {
-    opacity: 1;
-    animation: none;
-  }
-
-  .git-course-title-mark__node-pulse {
-    display: none;
-    animation: none;
-  }
-
-  .git-course-episode__poster img,
-  .git-course-episode__play,
-  .git-course-jump {
-    transition: none;
-  }
-}
-.git-course-episode__poster .course-cover-text {
-  display: grid;
-  align-content: start;
-  text-align: left;
-  padding: 5%;
-  height: 100%;
-  color: #192638;
-  background-color: #f5eed9;
-  background-image: linear-gradient(#82622c10 1px,transparent 1px),linear-gradient(90deg,#82622c10 1px,transparent 1px);
-  background-size: 18px 18px;
-}
-.git-course-episode__poster .course-cover-text small { color: #944223; font-family: var(--dt-font-mono); }
-.git-course-episode__poster .course-cover-text strong { font: 600 clamp(17px,2vw,26px) var(--dt-font-display); }
-
-/* Keep the video free of controls, including when its own toolbar appears. */
-#episodes { scroll-margin-top: 44px; }
-.git-course-episode__actions { gap: 10px; align-items: center; }
-.git-course-episode__actions :is(button,a) { font-size: 14px; }
-.git-course-episode__actions .player-toggle {
-  justify-content: center;
-  min-width: 98px;
-  color: var(--dt-accent);
-  background: var(--dt-accent-soft);
-  border: 1px solid var(--dt-accent-line);
-  border-radius: 5px;
-}
-.git-course-episode__actions .player-toggle:is(:hover,[aria-expanded=true]) {
-  color: var(--dt-bg);
-  background: var(--dt-accent);
-}
-.git-course-episode__actions .player-retry { justify-content:center; width:44px; font-size:18px; }
-.git-course-episode__actions a { padding-inline: 6px; }
-.git-course-episode.is-playing .git-course-episode__media { border-color: var(--dt-accent); }
 @media(prefers-reduced-motion:no-preference) {
-  .git-course-episode__media :is(iframe,.git-course-episode__poster) { animation: player-reveal .22s ease-out; }
-  .git-course-episode__actions button svg { animation: player-reveal .18s ease-out; }
-  .git-course-episode__actions .player-retry:hover svg { rotate: 45deg; transition: rotate .2s; }
-  @keyframes player-reveal { from { opacity:.45; translate:0 3px; } }
+  .lesson-seasons::before,.lesson-directory ol::before,.lesson-play {transition:transform .25s var(--dt-ease-out),background-color .18s}
+  .lesson-cover img {animation:lesson-fade .24s ease-out}
+  @keyframes lesson-fade {from {opacity:.4}}
 }
-
-@media (prefers-reduced-motion:no-preference) {
-  button.git-course-episode__poster:is(:hover,:focus-visible) .git-course-episode__play::after {
-    content:""; position:absolute; inset:-1px; border:2px solid #fffdf2;
-    border-radius:50%; animation:play-ring .6s .22s ease-out both;
-  }
-  @keyframes play-ring { from { scale:.95; } to { scale:1.42; opacity:0; } }
-  button.git-course-episode__poster:active .git-course-episode__play { transform:translate(-50%,-50%) scale(.96); }
-}
-@media (prefers-reduced-motion:reduce) {
-  button.git-course-episode__poster:is(:hover,:focus-visible) .git-course-episode__play {
-    transform:translate(-50%,-50%); transition:none;
-  }
+@media(prefers-reduced-motion:reduce) {
+  .git-course-title-mark * {animation:none}
+  .git-course-title-mark__glyphs {clip-path:none}
+  .git-course-title-mark__path {stroke-dashoffset:0}
+  .git-course-title-mark__node {opacity:1}
 }

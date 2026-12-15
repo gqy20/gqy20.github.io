@@ -1,0 +1,142 @@
+{
+  "title": "看得见的 Git",
+  "tagline": "从状态变化理解 Git",
+  "episodes": [
+    {
+      "number": "01",
+      "season": "第一季",
+      "title": "Git 到底存了什么？先别急着背命令",
+      "topic": "Git 到底记录什么",
+      "seconds": 224,
+      "bvid": "BV1T9Mj6SEfR"
+    },
+    {
+      "number": "02",
+      "season": "第一季",
+      "title": "Git add 到底做了什么？Git 的三层一次讲清",
+      "topic": "工作区、暂存区、仓库",
+      "seconds": 194,
+      "bvid": "BV1bdNF6YEFT"
+    },
+    {
+      "number": "03",
+      "season": "第一季",
+      "title": "commit 不是保存按钮，它里面到底装了什么",
+      "topic": "Commit 不是保存按钮",
+      "seconds": 164,
+      "bvid": "BV16VNG6DEyU"
+    },
+    {
+      "number": "04",
+      "season": "第一季",
+      "title": "创建 Git 分支为什么这么快？它根本没复制",
+      "topic": "Branch 只是一个指针",
+      "seconds": 254,
+      "bvid": "BV1C2NY6mENe"
+    },
+    {
+      "number": "05",
+      "season": "第一季",
+      "title": "Git HEAD 到底指向谁？别再把它当成当前提交",
+      "topic": "HEAD 是什么",
+      "seconds": 212,
+      "bvid": "BV1GsKq6VEET"
+    },
+    {
+      "number": "06",
+      "season": "第一季",
+      "title": "Git merge 到底做了什么？快进、三方合并和冲突",
+      "topic": "Merge 做了什么",
+      "seconds": 222,
+      "bvid": "BV1GZKH6vETo"
+    },
+    {
+      "number": "07",
+      "season": "第一季",
+      "title": "Git rebase 不是移动提交：它会重写 commit 身份",
+      "topic": "Rebase 做了什么",
+      "seconds": 236,
+      "bvid": "BV1orKb6bEEZ"
+    },
+    {
+      "number": "08",
+      "season": "第一季",
+      "title": "Git 撤销怎么选？reset、revert、restore 一次讲清",
+      "topic": "Reset、Revert、Restore",
+      "seconds": 214,
+      "bvid": "BV1ULKb6jEUe"
+    },
+    {
+      "number": "09",
+      "season": "第二季",
+      "title": "Git diff 到底在比较什么？一次看懂工作区、暂存区和 HEAD",
+      "topic": "Diff 到底在比较什么",
+      "seconds": 208,
+      "bvid": "BV1Wu3M6bERV"
+    },
+    {
+      "number": "10",
+      "season": "第二季",
+      "title": "Git 怎样选中一个 Commit？看懂 HEAD~2、短 hash 与双点范围",
+      "topic": "怎样选中一个 Commit",
+      "seconds": 189,
+      "bvid": "BV1Ta3w6JEh3"
+    },
+    {
+      "number": "11",
+      "season": "第二季",
+      "title": "Git Tag 和 Branch 到底差在哪？一个固定坐标，一条发展线",
+      "topic": "Tag 与 Branch 有什么不同",
+      "seconds": 182,
+      "bvid": "BV1kQ3b6nEmT"
+    },
+    {
+      "number": "12",
+      "season": "第二季",
+      "title": "origin/main 到底在哪里？一次分清远端、本地书签和本地分支",
+      "topic": "origin/main 到底在哪里",
+      "seconds": 199,
+      "bvid": "BV1sAGc6VE44"
+    },
+    {
+      "number": "13",
+      "season": "第二季",
+      "title": "Fetch、Pull、Push 到底分别改了什么？",
+      "topic": "Fetch、Pull、Push 分别做了什么",
+      "seconds": 194,
+      "bvid": "BV1wf396XETY"
+    },
+    {
+      "number": "14",
+      "season": "第二季",
+      "title": "Ahead、Behind 到底在比较谁？",
+      "topic": "Ahead、Behind 是相对谁",
+      "seconds": 164,
+      "bvid": "BV1NsMC6sEfy"
+    },
+    {
+      "number": "15",
+      "season": "第二季",
+      "title": "Git 冲突真正存在哪里？看懂 Index 的 stage 1/2/3",
+      "topic": "冲突的真实状态在 Index",
+      "seconds": 190,
+      "bvid": "BV1HDuq6KEoZ"
+    },
+    {
+      "number": "16",
+      "season": "第二季",
+      "title": "Reset 之后提交不见了？用 Reflog 先找回旧位置",
+      "topic": "Reflog 怎样找回旧提交",
+      "seconds": 174,
+      "bvid": "BV1kDuq6KEVE"
+    },
+    {
+      "number": "17",
+      "season": "第三季",
+      "title": "一个文件怎样拆成两个 Git 提交？看懂 git add -p",
+      "topic": "一个文件怎样拆成两个提交",
+      "seconds": 164,
+      "bvid": "BV1VmtH6ZEkm"
+    }
+  ]
+}

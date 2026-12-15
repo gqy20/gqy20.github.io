@@ -30,3 +30,9 @@
 - [SDK 旧稿](archive/claude-agent-sdk-guide.md)
 - [项目组合研究](archive/project-portfolio-analysis.md)
 - [动画早期方案](archive/roadmap-animation.md)
+
+## 成长历程与 Git 课程
+
+六个主题由 [timeline.js](../src/data/timeline.js) 维护，日期表示这一兴趣开始的时间。项目关联可以跨阶段，阶段 id 用于已有分享链接。书房软木板、搜索和无脚本页面读同一份数据。
+
+课程名称与季别从 vid-agent 的 course.json 和 outline.md 读取，分集题目来自 episode JSON。只有 B 站公开合集与作者 ID 匹配的视频进入目录。时长采用平台值，含片头和片尾。新分集先核实公开视频并将公开封面保存为 `public/courses/git/epNN.webp`，再运行 `node scripts/sync-git-course.mjs <vid-agent 根目录>`。第二参数可指定已下载的公开 API 响应目录，每个文件以 BV 号加 .data 命名。核对 gitLessons.json 的变更，在 gitCourse.js 编辑短标题与导读。构建无需访问制作仓库或外部 API。

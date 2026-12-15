@@ -1,90 +1,45 @@
+import lessons from './gitLessons.json' with { type:'json' }
+
+const topics = [
+  'Git 对象', '工作区与暂存区', 'Commit 快照', '分支指针', 'HEAD 的位置',
+  '合并与冲突', 'Rebase 重放', '撤销修改', 'Diff 对比', '选择提交',
+  'Tag 与 Branch', '远端跟踪分支', '远端同步', 'Ahead 与 Behind', '冲突的三份版本',
+  'Reflog 找回提交', '分块暂存',
+]
+const descriptions = [
+  '沿着一次提交打开目录树，找到真正保存文件内容的 blob。',
+  '同一个文件可以同时有两份修改。下一次提交究竟会带走哪份？',
+  '拆开提交对象，沿着根树、父提交和说明找到一次快照。',
+  '创建分支时只多了一条引用。切换分支后，看看谁会跟随下一次提交移动。',
+  '从 HEAD 沿分支引用找到提交，再观察分离 HEAD 会发生什么。',
+  '从共同祖先出发，比较快进、三方合并和冲突。',
+  '把修改逐个重放到新的起点，观察提交身份为什么会变。',
+  '从同一个仓库状态出发，分别观察分支、暂存区和工作区。',
+  '沿三层状态找出 git diff 和 git diff --staged 各自比较的内容。',
+  '从 HEAD 出发，按祖先关系或提交区间定位一段历史。',
+  '为同一个提交创建标签和分支，再观察下一次提交会移动哪个名字。',
+  '区分服务器上的分支、本地的远端跟踪引用与当前分支。',
+  '依次观察 fetch、pull、push 改变的对象和引用。',
+  '沿两个分支回溯共同历史，数清各自独有的提交。',
+  '冲突发生时，检查暂存区中的共同祖先、当前版本与对方版本。',
+  '从本地引用移动记录中定位原来的提交，再为它创建救援分支。',
+  '同一个文件里有两处独立修改，用交互式暂存把它们分成两次提交。',
+]
+
+function clock(seconds) {
+  return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+
+const episodes = lessons.episodes.map(e=>({
+  ...e, short:topics[+e.number-1] || e.topic, description:descriptions[+e.number-1] || e.title,
+  duration:clock(e.seconds), cover:'/courses/git/ep'+e.number+'.webp',
+  url:'https://www.bilibili.com/video/'+e.bvid+'/',
+}))
+
 export const GIT_COURSE = {
-  slug: 'git',
-  title: '看得见的 Git',
-  description: '把对象、暂存区、提交、分支、HEAD、合并与历史改写画成一条可以跟随的提交图。',
-  totalDuration: '28:32',
-  episodes: [
-    {
-      number: '01',
-      title: 'Git 到底存了什么？先别急着背命令',
-      description: '从 blob、tree 和 commit 三类对象出发，理解 Git 保存的是内容与关系，而不是一叠文件副本。',
-      duration: '03:43',
-      topic: 'Git objects',
-      bvid: 'BV1T9Mj6SEfR',
-      url: 'https://www.bilibili.com/video/BV1T9Mj6SEfR/',
-      cover: '/courses/git/ep01.webp',
-    },
-    {
-      number: '02',
-      title: 'git add 到底做了什么？Git 的三层一次讲清',
-      description: '沿着 Working Tree、Index、Repository 三层移动文件状态，看清 git add 真正改变了什么。',
-      duration: '03:13',
-      topic: 'Working Tree / Index',
-      bvid: 'BV1bdNF6YEFT',
-      url: 'https://www.bilibili.com/video/BV1bdNF6YEFT/',
-      cover: '/courses/git/ep02.webp',
-    },
-    {
-      number: '03',
-      title: 'commit 不是保存按钮，它里面到底装了什么',
-      description: '拆开一次提交，观察快照、父提交、作者与说明如何共同组成可追溯的 commit 对象。',
-      duration: '02:43',
-      topic: 'Commit snapshot',
-      bvid: 'BV16VNG6DEyU',
-      url: 'https://www.bilibili.com/video/BV16VNG6DEyU/',
-      cover: '/courses/git/ep03.webp',
-    },
-    {
-      number: '04',
-      title: '创建 Git 分支为什么这么快？它根本没复制',
-      description: '把 branch 还原成一个轻量指针，理解创建、移动和切换分支为什么几乎瞬间完成。',
-      duration: '04:13',
-      topic: 'Branch pointer',
-      bvid: 'BV1C2NY6mENe',
-      url: 'https://www.bilibili.com/video/BV1C2NY6mENe/',
-      cover: '/courses/git/ep04.webp',
-    },
-    {
-      number: '05',
-      title: 'Git HEAD 到底指向谁？别再把它当成当前提交',
-      description: '区分 HEAD、分支引用和提交对象，顺着一次 checkout 看懂指针之间的间接关系。',
-      duration: '03:31',
-      topic: 'HEAD',
-      bvid: 'BV1GsKq6VEET',
-      url: 'https://www.bilibili.com/video/BV1GsKq6VEET/',
-      cover: '/courses/git/ep05.webp',
-    },
-    {
-      number: '06',
-      title: 'Git merge 到底做了什么？快进、三方合并和冲突',
-      description: '先读提交图，再判断 fast-forward、三方合并与冲突，理解 merge 如何选择共同祖先。',
-      duration: '03:41',
-      topic: 'Merge',
-      bvid: 'BV1GZKH6vETo',
-      url: 'https://www.bilibili.com/video/BV1GZKH6vETo/',
-      cover: '/courses/git/ep06.webp',
-    },
-    {
-      number: '07',
-      title: 'Git rebase 不是移动提交：它会重写 commit 身份',
-      description: '把分支独有的 patch 在新基底逐个 replay，观察 parent 与 tree 如何让 commit hash 获得新的身份。',
-      duration: '03:55',
-      topic: 'Rebase / History rewrite',
-      bvid: 'BV1orKb6bEEZ',
-      url: 'https://www.bilibili.com/video/BV1orKb6bEEZ/',
-      cover: '/courses/git/ep07.webp',
-    },
-    {
-      number: '08',
-      title: 'Git 撤销怎么选？reset、revert、restore 一次讲清',
-      description: '把三个撤销命令放回 HEAD、Index、Working Tree 三层模型，按修改对象与共享状态选择更安全的操作。',
-      duration: '03:33',
-      topic: 'Reset / Revert / Restore',
-      bvid: null,
-      url: null,
-      cover: '/courses/git/ep08.webp',
-    },
-  ],
+  slug:'git', title:lessons.title, description:lessons.tagline, episodes,
+  seasons:[...new Set(episodes.map(e=>e.season))],
+  totalDuration:clock(episodes.reduce((sum,e)=>sum+e.seconds,0)),
 }
 
 export function getBilibiliPlayerUrl(bvid) {

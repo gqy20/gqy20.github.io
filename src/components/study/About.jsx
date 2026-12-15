@@ -1,3 +1,4 @@
+import { timelineStages } from '../../data/timeline.js'
 import { introduction } from '../../data/identity.js'
 import { projectPath } from "../../utils/findContent.js"
 import { useEffect, useState } from 'react'
@@ -129,7 +130,7 @@ export default function About({ navigation }) {
           {introduction.map(line => <p key={line}>{line}</p>)}
           <div className="note-more">
             <button onClick={() => open('issuelab')}>查看讨论</button>
-            <StudyLink to="/journey">成长历程</StudyLink>
+            <StudyLink to="/journey" data-tip={timelineStages.map(s=>s.label).join(" · ")}>成长历程</StudyLink>
           </div>
         </>}
       </section>

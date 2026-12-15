@@ -61,7 +61,7 @@ export function ProjectLink({ name, className, children, description }) {
         event.preventDefault()
         event.currentTarget.setAttribute('data-project-origin', '')
         turnPage('out', () =>
-          navigate(path, { state: { sourcePanel: 'catalog', sourcePath: pathname + search } }),
+          navigate(path, { state: { sourcePanel: pathname.startsWith('/journey') ? 'journey' : 'catalog', sourcePath: pathname + search } }),
         )
       }}
     >

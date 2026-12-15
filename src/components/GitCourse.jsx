@@ -1,154 +1,113 @@
-import { usePageSound } from "./Soundscape.jsx"
-import CourseCover from './CourseCover.jsx'
-import { useLayoutEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { FaPlay } from 'react-icons/fa'
-import { LuPanelTopClose, LuRotateCw } from 'react-icons/lu'
+import { usePageSound } from './Soundscape.jsx'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { LuPlay, LuRotateCw, LuX, LuLink2, LuCheck } from 'react-icons/lu'
+import { copyText } from '../utils/clipboard.js'
 import PageHeader from './PageHeader.jsx'
-import GitCourseGraph from './GitCourseGraph.jsx'
+import CourseCover from './CourseCover.jsx'
 import GitCourseTitleMark from './GitCourseTitleMark.jsx'
-import { GIT_COURSE, getBilibiliPlayerUrl } from '../data/gitCourse.js'
+import { GIT_COURSE as course, getBilibiliPlayerUrl } from '../data/gitCourse.js'
 import './GitCourse.css'
 
+const key = 'gqy20:git-lesson'
+function lastLesson() {
+  try { return JSON.parse(localStorage.getItem(key)) || {} }
+  catch { return {} }
+}
+
 export default function GitCourse() {
-  const { search } = useLocation()
-  useLayoutEffect(() => {
-    const episode = new URLSearchParams(search).get('episode')
-    if (!GIT_COURSE.episodes.some(item => item.number === episode)) {
-      window.scrollTo(0, 0)
-      return
+  const { search, state } = useLocation()
+  const navigate = useNavigate()
+  const params = new URLSearchParams(search)
+  const [saved] = useState(lastLesson)
+  const number = params.get('episode') || saved.number
+  const lesson = course.episodes.find(e=>e.number===number) || course.episodes[0]
+  const episodes = course.episodes.filter(e=>e.season===lesson.season)
+  const [playing,setPlaying] = useState(false)
+  const [retry,reload] = useState(0)
+  const [shared,setShared] = useState(null)
+  const display = useRef(null)
+  const play = useRef(null)
+  const close = useRef(null)
+  const shareURL = window.location.origin+'/courses/git/?episode='+lesson.number
+  usePageSound(playing ? 'silent' : 'courses')
+
+  useLayoutEffect(()=>{ window.scrollTo(0,0) },[])
+  useEffect(()=>{
+    try { localStorage.setItem(key, JSON.stringify({number:lesson.number})) } catch { /* optional */ }
+    setShared(null)
+  },[lesson.number])
+  useEffect(()=>{
+    if (shared !== 'copied') return
+    const id = setTimeout(()=>setShared(null),1500)
+    return ()=>clearTimeout(id)
+  },[shared])
+  useLayoutEffect(()=>{
+    if (playing) close.current?.focus({preventScroll:true})
+  },[playing])
+  function stop() {
+    setPlaying(false)
+    requestAnimationFrame(()=>play.current?.focus({preventScroll:true}))
+  }
+  function select(e) {
+    if (e.number !== lesson.number) {
+      navigate({search:'?episode='+e.number},{replace:true,state,preventScrollReset:true})
     }
-    document.getElementById('player-' + episode)?.scrollIntoView({ block: 'center' })
-  }, [search])
-  const [playingEpisode, setPlayingEpisode] = useState(null)
-  usePageSound(playingEpisode ? "silent" : "courses")
-  const [playerKey, setPlayerKey] = useState(0)
-  function play(number) {
-    setPlayerKey(key => key + 1)
-    setPlayingEpisode(number)
+    if (display.current?.getBoundingClientRect().top < 0) {
+      display.current.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    }
   }
 
-  const scrollToEpisodes = () => {
-    document.getElementById('episodes')?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'start',
-    })
-  }
-
-  return (
-    <section className="git-course-page">
-      <PageHeader />
-
-      <div className="git-course-shell">
-        <header className="git-course-hero">
-          <div className="git-course-hero__copy">
-            <h1><span className="git-course-title-text">看得见的</span> <GitCourseTitleMark /></h1>
-            <p className="git-course-hero__lede">{GIT_COURSE.description}</p>
-            <ul className="git-course-facts" aria-label="课程信息">
-              <li>{GIT_COURSE.episodes.length} 集</li>
-              <li>{GIT_COURSE.totalDuration}</li>
-              <li>4K</li>
-              <li>中文讲解</li>
-            </ul>
-            <button type="button" className="git-course-jump" onClick={scrollToEpisodes}>
-              浏览课程
-            </button>
+  return <section className="git-course-page" onKeyDown={e=>{
+    if (playing && e.key==='Escape' && !e.defaultPrevented) {e.preventDefault();stop()}
+  }}>
+    <PageHeader />
+    <div className="lesson-shell">
+      <header className="lesson-heading">
+        <h1>看得见的 <GitCourseTitleMark /></h1>
+        <span>{course.episodes.length} 集 · {course.totalDuration}</span>
+      </header>
+      <div className="lesson-layout">
+        <div className="lesson-main" ref={display}>
+          <div className="lesson-screen" id="lesson-screen">
+            {playing ? <iframe key={lesson.bvid+retry} src={getBilibiliPlayerUrl(lesson.bvid)}
+              title={'播放：'+lesson.title} allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              referrerPolicy="strict-origin-when-cross-origin"/> :
+              <button className="lesson-cover" aria-label={'播放第 '+lesson.number+' 集：'+lesson.title}
+                ref={play} onClick={()=>setPlaying(true)}>
+                <CourseCover key={lesson.number} episode={lesson}/>
+                <span className="lesson-play"><LuPlay aria-hidden /></span>
+              </button>}
           </div>
-
-          <div className="git-course-hero__visual">
-            <GitCourseGraph />
+          <div className="lesson-foot">
+            <small>EP.{lesson.number}</small>
+            <div>
+              <a href={lesson.url} target="_blank" rel="noreferrer">B 站观看</a>
+              {playing && <button data-tip="重新加载" aria-label="重新加载播放器" onClick={()=>reload(n=>n+1)}><LuRotateCw/></button>}
+              <button aria-label={shared==='copied'?'已复制':'复制本集链接'} data-tip={shared==='copied'?'已复制':'复制本集链接'}
+                onClick={async()=>setShared(await copyText(shareURL)?'copied':'manual')}>{shared==='copied'?<LuCheck/>:<LuLink2/>}</button>
+              {playing && <button ref={close} data-tip="收起播放器" aria-label="收起播放器" onClick={stop}><LuX/></button>}
+            </div>
           </div>
-        </header>
-
-
-        <ol id="episodes" className="git-course-episodes">
-          {GIT_COURSE.episodes.map((episode) => {
-            const isPublished = Boolean(episode.bvid && episode.url)
-            const isPlaying = isPublished && playingEpisode === episode.number
-            const mediaId = 'player-' + episode.number
-            function collapse() {
-              setPlayingEpisode(null)
-              document.getElementById(mediaId + '-toggle')?.focus({ preventScroll: true })
-            }
-
-            return (
-              <li
-                key={episode.number}
-                onKeyDown={event => {
-                  if (event.key === 'Escape' && isPlaying) collapse()
-                }}
-                className={`git-course-episode ${isPlaying ? 'is-playing' : ''} ${isPublished ? '' : 'is-pending'}`}
-              >
-                <div className="git-course-episode__media" id={mediaId}>
-                  {isPlaying ? (
-                      <iframe
-                        key={playerKey}
-                        src={getBilibiliPlayerUrl(episode.bvid)}
-                        title={`播放：${episode.title}`}
-                        loading="lazy"
-                        scrolling="no"
-                        frameBorder="0"
-                        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                      />
-                  ) : isPublished ? (
-                    <button
-                      type="button"
-                      className="git-course-episode__poster"
-                      onClick={() => {
-                        play(episode.number)
-                        document.getElementById(mediaId + '-toggle')?.focus({ preventScroll: true })
-                      }}
-                      aria-label={`播放第 ${episode.number} 集：${episode.title}`}
-                    >
-                      <CourseCover episode={episode} />
-                      <span className="git-course-episode__play" aria-hidden="true">
-                        <FaPlay />
-                      </span>
-                      <span className="git-course-episode__duration">{episode.duration}</span>
-                    </button>
-                  ) : (
-                    <div className="git-course-episode__poster git-course-episode__poster--pending">
-                      <CourseCover episode={episode} />
-                      <span className="git-course-episode__status">待发布</span>
-                      <span className="git-course-episode__duration">{episode.duration}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="git-course-episode__copy">
-                  <div className="git-course-episode__meta">
-                    <span>EP.{episode.number}</span>
-                    <span>{episode.topic}</span>
-                  </div>
-                  <h2>{episode.title}</h2>
-                  <p>{episode.description}</p>
-                  <div className="git-course-episode__actions">
-                    {isPublished ? (
-                      <>
-                        <button type="button" className="player-toggle" id={mediaId + '-toggle'}
-                          aria-controls={mediaId} aria-expanded={isPlaying}
-                          aria-label={isPlaying ? '收起第 ' + episode.number + ' 集播放器' : '在此播放第 ' + episode.number + ' 集'}
-                          onClick={() => isPlaying ? collapse() : play(episode.number)}>
-                          {isPlaying ? <LuPanelTopClose aria-hidden /> : <FaPlay aria-hidden />}
-                          {isPlaying ? '收起' : '播放'}
-                        </button>
-                        <a href={episode.url} target="_blank" rel="noopener noreferrer">
-                          B 站观看
-                        </a>
-                        {isPlaying && <button type="button" className="player-retry" data-tip="重新加载播放器"
-                          aria-label="重新加载播放器" onClick={() => play(episode.number)}><LuRotateCw aria-hidden /></button>}
-                      </>
-                    ) : (
-                      null
-                    )}
-                  </div>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
+          {shared==='manual' && <input autoFocus aria-label="本集链接" value={shareURL} readOnly onFocus={e=>e.target.select()} onBlur={()=>setShared(null)}/>}
+          <h2>{lesson.title}</h2>
+          <p>{lesson.description}</p>
+        </div>
+        <aside className="lesson-directory" aria-label="课程目录">
+          <nav className="lesson-seasons" style={{'--count':course.seasons.length,'--selection':course.seasons.indexOf(lesson.season)}} aria-label="选择季度">
+            {course.seasons.map(season=><button key={season} aria-pressed={lesson.season===season}
+              onClick={()=>{ if (lesson.season!==season) select(course.episodes.find(e=>e.season===season)) }}>{season}</button>)}
+          </nav>
+          <ol style={{'--selection':episodes.indexOf(lesson)}}>
+            {episodes.map(e=><li key={e.number}>
+              <button onClick={()=>select(e)} aria-current={e===lesson?'step':undefined} aria-label={'第 '+e.number+' 集 '+e.short}>
+                <small>{e.number}</small><span>{e.short}</span><time>{e.duration}</time>
+              </button>
+            </li>)}
+          </ol>
+          <a className="lesson-maker" href="/projects/vid-agent/">制作工具　vid-agent</a>
+        </aside>
       </div>
-    </section>
-  )
+    </div>
+  </section>
 }

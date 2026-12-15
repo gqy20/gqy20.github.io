@@ -2,25 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { GIT_COURSE, getBilibiliPlayerUrl } from '../../src/data/gitCourse.js'
 
 describe('Git course data', () => {
-  it('contains eight ordered episodes with seven public releases', () => {
-    expect(GIT_COURSE.episodes).toHaveLength(8)
-    expect(GIT_COURSE.episodes.map(episode => episode.number)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08'])
-
-    const publishedEpisodes = GIT_COURSE.episodes.filter(episode => episode.url)
-    const pendingEpisodes = GIT_COURSE.episodes.filter(episode => !episode.url)
-
-    expect(publishedEpisodes).toHaveLength(7)
-    expect(new Set(publishedEpisodes.map(episode => episode.bvid)).size).toBe(7)
-    expect(pendingEpisodes.map(episode => episode.number)).toEqual(['08'])
-    expect(pendingEpisodes[0].bvid).toBeNull()
-
-    GIT_COURSE.episodes.forEach((episode) => {
-      expect(episode.cover).toMatch(/^\/courses\/git\/ep\d{2}\.webp$/)
-    })
-
-    publishedEpisodes.forEach((episode) => {
-      expect(episode.url).toBe(`https://www.bilibili.com/video/${episode.bvid}/`)
-    })
+  it("公开课去重、封面、分季和总时长与目录同步", () => {
+    const episodes = GIT_COURSE.episodes
+    expect(episodes.length).toBeGreaterThanOrEqual(17)
+    expect(new Set(episodes.map(e => e.bvid)).size).toBe(episodes.length)
+    expect(GIT_COURSE.seasons.length).toBeGreaterThanOrEqual(3)
+    for (const [i,e] of episodes.entries()) {
+      expect(e.number).toBe(String(i+1).padStart(2,"0"))
+      expect(e.cover).toBe("/courses/git/ep"+e.number+".webp")
+      expect(e.url).toBe("https://www.bilibili.com/video/"+e.bvid+"/")
+    }
+    const seconds = episodes.reduce((n,e)=>n+e.seconds,0)
+    expect(GIT_COURSE.totalDuration).toBe(Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"))
   })
 
   it('builds a privacy-clean Bilibili player URL', () => {
