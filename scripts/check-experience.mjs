@@ -153,13 +153,15 @@ try {
       focused: el === document.activeElement,
       active: document.activeElement?.outerHTML.slice(0, 160),
       restored: el.dataset.restored,
-      outline: getComputedStyle(el).outlineWidth,
+      outlineStyle: getComputedStyle(el).outlineStyle,
+      outlineWidth: getComputedStyle(el).outlineWidth,
       shadow: getComputedStyle(el).boxShadow,
     }))
     const diagnostic = JSON.stringify(state)
     assert.equal(state.focused, true, diagnostic)
     assert.equal(state.restored, 'true', diagnostic)
-    assert.equal(state.outline, '0px', diagnostic)
+    // Chromium can report the default medium width (3px) even for outline: none.
+    assert.equal(state.outlineStyle, 'none', diagnostic)
     assert.equal(state.shadow, 'none', diagnostic)
     assert.equal(await page.locator('.tool-hint[data-visible]').count(),0)
   }
@@ -173,7 +175,10 @@ try {
   await page.keyboard.press('Tab')
   assert.ok(await button('全站搜索').evaluate(el => el === document.activeElement))
   await page.keyboard.press('Shift+Tab')
-  assert.ok(await launcher.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineWidth !== '0px'))
+  assert.ok(await launcher.evaluate(el => {
+    const style = getComputedStyle(el)
+    return el === document.activeElement && style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) > 0
+  }), 'Tab must restore a visible terminal focus ring')
 
   // Exercise the IME event sequence separately from physical-device checks.
   await page.setViewportSize({width:320,height:568})
