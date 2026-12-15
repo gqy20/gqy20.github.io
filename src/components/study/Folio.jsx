@@ -191,7 +191,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
       if (saved.current) node.querySelector('.sheet-scroll').scrollTop = saved.current.top
       else savedLink.scrollIntoView?.({ block: 'nearest' })
       savedLink.focus({ preventScroll: true })
-    } else node.querySelector('h2')?.focus({ preventScroll: true })
+    } else (node.querySelector('.st-terminal textarea:not([readonly])') || node.querySelector('h2'))?.focus({ preventScroll: true })
     return () => node.close()
   }, [visible])
 
@@ -209,6 +209,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
           <Suspense fallback={fallback(false)}>
             <Studio back={back} projects={projects} app={desk.fromStudio ? 'projects' : desk.app || 'desktop'}
               onRoute={navigation.terminalRoute}
+              terminalSession={navigation.terminalSession}
               entryKey={key}
               quick={desk.quick}
               overlayMode={desk.overlay}

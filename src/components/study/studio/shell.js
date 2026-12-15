@@ -1,3 +1,5 @@
+import { manual, surprises } from './discovery.js'
+import { readingNote } from '../readingNotes.js'
 import { assistant, skills } from './assistant.js'
 import { toys, flags, experiment } from './experiments.js'
 import blog from '../../../data/blog/index.json'
@@ -5,6 +7,7 @@ import blog from '../../../data/blog/index.json'
 export const commands = [
   ...toys,
   'neofetch',
+  'demo', 'shuffle', 'whoami', 'git', 'papers', 'skills', 'fortune', '?',
   'env',
   'open',
   'ai',
@@ -177,10 +180,20 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
         ? { watch: target }
         : { text: 'watch [status | shots | clues | plans]' }
     }
+    case '?':
     case 'help':
-      return {
-        text: 'sky --meteor    bonsai --seed 42    sand --water\nswarm 128       life --glider       neofetch  env\ncd ~/projects/  Tab 选择目录 · env → cat README.md → open\nai  本地助手     ai help  子命令\nai arena maze     ai spawn 20 | swarm     echo Qingyu | life\nshots | ai explain      cat wolf/chat.log | ai analyze\ndonut  旋转圆环   rain  字符雨   cat  逗猫   sl  小火车\nwatch [status | shots | clues | plans]  实时刷新\nls  cd  pwd  echo  cat  grep  history  clear  exit\nplans  路线   shots  击球记录   clues  证词复核\nstatus  当前任务     study  书房   projects  项目   blog  文章   courses  课程   about  关于\npool  台球   race  双路对比   relay  接力校准   codex / claude  单杆\nwolf  狼人杀   next  下一条证词   pet  叫醒 BitCat',
-      }
+      return args[0] === '--all' ? { text: manual } : { guide: true }
+    case 'demo': return { demo: true }
+    case 'shuffle': return { shuffle: surprises[Math.floor(Math.random() * surprises.length)] }
+    case 'git': return args[0] === 'graph' ? { exhibit: 'graph' } : { text: 'git graph · 项目创建时间线' }
+    case 'projects': return args[0] === '--orbit' ? { exhibit: 'orbit' } : { action:'projects' }
+    case 'coffee': case 'whoami': case 'papers': case 'skills':
+      return { exhibit: cmd.toLowerCase() }
+    case 'fortune': {
+      const posts = blog.posts.filter(p => p.published !== false)
+      const post = posts[Math.floor(Math.random() * posts.length)]
+      return post ? { text: readingNote(post).join('\n') + '\n' + post.date } : { text:'暂无笔记' }
+    }
     case 'ls':
       return entries(target).length ? { text: entries(target).join('   ') } : { text: missing, error: true }
     case 'pwd':
@@ -239,6 +252,8 @@ export function completions(line, cwd, files, ai = false) {
   if (flags[prefix.trim()] && Object.hasOwn(flags, prefix.trim()))
     return flags[prefix.trim()].filter((c) => c.startsWith(word)).map((c) => prefix + c)
   if (!prefix) return commands.filter((c) => c.startsWith(word))
+  if (prefix === 'git ' || prefix === 'projects ' || prefix === 'help ')
+    return ['git graph', 'projects --orbit', 'help --all'].filter(cmd => cmd.startsWith(line))
   if (prefix === 'watch ')
     return ['status', 'plans', 'shots', 'clues'].filter((c) => c.startsWith(word)).map((c) => prefix + c)
   if (!/^(ls|cd|cat|grep) /.test(line)) return []

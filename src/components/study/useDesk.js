@@ -29,6 +29,7 @@ export function useDesk() {
   useEffect(() => {
     if (project) saveVisit('project', project)
   }, [project])
+  const terminalSession = useRef(null)
   const opener = useRef(null)
   const returnLabel = useRef(desk?.opener)
   const afterTerminal = useRef(null)
@@ -218,6 +219,7 @@ export function useDesk() {
     put,
     restoreFocus,
     terminalRoute,
+    terminalSession,
     laboratory,
   }
 }

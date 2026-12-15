@@ -12,6 +12,7 @@ export const skills = [
   'fork',
   'diff',
   'dream',
+  'society', 'debate',
   'memory',
   'remember',
   'forget',
@@ -24,6 +25,7 @@ const guide = [
   '/fork 0.3  试算偏差    /diff  对比两杆',
   '/spawn 20 | swarm     /ps  查看伙伴',
   '/remember 一句话      /memory   /forget',
+  '/debate  本地辩论    /society  消息传播    /memory  记忆回放',
   '/dream | stars        /ask 这杆为什么没进？',
 ].join('\n')
 const roster = ['Miso', 'Nova', 'Echo', 'Luna', 'Pico', 'Kite', 'Mori', 'Sora']
@@ -117,8 +119,10 @@ export function assistant(args, source, files, context) {
     case 'remember':
       if (!question) return { text: 'ai remember 一句话' }
       return { memory: [...memory, question.slice(0, 200)].slice(-12), text: '已记在本次工作站会话里。' }
+    case 'society': return { exhibit: 'society', topic: question }
+    case 'debate': return { exhibit: 'debate', topic: question }
     case 'memory':
-      return { text: memory.join('\n') || '尚无会话记忆。' }
+      return { exhibit:'memory', text: memory.join('\n') || '尚无会话记忆。' }
     case 'forget':
       return { text: '已清空会话记忆。', memory: [] }
     case 'dream': {

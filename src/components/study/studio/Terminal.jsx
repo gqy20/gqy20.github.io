@@ -1,6 +1,13 @@
+import { SoundButton } from '../../Soundscape.jsx'
+import { cycleFocus } from './cycleFocus.js'
+import { CommandGuide, Preview, Syntax } from './CommandGuide.jsx'
+import { useDiscovery } from './useDiscovery.js'
+import { suggestion } from './discovery.js'
+import Exhibit from './Exhibits.jsx'
+import './Discovery.css'
 import Playground from './Playground.jsx'
 import { useProjectsData } from '../../../hooks/useProjectsData.js'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { completions, runCommand, parseInput } from './shell.js'
 import Ascii from './Ascii.jsx'
 import './Terminal.css'
@@ -9,50 +16,101 @@ import { readStudy, sceneAt, scenes } from '../ambience.js'
 import notes from '../../../data/blog/index.json'
 import { profiles } from '../../../data/projectProfiles.js'
 
-function Prompt({ cwd, pending, ai, session, context, total, scene, project, help }) {
+function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
   const path = '~' + (cwd === '/' ? '' : cwd)
   const Weather = scene === 'night' ? LuMoon : LuSun
   const task = cwd === '/pool' ? context?.poolStatus : cwd === '/wolf' ? context?.wolfStatus : null
   return (
     <div className="sh-prompt">
-      <span className="sh-host">{ai ? '✳ ai · 本地模拟' : <>gqy20<span>@study</span></>}</span>
+      <span className="sh-host">
+        {ai ? (
+          '✳ ai · 本地模拟'
+        ) : (
+          <>
+            gqy20<span>@study</span>
+          </>
+        )}
+      </span>
       <em>{path}</em>
       {pending && <small>· {pending}</small>}
-      {session && <>
-        <span className="sh-env">
-          {ai ? <>
-            <span data-tip="本次会话的智能体"><LuBot />{session.members?.length || 0}</span>
-            <span data-tip="本次会话的记忆"><LuBookOpen />{session.memory?.length || 0}</span>
-          </> : task ? <span><LuActivity />{task}</span> : project ? <>
-            {project.language !== 'Unknown' && <span data-tip="项目主要语言">{project.language}</span>}
-            {project.latestRelease?.tagName && <span data-tip="最新发布">{project.latestRelease.tagName}</span>}
-          </> : <>
-            {total != null && <span data-tip="收录项目"><LuFolderGit2 />{total}</span>}
-            <span data-tip="博客"><LuBookOpen />{notes.posts.length}</span>
-          </>}
-          {!ai && !!session.members?.length && <span data-tip="本次会话的智能体"><LuBot />{session.members.length}</span>}
-          {!!context?.tasks && !task && <span data-tip="进行中的任务"><LuActivity />{context.tasks}</span>}
-        </span>
-        <span className="sh-scene" data-tip={scenes[scene]}><Weather />qsh</span>
-        <button className="sh-help" type="button" aria-label="命令帮助" data-tip="help" onClick={help}>
-          <LuCircleHelp aria-hidden />
-        </button>
-      </>}
+      {session && (
+        <>
+          <span className="sh-env">
+            {ai ? (
+              <>
+                <span data-tip="本次会话的智能体">
+                  <LuBot />
+                  {session.members?.length || 0}
+                </span>
+                <span data-tip="本次会话的记忆">
+                  <LuBookOpen />
+                  {session.memory?.length || 0}
+                </span>
+              </>
+            ) : task ? (
+              <span>
+                <LuActivity />
+                {task}
+              </span>
+            ) : project ? (
+              <>
+                {project.language !== 'Unknown' && <span data-tip="项目主要语言">{project.language}</span>}
+                {project.latestRelease?.tagName && (
+                  <span data-tip="最新发布">{project.latestRelease.tagName}</span>
+                )}
+              </>
+            ) : (
+              <>
+                {total != null && (
+                  <span data-tip="收录项目">
+                    <LuFolderGit2 />
+                    {total}
+                  </span>
+                )}
+                <span data-tip="博客">
+                  <LuBookOpen />
+                  {notes.posts.length}
+                </span>
+              </>
+            )}
+            {!ai && !!session.members?.length && (
+              <span data-tip="本次会话的智能体">
+                <LuBot />
+                {session.members.length}
+              </span>
+            )}
+            {!!context?.tasks && !task && (
+              <span data-tip="进行中的任务">
+                <LuActivity />
+                {context.tasks}
+              </span>
+            )}
+          </span>
+          <span className="sh-scene" data-tip={scenes[scene]}>
+            <Weather />
+            qsh
+          </span>
+        </>
+      )}
     </div>
   )
 }
-
-
 
 export default function Terminal({ files: workspace, action, session, update, draft, setDraft, context }) {
   const { lines, history, cwd, mode = false } = session
   const { data } = useProjectsData()
   const total = data?.totalProjects ?? data?.allProjects?.length
-  const project = data?.allProjects?.find(item => cwd === '/projects/' + item.name)
-  const catalog = useMemo(() => Object.fromEntries((data?.allProjects || []).map(item => [
-    '/projects/' + item.name + '/README.md',
-    [item.name, profiles[item.name]?.summary || item.description, item.url].join('\n'),
-  ])), [data])
+  const project = data?.allProjects?.find((item) => cwd === '/projects/' + item.name)
+  const catalog = useMemo(
+    () =>
+      Object.fromEntries(
+        (data?.allProjects || []).map((item) => [
+          '/projects/' + item.name + '/README.md',
+          [item.name, profiles[item.name]?.summary || item.description, item.url].join('\n'),
+        ]),
+      ),
+    [data],
+  )
   const files = { ...workspace, ...catalog }
   const modeTime = readStudy('time', 'auto')
   const scene = modeTime === 'auto' ? sceneAt(new Date().getHours()) : modeTime
@@ -62,25 +120,68 @@ export default function Terminal({ files: workspace, action, session, update, dr
   const [running, setRunning] = useState(null)
   const [options, setOptions] = useState([])
   const [choice, choose] = useState(0)
-  const beforeMenu = useRef("")
+  const beforeMenu = useRef('')
   const menu = useRef(null)
   useLayoutEffect(() => {
-    menu.current?.querySelector("[aria-selected=true]")?.scrollIntoView?.({block:"nearest"})
+    menu.current?.querySelector('[aria-selected=true]')?.scrollIntoView?.({ block: 'nearest' })
   }, [choice, options])
   const input = useRef(null)
   const log = useRef(null)
+  const stage = useRef(null)
+  const sceneName =
+    running?.experiment ||
+    running?.animation ||
+    (['orbit', 'graph', 'society'].includes(running?.exhibit) ? running.exhibit : null)
+  const immersive = Boolean(sceneName)
+  const guideRange = useRef(null)
+  const restoreRange = useRef(null)
+  const savedScroll = useRef(null)
   const cursor = useRef(history.length)
   const saved = useRef('')
+  const [hovered, setHovered] = useState('')
+  const [parameter, setParameter] = useState('')
+  const free = !mode && !draft && !running && !composing && !options.length && !context?.tasks
+  const discover = useDiscovery(scene, free, !lines.length && !history.length)
+  const { guide, setGuide, selection, setSelection, interrupt, intro, idle, preview, typing } = discover
+  const dispatch = useRef(null)
+  const suspended = useRef(null)
+  const candidate = guide ? hovered : selection || intro ? typing : ''
+  const idleCommand = idle === 'first' ? discover.command : 'projects --orbit'
+  useEffect(() => {
+    if (
+      !draft ||
+      composing ||
+      guide ||
+      running ||
+      options.length ||
+      !atEnd ||
+      draft.includes('\n') ||
+      !/^(?:swarm |bonsai --seed |sky --|life --|sand --|(?:ai |\/)spawn \d+\s*\|)/.test(draft)
+    ) {
+      setParameter('')
+      return
+    }
+    const timer = setTimeout(() => setParameter(draft), 260)
+    return () => clearTimeout(timer)
+  }, [draft, composing, guide, running, options.length, atEnd])
   const matches = !composing && atEnd && !draft.includes('\n') ? completions(draft, cwd, files, mode) : []
-  const hint = !composing && atEnd && matches.length === 1 ? matches[0].slice(draft.length) : ''
+  const completion = matches.length === 1 ? matches[0] : ''
+  const proposed = suggestion(draft, history, mode)
+  const target = proposed || completion || (idle && !draft ? idleCommand : '')
+  const hint =
+    !composing && !options.length && atEnd && !candidate && target.startsWith(draft)
+      ? target.slice(draft.length)
+      : ''
   const live = running?.watch && runCommand(running.watch, cwd, files, history).text
 
   useLayoutEffect(() => {
-    log.current.scrollTop = log.current.scrollHeight
-  }, [lines, running, live, options])
+    if (guide || immersive || selection) return
+    log.current.scrollTop = savedScroll.current ?? log.current.scrollHeight
+    savedScroll.current = null
+  }, [lines, running, live, options, parameter, preview, immersive, guide, selection])
 
   useLayoutEffect(() => {
-    if (running) return
+    if (running || guide || restoreRange.current) return
     const field = input.current
     const range = document.createRange()
     if (!range.getBoundingClientRect) return
@@ -124,36 +225,117 @@ export default function Terminal({ files: workspace, action, session, update, dr
   }
 
   useLayoutEffect(() => {
-    if (running) log.current.focus({ preventScroll: true })
-    else input.current.focus({ preventScroll: true })
-  }, [running])
+    if (guide) return
+    if (running) {
+      ;(stage.current || log.current).focus({ preventScroll: true })
+      return
+    }
+    const field = input.current
+    field.focus({ preventScroll: true })
+    const range = restoreRange.current
+    if (range) {
+      field.setSelectionRange(...range)
+      setAtEnd(range[0] === field.value.length && range[1] === field.value.length)
+      restoreRange.current = null
+    }
+  }, [running, guide])
 
   function resetInput() {
     setAtEnd(true)
     setDraft('')
     setOptions([])
     saved.current = ''
-    input.current.focus()
   }
 
   function stop() {
     setRunning(null)
     resetInput()
+    if (suspended.current) {
+      setDraft(suspended.current.draft)
+      restoreRange.current = suspended.current.range
+      suspended.current = null
+    }
   }
 
-  function submit(value) {
-    const line = value
+  function openGuide() {
+    const field = input.current
+    const el = log.current
+    savedScroll.current = el.scrollHeight - el.clientHeight - el.scrollTop > 8 ? el.scrollTop : null
+    guideRange.current = [field.selectionStart, field.selectionEnd, field.selectionDirection]
+    interrupt()
+    setOptions([])
+    setGuide(true)
+  }
+
+  function chooseCommand(cmd, insert) {
+    setGuide(false)
+    setRunning(null)
+    setHovered('')
+    if (insert) {
+      savedScroll.current = null
+      suspended.current = null
+      restoreRange.current = [cmd.length, cmd.length, 'none']
+      editLine(cmd)
+    } else if (discover.reduced || cmd === 'demo') {
+      submit(cmd, true)
+    } else {
+      setSelection(cmd)
+    }
+  }
+
+  // Cancel the scheduled action on any input, including composition and paste.
+  useLayoutEffect(() => {
+    dispatch.current = submit
+  })
+  useEffect(() => {
+    if (!selection) return
+    const timer = setTimeout(
+      () => {
+        if (!document.hidden) dispatch.current(selection, true)
+        else setSelection('')
+      },
+      selection.length * 16 + 110,
+    )
+    return () => clearTimeout(timer)
+  }, [selection, setSelection])
+
+  function submit(value, fromGuide = false) {
+    interrupt()
+    let line = value
+    const name = line.trim().toLowerCase()
+    if (['?', 'help', 'ai help', '/help'].includes(name)) {
+      resetInput()
+      return openGuide()
+    }
+    if (!mode && name === 'demo') {
+      if (!fromGuide) resetInput()
+      discover.setIntro(true)
+      return
+    }
+    if (!mode && name === 'shuffle') line = runCommand('shuffle', cwd, files, history).shuffle
     if (!line.trim()) return resetInput()
     const command = mode ? 'ai ' + line.replace(/^\//, '') : line
     const result = runCommand(command, cwd, files, history, {
       ...session,
       ...context,
-      total, scene, project,
+      total,
+      scene,
+      project,
     })
     if (result.pending) return newline()
+    if (result.guide) return openGuide()
+    if (result.demo) {
+      resetInput()
+      discover.setIntro(true)
+      return
+    }
+    const job = result.watch || result.animation || result.experiment || result.exhibit
+    const previousDraft = fromGuide ? draft : ''
     const next = [...history, line].slice(-40)
     const output =
-      result.action === 'clear' ? [] : [...lines, { cwd, line, ai: mode, text: result.text }].slice(-40)
+      result.action === 'clear'
+        ? []
+        : [...lines, { cwd, line, ai: mode, text: result.exhibit ? undefined : result.text }].slice(-40)
     const updated = {
       ...session,
       lines: output,
@@ -168,7 +350,13 @@ export default function Terminal({ files: workspace, action, session, update, dr
     update(updated)
     cursor.current = next.length
     resetInput()
-    if (result.watch || result.animation || result.experiment) setRunning(result)
+    if (job) {
+      suspended.current = previousDraft ? { draft: previousDraft, range: guideRange.current } : null
+      setRunning(result)
+    } else if (previousDraft) {
+      setDraft(previousDraft)
+      if (guideRange.current) input.current.setSelectionRange(...guideRange.current)
+    }
     if (result.action && result.action !== 'clear') action(result.action, updated)
   }
 
@@ -177,6 +365,26 @@ export default function Terminal({ files: workspace, action, session, update, dr
       e.stopPropagation()
       return
     }
+    const wasAutomatic = intro || selection || idle === 'saver'
+    interrupt()
+    if (selection && e.key === 'Enter') {
+      e.preventDefault()
+      submit(selection, true)
+      return
+    }
+    if (wasAutomatic && e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
+    if (immersive && e.key === 'Tab') return cycleFocus(e, stage.current)
+    if (!immersive && ((e.key === '?' && !draft && !running) || e.key === 'F1')) {
+      e.preventDefault()
+      e.stopPropagation()
+      openGuide()
+      return
+    }
+    if (!running && e.target.closest('button') && e.key !== 'Escape') return
     if (mode && !running && !options.length && e.key === 'Escape') {
       e.preventDefault()
       e.stopPropagation()
@@ -184,9 +392,14 @@ export default function Terminal({ files: workspace, action, session, update, dr
       resetInput()
       return
     }
-    const cancel = e.ctrlKey && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()
+    const cancel =
+      e.ctrlKey && e.key.toLowerCase() === 'c' && (immersive || !window.getSelection()?.toString())
     if (running) {
-      if (cancel || ['Escape', 'q'].includes(e.key) || (e.key === 'Enter' && !e.target.closest('button'))) {
+      if (
+        cancel ||
+        ['Escape', 'q'].includes(e.key) ||
+        (e.key === 'Enter' && !e.target.closest('button, a, input'))
+      ) {
         e.preventDefault()
         e.stopPropagation()
         stop()
@@ -241,7 +454,10 @@ export default function Terminal({ files: workspace, action, session, update, dr
       if (e.shiftKey || !atBoundary(e.key === 'ArrowUp')) return
       e.preventDefault()
       if (cursor.current === history.length) saved.current = draft
-      cursor.current = Math.max(0, Math.min(history.length, cursor.current + (e.key === 'ArrowUp' ? -1 : 1)))
+      cursor.current = Math.max(
+        0,
+        Math.min(history.length, cursor.current + (e.key === 'ArrowUp' ? -1 : 1)),
+      )
       setDraft(history[cursor.current] ?? saved.current)
       setOptions([])
     } else if (
@@ -249,12 +465,15 @@ export default function Terminal({ files: workspace, action, session, update, dr
       !e.shiftKey &&
       (e.key === 'Tab' || (e.key === 'ArrowRight' && input.current.selectionStart === draft.length && hint))
     ) {
-      if (hint || (matches.length > 1 && !options.length)) {
+      if (e.key === 'ArrowRight' && hint) {
         e.preventDefault()
-        if (hint) setDraft(matches[0])
+        editLine(target)
+      } else if (matches.length > 1 || hint) {
+        e.preventDefault()
         beforeMenu.current = draft
         choose(0)
-        setOptions(hint ? [] : matches)
+        if (matches.length > 1) setOptions(matches)
+        else editLine(completion && completion !== draft ? completion : target)
       }
     }
   }
@@ -262,58 +481,148 @@ export default function Terminal({ files: workspace, action, session, update, dr
   return (
     <section
       className="st-terminal"
+      data-immersive={immersive || undefined}
       aria-label="虚拟终端"
       ref={log}
       tabIndex={-1}
       onKeyDown={key}
+      onPointerDown={(e) => {
+        if (!e.target.closest('button,.q-guide')) interrupt()
+      }}
+      onWheel={() => {
+        if (idle || intro) interrupt()
+      }}
       onClick={(e) => {
-        if (!running && !e.target.closest('button') && !window.getSelection()?.toString())
-          input.current.focus()
+        if (e.target.closest('button, a, input, textarea, .q-guide') || window.getSelection()?.toString())
+          return
+        if (immersive) stage.current?.focus({ preventScroll: true })
+        else if (!running && !guide) input.current.focus({ preventScroll: true })
       }}
     >
-      <div role="log" className="st-log">
+      <button
+        className={'sh-help' + (idle === 'cue' || intro ? ' cue' : '')}
+        type="button"
+        aria-label="命令帮助"
+        aria-keyshortcuts="? F1"
+        title="探索命令 · ?"
+        aria-expanded={guide}
+        aria-haspopup="dialog"
+        hidden={immersive || guide}
+        onClick={openGuide}
+      >
+        <LuCircleHelp aria-hidden />
+      </button>
+      {guide && (
+        <CommandGuide
+          ai={mode}
+          onPreview={setHovered}
+          choose={chooseCommand}
+          saver={discover.saver}
+          toggleSaver={discover.toggleSaver}
+          onClose={() => {
+            restoreRange.current = guideRange.current
+            setGuide(false)
+            setHovered('')
+          }}
+        />
+      )}
+      <div role="log" className="st-log" inert={guide || immersive}>
         {lines.map(({ cwd, line, text, ai }, i) => (
           <div key={i}>
             <Prompt cwd={cwd} ai={ai} />
             <div className="sh-command">
               <span aria-hidden>%</span>
-              <span>{line}</span>
+              <span>
+                <Syntax text={line} ai={ai} />
+              </span>
             </div>
             {text && <pre>{text}</pre>}
           </div>
         ))}
       </div>
       {running && (
-        <div className="sh-job">
-          {running.experiment ? (
+        <div
+          className={immersive ? 'sh-job q-stage' : 'sh-job'}
+          ref={stage}
+          tabIndex={-1}
+          inert={guide}
+          role={immersive ? 'dialog' : 'region'}
+          aria-modal={immersive || undefined}
+          aria-label={immersive ? sceneName + ' · 全屏动效' : '命令输出'}
+        >
+          {immersive && (
+            <div className="q-stage-head">
+              <span>{sceneName}</span>
+              <SoundButton />
+              <button
+                onClick={stop}
+                type="button"
+                aria-label="停止当前命令"
+                aria-keyshortcuts="Escape Control+c q"
+                title="返回终端 · Esc / Ctrl+C"
+              >
+                esc
+              </button>
+            </div>
+          )}
+          {running.exhibit ? (
+            <Exhibit job={running} projects={data?.allProjects || []} session={session} action={action} />
+          ) : running.experiment ? (
             <Playground job={running} />
           ) : running.animation ? (
-            <Ascii name={running.animation} />
+            <Ascii name={running.animation} fullscreen />
           ) : (
             <pre className="st-live">{live}</pre>
           )}
-          <button onClick={stop} aria-label="停止当前命令">
-            ^C
-          </button>
+          {!immersive && (
+            <button onClick={stop} aria-label="停止当前命令">
+              ^C
+            </button>
+          )}
         </div>
       )}
       <form
         className="sh-line"
+        inert={guide || immersive}
         onSubmit={(e) => {
           e.preventDefault()
           if (!running && !composing) submit(draft)
         }}
       >
         {!running && (
-          <Prompt cwd={cwd} ai={mode} session={session} context={context} total={total} scene={scene}
-            project={project} help={() => {
-              submit(mode ? '/help' : 'help')
-              setDraft(draft)
-            }} pending={draft.includes('\n') && parseInput(draft).pending} />
+          <Prompt
+            cwd={cwd}
+            ai={mode}
+            session={session}
+            context={context}
+            total={total}
+            scene={scene}
+            project={project}
+            pending={draft.includes('\n') && parseInput(draft).pending}
+          />
+        )}
+        {intro && preview && (
+          <div className="q-intro" aria-hidden>
+            <div>
+              <span>%</span> neofetch
+            </div>
+            <pre>
+              {'  /\\_/\\     Qingyu Ge\n ( o.o )    ' +
+                (total ?? '…') +
+                ' projects · ' +
+                notes.posts.length +
+                ' notes\n  > ^ <     AI Agent · MCP'}
+            </pre>
+          </div>
         )}
         <div className="sh-command" hidden={!!running}>
-          <span aria-hidden className={session.failed ? 'sh-failed' : undefined}>{session.failed ? '×' : '%'}</span>
-          <div className="sh-editor">
+          <span aria-hidden className={session.failed ? 'sh-failed' : undefined}>
+            {session.failed ? '×' : '%'}
+          </span>
+          <div
+            className="sh-editor"
+            data-painted={(!composing && !!(draft || candidate || hint)) || undefined}
+          >
             {draft.includes('\n') && (
               <div className="sh-continuations" aria-hidden>
                 {draft.split('\n').map((line, i) => (
@@ -327,9 +636,14 @@ export default function Terminal({ files: workspace, action, session, update, dr
             <textarea
               rows={1}
               autoCorrect="off"
-              onCompositionStart={() => setComposing(true)}
+              onCompositionStart={() => {
+                interrupt()
+                setComposing(true)
+              }}
               onCompositionEnd={() => setComposing(false)}
-              onSelect={(e) => setAtEnd(e.target.selectionStart === draft.length)}
+              onSelect={(e) =>
+                setAtEnd(e.target.selectionStart === draft.length && e.target.selectionEnd === draft.length)
+              }
               ref={input}
               autoComplete="off"
               autoCapitalize="off"
@@ -337,38 +651,91 @@ export default function Terminal({ files: workspace, action, session, update, dr
               placeholder=" "
               maxLength={4096}
               aria-label="终端命令"
-              aria-controls={options.length ? "sh-list" : undefined}
-              aria-activedescendant={options.length ? "sh-option-"+choice : undefined}
+              aria-controls={options.length ? 'sh-list' : undefined}
+              aria-activedescendant={options.length ? 'sh-option-' + choice : undefined}
               value={draft}
               readOnly={!!running}
               enterKeyHint="go"
               onChange={(e) => {
+                interrupt()
+                if (!composing && e.target.value === '?' && !draft) return openGuide()
                 setDraft(e.target.value)
                 if (options.length) {
                   choose(0)
-                  setOptions(completions(e.target.value,cwd,files,mode))
+                  setOptions(completions(e.target.value, cwd, files, mode))
                 }
                 cursor.current = history.length
               }}
             />
-            {hint && (
-              <span className="sh-ghost" aria-hidden>
-                <span>{draft}</span>
-                {hint}
-              </span>
+            {!composing && (
+              <div className="q-ink" aria-hidden>
+                {candidate ? (
+                  <span className={guide ? 'q-suggest' : 'q-typed'}>
+                    <Syntax text={candidate} ai={mode} />
+                  </span>
+                ) : (
+                  <>
+                    <Syntax text={draft} ai={mode} />
+                    {hint && <span className="q-hint">{hint}</span>}
+                  </>
+                )}
+              </div>
             )}
           </div>
         </div>
       </form>
+      {intro && (
+        <div className="q-intro-bar">
+          {preview === 'scene' && (
+            <button
+              aria-label={'进入演示 ' + discover.command}
+              className="q-showcase"
+              onClick={() => submit(discover.command)}
+            >
+              <Preview command={discover.command} />
+            </button>
+          )}
+          <button
+            onClick={() => {
+              interrupt()
+              input.current.focus()
+            }}
+          >
+            跳过
+          </button>
+        </div>
+      )}
+      {parameter && !guide && !running && !composing && !intro && !selection && !!draft && (
+        <div className="q-parameter">
+          <Preview command={parameter} />
+        </div>
+      )}
+      {idle === 'cat' && (
+        <button className="q-idle-cat" onClick={() => submit('cat')} aria-label="逗猫">
+          {' /\\_/\\  \n( o.o ) \n > ^ <  '}
+        </button>
+      )}
+      {idle === 'saver' && (
+        <button
+          className="q-saver"
+          onPointerMove={() => interrupt()}
+          onClick={() => interrupt()}
+          aria-label="退出屏保"
+        >
+          <Ascii name="rain" />
+        </button>
+      )}
       {!!options.length && (
         <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label="补全候选">
-          {options.map((cmd,i) => (
+          {options.map((cmd, i) => (
             <button
               key={cmd}
-              role="option" id={"sh-option-"+i} aria-selected={choice === i} tabIndex={-1}
+              role="option"
+              id={'sh-option-' + i}
+              aria-selected={choice === i}
+              tabIndex={-1}
               onClick={() => {
-                setDraft(cmd)
-                setOptions([])
+                editLine(cmd)
                 input.current.focus()
               }}
             >

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 // Project a rotating torus onto a character grid, retaining the nearest
 // illuminated surface in each cell. Cells are about twice as tall as wide.
 function donut(cols, rows, t, pointer) {
+  const radius = Math.min(rows, cols / 2)
   const ink = '.,:;irsXA253hMH@'
   const depth = new Float32Array(cols * rows)
   const cells = Array(cols * rows).fill(' ')
@@ -22,8 +23,8 @@ function donut(cols, rows, t, pointer) {
         y = (2 + cu) * sv
       const z = 1 / (8 - y * sa - su * ca)
       const projected = y * ca - su * sa
-      const col = Math.floor(cols / 2 + rows * 2 * (x * cb - projected * sb) * z)
-      const row = Math.floor(rows / 2 - rows * (x * sb + projected * cb) * z)
+      const col = Math.floor(cols / 2 + radius * 2 * (x * cb - projected * sb) * z)
+      const row = Math.floor(rows / 2 - radius * (x * sb + projected * cb) * z)
       if (col < 0 || col >= cols || row < 0 || row >= rows) continue
       const i = row * cols + col
       if (depth[i] >= z) continue
@@ -79,7 +80,7 @@ const labels = {
   cat: '移动指针让小猫跟随',
 }
 
-export default function Ascii({ name }) {
+export default function Ascii({ name, compact = false, fullscreen = false }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -87,9 +88,25 @@ export default function Ascii({ name }) {
     const pointer = { x: 0, y: 0 }
     let timer,
       time = 0
+    let cols, rows
     function paint() {
-      const cols = window.innerWidth <= 590 ? 36 : 72
-      el.textContent = effects[name](cols, cols / 2, time, pointer)
+      el.textContent = effects[name](cols, rows, time, pointer)
+    }
+    function size() {
+      cols = compact || window.innerWidth <= 590 ? 36 : 72
+      rows = cols / 2
+      if (!fullscreen || !el.clientWidth) return
+      const style = getComputedStyle(el)
+      // Measure actual glyph advance (including system font fallback).
+      const probe = document.createElement('span')
+      probe.style.position = 'absolute'
+      probe.style.width = 'max-content'
+      probe.textContent = '0123456789'
+      el.append(probe)
+      const advance = probe.getBoundingClientRect().width / 10
+      probe.remove()
+      if (advance > 0) cols = Math.max(14, Math.floor(el.clientWidth / advance))
+      rows = Math.max(6, Math.floor(el.clientHeight / parseFloat(style.lineHeight)))
     }
     function move(e) {
       const rect = el.getBoundingClientRect()
@@ -100,6 +117,7 @@ export default function Ascii({ name }) {
     function sync() {
       clearInterval(timer)
       if (document.hidden) return
+      size()
       paint()
       if (!reduced.matches)
         timer = setInterval(() => {
@@ -108,6 +126,7 @@ export default function Ascii({ name }) {
         }, 60)
     }
     sync()
+    document.fonts?.addEventListener?.('loadingdone', sync)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerdown', move)
     document.addEventListener('visibilitychange', sync)
@@ -115,14 +134,13 @@ export default function Ascii({ name }) {
     reduced.addEventListener('change', sync)
     return () => {
       clearInterval(timer)
+      document.fonts?.removeEventListener?.('loadingdone', sync)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerdown', move)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('resize', sync)
       reduced.removeEventListener('change', sync)
     }
-  }, [name])
-  return (
-    <pre className={'sh-art ' + name} ref={ref} role="img" aria-label={labels[name]} />
-  )
+  }, [name, compact, fullscreen])
+  return <pre className={'sh-art ' + name} ref={ref} role="img" aria-label={labels[name]} />
 }

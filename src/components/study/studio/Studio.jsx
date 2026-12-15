@@ -36,6 +36,7 @@ function IconButton({ icon: Icon, label, ...props }) {
 }
 
 export default function Studio({
+  terminalSession,
   entryKey,
   back,
   projects,
@@ -51,12 +52,15 @@ export default function Studio({
   const [localOverlay, setLocalOverlay] = useState(null)
   const overlay = navigateOverlay ? overlayMode : localOverlay
   const setOverlay = navigateOverlay || setLocalOverlay
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(() => terminalSession?.current?.draft || '')
   const terminal = view === 'terminal' || !!overlay
   const desktop = view === 'desktop'
   const [pool, setPool] = useState(() => readStudy('studio-pool', fresh))
   const [wolf, setWolf] = useState(() => readStudy('studio-wolf') || newCase())
-  const [shell, setShell] = useState(() => entryKey && returningShell?.key === entryKey ? returningShell.value : blankShell)
+  const [shell, setShell] = useState(() => entryKey && returningShell?.key === entryKey ? returningShell.value : terminalSession?.current?.shell || blankShell)
+  useEffect(() => {
+    if (terminalSession) terminalSession.current = { shell, draft }
+  }, [terminalSession, shell, draft])
   useEffect(() => { returningShell = null }, [])
   const [seek, setSeek] = useState(null)
   const [speaking, setSpeaking] = useState(false)

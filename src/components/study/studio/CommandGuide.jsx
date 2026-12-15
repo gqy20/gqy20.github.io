@@ -1,0 +1,312 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { cycleFocus } from './cycleFocus.js'
+import { LuSearch } from 'react-icons/lu'
+import { commands, runCommand } from './shell.js'
+import { skills } from './assistant.js'
+import { groups } from './discovery.js'
+import { scenes } from './scenes.js'
+import Ascii from './Ascii.jsx'
+
+export function Syntax({ text, ai }) {
+  let head = !ai,
+    assistant = ai
+  // Preserve every character so the caret, selection and IME stay in the native textarea.
+  const parts = text.match(/\s+|"(?:\\[\s\S]|[^"\\])*"?|'[^']*'?|\||(?:\\[\s\S]|[^\s"'|\\])+|\\/g) || []
+  return parts.map((part, i) => {
+    if (/^\s/.test(part)) return part
+    let kind = 'word'
+    if (part === '|') {
+      kind = 'pipe'
+      head = true
+      assistant = false
+    } else if (head || assistant) {
+      const name = part.replace(/^\//, '').toLowerCase()
+      const list = assistant ? skills : commands
+      kind = list.includes(name)
+        ? 'cmd'
+        : list.some((c) => c.startsWith(name)) || (assistant && !part.startsWith('/'))
+          ? 'word'
+          : 'invalid'
+      assistant = head && name === 'ai'
+      head = false
+    } else if (/^['"]/.test(part)) kind = 'string'
+    else if (/^-?\d+(\.\d+)?$/.test(part)) kind = 'number'
+    else if (part.startsWith('-')) kind = 'flag'
+    return (
+      <span key={i} className={'q-' + kind}>
+        {part}
+      </span>
+    )
+  })
+}
+
+function MiniScene({ job }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const scene = scenes[job.experiment](ctx, job.options)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame,
+      last = 0,
+      t = 0
+    function draw(now) {
+      if (document.hidden) return
+      const dt = Math.min(0.1, (now - last) / 1000)
+      if (!last || dt >= 1 / 24) {
+        last = now
+        t += dt
+        ctx.clearRect(0, 0, 800, 420)
+        scene.paint(
+          t,
+          { x: 0.5 + 0.24 * Math.sin(t), y: 0.5 + 0.15 * Math.cos(t), down: false },
+          dt,
+          reduced.matches,
+        )
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(draw)
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      last = 0
+      draw(performance.now())
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener?.('change', sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      reduced.removeEventListener?.('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [job])
+  return <canvas width="800" height="420" ref={ref} />
+}
+
+// Never execute user input to generate a preview. Only visual commands from
+// the local interpreter are eligible, including the single supported pipeline.
+export function previewJob(command) {
+  const value = command.trim().replace(/^\/spawn /, 'ai spawn ')
+  if (
+    !/^(?:(?:sky|stars|bonsai|sand|swarm|life|maze|rain|cat|sl|donut)(?:\s+[^|]+)?|ai spawn \d+\s*\|\s*swarm(?:\s+--\w+)?)$/.test(
+      value,
+    )
+  )
+    return null
+  const job = runCommand(value, '/', {}, [])
+  if (job.experiment === 'bonsai') job.options.seed ??= '42'
+  return job.experiment || job.animation ? job : null
+}
+
+export function Preview({ command, sketch = false }) {
+  const job = useMemo(() => previewJob(command), [command])
+  if (!job)
+    return sketch ? (
+      <div className="q-preview" aria-hidden>
+        <Sketch command={command} />
+      </div>
+    ) : null
+  return (
+    <div aria-hidden className="q-preview">
+      {job.experiment ? <MiniScene job={job} /> : <Ascii name={job.animation} compact />}
+    </div>
+  )
+}
+
+// Small passive sketches for the inspector. They do not navigate, spawn a
+// task, load the paper catalogue, or consult the user's terminal history.
+function Sketch({ command }) {
+  const cmd = command.replace(/^\//, 'ai ')
+  if (cmd === 'coffee')
+    return (
+      <div className="q-cup">
+        <i />
+      </div>
+    )
+  if (cmd === 'projects --orbit' || cmd === 'ai society' || cmd === 'papers') {
+    return (
+      <svg className="q-mini-orbit" viewBox="0 0 220 100">
+        {[20, 33, 46].map((r) => (
+          <circle key={r} cx="110" cy="50" r={r} stroke="#33545b" fill="none" />
+        ))}
+        {Array.from({ length: 21 }, (_, i) => {
+          const a = (i * Math.PI * 2) / 21,
+            r = 20 + (i % 3) * 13
+          return (
+            <circle
+              key={i}
+              cx={110 + Math.cos(a) * r}
+              cy={50 + Math.sin(a) * r}
+              r={i % 3 ? 2 : 3}
+              fill={i % 3 ? '#87e6d1' : '#ffbc7d'}
+            />
+          )
+        })}
+      </svg>
+    )
+  }
+  const lines =
+    cmd.startsWith('ai ') || cmd === 'ai'
+      ? ['Miso   ──╮', 'Nova   ──┼──  local', 'Echo   ──╯']
+      : cmd === 'git graph'
+        ? ['●──●──╮', '   ╰──●──●──●', '      ╰──●']
+        : cmd === 'whoami' || cmd === 'neofetch'
+          ? [' /\\_/\\', '( o.o )  gqy20', ' > ^ <']
+          : ['% ' + command]
+  return (
+    <div className="q-mini-lines">
+      {lines.map((line, i) => (
+        <div key={i}>{line}</div>
+      ))}
+    </div>
+  )
+}
+export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSaver }) {
+  const [query, setQuery] = useState('')
+  const [index, setIndex] = useState(0)
+  const [group, setGroup] = useState(ai ? '智能体' : '试一试')
+  const search = useRef(null)
+  const list = useRef(null)
+  const items = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return groups
+      .flatMap(([name, entries]) => {
+        if (ai && name !== '智能体' && name !== '试一试') return []
+        if (!ai && !needle && group !== name && group !== '全部') {
+          if (name === '试一试' && group === '智能体')
+            return entries.filter(([cmd]) => cmd.startsWith('ai '))
+          return []
+        }
+        return entries
+          .filter(([cmd]) => !ai || cmd.startsWith('ai '))
+          .map(([cmd, desc]) => [ai ? '/' + cmd.slice(3) : cmd, desc])
+      })
+      .filter(([cmd, desc]) => (cmd + ' ' + desc).toLowerCase().includes(needle))
+  }, [group, ai, query])
+  const command = items[index]?.[0] || ''
+  const [preview, setPreview] = useState('')
+  useLayoutEffect(() => {
+    search.current.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    onPreview(command)
+    const timer = setTimeout(() => setPreview(command), 200)
+    return () => clearTimeout(timer)
+  }, [command, onPreview])
+  function move(next) {
+    if (!items.length) return
+    const i = (next + items.length) % items.length
+    setIndex(i)
+    list.current.children[i]?.scrollIntoView?.({ block: 'nearest' })
+  }
+  function key(e) {
+    e.stopPropagation()
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+      return
+    }
+    if (e.key === 'Tab' && (e.shiftKey || e.target !== search.current || !command)) {
+      return cycleFocus(e, e.currentTarget)
+    }
+    if (e.target !== search.current) return
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      move(index + (e.key === 'ArrowDown' ? 1 : -1))
+    } else if (((e.key === 'Tab' && !e.shiftKey) || e.key === 'Enter') && command) {
+      e.preventDefault()
+      choose(command, e.key === 'Tab')
+    }
+  }
+  return (
+    <div
+      className="q-shade"
+      onClick={(e) => {
+        e.stopPropagation()
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <section className="q-guide" role="dialog" aria-modal="true" aria-label="探索命令" onKeyDown={key}>
+        <div className="q-search">
+          <LuSearch aria-hidden />
+          <input
+            type="search"
+            ref={search}
+            placeholder={ai ? '搜索本地助手命令' : '搜索命令或玩法'}
+            aria-label="搜索命令"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={query}
+            aria-controls="q-list"
+            aria-activedescendant={command ? 'q-item-' + index : undefined}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setIndex(0)
+              list.current.scrollTop = 0
+            }}
+          />
+          <button
+            aria-pressed={saver}
+            onClick={toggleSaver}
+            aria-label="闲置屏保"
+            title="闲置一分钟后显示字符雨"
+          >
+            屏保
+          </button>
+          <button onClick={onClose} aria-label="关闭命令面板">
+            esc
+          </button>
+        </div>
+        {!ai && !query.trim() && (
+          <div className="q-groups">
+            {['试一试', '智能体', '探索', '动画', '工作站', '命令', '全部'].map((name) => (
+              <button
+                key={name}
+                aria-pressed={group === name}
+                onClick={() => {
+                  setGroup(name)
+                  setIndex(0)
+                  list.current.scrollTop = 0
+                  search.current.focus({ preventScroll: true })
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="q-list" id="q-list" ref={list} role="listbox" aria-label="命令">
+          {items.map(([cmd, desc], i) => (
+            <button
+              key={cmd}
+              role="option"
+              aria-selected={i === index}
+              id={'q-item-' + i}
+              tabIndex={-1}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setIndex(i)
+              }}
+              onClick={() => choose(cmd, false)}
+            >
+              <b>{cmd}</b>
+              <span>{desc}</span>
+            </button>
+          ))}
+          {!items.length && <p>没有匹配的命令</p>}
+        </div>
+        {command && (
+          <div className="q-sample">
+            {preview ? <Preview command={preview} sketch /> : <div className="q-preview" />}
+            <div>
+              <button onClick={() => choose(command, true)}>Tab　填入</button>
+              <button onClick={() => choose(command, false)}>↵　运行</button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

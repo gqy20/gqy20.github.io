@@ -80,7 +80,7 @@ export default function ToolHints() {
 
     function escape(event) {
       if (event.key !== 'Escape' || !anchor) return
-      if (visible) {
+      if (visible && !event.target.closest?.(".q-stage")) {
         event.preventDefault()
         event.stopPropagation()
       }

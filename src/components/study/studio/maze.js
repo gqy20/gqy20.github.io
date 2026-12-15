@@ -84,15 +84,15 @@ export function maze(ctx, opt) {
       },
       结果: () => (step = 500),
     },
-    tap(p) {
-      const x = Math.floor((((800 * p.x) % 400) - 21) / 17)
-      const y = Math.floor((420 * p.y - 39) / 17)
+    tap(p, view) {
+      const x = Math.floor(((((view?.width || 800) * p.x) % 400) - 21) / 17)
+      const y = Math.floor(((((view?.height || 420) * p.y) % 420) - 39) / 17)
       if (x < 0 || x >= side || !map.has(y * side + x)) return
       goal = y * side + x
       routes = plan()
       step = 0
     },
-    paint(t, p, dt, reduced) {
+    paint(t, p, dt, reduced, view) {
       step += dt * 35
       if (reduced) step = 500
       routes.forEach(({ visits, path }, i) => {
@@ -100,7 +100,7 @@ export function maze(ctx, opt) {
         const count = Math.min(visits.length, Math.floor(step))
         const done = count === visits.length
         ctx.save()
-        ctx.translate(i * 400 + 21, 39)
+        ctx.translate(view?.portrait ? 21 : i * 400 + 21, view?.portrait ? i * 420 + 39 : 39)
         const dot = (cell, color, pad = 1) => {
           ctx.fillStyle = color
           ctx.fillRect(

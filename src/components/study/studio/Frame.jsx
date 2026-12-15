@@ -43,11 +43,7 @@ export default function Frame({
   const previous = useRef(view)
   const wasOverlay = useRef(overlay)
   useLayoutEffect(() => {
-    const node = root.current
-    if (overlay || quick) {
-      const editor = node.querySelector('textarea:not([readonly])') || node.querySelector('.st-terminal')
-      editor?.focus({ preventScroll: true })
-    } else if (wasOverlay.current && previous.current === view) {
+    if (!overlay && wasOverlay.current && previous.current === view) {
       terminalButton?.current?.focus({ preventScroll: true })
     }
     wasOverlay.current = overlay

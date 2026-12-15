@@ -23,7 +23,7 @@ function label(ctx, text, x, y, color, size = 15) {
 function sky(ctx, opt) {
   const date = opt.date || new Date().toISOString().slice(0, 10)
   const rand = randomSeed(opt.seed || 'observatory')
-  const stars = Array.from({ length: 720 }, (_, i) => ({
+  const stars = Array.from({ length: 1600 }, (_, i) => ({
     x: (rand() - 0.5) * 1450,
     y: (rand() - 0.5) * 1450,
     mag: rand() ** 6,
@@ -90,18 +90,28 @@ function sky(ctx, opt) {
       selected = p.x < 0.34 ? 0 : p.x > 0.65 ? 2 : 1
       marked = true
     },
-    paint(t, p, dt) {
+    paint(t, p, dt, reduced, view) {
+      const { width: w, height: h } = view || { width: 800, height: 420 }
+      const unit = Math.hypot(w, h) / 900
       angle += dt * 0.004 * (opt.speed || 1)
       const c = Math.cos(angle),
         s = Math.sin(angle)
       ctx.save()
-      ctx.translate(400, 210)
-      for (const star of stars) {
-        const x = zoom * (star.x * c - star.y * s),
-          y = zoom * (star.y * c + star.x * s)
-        if (Math.abs(x) > 405 || Math.abs(y) > 218) continue
-        const near = Math.hypot(x + 400 - p.x * 800, y + 210 - p.y * 420) < 16
+      ctx.translate(w / 2, h / 2)
+      const density = view ? Math.min(stars.length, Math.round(unit * 930)) : 720
+      for (let i = 0; i < density; i++) {
+        const star = stars[i]
+        const x = unit * zoom * (star.x * c - star.y * s),
+          y = unit * zoom * (star.y * c + star.x * s)
+        if (Math.abs(x) > w / 2 + 8 || Math.abs(y) > h / 2 + 8) continue
+        const near = Math.hypot(x + w / 2 - p.x * w, y + h / 2 - p.y * h) < 16
         ctx.globalAlpha = near ? 1 : 0.48 + 0.26 * Math.sin(star.id + t * 1.3) + 0.23 * star.mag
+        if (view && (near || star.mag > 0.8)) {
+          ctx.fillStyle = near ? '#ffe3a733' : '#8bc9ff18'
+          ctx.beginPath()
+          ctx.arc(x + 5, y - 5, near ? 16 : 9, 0, tau)
+          ctx.fill()
+        }
         label(
           ctx,
           near ? '✦' : star.mag > 0.65 ? '✧' : star.mag > 0.25 ? '+' : '·',
@@ -115,8 +125,8 @@ function sky(ctx, opt) {
       ctx.restore()
       if (marked)
         groups.forEach(([name, points], i) => {
-          const x = 100 + 250 * i,
-            y = [152, 264, 130][i],
+          const x = (w * (i + 0.5)) / 3 - 44,
+            y = h * [0.36, 0.59, 0.31][i],
             color = i === selected ? gold : mint
           points.forEach(([a, b], n) => {
             if (n) line(ctx, x + a, y + b, x + points[n - 1][0], y + points[n - 1][1], color + '80')
@@ -127,15 +137,16 @@ function sky(ctx, opt) {
       if (meteor)
         for (let i = 0; i < 5; i++) {
           const f = (t * 0.46 + i * 0.235) % 1
-          const x = ((i * 227) % 670) + 205 - f * 270,
-            y = 22 + f * 190
+          const x = w * ((i * 0.217) % 1) + 155 - f * 270,
+            y = h * (0.08 + 0.42 * f + (i % 3) * 0.12)
           ctx.globalAlpha = Math.sin(f * Math.PI) ** 4
           line(ctx, x, y, x + 90, y - 63, '#b2f7f799', 1.5)
           label(ctx, '✦', x - 8, y + 6, '#fff5cb', 20)
           ctx.globalAlpha = 1
         }
-      label(ctx, '生成星图  /  ' + date, 14, 23, '#92b7ca')
-      if (opt.seed && !opt.date && opt.seed !== 'now') label(ctx, opt.seed.slice(0, 38), 16, 399, gold, 17)
+      if (!view) label(ctx, '生成星图  /  ' + date, 14, 23, '#92b7ca')
+      if (opt.seed && !opt.date && opt.seed !== 'now')
+        label(ctx, opt.seed.slice(0, 38), 16, view ? h - 110 : 399, gold, 17)
     },
   }
 }
@@ -226,9 +237,9 @@ function bonsai(ctx, opt) {
   }
 }
 
-function sand(ctx, opt) {
+function sand(ctx, opt, aspect = 0) {
   const w = 120,
-    h = 63
+    h = Math.max(63, Math.min(210, Math.round(120 * aspect)))
   const { cells, step } = sandGrid(w, h)
   let material = opt.water ? 2 : 1,
     credit = 0
@@ -246,6 +257,7 @@ function sand(ctx, opt) {
   for (let y = 0; y < 13; y++) for (let x = 50 + y; x < 70 - y; x++) cells[x + y * w] = material
   for (let x = 20; x < 71; x++) cells[x + (27 + Math.floor(x / 6)) * w] = 3
   return {
+    bounds: { width: 800, height: h * 6.66 },
     controls: {
       沙: () => (material = 1),
       水: () => (material = 2),
@@ -281,13 +293,14 @@ function swarm(ctx, opt) {
       躲避: () => (mode = 'predator'),
       混沌: () => (mode = 'chaos'),
     },
-    paint(t, p, dt) {
+    paint(t, p, dt, reduced, view) {
+      const { width: w, height: h } = view || { width: 800, height: 420 }
       if (dt) birds = fly(birds, p, mode)
       let best = 28,
         near = -1
       birds.forEach(({ x, y, vx, vy }, i) => {
-        const a = x * 800,
-          b = y * 420,
+        const a = x * w,
+          b = y * h,
           d = Math.hypot(a - 800 * p.x, b - 420 * p.y)
         if (d < best) {
           best = d
@@ -295,27 +308,27 @@ function swarm(ctx, opt) {
         }
         ctx.save()
         ctx.translate(a, b)
-        ctx.rotate(Math.atan2(vy * 420, vx * 800))
+        ctx.rotate(Math.atan2(vy * h, vx * w))
         label(ctx, '›', -6, 6, i % 8 ? mint : gold, 22)
         ctx.restore()
       })
-      label(ctx, mode + '   /   ' + birds.length, 14, 25, '#e6ece9', 17)
-      label(ctx, mode === 'predator' ? '✕' : '⊕', p.x * 800 - 9, p.y * 420 + 7, gold, 22)
+      label(ctx, mode + '   /   ' + birds.length, 14, view ? 70 : 25, '#e6ece9', 17)
+      label(ctx, mode === 'predator' ? '✕' : '⊕', p.x * w - 9, p.y * h + 7, gold, 22)
       if (near >= 0)
         label(
           ctx,
           opt.members?.[near] || '#' + (near + 1),
-          Math.min(680, p.x * 800 + 12),
-          Math.max(18, p.y * 420 - 10),
+          Math.min(w - 120, p.x * w + 12),
+          Math.max(18, p.y * h - 10),
           gold,
         )
     },
   }
 }
 
-function life(ctx, opt) {
+function life(ctx, opt, aspect = 0) {
   const w = 112,
-    h = 58
+    h = Math.max(58, Math.min(190, Math.round(112 * aspect)))
   let cells = new Uint8Array(w * h),
     age = 0
   if (opt.glider) for (const i of [1, w + 2, 2 * w, 2 * w + 1, 2 * w + 2]) cells[i + 8 * w + 8] = 1
@@ -325,12 +338,13 @@ function life(ctx, opt) {
     ctx.textAlign = 'center'
     ctx.fillStyle = mint
     ctx.font = 'bold 25px monospace'
-    ctx.fillText(String(opt.seed).slice(0, 18), w / 2, 36, w - 6)
+    ctx.fillText(String(opt.seed).slice(0, 18), w / 2, h / 2 + 7, w - 6)
     ctx.restore()
     const data = ctx.getImageData(0, 0, w, h).data
     cells = cells.map((_, i) => Number(data[i * 4 + 3] > 70))
   } else cells = cells.map(() => Number(Math.random() < 0.22))
   return {
+    bounds: { width: 800, height: h * 7.1 },
     controls: { 单步: () => (cells = lifeStep(cells, w, h)), 清空: () => cells.fill(0) },
     drag: (p) => (cells[Math.floor(p.y * h) * w + Math.floor(p.x * w)] = 1),
     paint(t, p, dt) {
