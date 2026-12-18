@@ -1,9 +1,9 @@
 {
-  "lastUpdated": "2026-12-18T02:54:49.170Z",
+  "lastUpdated": "2026-12-18T11:41:15.922Z",
   "totalRepositories": 60,
   "totalProjects": 56,
-  "totalRepositoryStars": 142,
-  "totalStars": 138,
+  "totalRepositoryStars": 146,
+  "totalStars": 142,
   "followers": 23,
   "categories": [
     "MCP工具",
@@ -304,6 +304,41 @@
       }
     ],
     "AI应用": [
+      {
+        "id": 1006897739,
+        "name": "gqy20",
+        "fullName": "gqy20/gqy20",
+        "description": "Qingyu Ge (gqy20) — GitHub profile README: AI agents, developer tools, MCP servers and open-source research tools · 个人主页",
+        "url": "https://github.com/gqy20/gqy20",
+        "homepage": "https://home.gqy20.top/",
+        "language": "Unknown",
+        "stars": 3,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2025-06-23T06:53:28Z",
+        "updatedAt": "2026-12-18T07:06:15Z",
+        "category": "AI应用",
+        "priority": 2,
+        "tags": [
+          "AI",
+          "机器学习"
+        ],
+        "topics": [
+          "ai-agents",
+          "developer-tools",
+          "github-profile",
+          "open-source",
+          "profile-readme",
+          "research-tools"
+        ],
+        "isArchived": false,
+        "size": 19807,
+        "license": null,
+        "latestRelease": null,
+        "latestTag": null,
+        "totalReleases": 0,
+        "totalTags": 0
+      },
       {
         "id": 1196258715,
         "name": "zotero_cli",
@@ -771,7 +806,7 @@
           "windows"
         ],
         "isArchived": false,
-        "size": 145942,
+        "size": 145926,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -783,41 +818,6 @@
         "latestTag": null,
         "totalReleases": 5,
         "totalTags": 5
-      },
-      {
-        "id": 1006897739,
-        "name": "gqy20",
-        "fullName": "gqy20/gqy20",
-        "description": "Qingyu Ge (gqy20) — GitHub profile README: AI agents, developer tools, MCP servers and open-source research tools · 个人主页",
-        "url": "https://github.com/gqy20/gqy20",
-        "homepage": "https://home.gqy20.top/",
-        "language": "Unknown",
-        "stars": 2,
-        "forks": 0,
-        "issues": 0,
-        "createdAt": "2025-06-23T06:53:28Z",
-        "updatedAt": "2026-12-16T16:50:50Z",
-        "category": "AI应用",
-        "priority": 2,
-        "tags": [
-          "AI",
-          "机器学习"
-        ],
-        "topics": [
-          "ai-agents",
-          "developer-tools",
-          "github-profile",
-          "open-source",
-          "profile-readme",
-          "research-tools"
-        ],
-        "isArchived": false,
-        "size": 19796,
-        "license": null,
-        "latestRelease": null,
-        "latestTag": null,
-        "totalReleases": 0,
-        "totalTags": 0
       },
       {
         "id": 1285578893,
@@ -1351,6 +1351,52 @@
     ],
     "Web开发": [
       {
+        "id": 1492139324,
+        "name": "dsh-presentation-coach",
+        "fullName": "gqy20/dsh-presentation-coach",
+        "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
+        "url": "https://github.com/gqy20/dsh-presentation-coach",
+        "homepage": null,
+        "language": "TypeScript",
+        "stars": 1,
+        "forks": 0,
+        "issues": 0,
+        "createdAt": "2026-12-11T03:33:25Z",
+        "updatedAt": "2026-12-18T07:06:29Z",
+        "category": "Web开发",
+        "priority": 4,
+        "tags": [
+          "Web",
+          "前端"
+        ],
+        "topics": [
+          "deepseek",
+          "deepseek-harness",
+          "dsh",
+          "dsh-plugin",
+          "powerpoint",
+          "pptx",
+          "presentation",
+          "public-speaking",
+          "rehearsal",
+          "slides",
+          "typescript"
+        ],
+        "isArchived": false,
+        "size": 3405,
+        "license": null,
+        "latestRelease": {
+          "tagName": "v0.4.2",
+          "name": "v0.4.2",
+          "publishedAt": "2026-12-17T07:37:36Z",
+          "prerelease": false,
+          "draft": false
+        },
+        "latestTag": null,
+        "totalReleases": 5,
+        "totalTags": 5
+      },
+      {
         "id": 1492139330,
         "name": "dsh-figure-workbench",
         "fullName": "gqy20/dsh-figure-workbench",
@@ -1358,11 +1404,11 @@
         "url": "https://github.com/gqy20/dsh-figure-workbench",
         "homepage": null,
         "language": "TypeScript",
-        "stars": 0,
+        "stars": 1,
         "forks": 0,
         "issues": 0,
         "createdAt": "2026-12-11T03:33:25Z",
-        "updatedAt": "2026-12-16T16:51:16Z",
+        "updatedAt": "2026-12-18T07:06:26Z",
         "category": "Web开发",
         "priority": 4,
         "tags": [
@@ -1390,52 +1436,6 @@
           "tagName": "v0.5.1",
           "name": "v0.5.1",
           "publishedAt": "2026-12-14T16:08:55Z",
-          "prerelease": false,
-          "draft": false
-        },
-        "latestTag": null,
-        "totalReleases": 5,
-        "totalTags": 5
-      },
-      {
-        "id": 1492139324,
-        "name": "dsh-presentation-coach",
-        "fullName": "gqy20/dsh-presentation-coach",
-        "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
-        "url": "https://github.com/gqy20/dsh-presentation-coach",
-        "homepage": null,
-        "language": "TypeScript",
-        "stars": 0,
-        "forks": 0,
-        "issues": 0,
-        "createdAt": "2026-12-11T03:33:25Z",
-        "updatedAt": "2026-12-16T16:51:00Z",
-        "category": "Web开发",
-        "priority": 4,
-        "tags": [
-          "Web",
-          "前端"
-        ],
-        "topics": [
-          "deepseek",
-          "deepseek-harness",
-          "dsh",
-          "dsh-plugin",
-          "powerpoint",
-          "pptx",
-          "presentation",
-          "public-speaking",
-          "rehearsal",
-          "slides",
-          "typescript"
-        ],
-        "isArchived": false,
-        "size": 1168,
-        "license": null,
-        "latestRelease": {
-          "tagName": "v0.4.2",
-          "name": "v0.4.2",
-          "publishedAt": "2026-12-17T07:37:36Z",
           "prerelease": false,
           "draft": false
         },
@@ -1690,6 +1690,51 @@
     ],
     "其他项目": [
       {
+        "id": 1125693327,
+        "name": "quick-template",
+        "fullName": "gqy20/quick-template",
+        "description": "quick-template — Copier-based generator for standardized Python, Go and TypeScript projects in seconds: uv + Ruff + mypy + pytest, golangci-lint, pnpm + Biome + Vitest, with optional FastAPI, Gin or Hono APIs · 多语言项目模板",
+        "url": "https://github.com/gqy20/quick-template",
+        "homepage": "https://home.gqy20.top/quick-template/",
+        "language": "Python",
+        "stars": 1,
+        "forks": 0,
+        "issues": 3,
+        "createdAt": "2025-12-31T07:12:07Z",
+        "updatedAt": "2026-12-18T07:06:16Z",
+        "category": "其他项目",
+        "priority": 7,
+        "tags": [
+          "python"
+        ],
+        "topics": [
+          "copier",
+          "copier-template",
+          "fastapi",
+          "gin",
+          "go",
+          "hono",
+          "project-scaffolding",
+          "project-template",
+          "python",
+          "ruff",
+          "typescript",
+          "uv"
+        ],
+        "isArchived": false,
+        "size": 1506,
+        "license": "MIT License",
+        "latestRelease": null,
+        "latestTag": {
+          "name": "v0.4.0",
+          "commit": "5a44de839fc0dc405ae234f519235dbc9a6395bd",
+          "zipball_url": "https://api.github.com/repos/gqy20/quick-template/zipball/refs/tags/v0.4.0",
+          "tarball_url": "https://api.github.com/repos/gqy20/quick-template/tarball/refs/tags/v0.4.0"
+        },
+        "totalReleases": 0,
+        "totalTags": 1
+      },
+      {
         "id": 1309022792,
         "name": "slingshot",
         "fullName": "gqy20/slingshot",
@@ -1727,51 +1772,6 @@
         "latestTag": null,
         "totalReleases": 0,
         "totalTags": 0
-      },
-      {
-        "id": 1125693327,
-        "name": "quick-template",
-        "fullName": "gqy20/quick-template",
-        "description": "quick-template — Copier-based generator for standardized Python, Go and TypeScript projects in seconds: uv + Ruff + mypy + pytest, golangci-lint, pnpm + Biome + Vitest, with optional FastAPI, Gin or Hono APIs · 多语言项目模板",
-        "url": "https://github.com/gqy20/quick-template",
-        "homepage": "https://home.gqy20.top/quick-template/",
-        "language": "Python",
-        "stars": 0,
-        "forks": 0,
-        "issues": 3,
-        "createdAt": "2025-12-31T07:12:07Z",
-        "updatedAt": "2026-12-16T16:51:22Z",
-        "category": "其他项目",
-        "priority": 7,
-        "tags": [
-          "python"
-        ],
-        "topics": [
-          "copier",
-          "copier-template",
-          "fastapi",
-          "gin",
-          "go",
-          "hono",
-          "project-scaffolding",
-          "project-template",
-          "python",
-          "ruff",
-          "typescript",
-          "uv"
-        ],
-        "isArchived": false,
-        "size": 1492,
-        "license": "MIT License",
-        "latestRelease": null,
-        "latestTag": {
-          "name": "v0.4.0",
-          "commit": "5a44de839fc0dc405ae234f519235dbc9a6395bd",
-          "zipball_url": "https://api.github.com/repos/gqy20/quick-template/zipball/refs/tags/v0.4.0",
-          "tarball_url": "https://api.github.com/repos/gqy20/quick-template/tarball/refs/tags/v0.4.0"
-        },
-        "totalReleases": 0,
-        "totalTags": 1
       },
       {
         "id": 1350326116,
@@ -2331,6 +2331,41 @@
       "totalTags": 5
     },
     {
+      "id": 1006897739,
+      "name": "gqy20",
+      "fullName": "gqy20/gqy20",
+      "description": "Qingyu Ge (gqy20) — GitHub profile README: AI agents, developer tools, MCP servers and open-source research tools · 个人主页",
+      "url": "https://github.com/gqy20/gqy20",
+      "homepage": "https://home.gqy20.top/",
+      "language": "Unknown",
+      "stars": 3,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2025-06-23T06:53:28Z",
+      "updatedAt": "2026-12-18T07:06:15Z",
+      "category": "AI应用",
+      "priority": 2,
+      "tags": [
+        "AI",
+        "机器学习"
+      ],
+      "topics": [
+        "ai-agents",
+        "developer-tools",
+        "github-profile",
+        "open-source",
+        "profile-readme",
+        "research-tools"
+      ],
+      "isArchived": false,
+      "size": 19807,
+      "license": null,
+      "latestRelease": null,
+      "latestTag": null,
+      "totalReleases": 0,
+      "totalTags": 0
+    },
+    {
       "id": 1196258715,
       "name": "zotero_cli",
       "fullName": "gqy20/zotero_cli",
@@ -2797,7 +2832,7 @@
         "windows"
       ],
       "isArchived": false,
-      "size": 145942,
+      "size": 145926,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
@@ -2809,41 +2844,6 @@
       "latestTag": null,
       "totalReleases": 5,
       "totalTags": 5
-    },
-    {
-      "id": 1006897739,
-      "name": "gqy20",
-      "fullName": "gqy20/gqy20",
-      "description": "Qingyu Ge (gqy20) — GitHub profile README: AI agents, developer tools, MCP servers and open-source research tools · 个人主页",
-      "url": "https://github.com/gqy20/gqy20",
-      "homepage": "https://home.gqy20.top/",
-      "language": "Unknown",
-      "stars": 2,
-      "forks": 0,
-      "issues": 0,
-      "createdAt": "2025-06-23T06:53:28Z",
-      "updatedAt": "2026-12-16T16:50:50Z",
-      "category": "AI应用",
-      "priority": 2,
-      "tags": [
-        "AI",
-        "机器学习"
-      ],
-      "topics": [
-        "ai-agents",
-        "developer-tools",
-        "github-profile",
-        "open-source",
-        "profile-readme",
-        "research-tools"
-      ],
-      "isArchived": false,
-      "size": 19796,
-      "license": null,
-      "latestRelease": null,
-      "latestTag": null,
-      "totalReleases": 0,
-      "totalTags": 0
     },
     {
       "id": 1285578893,
@@ -3373,6 +3373,52 @@
       "totalTags": 3
     },
     {
+      "id": 1492139324,
+      "name": "dsh-presentation-coach",
+      "fullName": "gqy20/dsh-presentation-coach",
+      "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
+      "url": "https://github.com/gqy20/dsh-presentation-coach",
+      "homepage": null,
+      "language": "TypeScript",
+      "stars": 1,
+      "forks": 0,
+      "issues": 0,
+      "createdAt": "2026-12-11T03:33:25Z",
+      "updatedAt": "2026-12-18T07:06:29Z",
+      "category": "Web开发",
+      "priority": 4,
+      "tags": [
+        "Web",
+        "前端"
+      ],
+      "topics": [
+        "deepseek",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "powerpoint",
+        "pptx",
+        "presentation",
+        "public-speaking",
+        "rehearsal",
+        "slides",
+        "typescript"
+      ],
+      "isArchived": false,
+      "size": 3405,
+      "license": null,
+      "latestRelease": {
+        "tagName": "v0.4.2",
+        "name": "v0.4.2",
+        "publishedAt": "2026-12-17T07:37:36Z",
+        "prerelease": false,
+        "draft": false
+      },
+      "latestTag": null,
+      "totalReleases": 5,
+      "totalTags": 5
+    },
+    {
       "id": 1492139330,
       "name": "dsh-figure-workbench",
       "fullName": "gqy20/dsh-figure-workbench",
@@ -3380,11 +3426,11 @@
       "url": "https://github.com/gqy20/dsh-figure-workbench",
       "homepage": null,
       "language": "TypeScript",
-      "stars": 0,
+      "stars": 1,
       "forks": 0,
       "issues": 0,
       "createdAt": "2026-12-11T03:33:25Z",
-      "updatedAt": "2026-12-16T16:51:16Z",
+      "updatedAt": "2026-12-18T07:06:26Z",
       "category": "Web开发",
       "priority": 4,
       "tags": [
@@ -3412,52 +3458,6 @@
         "tagName": "v0.5.1",
         "name": "v0.5.1",
         "publishedAt": "2026-12-14T16:08:55Z",
-        "prerelease": false,
-        "draft": false
-      },
-      "latestTag": null,
-      "totalReleases": 5,
-      "totalTags": 5
-    },
-    {
-      "id": 1492139324,
-      "name": "dsh-presentation-coach",
-      "fullName": "gqy20/dsh-presentation-coach",
-      "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
-      "url": "https://github.com/gqy20/dsh-presentation-coach",
-      "homepage": null,
-      "language": "TypeScript",
-      "stars": 0,
-      "forks": 0,
-      "issues": 0,
-      "createdAt": "2026-12-11T03:33:25Z",
-      "updatedAt": "2026-12-16T16:51:00Z",
-      "category": "Web开发",
-      "priority": 4,
-      "tags": [
-        "Web",
-        "前端"
-      ],
-      "topics": [
-        "deepseek",
-        "deepseek-harness",
-        "dsh",
-        "dsh-plugin",
-        "powerpoint",
-        "pptx",
-        "presentation",
-        "public-speaking",
-        "rehearsal",
-        "slides",
-        "typescript"
-      ],
-      "isArchived": false,
-      "size": 1168,
-      "license": null,
-      "latestRelease": {
-        "tagName": "v0.4.2",
-        "name": "v0.4.2",
-        "publishedAt": "2026-12-17T07:37:36Z",
         "prerelease": false,
         "draft": false
       },
@@ -3708,6 +3708,51 @@
       "totalTags": 0
     },
     {
+      "id": 1125693327,
+      "name": "quick-template",
+      "fullName": "gqy20/quick-template",
+      "description": "quick-template — Copier-based generator for standardized Python, Go and TypeScript projects in seconds: uv + Ruff + mypy + pytest, golangci-lint, pnpm + Biome + Vitest, with optional FastAPI, Gin or Hono APIs · 多语言项目模板",
+      "url": "https://github.com/gqy20/quick-template",
+      "homepage": "https://home.gqy20.top/quick-template/",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "issues": 3,
+      "createdAt": "2025-12-31T07:12:07Z",
+      "updatedAt": "2026-12-18T07:06:16Z",
+      "category": "其他项目",
+      "priority": 7,
+      "tags": [
+        "python"
+      ],
+      "topics": [
+        "copier",
+        "copier-template",
+        "fastapi",
+        "gin",
+        "go",
+        "hono",
+        "project-scaffolding",
+        "project-template",
+        "python",
+        "ruff",
+        "typescript",
+        "uv"
+      ],
+      "isArchived": false,
+      "size": 1506,
+      "license": "MIT License",
+      "latestRelease": null,
+      "latestTag": {
+        "name": "v0.4.0",
+        "commit": "5a44de839fc0dc405ae234f519235dbc9a6395bd",
+        "zipball_url": "https://api.github.com/repos/gqy20/quick-template/zipball/refs/tags/v0.4.0",
+        "tarball_url": "https://api.github.com/repos/gqy20/quick-template/tarball/refs/tags/v0.4.0"
+      },
+      "totalReleases": 0,
+      "totalTags": 1
+    },
+    {
       "id": 1309022792,
       "name": "slingshot",
       "fullName": "gqy20/slingshot",
@@ -3745,51 +3790,6 @@
       "latestTag": null,
       "totalReleases": 0,
       "totalTags": 0
-    },
-    {
-      "id": 1125693327,
-      "name": "quick-template",
-      "fullName": "gqy20/quick-template",
-      "description": "quick-template — Copier-based generator for standardized Python, Go and TypeScript projects in seconds: uv + Ruff + mypy + pytest, golangci-lint, pnpm + Biome + Vitest, with optional FastAPI, Gin or Hono APIs · 多语言项目模板",
-      "url": "https://github.com/gqy20/quick-template",
-      "homepage": "https://home.gqy20.top/quick-template/",
-      "language": "Python",
-      "stars": 0,
-      "forks": 0,
-      "issues": 3,
-      "createdAt": "2025-12-31T07:12:07Z",
-      "updatedAt": "2026-12-16T16:51:22Z",
-      "category": "其他项目",
-      "priority": 7,
-      "tags": [
-        "python"
-      ],
-      "topics": [
-        "copier",
-        "copier-template",
-        "fastapi",
-        "gin",
-        "go",
-        "hono",
-        "project-scaffolding",
-        "project-template",
-        "python",
-        "ruff",
-        "typescript",
-        "uv"
-      ],
-      "isArchived": false,
-      "size": 1492,
-      "license": "MIT License",
-      "latestRelease": null,
-      "latestTag": {
-        "name": "v0.4.0",
-        "commit": "5a44de839fc0dc405ae234f519235dbc9a6395bd",
-        "zipball_url": "https://api.github.com/repos/gqy20/quick-template/zipball/refs/tags/v0.4.0",
-        "tarball_url": "https://api.github.com/repos/gqy20/quick-template/tarball/refs/tags/v0.4.0"
-      },
-      "totalReleases": 0,
-      "totalTags": 1
     },
     {
       "id": 1350326116,
