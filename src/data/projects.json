@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19T11:07:38.779Z",
+  "lastUpdated": "2026-12-19T16:07:35.135Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 146,
@@ -806,7 +806,7 @@
           "windows"
         ],
         "isArchived": false,
-        "size": 145926,
+        "size": 146474,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -1383,12 +1383,12 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 3405,
+        "size": 3763,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.4.2",
-          "name": "v0.4.2",
-          "publishedAt": "2026-12-17T07:37:36Z",
+          "tagName": "v0.5.1",
+          "name": "v0.5.1",
+          "publishedAt": "2026-12-19T14:46:06Z",
           "prerelease": false,
           "draft": false
         },
@@ -2832,7 +2832,7 @@
         "windows"
       ],
       "isArchived": false,
-      "size": 145926,
+      "size": 146474,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
@@ -3405,12 +3405,12 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 3405,
+      "size": 3763,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.4.2",
-        "name": "v0.4.2",
-        "publishedAt": "2026-12-17T07:37:36Z",
+        "tagName": "v0.5.1",
+        "name": "v0.5.1",
+        "publishedAt": "2026-12-19T14:46:06Z",
         "prerelease": false,
         "draft": false
       },
