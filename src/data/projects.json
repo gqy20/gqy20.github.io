@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-20T02:33:52.147Z",
+  "lastUpdated": "2026-12-20T11:16:51.536Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 146,
@@ -1383,12 +1383,12 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 3763,
+        "size": 4121,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.5.1",
-          "name": "v0.5.1",
-          "publishedAt": "2026-12-19T14:46:06Z",
+          "tagName": "v0.5.2",
+          "name": "v0.5.2",
+          "publishedAt": "2026-12-20T05:39:37Z",
           "prerelease": false,
           "draft": false
         },
@@ -3405,12 +3405,12 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 3763,
+      "size": 4121,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.5.1",
-        "name": "v0.5.1",
-        "publishedAt": "2026-12-19T14:46:06Z",
+        "tagName": "v0.5.2",
+        "name": "v0.5.2",
+        "publishedAt": "2026-12-20T05:39:37Z",
         "prerelease": false,
         "draft": false
       },
