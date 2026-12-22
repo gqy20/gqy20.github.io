@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-22T04:34:32.845Z",
+  "lastUpdated": "2026-12-22T13:03:06.906Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 146,
@@ -137,7 +137,7 @@
           "windows-automation"
         ],
         "isArchived": false,
-        "size": 6047,
+        "size": 7096,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.3",
@@ -737,7 +737,7 @@
         "language": "Python",
         "stars": 18,
         "forks": 2,
-        "issues": 23,
+        "issues": 22,
         "createdAt": "2026-03-07T09:33:56Z",
         "updatedAt": "2026-12-16T16:51:10Z",
         "category": "AI应用",
@@ -2165,7 +2165,7 @@
         "windows-automation"
       ],
       "isArchived": false,
-      "size": 6047,
+      "size": 7096,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.3",
@@ -2763,7 +2763,7 @@
       "language": "Python",
       "stars": 18,
       "forks": 2,
-      "issues": 23,
+      "issues": 22,
       "createdAt": "2026-03-07T09:33:56Z",
       "updatedAt": "2026-12-16T16:51:10Z",
       "category": "AI应用",
