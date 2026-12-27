@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-27T12:13:25.901Z",
+  "lastUpdated": "2026-12-27T21:38:09.083Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 147,
@@ -765,7 +765,7 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 230992,
+        "size": 275116,
         "license": "MIT License",
         "latestRelease": null,
         "latestTag": null,
@@ -1383,12 +1383,12 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 4121,
+        "size": 4349,
         "license": null,
         "latestRelease": {
-          "tagName": "v0.5.2",
-          "name": "v0.5.2",
-          "publishedAt": "2026-12-20T05:39:37Z",
+          "tagName": "v0.5.3",
+          "name": "v0.5.3",
+          "publishedAt": "2026-12-27T13:00:46Z",
           "prerelease": false,
           "draft": false
         },
@@ -2791,7 +2791,7 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 230992,
+      "size": 275116,
       "license": "MIT License",
       "latestRelease": null,
       "latestTag": null,
@@ -3405,12 +3405,12 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 4121,
+      "size": 4349,
       "license": null,
       "latestRelease": {
-        "tagName": "v0.5.2",
-        "name": "v0.5.2",
-        "publishedAt": "2026-12-20T05:39:37Z",
+        "tagName": "v0.5.3",
+        "name": "v0.5.3",
+        "publishedAt": "2026-12-27T13:00:46Z",
         "prerelease": false,
         "draft": false
       },
