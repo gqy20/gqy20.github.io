@@ -21,7 +21,7 @@ let previousSection = -1
 
 export default function PageHeader({ open, onLogo }) {
   const { pathname } = useLocation()
-  const section = pathname.startsWith('/topics/') ? 'blog' : pathname.split('/')[1]
+  const section = pathname.startsWith('/topics/') ? 'blog' : pathname.startsWith('/portfolio') ? 'projects' : pathname.split('/')[1]
   const active = links.findIndex(([path]) => section === path.split('/')[0])
   const cursor = useRef(null)
   useLayoutEffect(() => {

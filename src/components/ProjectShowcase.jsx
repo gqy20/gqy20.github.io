@@ -1,3 +1,4 @@
+import { townPage } from '../data/portfolio.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLaunchLab } from '../hooks/useLaunchLab.js'
 import { LuCat } from 'react-icons/lu'
@@ -77,6 +78,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
               </ProjectLink>
             )}
             <SourceLinks project={project} />
+            {scene?.id === 'trumanworld' && <a className="showcase-reel" href={townPage.path}>实机回放</a>}
           </div>
         </div>
         <div className="showcase-stage" data-scene={scene?.id || 'bitcat'} data-moving={moving}>

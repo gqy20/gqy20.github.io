@@ -6,6 +6,8 @@ import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { accounts, interests, introduction, tagline } from '../src/data/identity.js'
+import { portfolioPages, casePages, indexPage, townPage, oldPortfolioPaths } from '../src/data/portfolio.js'
+import { demos, paths, integration, architecture, captions } from '../src/data/gameEvidence.js'
 import { topics } from '../src/data/topics.js'
 import { profiles } from '../src/data/projectProfiles.js'
 import { readingNote } from "../src/components/study/readingNotes.js"
@@ -124,7 +126,7 @@ ${style}
   <header class="site-masthead plan-header"><div class="masthead-origin"><a class="plan-logo" href="/">gqy20</a></div>
   <nav class="masthead-links" aria-label="首页导航">${sections}</nav></header>
   <div class="plan-hero"><div class="plan-intro"><span class="plan-id">Turning curiosity into code.</span>
-  <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1><p>${tagline}<br>${interests}</p></div>
+  <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1><p>${tagline}<br>${interests}</p><a class="plan-portfolio" href="${indexPage.path}">AI 游戏研发作品集</a></div>
   <div class="plan-map"><a href="/#/study"><img src="/study/blueprint.webp" width="1254" height="1254" alt="进入书房"
   srcset="${index.match(/imagesrcset="([^"]+)"/)[1]}" sizes="${index.match(/imagesizes="([^"]+)"/)[1]}"></a></div></div>
   <section class="plan-index"><h2>精选项目</h2>${showcases.map(p => link(projectPath(p.name),p.name)).join(' ')}</section></main>`
@@ -135,6 +137,40 @@ ${style}
     .replace('<div id="home-preview"></div>', home)
   write('index.html', homepage)
   revisions[site + '/'] = revision(homepage)
+
+  const portfolioLinks = casePages.map(p =>
+    '<h2>' + link(p.path,p.title) + '</h2><p>' + esc(p.description) + '</p>' +
+    link(p.path+'#'+p.section,p.action)).join('')
+  page(indexPage.path,indexPage.title,indexPage.description,
+    '<h1>'+esc(indexPage.title)+'</h1><p>'+esc(indexPage.description)+'</p>'+portfolioLinks+
+    '<p>'+link('/journey/','开发历程')+' · '+link('/projects/','全部项目')+'</p>',
+    {parent: ['/projects/', '项目'], image:'/portfolio/town.jpg', alt:'Truman World 海滨小镇'})
+  for (const entry of casePages) {
+    const town = entry === townPage
+    const demo = town ? demos.town : demos.fakeos
+    const image = '/portfolio/'+entry.asset+'.jpg'
+    let body = link(indexPage.path,'技术作品集') + '<h1>' + esc(entry.title) + '</h1><p>' + esc(entry.description) +
+      '</p><h2>' + esc(demo.title) + '</h2>' +
+      '<video controls playsinline preload="none" style="width:100%" poster="' + image +
+      '" src="/portfolio/' + demo.asset + '.mp4"><track kind="captions" srclang="zh" label="中文步骤摘要" src="' +
+      esc(captions(demo)) + '"></video><p>' + esc(demo.label) + '</p><ol>' +
+      demo.chapters.map(([,label,note]) => '<li>' + esc(label + ' · ' + note) + '</li>').join('') + '</ol>'
+    if (town) {
+      body += '<h2 id="compare">广场停电对照实验</h2><p>同一存档的三组规则模拟。</p>' +
+        paths.map(p => '<p>' + esc([p.name,p.result,p.time,p.place].join(' · ')) + '</p>').join('') +
+        link(integration,'查看联调记录') + '<h2 id="harness">智能体运行时</h2>' +
+        '<p>居民提出行动，后端校验权限、位置和资源，再将执行结果同步到 UE5。</p>'+link(architecture,'查看智能体架构')
+    } else {
+      body += '<h2 id="feedback">对照第 31 秒与第 36 秒</h2><p>改问成功后，输入框上方的“未查到”已经换成引导文字。智能体的解说需要结合画面复核。</p>' +
+        '<h2 id="permissions">开发者与试玩者</h2><p>开发者用命令行检查内部状态和重放会话。盲玩智能体只能依据游戏画面操作。</p>'
+    }
+    page(entry.path,entry.title+' · '+entry.role,entry.description,body, {
+      type:'WebPage', parent:[indexPage.path,'技术作品集'], image, alt:demo.name+' · '+demo.title,
+    })
+  }
+  for (const route of Object.keys(oldPortfolioPaths)) {
+    page(route,'游戏作品','进入两款游戏的实机复盘。','<h1>游戏作品</h1>'+portfolioLinks,{inSitemap:false})
+  }
 
   page('/about/', '关于葛庆宇 Qingyu Ge（gqy20）', tagline + interests,
     `<h1>葛庆宇 Qingyu Ge</h1><p>gqy20 · Turning curiosity into code.</p><h2>关于好奇心</h2>
@@ -153,7 +189,7 @@ ${style}
     return `<p><small>${esc(p.date)} · ${esc(p.readTime || "")}</small><br>${link(postPath(p), title)}<br>${esc(intro || "")}</p>`
   }).join("")
   page("/blog/", "博客", "AI 编程、Claude Agent SDK、检索与工具开发的实战笔记。", "<h1>博客</h1>" + blogList + topicList)
-  page('/projects/', '开源项目', '探索智能体协作、MCP 工具、科研工作流与开发工具。', '<h1>开源项目</h1>' + projectList(projects.map(p => p.name).sort()) + topicList)
+  page('/projects/', '开源项目', '探索智能体协作、MCP 工具、科研工作流与开发工具。', '<h1>开源项目</h1>' + link(indexPage.path,'AI 游戏研发作品集') + projectList(projects.map(p => p.name).sort()) + topicList)
 
   links.push('\n## 专题\n')
   for (const t of topics) {
@@ -189,7 +225,7 @@ ${style}
       `<h1>${esc(name)}</h1><p>${esc(profile.summary)}</p>
       ${demo ? `<img src="${image}" alt="${esc(demo.alt)}" width="1200" height="630">
       ${link('/#/study?project=' + demo.id + '&lab=1','进入实验室')} · ` : ''}
-      ${link(url,'GitHub 源码')}<h2>${esc(profile.title)}</h2>
+      ${name === 'TrumanWorld' ? link(townPage.path,'实机与决策回放') + ' · ' : ''}${link(url,'GitHub 源码')}<h2>${esc(profile.title)}</h2>
       ${example ? '<p>'+esc(example)+'</p>' : ''}
       ${story ? '<p>' + esc(story.problem) + '</p><p>' + esc(story.built.join(' · ')) + '</p>' : ''}
       ${profile.steps ? '<p>' + esc(profile.steps.join(' → ')) + '</p>' : ''}

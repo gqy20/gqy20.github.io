@@ -73,6 +73,16 @@
   background: var(--red);
   margin: 1.45em 0 1.1em;
 }
+.blueprint .plan-portfolio {
+  color:var(--red);
+  font:600 clamp(15px,1.1vw,18px)/1.5 var(--dt-font-sans);
+  margin-top:clamp(10px,2vh,22px);
+  gap:.65em;
+  width:fit-content;
+  grid-column:1 / -1;
+}
+.plan-portfolio:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:5px }
+.plan-portfolio svg { font-size:1.25em }
 .plan-map {
   container-type: inline-size;
   position: relative;

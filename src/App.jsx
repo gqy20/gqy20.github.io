@@ -1,5 +1,6 @@
 import { TerminalProvider, TerminalLayer } from "./components/QuickTerminal.jsx"
 import './components/TopicPage.css'
+import { portfolioPages, oldPortfolioPaths, oldDestination } from './data/portfolio.js'
 import { topics } from './data/topics.js'
 import { projectSearchTitle } from "./data/projectSearch.js"
 import { CatTaskProvider } from "./components/BitCatTask.jsx"
@@ -19,6 +20,7 @@ import SiteSearch from './components/ui/SiteSearch.jsx'
 import ToolHints from './components/ToolHint.jsx'
 import "./App.css"
 
+const Portfolio = lazy(() => import('./components/portfolio/Portfolio.jsx'))
 const Projects = lazy(() => import('./components/Projects'))
 const ProjectDetail = lazy(() => import('./components/ProjectDetail.jsx'))
 const Blog = lazy(() => import('./components/Blog'))
@@ -43,6 +45,12 @@ const pageTitles = {
 const homepageTitle = document.title
 const entryPath = window.location.pathname
 
+function PortfolioRedirect({path}) {
+  const {search} = useLocation()
+  useLayoutEffect(() => window.location.replace(oldDestination(path, search)), [path, search])
+  return <Pending label="正在打开作品…" />
+}
+
 function PageTitle() {
   const { pathname, search } = useLocation()
   useEffect(() => {
@@ -51,6 +59,7 @@ function PageTitle() {
     const preview = projectFromSearch(search)
     let title = page === "courses" && slug !== "git" ? "页面未找到" : pageTitles[page] || "页面未找到"
     if (page === 'blog' && slug) title = index.posts.find(p => p.slug === slug)?.title || '笔记未找到'
+    if (page === 'portfolio') title = portfolioPages.find(p => p.path === pathname.replace(/\/$/, '') + '/')?.title || '页面未找到'
     if (page === 'topics') title = topics.find(t => t.slug === slug)?.title || '专题未找到'
     if (page === "projects" && slug) title = projectSearchTitle(featured.find(p => p.id === slug.toLowerCase())?.name || slug) + '｜gqy20'
     if (preview) {
@@ -92,6 +101,8 @@ function Site() {
                     <Route path="/about" element={<Home page="about" />} />
                     <Route path="/archive" element={<Home key="archive" page="archive" />} />
                     <Route path="/projects" element={<Projects />} />
+                    {Object.keys(oldPortfolioPaths).map(path => <Route key={path} path={path} element={<PortfolioRedirect path={path} />} />)}
+                    {portfolioPages.map(entry => <Route key={entry.path} path={entry.path} element={<Portfolio entry={entry} />} />)}
                   <Route path="/projects/:name" element={<ProjectDetail />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<BlogPost />} />

@@ -1,3 +1,4 @@
+import { townPage } from '../../data/portfolio.js'
 import { TerminalButton } from "../QuickTerminal.jsx"
 import { showcasePath } from "../../data/showcase.js"
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -140,6 +141,7 @@ export default function FeaturedCover({ navigation, page = false }) {
             <button className="ink-action" data-lab onClick={() => launch(scene)}>{action}</button>
           </div>
           <div className="cover-reading">
+            {id === 'trumanworld' && <a href={townPage.path}><LuMonitor aria-hidden />实机与决策回放</a>}
             {id === 'trumanworld' && <a href={url+'/blob/main/docs/images/event-timeline.png'} target="_blank" rel="noreferrer"><LuImages />事件记录</a>}
             {post && <Link to={'/blog/'+post.slug} state={{ sourcePanel:page ? 'profile' : 'projects', sourcePath:pathname+search }}>
               <LuBookMarked/>{readingNote(post)[0]}</Link>}

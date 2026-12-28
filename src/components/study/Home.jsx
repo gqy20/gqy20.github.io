@@ -1,3 +1,5 @@
+import { LuClapperboard } from 'react-icons/lu'
+import { indexPage } from '../../data/portfolio.js'
 import { useQuickTerminal } from "../QuickTerminal.jsx"
 import { tagline, interests } from '../../data/identity.js'
 import { useRoomCamera } from "./useRoomCamera.js"
@@ -101,6 +103,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
           <span className="plan-id">Turning curiosity into code.</span>
           <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1>
           <p>{tagline}<br />{interests}</p>
+          <a className="plan-portfolio" href={indexPage.path}><LuClapperboard aria-hidden /> AI 游戏研发作品集</a>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
           <a href="#/study" {...intent} onClick={enter}>

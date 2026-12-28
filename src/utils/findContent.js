@@ -1,3 +1,4 @@
+import { portfolioPages, harnessPath, toolsPath } from '../data/portfolio.js'
 import { timelineStages } from "../data/timeline.js"
 import { showcasePath } from "../data/showcase.js"
 import { profiles } from "../data/projectProfiles.js"
@@ -20,6 +21,9 @@ const places = [
 ].map(([name, path, keys]) => ({ name, path, keys, type: '导航' }))
 
 const library = [
+  ...portfolioPages.map(p => ({name:p.title, type:'导航', path:p.path, publicPath:p.path, keys:p.tags, summary:p.description})),
+  {name:'智能体运行时 · Agent Harness', type:'导航', path:harnessPath, publicPath:harnessPath, keys:'架构 记忆 上下文 感知 裁决'},
+  {name:'开发工具 · 试玩权限', type:'导航', path:toolsPath, publicPath:toolsPath, keys:'CLI 关卡 回放'},
   ...timelineStages.map(s=>({name:s.theme, path:"/journey?stage="+s.id, keys:"成长历程 时间线 "+s.label+" "+s.period, type:"导航", summary:s.stageInsight})),
   {name:"记忆从哪里来？", type:"实验室", path:"/study?project=article-mcp&lab=1&tour=memory", keys:"记忆 研究 路径", summary:"读论文，核对预算争议，再观察小镇消息传播"},
   { name:'微型小镇', type:'实验室', path:'/study?project=trumanworld&lab=1', keys:'居民 记忆 干预 平行世界 TrumanWorld' },

@@ -1,4 +1,5 @@
 // Public local index shared by ls, open, related and the offline assistant.
+import { portfolioPages } from '../../../data/portfolio.js'
 import { profiles } from '../../../data/projectProfiles.js'
 import { projectSearchInfo } from '../../../data/projectSearch.js'
 import blog from '../../../data/blog/index.json' with { type: 'json' }
@@ -31,7 +32,7 @@ add(
   '/',
   'gqy20 · 葛庆宇',
   introduction.join('\n'),
-  ['/projects', '/blog', '/courses/git', '/journey', '/study', '/about'],
+  ['/projects', '/blog', '/courses/git', '/journey', '/study', '/about', '/portfolio'],
   '从 projects 看作品，blog 读笔记，learn 打开 Git 练习。',
 )
 add(
@@ -185,7 +186,12 @@ lessons.forEach((e, i) => {
     add(lab, e.short + ' · 动手试试', e.description, [lessonPath(e)], labs[e.number], path + '&mode=lab')
 })
 
-const kinds = { projects: '项目', blog: '文章', topics: '专题', journey: '历程', courses: '课程' }
+for (const entry of portfolioPages) {
+  add(entry.path.slice(0,-1),entry.title,entry.description,
+    [...portfolioPages.map(p => p.path.slice(0,-1)), '/projects/TrumanWorld', '/journey'],
+    entry.description,entry.path)
+}
+const kinds = { portfolio: '作品集', projects: '项目', blog: '文章', topics: '专题', journey: '历程', courses: '课程' }
 for (const [dir, page] of pages) {
   const matches = [...new Set(page.links)].filter((target) => target !== dir && pages.has(target))
   page.items = matches.map((target) => {
