@@ -20,13 +20,13 @@
 
 [入口数据](../src/data/portfolio.js)供路由、搜索、站内终端与静态发布共用。[实录与实验](../src/data/gameEvidence.js)中的章节时间按公开节选的播放位置填写，单位为秒。步骤字幕与时间线共用同一份文字。播放链接的 `?t=36` 表示节选第 36 秒，打开后暂停在该位置。旧入口由 `oldDestination` 兼容，不加入站点地图。更新时核对片长、首帧、跳转点、字幕、无脚本播放与手机竖屏布局。
 
-- Truman World 的公寓录像是离线实机演示，广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约。回放仅切换已记录分支，不调用在线模型。总览转入逐步回放时通过 `?power=normal|brief|long#stages` 保留供电条件。地图标注表示会面结果，未还原实际轨迹。身份数据取自 INT-019，帧间隔与独立后端测量取自 INT-020。
+- Truman World 的公寓录像是离线实机演示，广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约。回放仅切换已记录分支，不调用在线模型。总览转入逐步回放时通过 `?power=normal|brief|long#stages` 保留地点可用性条件。录像入口 `#reel` 会直接打开公寓调查，`?t=16` 则停在指定秒数。地图标注表示会面结果，未还原实际轨迹。身份数据取自 INT-019，帧间隔与独立后端测量取自 INT-020。
 - fakeOS 使用获准公开的 52 秒节选，取自 1440p 试玩复看版的第 9–61 秒。保留两倍速、开场谜面和原始解说字幕，播放器中的步骤摘要可手动开启。七章完整用时来自两份原速实录，120 分钟是设计目标。禁止从节选时长推断整局耗时。
 - `public/portfolio/` 仅放可随站点分发的无声 MP4、封面和查询窗口截图。不上传未授权素材、私有源码、题库、私人操作日志、个人简历或招聘通信。
 
 ### 替换实机视频
 
-1. 替换 `public/portfolio/town.mp4`（Truman World）或 `public/portfolio/playtest.mp4`（fakeOS），公寓实录封面为 `town.jpg`。小镇示意图 `map.jpg` 取自第 2 秒的地图区域，换图时检查会面标记位置。试玩封面 `desk.jpg` 取自第 17 秒，若改时刻，更新 `demos.fakeos.preview`。采用浏览器支持的 H.264 MP4。网页允许访客直接播放和下载。
+1. 替换 `public/portfolio/town.mp4`（Truman World）或 `public/portfolio/playtest.mp4`（fakeOS），公寓实录封面为 `town.jpg`。赴约示意图由 `MeetingMap.jsx` 读取三组记录，和微型小镇实验只共用 `TownScenery.jsx` 的图形，不共用居民或事件。试玩封面 `desk.jpg` 取自第 17 秒，若改时刻，更新 `demos.fakeos.preview`。采用浏览器支持的 H.264 MP4。网页允许访客直接播放和下载。
 2. 在 `src/data/gameEvidence.js` 更新时长、播放位置与各步骤说明，并在 `GameReel.jsx` 核对对应的案例说明。时间按节选计算。fakeOS 还需从同一版节选截取第 31 秒和第 36 秒的查询窗口，更新 `query-31.jpg`、`query-36.jpg`。调整对比时刻时同步修改复盘说明和测试。画幅改变时一并检查 `Portfolio.css`。
 3. 运行 `pnpm test`、`pnpm build` 和 `node scripts/check-publish.mjs`。启动本地预览后运行 `node scripts/check-portfolio.mjs`，检查播放与跳转。
 4. 确认素材适合公开后，将前端改动和媒体文件一并提交。推送到 `main` 会触发 Deploy，CI 通过后 GitHub Pages 发布 `dist`。在不登录 GitHub 的浏览器里打开作品集，检查两段视频能否播放。

@@ -10,7 +10,7 @@
 
 ## 技术作品集
 
-从首页「AI 游戏研发作品集」或全站搜索进入[作品集](https://home.gqy20.top/portfolio/)。
+从首页「AI 游戏研发作品集」、项目页「AI 游戏」或全站搜索进入[作品集](https://home.gqy20.top/portfolio/)。
 
 - [Truman World](https://home.gqy20.top/portfolio/truman-world/) 提供公寓调查实录、三组赴约对照实验、四种身份的笔记与实机测试结果。
 - [fakeOS](https://home.gqy20.top/portfolio/fakeos/) 展示智能体如何在桌面游戏里自主试玩。直接打开[第 36 秒](https://home.gqy20.top/portfolio/fakeos/?t=36)可以核对当时的界面和解说。
