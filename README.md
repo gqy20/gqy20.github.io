@@ -8,6 +8,15 @@
 
 从首页的线稿进入书房，点电脑打开工作站，点书架读文章，点抽屉继续上次实验。也可以按 **Ctrl / ⌘ + K** 直接搜索项目、文章或课程。
 
+## 技术作品集
+
+从首页「AI 游戏研发作品集」或全站搜索进入[作品集](https://home.gqy20.top/portfolio/)。
+
+- [Truman World](https://home.gqy20.top/portfolio/truman-world/) 提供公寓调查实录、三组赴约对照实验、四种身份的笔记与实机测试结果。
+- [fakeOS](https://home.gqy20.top/portfolio/fakeos/) 展示智能体如何在桌面游戏里自主试玩。直接打开[第 36 秒](https://home.gqy20.top/portfolio/fakeos/?t=36)可以核对当时的界面和解说。
+
+预览时使用 `pnpm preview --host 127.0.0.1 --port 4173 --strictPort`。另开终端运行 `node scripts/check-portfolio.mjs`，检查两个播放器、同步字幕、分支回放、身份视图、触屏布局与无脚本入口。维护方式见[作品集说明](docs/CONTENT.md#技术作品集)。
+
 ## 三个可以动手试的项目
 
 | 项目 | 可以做什么 |
