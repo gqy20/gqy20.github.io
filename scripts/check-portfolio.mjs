@@ -35,11 +35,26 @@ try {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await page.locator('#root .plan-portfolio').click()
-    await page.locator('.folio-projects').waitFor()
-    assert.equal(await page.locator('.work-cover').count(), 2)
-    await link(townPage.action).click()
-    await page.locator('.folio-page #compare').waitFor()
-    await page.waitForFunction(() => document.getElementById('compare').getBoundingClientRect().top < 80)
+    await page.locator('.folio-page .town-land').waitFor()
+    await button('短暂停电').click()
+    assert.equal(await page.locator('.town-pin time').innerText(), '06:20')
+    assert.equal(await page.locator('.town-pin b').innerText(), '广场')
+    await button('持续停电').click()
+    assert.equal(await page.locator('.town-pin b').innerText(), '咖啡馆')
+    await button('播放 Truman World 实机录像').click()
+    await page.waitForFunction(() => document.querySelector('.town-movie video').currentTime > 0)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => document.querySelector('.town-movie video').paused)
+    await link('fakeOS').click()
+    await page.waitForFunction(() => document.querySelector('#fakeos').getBoundingClientRect().top < 80)
+    await button('播放 fakeOS 实机录像').click()
+    await page.waitForFunction(() => document.querySelector('.folio-trial video').currentTime > 0)
+    await link('Truman World').click()
+    await button('短暂停电').click()
+    await link('逐步回放赴约过程').click()
+    await page.locator('.folio-page .phase-bar').waitFor()
+    await page.waitForFunction(() => document.getElementById('stages').getBoundingClientRect().top < 80)
+    assert.equal(await button('短暂停电').getAttribute('aria-pressed'), 'true')
     await button('会面').click()
     for (const [condition, result] of [
       ['短暂停电', '06:20 · 广场'],
@@ -59,13 +74,20 @@ try {
     assert.match(await page.locator('.folio-notebook').innerText(), /0 条/)
     for (const entry of portfolioPages) {
       await visit(entry.path)
-      assert.equal(await page.locator('h1').innerText(), entry.title)
+      assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), entry.title)
       assert.ok(
-        await page.locator('.folio-shell').evaluate((node) => node.scrollWidth <= node.clientWidth + 2),
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth + 1 &&
+            [...document.querySelectorAll('.folio-shell :is(a,button,p,h1,h2,h3,.town-pin)')].every((el) => {
+              const rect = el.getBoundingClientRect()
+              return !rect.width || (rect.left >= -1 && rect.right <= innerWidth + 1)
+            }),
+        ),
         entry.path + ' width ' + width,
       )
       assert.equal(await page.locator('.folio-shell details, .folio-shell hr').count(), 0)
-      const rules = await page.locator('.folio-shell').evaluate((root) =>
+      const rules = await page.locator('.folio-page').evaluate((root) =>
         [...root.querySelectorAll('*')]
           .filter((el) => {
             const style = getComputedStyle(el)
@@ -98,12 +120,27 @@ try {
       })
       await page.locator('.reel-script li:first-child button[aria-current]').waitFor()
     }
+    await visit(townPage.path + '?t=16')
+    await page.locator('dialog[open] video').waitFor()
+    await page.waitForFunction(() => {
+      const v = document.querySelector('.town-movie video')
+      return v.paused && v.currentTime === 16 && v.readyState >= 2
+    })
+    await page.keyboard.press('Escape')
     await visit(fakePage.path + '#feedback')
+    if (width === 1366 || width === 390) {
+      await button('回看这 5 秒').click()
+      await page.waitForFunction(() => {
+        const v = document.querySelector('video')
+        return v.paused && v.currentTime === 36 && !v.seeking
+      })
+    }
     await button('回看 00:31').click()
     await page.waitForFunction(() => {
       const v = document.querySelector('video')
       return v.paused && v.currentTime === 31 && v.readyState >= 2
     })
+    await page.locator('.feedback-layout .frame-tabs button').last().click()
     await button('放大 00:36 画面').click()
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()

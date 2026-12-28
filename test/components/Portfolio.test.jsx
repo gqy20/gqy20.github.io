@@ -51,6 +51,34 @@ it('查询反馈定格在 36 秒，切换原速和两倍速', () => {
   fireEvent.timeUpdate(video)
   expect(button('00:39 签收渡印').getAttribute('aria-current')).toBe('step')
 })
+it('从首次查询回看五秒，停在新回复并可继续播放', () => {
+  const video = open()
+  fireEvent.click(button('回看这 5 秒'))
+  expect(video.currentTime).toBe(31)
+  expect(video.play).toHaveBeenCalledOnce()
+  video.currentTime = 36.12
+  fireEvent.timeUpdate(video)
+  expect(video.currentTime).toBe(36)
+  expect(video.pause).toHaveBeenCalledTimes(2)
+  video.currentTime = 40
+  fireEvent.timeUpdate(video)
+  expect(video.currentTime).toBe(40)
+})
+it('详情链接沿用已选供电条件，异常参数回退到持续停电', () => {
+  for (const [power, label] of [
+    ['brief', '短暂停电'],
+    ['normal', '正常供电'],
+    ['invalid', '持续停电'],
+  ]) {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={[townPage.path + '?power=' + power + '#stages']}>
+        <DecisionLab />
+      </MemoryRouter>,
+    )
+    expect(button(label).getAttribute('aria-pressed')).toBe('true')
+    unmount()
+  }
+})
 it('时间点链接仅接受片长内的秒数，兼容旧链接', () => {
   for (const invalid of ['-1', 'Infinity', 'NaN', '52', '800']) expect(startTime('?t=' + invalid, 52)).toBe(0)
   expect(startTime('?t=36.2', 52)).toBe(36.2)
@@ -59,7 +87,11 @@ it('时间点链接仅接受片长内的秒数，兼容旧链接', () => {
   expect(oldDestination('/portfolio/agent-engineering/', '')).toBe(harnessPath)
 })
 it('切换供电条件保留会面阶段，允许回放共同起点', () => {
-  render(<DecisionLab />)
+  render(
+    <MemoryRouter>
+      <DecisionLab />
+    </MemoryRouter>,
+  )
   expect(button('条件变化').getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(button('会面'))
   for (const [name, time, place] of [
