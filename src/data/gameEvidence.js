@@ -46,7 +46,7 @@ export function startTime(search, duration) {
 export const paths = [
   {
     id: 'normal',
-    name: '正常供电',
+    name: '原址可用',
     place: '广场',
     time: '06:15',
     result: '两人依照前一天的约定行动，没有发起改约',
@@ -58,10 +58,10 @@ export const paths = [
   },
   {
     id: 'brief',
-    name: '短暂停电',
+    name: '短暂不可用',
     place: '广场',
     time: '06:20',
-    result: '新提议尚未得到确认，广场已恢复供电，因此原约仍然有效',
+    result: '广场在改约确认前恢复可用，双方仍按原约在广场见面',
     events: [
       [145, '停电后提出更换地点'],
       [148, '新地点未获确认，恢复供电后在广场会面'],
@@ -69,10 +69,10 @@ export const paths = [
   },
   {
     id: 'long',
-    name: '持续停电',
+    name: '持续不可用',
     place: '咖啡馆',
     time: '06:25',
-    result: '改约得到确认，两人在新地点见面，比正常供电时晚了十分钟',
+    result: '双方确认改去咖啡馆，见面时间比原址可用时晚了十分钟',
     events: [
       [145, '一方提出更换地点'],
       [146, '另一方接受新地点'],

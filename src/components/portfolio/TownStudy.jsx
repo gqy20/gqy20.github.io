@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuPlay, LuX, LuSun, LuCloudSun, LuCloudLightning, LuMapPin } from 'react-icons/lu'
+import { LuPlay, LuX, LuMapPin, LuClock3, LuMapPinOff } from 'react-icons/lu'
 import { paths, integration, architecture, demos, clock, startTime } from '../../data/gameEvidence.js'
 import { townPage } from '../../data/portfolio.js'
 import GameReel from './GameReel.jsx'
+import MeetingMap from './MeetingMap.jsx'
 import Notebook from './Notebook.jsx'
 
 const stages = ['约定', '条件变化', '双方决定', '会面']
 const descriptions = {
-  normal: ['广场正常供电', '按原计划出发'],
-  brief: ['一方提议改约', '确认前恢复供电'],
+  normal: ['广场可用', '按原计划出发'],
+  brief: ['一方提议改约', '确认前恢复开放'],
   long: ['一方提议改约', '另一方接受'],
 }
 
@@ -18,8 +19,10 @@ function TownMovie({ overview }) {
   const dialog = useRef(null)
   const { search, hash } = useLocation()
   useEffect(() => {
-    if (!overview && (hash === '#reel' || (!hash && startTime(search, demos.town.duration))))
+    if (!overview && (hash === '#reel' || (!hash && startTime(search, demos.town.duration)))) {
       dialog.current.showModal()
+      if (hash === '#reel') movie.current.play()
+    }
   }, [overview, search, hash])
   return (
     <>
@@ -33,7 +36,7 @@ function TownMovie({ overview }) {
         }}
       >
         <LuPlay aria-hidden fill="currentColor" />
-        公寓调查<time>{clock(demos.town.duration)}</time>
+        UE5 实机演示<time>{clock(demos.town.duration)}</time>
       </button>
       <dialog
         className="town-movie"
@@ -65,42 +68,33 @@ function TownHero({ run, overview }) {
           <span>开源</span>
           {townPage.role}
         </div>
-        <Title>
-          Truman <br />
-          World
-        </Title>
+        <Title>{townPage.title}</Title>
         <p>{townPage.description}</p>
         <div className="town-tools">
           <TownMovie overview={overview} />
+          <a className="work-link" href="/#/study?project=trumanworld&lab=1">
+            微型小镇实验
+          </a>
           <a className="work-link" href="https://github.com/gqy20/TrumanWorld">
             源码
           </a>
         </div>
       </div>
-      <div className="town-sky">
-        <img src="/portfolio/map.jpg" alt="Truman World 海滨小镇实机全景" fetchPriority="high" />
-        <div className="town-pin" data-place={run.place}>
-          <span>
-            <LuMapPin aria-hidden />
-            <b>{run.place}</b>
-            <time>{run.time}</time>
-          </span>
-          <i />
-        </div>
-        <small>会面位置示意</small>
-      </div>
+      <MeetingMap run={run} key={run.id} />
     </div>
   )
 }
 
-const conditions = { normal: LuSun, brief: LuCloudSun, long: LuCloudLightning }
+const conditions = { normal: LuMapPin, brief: LuClock3, long: LuMapPinOff }
 
-export function DecisionLab({ overview = false }) {
+export function DecisionLab({ overview = false, selected: choice, onSelect, detailPath = townPage.path }) {
   const { search } = useLocation()
-  const [selected, choose] = useState(() => {
+  const [localSelection, setLocalSelection] = useState(() => {
     const power = new URLSearchParams(search).get('power')
     return paths.some((path) => path.id === power) ? power : 'long'
   })
+  const selected = choice ?? localSelection
+  const choose = onSelect ?? setLocalSelection
   const [phase, setPhase] = useState(1)
   const run = paths.find((p) => p.id === selected)
   const [change, action] = descriptions[run.id]
@@ -111,7 +105,7 @@ export function DecisionLab({ overview = false }) {
       change,
       selected === 'normal'
         ? '地点可用，原约继续生效。'
-        : '广场停电时，一方提出换地点。对方确认前，原约仍然有效。',
+        : '广场暂时不可用，一方提议改去咖啡馆。对方确认前，原约仍然有效。',
     ],
     ['协商结果', action, run.result + '。'],
     ['实际会面', run.time + ' · ' + run.place, run.events.at(-1)[1] + '。'],
@@ -121,8 +115,8 @@ export function DecisionLab({ overview = false }) {
       <TownHero run={run} overview={overview} />
       <div className="town-experiment" id="stages" tabIndex={-1}>
         <div>
-          <h2>广场停电，他们还会赴约吗？</h2>
-          <p>Alice 和 Lauren 约好次日在广场见面。三次模拟使用同一存档，只改变供电条件。</p>
+          <h2>原定地点不可用，约定还算数吗？</h2>
+          <p>两名居民约好次日在广场见面。模拟中，停电的广场不可用。三组实验只改变停电时长。</p>
         </div>
         <div className="scenario-compare" role="group" aria-label="选择一组赴约记录">
           {paths.map((path) => {
@@ -155,9 +149,10 @@ export function DecisionLab({ overview = false }) {
       </p>
       {overview ? (
         <div className="folio-links">
-          <a href={townPage.path + '?power=' + selected + '#stages'}>逐步回放赴约过程</a>
-          <a href={townPage.path + '#harness'}>决策与架构</a>
-          <a href={townPage.path + '#engineering'}>性能实测</a>
+          <a href={detailPath + '#stages'}>逐步回放赴约过程</a>
+          <a href={detailPath + '#harness'}>决策与架构</a>
+          <a href={detailPath + '#notebook'}>四种身份的笔记</a>
+          <a href={detailPath + '#engineering'}>性能实测</a>
         </div>
       ) : (
         <>
@@ -187,6 +182,7 @@ export function DecisionLab({ overview = false }) {
           </div>
           <div className="folio-links">
             <a href={integration + '#三组跨日赴约'}>三组赴约记录</a>
+            <a href="#notebook">调查笔记</a>
             <a href="#harness">决策与架构</a>
             <a href="#engineering">性能实测</a>
           </div>
@@ -197,7 +193,12 @@ export function DecisionLab({ overview = false }) {
 }
 
 const pipeline = [
-  ['感知', '广场停电', '广场在次日出发前停电。', '回放记录了场所状态，没有记录每位居民何时、通过什么渠道获知。'],
+  [
+    '感知',
+    '广场停电',
+    '出发前广场停电，规则将它标为不可用。',
+    '回放记录了场所状态，没有记录每位居民何时、通过什么渠道获知。',
+  ],
   [
     '记忆',
     '昨天的约定仍在',
@@ -214,7 +215,7 @@ const pipeline = [
     '确认',
     '另一方同意改约',
     '第 146 步，另一方接受了新地点。',
-    '对照短暂停电组，提出改约但没有得到确认，最终仍按原约见面。',
+    '对照短暂不可用组，提出改约但没有得到确认，最终仍按原约见面。',
   ],
   [
     '执行',
@@ -230,7 +231,7 @@ export function Harness() {
     <section className="folio-chapter" id="harness" tabIndex={-1}>
       <h2>一次改约，何时真正生效？</h2>
       <p>
-        沿着持续停电这一局，查看既有约定如何改变后续行动。居民提出行动后，模拟后端负责校验并执行，再将结果同步给客户端。
+        沿着持续不可用这一局，查看既有约定如何改变后续行动。居民提出行动后，模拟后端负责校验并执行，再将结果同步给客户端。
       </p>
       <div className="folio-inspector">
         <div className="layer-stack" role="group" aria-label="决策链">
@@ -243,7 +244,7 @@ export function Harness() {
           ))}
         </div>
         <div className="layer-note" aria-live="polite">
-          <small>持续停电 · {pipeline[stage][0]}</small>
+          <small>持续不可用 · {pipeline[stage][0]}</small>
           <h3>{title}</h3>
           <p>{fact}</p>
           <p>{mechanism}</p>
@@ -272,12 +273,12 @@ export function Harness() {
   )
 }
 
-export default function TownStudy({ overview }) {
+export default function TownStudy({ overview, ...selection }) {
   return (
     <section className="folio-town">
       <div className="folio-shell">
-        <DecisionLab overview={overview} />
-        <Notebook />
+        <DecisionLab overview={overview} {...selection} />
+        {!overview && <Notebook />}
         {!overview && (
           <>
             <Harness />

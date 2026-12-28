@@ -151,12 +151,12 @@ ${style}
     const image = '/portfolio/' + demo.poster
     let body = link(indexPage.path,'技术作品集') + '<h1>' + esc(entry.title) + '</h1><p>' + esc(entry.description) +
       '</p><h2>' + esc(demo.title) + '</h2>' +
-      '<video controls playsinline preload="none" style="width:100%" poster="' + image +
+      '<video id="reel" controls playsinline preload="none" style="width:100%" poster="' + image +
       '" src="/portfolio/' + demo.asset + '.mp4"><track kind="captions" srclang="zh" label="中文步骤摘要" src="' +
       esc(captions(demo)) + '"></video><p>' + esc(demo.label) + '</p><ol>' +
       demo.chapters.map(([,label,note]) => '<li>' + esc(label + ' · ' + note) + '</li>').join('') + '</ol>'
     if (town) {
-      body += '<h2 id="compare">广场停电对照实验</h2><p>同一存档的三组规则模拟。</p>' +
+      body += '<h2 id="compare">原定地点不可用，约定还算数吗？</h2><p id="stages">同一存档的三组规则模拟将停电的广场标为不可用，只有双方确认后才更换地点。</p>' +
         paths.map(p => '<p>' + esc([p.name,p.result,p.time,p.place].join(' · ')) + '</p>').join('') +
         link(integration,'查看联调记录') + '<h2 id="harness">智能体运行时</h2>' +
         '<p>居民提出行动，后端校验权限、位置和资源，再将执行结果同步到 UE5。</p>'+link(architecture,'查看智能体架构')
@@ -225,7 +225,7 @@ ${style}
       `<h1>${esc(name)}</h1><p>${esc(profile.summary)}</p>
       ${demo ? `<img src="${image}" alt="${esc(demo.alt)}" width="1200" height="630">
       ${link('/#/study?project=' + demo.id + '&lab=1','进入实验室')} · ` : ''}
-      ${name === 'TrumanWorld' ? link(townPage.path,'实机与决策回放') + ' · ' : ''}${link(url,'GitHub 源码')}<h2>${esc(profile.title)}</h2>
+      ${name === 'TrumanWorld' ? link(townPage.path+'#reel','UE5 实机演示')+' · '+link(townPage.path+'#stages','赴约实验与决策回放') + ' · ' : ''}${link(url,'GitHub 源码')}<h2>${esc(profile.title)}</h2>
       ${example ? '<p>'+esc(example)+'</p>' : ''}
       ${story ? '<p>' + esc(story.problem) + '</p><p>' + esc(story.built.join(' · ')) + '</p>' : ''}
       ${profile.steps ? '<p>' + esc(profile.steps.join(' → ')) + '</p>' : ''}

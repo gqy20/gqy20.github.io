@@ -4,11 +4,11 @@ import { LuPlay, LuDownload, LuLink, LuZoomIn, LuX, LuScanSearch } from 'react-i
 import { demos, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
 import { copyText } from '../../utils/clipboard.js'
 
-export default function GameReel({ entry, overview = false, ref }) {
+export default function GameReel({ entry, overview = false, initialTime, onTime, ref }) {
   const { search } = useLocation()
   const isTrial = entry.asset === 'playtest'
   const demo = isTrial ? demos.fakeos : demos.town
-  const initial = overview ? 0 : startTime(search, demo.duration)
+  const initial = initialTime ?? (overview ? 0 : startTime(search, demo.duration))
   const preview = initial || demo.preview || 0
   const stopAt = useRef(null)
   const [elapsed, setElapsed] = useState(preview)
@@ -52,11 +52,14 @@ export default function GameReel({ entry, overview = false, ref }) {
       el.currentTime = end
     }
     setElapsed(Math.floor(el.currentTime))
+    if (el.paused || el.seeking) onTime?.(Math.floor(Math.min(el.currentTime, demo.duration - 0.1) * 10) / 10)
+    else onTime?.(Math.floor(el.currentTime))
     setChapter(chapterAt(demo.chapters, el.currentTime))
   }
   async function jump(seconds, freeze = false, end = null) {
     const el = video.current
     stopAt.current = end
+    onTime?.(seconds)
     setElapsed(Math.floor(seconds))
     setShare('')
     setStarted(true)
@@ -97,6 +100,7 @@ export default function GameReel({ entry, overview = false, ref }) {
               poster={started ? undefined : '/portfolio/' + demo.poster}
               aria-label={demo.name + ' 无声实机录像'}
               onTimeUpdate={updateTime}
+              onPause={updateTime}
               onSeeking={(e) => {
                 if (
                   e.currentTarget.currentTime < frames[0].second ||
@@ -197,7 +201,7 @@ export default function GameReel({ entry, overview = false, ref }) {
           </small>
         </div>
       </section>
-      {isTrial && <Feedback jump={jump} video={video} />}
+      {isTrial && <Feedback jump={jump} video={video} overview={overview} />}
     </>
   )
 }
@@ -207,7 +211,7 @@ const frames = [
   { second: 36, label: '更换问法', description: '提示区恢复为“季伯留笺”，旧的“未查到”已消失。' },
 ]
 
-function Feedback({ jump, video }) {
+function Feedback({ jump, video, overview }) {
   const dialog = useRef(null)
   const [frame, select] = useState(frames[1])
   const src = '/portfolio/query-' + frame.second + '.jpg'
@@ -290,46 +294,50 @@ function Feedback({ jump, video }) {
         {choices}
         <p aria-live="polite">{frame.description}</p>
       </dialog>
-      <div className="trial-stats">
-        <h3>两次独立盲玩</h3>
-        <p>
-          两局都从新存档开始，完成《潮落之前》七章，到达同一结局。用 CLI 重放两局操作，最终状态分别与原局一致。
-        </p>
-        <div className="bench-pair">
-          <div>
-            <h3>第一局</h3>
-            <strong>约 17 分钟</strong>
-            <p>1440p 录像，重放校验 705 步</p>
-          </div>
-          <div>
-            <h3>第二局</h3>
-            <strong>约 20 分钟</strong>
-            <p>1080p 录像，重放校验 604 步</p>
-          </div>
-        </div>
-      </div>
-      <section id="permissions" tabIndex={-1} className="folio-chapter">
-        <h2>同一次查询，谁能看到什么？</h2>
-        <p>
-          我把剧情和谜题放进 YAML 内容包，让作者独立修改。命令行与 Electron 桌面端共用一套 TypeScript
-          规则引擎，试玩者只能看到游戏窗口。
-        </p>
-        <div className="bench-pair">
-          <div>
-            <h3>开发者用 CLI 验证规则</h3>
+      {!overview && (
+        <>
+          <div className="trial-stats">
+            <h3>两次独立盲玩</h3>
             <p>
-              用 <code>dispatch</code> 提交查询，<code>state</code> 核对状态，<code>replay</code>{' '}
-              逐步重放。这样能确认查询命中了哪条规则。
+              两局都从新存档开始，完成《潮落之前》七章，到达同一结局。用 CLI 重放两局操作，最终状态分别与原局一致。
             </p>
+            <div className="bench-pair">
+              <div>
+                <h3>第一局</h3>
+                <strong>约 17 分钟</strong>
+                <p>1440p 录像，重放校验 705 步</p>
+              </div>
+              <div>
+                <h3>第二局</h3>
+                <strong>约 20 分钟</strong>
+                <p>1080p 录像，重放校验 604 步</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <h3>智能体用 Playwright 操作界面</h3>
+          <section id="permissions" tabIndex={-1} className="folio-chapter">
+            <h2>同一次查询，谁能看到什么？</h2>
             <p>
-              只看游戏窗口，靠点击和输入查证。它看到了新回复，却仍担心上一次查询失败。把这些解说与录屏同步，开发者就能回到当时的界面核实。
+              我把剧情和谜题放进 YAML 内容包，让作者独立修改。命令行与 Electron 桌面端共用一套 TypeScript
+              规则引擎，试玩者只能看到游戏窗口。
             </p>
-          </div>
-        </div>
-      </section>
+            <div className="bench-pair">
+              <div>
+                <h3>开发者用 CLI 验证规则</h3>
+                <p>
+                  用 <code>dispatch</code> 提交查询，<code>state</code> 核对状态，<code>replay</code>{' '}
+                  逐步重放。这样能确认查询命中了哪条规则。
+                </p>
+              </div>
+              <div>
+                <h3>智能体用 Playwright 操作界面</h3>
+                <p>
+                  只看游戏窗口，靠点击和输入查证。它看到了新回复，却仍担心上一次查询失败。把这些解说与录屏同步，开发者就能回到当时的界面核实。
+                </p>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
     </section>
   )
 }

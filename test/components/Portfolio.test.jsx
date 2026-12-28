@@ -64,11 +64,11 @@ it('从首次查询回看五秒，停在新回复并可继续播放', () => {
   fireEvent.timeUpdate(video)
   expect(video.currentTime).toBe(40)
 })
-it('详情链接沿用已选供电条件，异常参数回退到持续停电', () => {
+it('详情链接沿用已选供电条件，异常参数回退到持续不可用', () => {
   for (const [power, label] of [
-    ['brief', '短暂停电'],
-    ['normal', '正常供电'],
-    ['invalid', '持续停电'],
+    ['brief', '短暂不可用'],
+    ['normal', '原址可用'],
+    ['invalid', '持续不可用'],
   ]) {
     const { unmount } = render(
       <MemoryRouter initialEntries={[townPage.path + '?power=' + power + '#stages']}>
@@ -95,9 +95,9 @@ it('切换供电条件保留会面阶段，允许回放共同起点', () => {
   expect(button('条件变化').getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(button('会面'))
   for (const [name, time, place] of [
-    ['持续停电', '06:25', '咖啡馆'],
-    ['短暂停电', '06:20', '广场'],
-    ['正常供电', '06:15', '广场'],
+    ['持续不可用', '06:25', '咖啡馆'],
+    ['短暂不可用', '06:20', '广场'],
+    ['原址可用', '06:15', '广场'],
   ]) {
     fireEvent.click(button(name))
     expect(screen.getByRole('heading', { name: time + ' · ' + place })).toBeTruthy()
