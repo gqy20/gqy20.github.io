@@ -36,10 +36,21 @@ try {
     await page.goto('/')
     await page.locator('#root .plan-portfolio').click()
     await page.locator('.folio-page .town-land').waitFor()
-    await button('短暂停电').click()
+    assert.equal(await page.locator('.masthead-links [aria-current=page]').innerText(), '项目')
+    const theme = page.locator('.theme-toggle')
+    const ink = () => page.locator('.folio-page').evaluate((el) => getComputedStyle(el).color)
+    const before = await ink()
+    await theme.click()
+    await page.waitForFunction(
+      (prev) => getComputedStyle(document.querySelector('.folio-page')).color !== prev,
+      before,
+    )
+    await button('短暂不可用').click()
+    await button('查看咖啡馆的赴约记录').click()
+    assert.match(await page.locator('.meeting-map figcaption').innerText(), /未获确认/)
     assert.equal(await page.locator('.town-pin time').innerText(), '06:20')
     assert.equal(await page.locator('.town-pin b').innerText(), '广场')
-    await button('持续停电').click()
+    await button('持续不可用').click()
     assert.equal(await page.locator('.town-pin b').innerText(), '咖啡馆')
     await button('播放 Truman World 实机录像').click()
     await page.waitForFunction(() => document.querySelector('.town-movie video').currentTime > 0)
@@ -50,16 +61,26 @@ try {
     await button('播放 fakeOS 实机录像').click()
     await page.waitForFunction(() => document.querySelector('.folio-trial video').currentTime > 0)
     await link('Truman World').click()
-    await button('短暂停电').click()
+    await button('短暂不可用').click()
+    if (width === 390) {
+      await link('逐步回放赴约过程').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      const y = await page.evaluate(() => scrollY)
+      await link('逐步回放赴约过程').click()
+      await page.locator('.phase-bar').waitFor()
+      await page.goBack()
+      await page.locator('.folio-trial').waitFor()
+      assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
+      await page.waitForFunction((top) => Math.abs(scrollY - top) < 10, y)
+    }
     await link('逐步回放赴约过程').click()
     await page.locator('.folio-page .phase-bar').waitFor()
     await page.waitForFunction(() => document.getElementById('stages').getBoundingClientRect().top < 80)
-    assert.equal(await button('短暂停电').getAttribute('aria-pressed'), 'true')
+    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
     await button('会面').click()
     for (const [condition, result] of [
-      ['短暂停电', '06:20 · 广场'],
-      ['正常供电', '06:15 · 广场'],
-      ['持续停电', '06:25 · 咖啡馆'],
+      ['短暂不可用', '06:20 · 广场'],
+      ['原址可用', '06:15 · 广场'],
+      ['持续不可用', '06:25 · 咖啡馆'],
     ]) {
       await button(condition).click()
       assert.equal(await page.locator('.phase-panel h3').innerText(), result)
@@ -72,6 +93,19 @@ try {
     assert.match(await page.locator('.folio-notebook').innerText(), /1 条/)
     await button('导演').click()
     assert.match(await page.locator('.folio-notebook').innerText(), /0 条/)
+    await button('短暂不可用').click()
+    await link('返回作品集').click()
+    await page.locator('.folio-trial').waitFor()
+    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
+    await button('回看 00:36').click()
+    await link('单独打开 fakeOS').click()
+    await page.locator('.trial-stats').waitFor()
+    await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
+    await link('技术作品集').click()
+    await page.locator('.town-land').waitFor()
+    await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
+    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
+    assert.ok(Math.abs(await page.locator('#fakeos').evaluate((el) => el.getBoundingClientRect().top)) < 80)
     for (const entry of portfolioPages) {
       await visit(entry.path)
       assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), entry.title)
@@ -175,6 +209,15 @@ try {
     await visit(url)
     assert.equal(page.url(), base + path)
   }
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/projects/')
+  await link('UE5 实机演示').click()
+  await page.locator('.town-movie[open]').waitFor()
+  await page.waitForFunction(() => document.querySelector('.town-movie video').currentTime > 0.05)
+  await page.keyboard.press('Escape')
+  await link('微型小镇实验').click()
+  await page.locator('.town-view[aria-label^="干预线"]').waitFor()
+  await button('保存实验票根').waitFor()
   const plain = await browser.newPage({ baseURL: base, javaScriptEnabled: false })
   for (const entry of [townPage, fakePage]) {
     await plain.goto(entry.path)

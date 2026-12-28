@@ -3,13 +3,13 @@ import { PiPlanetLight, PiFilesLight, PiCpuLight } from 'react-icons/pi'
 export const featured = [
   {
     id: 'trumanworld',
-    caption: '多智能体小镇',
-    action: '进入小镇',
+    caption: '多智能体社会模拟',
+    action: '微型小镇实验',
     name: 'TrumanWorld',
     Icon: PiPlanetLight,
     topic: '多智能体社会',
     question: '一座小城怎样记住一件事？',
-    text: '点亮咖啡馆，看看谁最先听到消息。',
+    text: '在微型实验中让咖啡免费，观察消息如何在 10 位居民间传开。',
   },
   {
     id: 'issuelab',

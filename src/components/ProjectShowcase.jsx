@@ -1,4 +1,4 @@
-import { townPage } from '../data/portfolio.js'
+import { townPage, projectLabel } from '../data/portfolio.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLaunchLab } from '../hooks/useLaunchLab.js'
 import { LuCat } from 'react-icons/lu'
@@ -11,7 +11,7 @@ import ProjectScene from './study/ProjectScene.jsx'
 import './study/ProjectScene.css'
 
 const CitationPreview = lazy(() => import('./lab/CitationPreview.jsx'))
-const displayName = (name) => (name === 'bitcat' ? 'BitCat' : name)
+const displayName = (name) => (name === 'bitcat' ? 'BitCat' : projectLabel(name))
 const sceneFor = (name) => featured.find((item) => item.name === name)
 
 export default function ProjectShowcase({ projects, selected, select }) {
@@ -78,7 +78,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
               </ProjectLink>
             )}
             <SourceLinks project={project} />
-            {scene?.id === 'trumanworld' && <a className="showcase-reel" href={townPage.path}>实机回放</a>}
+            {scene?.id === 'trumanworld' && <a className="showcase-reel" href={townPage.path+'#reel'}>UE5 实机演示</a>}
           </div>
         </div>
         <div className="showcase-stage" data-scene={scene?.id || 'bitcat'} data-moving={moving}>

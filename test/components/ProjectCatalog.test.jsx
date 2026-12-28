@@ -21,6 +21,7 @@ function mount(path = '/projects?view=all') {
     </MemoryRouter>,
   )
 }
+const label = p => p.name === 'TrumanWorld' ? 'Truman World' : p.name
 const rows = () => [...document.querySelectorAll('.directory-project-name')].map((a) => a.textContent)
 const button = (name) => screen.getByRole('button', { name })
 const search = () => screen.getByRole('searchbox', { name: '搜索项目' })
@@ -28,12 +29,12 @@ const search = () => screen.getByRole('searchbox', { name: '搜索项目' })
 it('目录完整呈现，每个项目均可直接打开，分类不再限制条目数', () => {
   mount()
   const all = data.allProjects
-  expect(new Set(rows())).toEqual(new Set(all.map((p) => p.name)))
+  expect(new Set(rows())).toEqual(new Set(all.map(label)))
   expect(rows().length).toBe(all.length)
   expect(document.querySelector('.directory-more')).toBeNull()
   const agents = all.filter((p) => getPortfolioTrack(p).id === 'agent-systems')
   fireEvent.click(button(/^智能体系统/))
-  expect(new Set(rows())).toEqual(new Set(agents.map((p) => p.name)))
+  expect(new Set(rows())).toEqual(new Set(agents.map(label)))
   expect(rows()).toHaveLength(agents.length)
 })
 
@@ -42,11 +43,11 @@ it('全局排序可切换，选择后焦点回到排序按钮', () => {
   const trigger = button('项目排序方式')
   fireEvent.click(trigger)
   fireEvent.click(button('Stars'))
-  expect(rows()).toEqual([...data.allProjects].sort((a, b) => b.stars - a.stars).map((p) => p.name))
+  expect(rows()).toEqual([...data.allProjects].sort((a, b) => b.stars - a.stars).map(label))
   expect(document.activeElement).toBe(trigger)
   fireEvent.click(trigger)
   fireEvent.click(button('A–Z'))
-  expect(rows()).toEqual(data.allProjects.map((p) => p.name).sort((a, b) => a.localeCompare(b)))
+  expect(rows()).toEqual([...data.allProjects].sort((a, b) => a.name.localeCompare(b.name)).map(label))
 })
 
 it('预设搜索能被清除，空结果可以复位', () => {
@@ -75,5 +76,7 @@ it('从目录切换到精选再返回时保留分类和关键词', async () => {
   fireEvent.click(button('全部项目'))
   expect(search().value).toBe('TrumanWorld')
   expect(button(/^智能体系统/).getAttribute('aria-pressed')).toBe('true')
-  expect(rows()).toEqual(['TrumanWorld'])
+  expect(rows()).toEqual(['Truman World'])
+  fireEvent.change(search(), {target:{value:'Truman World'}})
+  expect(rows()).toEqual(['Truman World'])
 })

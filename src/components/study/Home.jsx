@@ -1,5 +1,5 @@
 import { LuClapperboard } from 'react-icons/lu'
-import { indexPage } from '../../data/portfolio.js'
+import { indexPage, projectLabel } from '../../data/portfolio.js'
 import { useQuickTerminal } from "../QuickTerminal.jsx"
 import { tagline, interests } from '../../data/identity.js'
 import { useRoomCamera } from "./useRoomCamera.js"
@@ -139,7 +139,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
             onBlur={clearPreview}
             onClick={() => { clearPreview(); open(id) }}>
             <Icon aria-hidden />
-            <span>{name}<small>{caption}</small></span>
+            <span>{projectLabel(name)}<small>{caption}</small></span>
           </button>
         ))}
       </section>

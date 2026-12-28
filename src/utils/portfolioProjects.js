@@ -1,3 +1,4 @@
+import { projectLabel } from '../data/portfolio.js'
 import { profiles } from '../data/projectProfiles.js'
 import portfolioConfig from '../data/project-portfolio.js'
 
@@ -58,6 +59,7 @@ const projectMatchesSearch = (project, searchTerm) => {
 
   const haystack = [
     project.name,
+    projectLabel(project.name),
     project.description,
     project.language,
     project.category,

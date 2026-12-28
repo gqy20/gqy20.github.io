@@ -1,3 +1,4 @@
+import { indexPage, projectLabel } from '../data/portfolio.js'
 import { LanguageMark, SourceLinks, ProjectLink } from './ProjectLinks.jsx'
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -98,15 +99,16 @@ export default function Projects() {
       <PageHeader />
       <div className="projects-shell">
         <div className="catalog-tools">
-          <h1>开源项目</h1>
-          <div className="catalog-tabs" role="group" aria-label="项目视图" data-all={directory}>
+          <h1>{directory?'开源项目':'项目'}</h1>
+          <div className="catalog-views"><div className="catalog-tabs" role="group" aria-label="项目视图" data-all={directory}>
             <button aria-pressed={!directory} onClick={() => changeView(false)}>
               精选
             </button>
             <button aria-label="全部项目" aria-pressed={directory} onClick={() => changeView(true)}>
-              全部 <small>{total ?? '…'}</small>
+              开源 <small>{total ?? '…'}</small>
             </button>
           </div>
+          <a className="catalog-games" href={indexPage.path} aria-label={indexPage.title}>AI 游戏</a></div>
           <div className="catalog-actions">
             <div className="catalog-search" data-open={searching}>
               <button
@@ -252,7 +254,7 @@ function DirectoryItem({ project }) {
   const title = narrative.title !== portfolioTrack.label ? narrative.title : narrative.summary
   return (
     <li className="directory-item">
-      <ProjectLink name={name} className="directory-project-name" description={title} />
+      <ProjectLink name={name} className="directory-project-name" description={title}>{projectLabel(name)}</ProjectLink>
       <span className="directory-title">{title}</span>
       <div className="directory-meta">
         {isArchived && <small>已归档</small>}

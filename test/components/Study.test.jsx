@@ -120,8 +120,8 @@ describe('书房档案', () => {
   it('切换项目不叠加面板',async()=>{
     mountHome()
     click(/IssueLab/)
-    click(/TrumanWorld\s*多智能体社会/)
-    expect(screen.getByText('进入小镇')).toBeDefined()
+    click(/^Truman World\s*多智能体社会$/)
+    expect(screen.getByText('微型小镇实验')).toBeDefined()
     click(/article-mcp\s*学术检索/)
     await screen.findByText('一句提问怎样变成一份文献清单？')
     expect(screen.getByText('探索图谱')).toBeDefined()
@@ -205,7 +205,7 @@ describe('图纸与场景切换', () => {
     const preview = () => document.querySelector('.plan-ink .lit')?.dataset.scene
     const entries = document.querySelectorAll('.plan-index button')
     expect([...entries].map(button => button.textContent)).toEqual([
-      'TrumanWorld多智能体小镇', 'IssueLab论文协作评审', 'article-mcp文献检索与引用',
+      'Truman World多智能体社会模拟', 'IssueLab论文协作评审', 'article-mcp文献检索与引用',
     ])
     expect(preview()).toBeUndefined()
     fireEvent.pointerEnter(entries[0])
@@ -365,7 +365,7 @@ describe('书房链接和访问记忆', () => {
     mountHome()
     fireEvent.click(screen.getByRole('link', { name: '进入书房' }))
     await openComputerProjects()
-    click(/TrumanWorld\s*多智能体社会/)
+    click(/Truman World\s*多智能体社会/)
     dismissSheet()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await openComputerProjects()
@@ -589,7 +589,7 @@ describe('书房绿植', () => {
 it('项目面板保留源码和体验入口，移除目录和时间线按钮', () => {
   mountHome()
   click(/IssueLab/)
-  for (const name of ['TrumanWorld', 'article-mcp', 'IssueLab']) {
+  for (const name of ['Truman World', 'article-mcp', 'IssueLab']) {
     fireEvent.click(document.querySelector('.bench-nav [aria-label^="'+name+' "]'))
     const panel = document.querySelector('.bench')
     expect(panel.querySelector('[aria-label="源代码"]')).not.toBeNull()

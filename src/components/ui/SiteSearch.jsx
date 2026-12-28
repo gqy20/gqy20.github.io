@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LuSearch, LuActivity, LuBookOpen, LuFolder, LuFlaskConical, LuCompass, LuPlay } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { projectLabel } from '../../data/portfolio.js'
 import { profiles } from '../../data/projectProfiles.js'
 import ProjectDemo from '../ProjectDemo.jsx'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
@@ -311,7 +312,7 @@ function Lookup({ dismiss, initial, visit }) {
               >
                 {!quick && <Icon aria-hidden />}
                 {quick ? <span>{shortNames[result.path] || result.name}</span> :
-                  <span><strong>{result.name}</strong>{result.summary && <small>{result.summary}</small>}</span>}
+                  <span><strong>{result.type==='项目'?projectLabel(result.name):result.name}</strong>{result.summary && <small>{result.summary}</small>}</span>}
               </a>
               )
             })}

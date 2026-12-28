@@ -1,4 +1,4 @@
-import { townPage } from '../../data/portfolio.js'
+import { townPage, projectLabel } from '../../data/portfolio.js'
 import { TerminalButton } from "../QuickTerminal.jsx"
 import { showcasePath } from "../../data/showcase.js"
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -141,8 +141,8 @@ export default function FeaturedCover({ navigation, page = false }) {
             <button className="ink-action" data-lab onClick={() => launch(scene)}>{action}</button>
           </div>
           <div className="cover-reading">
-            {id === 'trumanworld' && <a href={townPage.path}><LuMonitor aria-hidden />实机与决策回放</a>}
-            {id === 'trumanworld' && <a href={url+'/blob/main/docs/images/event-timeline.png'} target="_blank" rel="noreferrer"><LuImages />事件记录</a>}
+            {id === 'trumanworld' && <a href={townPage.path+'#reel'}>UE5 实机演示</a>}
+            {id === 'trumanworld' && <a href={townPage.path+'#stages'}>赴约实验与决策回放</a>}
             {post && <Link to={'/blog/'+post.slug} state={{ sourcePanel:page ? 'profile' : 'projects', sourcePath:pathname+search }}>
               <LuBookMarked/>{readingNote(post)[0]}</Link>}
             {id === 'article-mcp' && <a href={url+'#5-个核心工具'} target="_blank" rel="noreferrer"><LuBookMarked/>工具定义</a>}
@@ -153,9 +153,9 @@ export default function FeaturedCover({ navigation, page = false }) {
     </div>
     <nav aria-label="精选项目" className="bench-nav">
       {featured.map(({ name, id: tab, topic, Icon }) => (
-        <button key={tab} aria-label={name + ' ' + topic} aria-pressed={id === tab}
+        <button key={tab} aria-label={projectLabel(name) + ' ' + topic} aria-pressed={id === tab}
           onClick={() => { if (id !== tab) changeProject(tab) }}>
-          <Icon aria-hidden /><span>{name}</span>
+          <Icon aria-hidden /><span>{projectLabel(name)}</span>
         </button>
       ))}
       <a {...link("projects")} aria-label="项目目录" data-tip="全部项目" className="cover-directory"><LuLayoutGrid aria-hidden /></a>
