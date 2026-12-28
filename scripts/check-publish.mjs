@@ -1,3 +1,4 @@
+import { portfolioPages } from '../src/data/portfolio.js'
 import { revision } from './search-revisions.mjs'
 import { projectSearchInfo, projectSearchTitle } from '../src/data/projectSearch.js'
 import { topics } from "../src/data/topics.js"
@@ -35,6 +36,10 @@ function checkPage(file, url, post) {
     assert.equal(doc.querySelector('.masthead-links [aria-current]')?.textContent,'博客')
     assert.equal(doc.querySelectorAll('.topic-work').length,topic.projects.length)
     assert.equal(doc.querySelectorAll('.topic-note').length,topic.posts.length)
+  }
+  for (const el of doc.querySelectorAll('video[src]')) {
+    checkAsset(el.src)
+    checkAsset(el.poster)
   }
   for (const el of doc.querySelectorAll('script[src], img[src], link[rel=stylesheet]')) {
     checkAsset(el.src || el.href)
@@ -93,7 +98,7 @@ const publicPosts = JSON.parse(read('blog/index.json'))
 assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + '/blog/' + encodeURIComponent(p.slug) + '/'))
 assert.equal(new Set(urls).size, urls.length)
 const required = ['/', '/about/', '/projects/', '/blog/', '/journey/', '/courses/git/',
-  ...topics.map(t => '/topics/' + t.slug + '/'), ...showcases.map(p => showcasePath(p.id))]
+  ...portfolioPages.map(p => p.path), ...topics.map(t => '/topics/' + t.slug + '/'), ...showcases.map(p => showcasePath(p.id))]
 for (const route of required) assert.ok(urls.includes(origin + route), route)
 for (const post of publicPosts) {
   assert.ok(urls.includes(post.url))
