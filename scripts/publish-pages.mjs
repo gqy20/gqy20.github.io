@@ -148,7 +148,7 @@ ${style}
   for (const entry of casePages) {
     const town = entry === townPage
     const demo = town ? demos.town : demos.fakeos
-    const image = '/portfolio/'+entry.asset+'.jpg'
+    const image = '/portfolio/' + demo.poster
     let body = link(indexPage.path,'技术作品集') + '<h1>' + esc(entry.title) + '</h1><p>' + esc(entry.description) +
       '</p><h2>' + esc(demo.title) + '</h2>' +
       '<video controls playsinline preload="none" style="width:100%" poster="' + image +

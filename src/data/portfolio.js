@@ -12,7 +12,8 @@ export const townPage = {
   asset: 'town',
   role: '多智能体社会模拟',
   tech: 'Python · C++ · UE5',
-  description: '我独立开发了小镇模拟和 UE5 客户端。导演改变环境条件，居民根据各自的见闻和约定调整计划。',
+  description:
+    '我独立开发了世界模拟后端与 UE5 客户端。导演可以改变环境，居民根据自己的见闻、记忆和约定决定下一步行动。',
   action: '比较三种赴约结果',
   section: 'compare',
   tags: '游戏研发 作品集 AI NPC UE5 角色决策 停电',
@@ -23,7 +24,8 @@ export const fakePage = {
   asset: 'playtest',
   role: '桌面推理游戏框架',
   tech: 'TypeScript · Electron · Playwright',
-  description: '我负责游戏框架和自动试玩工具。两名智能体仅凭画面独立通关七章，分别用时约 17 分钟和 20 分钟。',
+  description:
+    '我开发了游戏框架和自主试玩工具。两名智能体只看屏幕，用 Playwright 操作游戏窗口，各自完成《潮落之前》全部七章。',
   action: '查看第 36 秒的反馈',
   section: 'feedback',
   tags: 'Playwright 盲玩 试玩 解谜 复盘 游戏研发 自动化',

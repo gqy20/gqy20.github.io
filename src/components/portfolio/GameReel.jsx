@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuPlay, LuDownload, LuLink, LuZoomIn, LuX } from 'react-icons/lu'
+import { LuPlay, LuDownload, LuLink, LuZoomIn, LuX, LuScanSearch } from 'react-icons/lu'
 import { demos, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
 import { copyText } from '../../utils/clipboard.js'
 
-export default function GameReel({ entry }) {
+export default function GameReel({ entry, overview = false, ref }) {
   const { search } = useLocation()
   const isTrial = entry.asset === 'playtest'
   const demo = isTrial ? demos.fakeos : demos.town
-  const initial = startTime(search, demo.duration)
+  const initial = overview ? 0 : startTime(search, demo.duration)
+  const preview = initial || demo.preview || 0
+  const stopAt = useRef(null)
+  const [elapsed, setElapsed] = useState(preview)
   const video = useRef(null)
   const screen = useRef(null)
-  const [chapter, setChapter] = useState(chapterAt(demo.chapters, initial))
+  const [chapter, setChapter] = useState(chapterAt(demo.chapters, preview))
   const [started, setStarted] = useState(initial > 0)
   const [failed, setFailed] = useState(false)
   const [share, setShare] = useState('')
@@ -21,7 +24,9 @@ export default function GameReel({ entry }) {
 
   useEffect(() => {
     if (!initial) return
+    stopAt.current = null
     video.current.pause()
+    setElapsed(Math.floor(initial))
     video.current.currentTime = initial
     setStarted(true)
     setChapter(chapterAt(demo.chapters, initial))
@@ -33,15 +38,33 @@ export default function GameReel({ entry }) {
     return () => clearTimeout(timer)
   }, [share])
 
-  async function jump(seconds, freeze = false) {
+  useImperativeHandle(ref, () => ({
+    play: () => jump(video.current.ended ? 0 : video.current.currentTime),
+    pause: () => video.current.pause(),
+  }))
+
+  function updateTime(event) {
+    const el = event.currentTarget
+    if (stopAt.current !== null && el.currentTime >= stopAt.current) {
+      const end = stopAt.current
+      stopAt.current = null
+      el.pause()
+      el.currentTime = end
+    }
+    setElapsed(Math.floor(el.currentTime))
+    setChapter(chapterAt(demo.chapters, el.currentTime))
+  }
+  async function jump(seconds, freeze = false, end = null) {
     const el = video.current
+    stopAt.current = end
+    setElapsed(Math.floor(seconds))
     setShare('')
     setStarted(true)
     setChapter(chapterAt(demo.chapters, seconds))
     el.pause()
     el.currentTime = seconds
     const rect = screen.current.getBoundingClientRect()
-    if (freeze || rect.top < 0 || rect.bottom > window.innerHeight) {
+    if (isTrial && (freeze || rect.top < 0 || rect.bottom > window.innerHeight)) {
       screen.current.scrollIntoView({ block: 'center' })
     }
     if (freeze) {
@@ -56,13 +79,13 @@ export default function GameReel({ entry }) {
   }
   async function copyMoment() {
     const url = new URL(entry.path, window.location.origin)
-    const current = video.current.currentTime
+    const current = started ? video.current.currentTime : preview
     if (current) url.searchParams.set('t', Math.floor(Math.min(current, demo.duration - 0.1) * 10) / 10)
     setShare((await copyText(url.href)) ? 'copied' : url.href)
   }
   return (
     <>
-      <section className="reel" id="reel" aria-label={demo.name + ' 录像'}>
+      <section className="reel" id={overview && !isTrial ? 'town-reel' : 'reel'} aria-label={demo.name + ' 录像'}>
         <div className="reel-screen" ref={screen}>
           <div className="reel-film" data-asset={demo.asset}>
             <video
@@ -71,9 +94,16 @@ export default function GameReel({ entry }) {
               playsInline
               preload={started ? 'auto' : 'none'}
               src={src}
-              poster={started ? undefined : '/portfolio/' + demo.asset + '.jpg'}
+              poster={started ? undefined : '/portfolio/' + demo.poster}
               aria-label={demo.name + ' 无声实机录像'}
-              onTimeUpdate={(e) => setChapter(chapterAt(demo.chapters, e.currentTarget.currentTime))}
+              onTimeUpdate={updateTime}
+              onSeeking={(e) => {
+                if (
+                  e.currentTarget.currentTime < frames[0].second ||
+                  e.currentTarget.currentTime > frames[1].second
+                )
+                  stopAt.current = null
+              }}
               onError={() => setFailed(true)}
             >
               <track kind="captions" srcLang="zh" label="中文步骤摘要" src={captions(demo)} />
@@ -90,7 +120,6 @@ export default function GameReel({ entry }) {
                 <span>
                   <LuPlay aria-hidden fill="currentColor" />
                 </span>
-                <small>播放实录　{clock(demo.duration)}</small>
               </button>
             )}
             {failed && (
@@ -99,16 +128,16 @@ export default function GameReel({ entry }) {
               </div>
             )}
           </div>
-          <p className="reel-note" aria-live="polite">
-            <time>{clock(demo.chapters[chapter][0])}</time>
-            {note}
-          </p>
+
           <div className="film-actions">
+            <span>
+              {isTrial ? '试玩节选' : '实机录像'}　{clock(demo.duration)}
+            </span>
             {isTrial && (
               <button
                 aria-pressed={original}
                 onClick={() => {
-                  video.current.playbackRate = original ? 1 : 0.5
+                  video.current.defaultPlaybackRate = video.current.playbackRate = original ? 1 : 0.5
                   setOriginal(!original)
                 }}
               >
@@ -129,8 +158,13 @@ export default function GameReel({ entry }) {
           )}
         </div>
         <div className="reel-script">
-          <h2>{demo.title}</h2>
-          <p>{demo.intro}</p>
+          <div className="script-heading">
+            <h2>{isTrial ? '智能体操作' : demo.title}</h2>
+            <time>
+              {!started && isTrial ? '预览　' : ''}
+              {clock(elapsed)}
+            </time>
+          </div>
           <ol aria-label="录像时间线">
             {demo.chapters.map(([time, label], i) => (
               <li key={time}>
@@ -138,11 +172,11 @@ export default function GameReel({ entry }) {
                   aria-label={clock(time) + ' ' + label}
                   aria-current={i === chapter ? 'step' : undefined}
                   disabled={failed}
-                  onClick={() => jump(time, isTrial && time === 36)}
+                  onClick={() => jump(time, isTrial && time === frames[1].second)}
                 >
                   <time dateTime={'PT' + time + 'S'}>{clock(time)}</time>
                   <strong>{label}</strong>
-                  {isTrial && time === 36 ? (
+                  {isTrial && time === frames[1].second ? (
                     <small>定格</small>
                   ) : (
                     i === chapter && <LuPlay aria-hidden fill="currentColor" />
@@ -151,7 +185,16 @@ export default function GameReel({ entry }) {
               </li>
             ))}
           </ol>
-          <small>{demo.label}</small>
+          <div className="reel-note">
+            <span>
+              <LuScanSearch aria-hidden />
+              画面解读
+            </span>
+            <p aria-live="polite">{note}</p>
+          </div>
+          <small>
+            {isTrial ? 'Playwright　/　' + (original ? '原速' : '2 倍速') + '　/　原始解说字幕' : demo.label}
+          </small>
         </div>
       </section>
       {isTrial && <Feedback jump={jump} video={video} />}
@@ -160,52 +203,82 @@ export default function GameReel({ entry }) {
 }
 
 const frames = [
-  { second: 31, label: '首次查询', description: '未查到「查 季伯指印」' },
-  { second: 36, label: '更换问法', description: '上方显示回复，下方恢复为季伯的引导文字。' },
+  { second: 31, label: '首次查询', description: '输入框上方显示“未查到「查 季伯指印」”。' },
+  { second: 36, label: '更换问法', description: '提示区恢复为“季伯留笺”，旧的“未查到”已消失。' },
 ]
+
 function Feedback({ jump, video }) {
   const dialog = useRef(null)
   const [frame, select] = useState(frames[1])
+  const src = '/portfolio/query-' + frame.second + '.jpg'
+  const choices = (
+    <div className="frame-tabs" role="group" aria-label="对照查询画面">
+      {frames.map((f) => (
+        <button key={f.second} aria-pressed={frame === f} onClick={() => select(f)}>
+          {clock(f.second)}　{f.label}
+        </button>
+      ))}
+    </div>
+  )
   return (
     <section className="folio-chapter" id="feedback" tabIndex={-1}>
-      <div className="folio-kicker">试玩复盘　/　《潮落之前》</div>
-      <h2>查询成功了，智能体却误读了提示</h2>
-      <p>
-        第 31 秒，查询返回“未查到”。5
-        秒后，智能体在解说里说旧提示还在。逐帧回看，窗口已经显示新回复，输入框上方也恢复了引导文字。
-      </p>
-      <div className="frame-pair">
-        {frames.map((f) => (
-          <figure key={f.second}>
-            <button
-              className="frame-zoom"
-              aria-label={'放大 ' + clock(f.second) + ' 画面'}
-              onClick={() => {
-                video.current.pause()
-                select(f)
-                dialog.current.showModal()
-              }}
-            >
-              <img
-                loading="lazy"
-                src={'/portfolio/query-' + f.second + '.jpg'}
-                width="762"
-                height="716"
-                alt={f.description}
-              />
-              <LuZoomIn aria-hidden />
-            </button>
-            <figcaption>
-              <button className="folio-action" onClick={() => jump(f.second, true)}>
+      <div className="feedback-layout">
+        <div>
+          <h2>旧提示还在吗？</h2>
+          <p>
+            第 36 秒，智能体在解说中说旧提示还在。录屏显示，查询窗口已经给出新回复，输入框上方也恢复了引导文字。
+          </p>
+          <button
+            className="work-play"
+            onClick={() => {
+              select(frames[1])
+              jump(frames[0].second, false, frames[1].second)
+            }}
+          >
+            <LuPlay aria-hidden fill="currentColor" />
+            回看这 5 秒
+          </button>
+          <div className="folio-links">
+            {frames.map((f) => (
+              <button
+                key={f.second}
+                onClick={() => {
+                  select(f)
+                  jump(f.second, true)
+                }}
+              >
                 回看 {clock(f.second)}
               </button>
-              {f.label} · {f.description}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <dialog className="zoom-view" ref={dialog} aria-label="查询窗口局部放大">
+            ))}
+          </div>
+        </div>
         <div>
+          {choices}
+          <button
+            className="frame-zoom"
+            aria-label={'放大 ' + clock(frame.second) + ' 画面'}
+            onClick={() => {
+              video.current.pause()
+              dialog.current.showModal()
+            }}
+          >
+            <img loading="lazy" src={src} alt={frame.description} width="762" height="716" />
+            <LuZoomIn aria-hidden />
+          </button>
+          <p className="frame-note" aria-live="polite">
+            {frame.description}
+          </p>
+        </div>
+      </div>
+      <dialog
+        className="zoom-view"
+        ref={dialog}
+        aria-label="查看完整查询窗口"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close()
+        }}
+      >
+        <div className="movie-head">
           <strong>
             {clock(frame.second)}　{frame.label}
           </strong>
@@ -213,26 +286,10 @@ function Feedback({ jump, video }) {
             <LuX aria-hidden />
           </button>
         </div>
-        <div className="zoom-pan" tabIndex={0} aria-label="放大画面，可滚动查看">
-          <img src={'/portfolio/query-' + frame.second + '.jpg'} alt={frame.description} />
-        </div>
-        <div>
-          {frames.map((f) => (
-            <button key={f.second} aria-pressed={frame === f} onClick={() => select(f)}>
-              {clock(f.second)} {f.label}
-            </button>
-          ))}
-        </div>
+        <img src={src} alt={frame.description} />
+        {choices}
+        <p aria-live="polite">{frame.description}</p>
       </dialog>
-      <div className="folio-links">
-        <button
-          onClick={() => {
-            jump(36)
-          }}
-        >
-          从 00:36 继续播放
-        </button>
-      </div>
       <div className="trial-stats">
         <h3>两次独立盲玩</h3>
         <p>
@@ -240,34 +297,33 @@ function Feedback({ jump, video }) {
         </p>
         <div className="bench-pair">
           <div>
-            <h3>第一局 · 1440p</h3>
+            <h3>第一局</h3>
             <strong>约 17 分钟</strong>
-            <p>重放校验 705 步</p>
+            <p>1440p 录像，重放校验 705 步</p>
           </div>
           <div>
-            <h3>第二局 · 1080p</h3>
+            <h3>第二局</h3>
             <strong>约 20 分钟</strong>
-            <p>重放校验 604 步</p>
+            <p>1080p 录像，重放校验 604 步</p>
           </div>
         </div>
       </div>
       <section id="permissions" tabIndex={-1} className="folio-chapter">
-        <div className="folio-kicker">开发工具　/　权限设计</div>
         <h2>同一次查询，谁能看到什么？</h2>
         <p>
-          我把剧情放进 YAML
-          内容包，让作者可以独立修改谜题。命令行和桌面客户端共用一套规则引擎，但试玩者不能直接读取游戏状态。
+          我把剧情和谜题放进 YAML 内容包，让作者独立修改。命令行与 Electron 桌面端共用一套 TypeScript
+          规则引擎，试玩者只能看到游戏窗口。
         </p>
         <div className="bench-pair">
           <div>
-            <h3>开发者 · CLI</h3>
+            <h3>开发者用 CLI 验证规则</h3>
             <p>
               用 <code>dispatch</code> 提交查询，<code>state</code> 核对状态，<code>replay</code>{' '}
               逐步重放。这样能确认查询命中了哪条规则。
             </p>
           </div>
           <div>
-            <h3>盲玩智能体 · Playwright</h3>
+            <h3>智能体用 Playwright 操作界面</h3>
             <p>
               只看游戏窗口，靠点击和输入查证。它看到了新回复，却仍担心上一次查询失败。把这些解说与录屏同步，开发者就能回到当时的界面核实。
             </p>

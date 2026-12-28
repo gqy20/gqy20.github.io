@@ -1,6 +1,9 @@
-import { useState } from 'react'
-import { LuCheck } from 'react-icons/lu'
-import { paths, integration, architecture } from '../../data/gameEvidence.js'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { LuPlay, LuX, LuSun, LuCloudSun, LuCloudLightning, LuMapPin } from 'react-icons/lu'
+import { paths, integration, architecture, demos, clock, startTime } from '../../data/gameEvidence.js'
+import { townPage } from '../../data/portfolio.js'
+import GameReel from './GameReel.jsx'
 import Notebook from './Notebook.jsx'
 
 const stages = ['约定', '条件变化', '双方决定', '会面']
@@ -10,8 +13,94 @@ const descriptions = {
   long: ['一方提议改约', '另一方接受'],
 }
 
-export function DecisionLab() {
-  const [selected, choose] = useState('long')
+function TownMovie({ overview }) {
+  const movie = useRef(null)
+  const dialog = useRef(null)
+  const { search, hash } = useLocation()
+  useEffect(() => {
+    if (!overview && (hash === '#reel' || (!hash && startTime(search, demos.town.duration))))
+      dialog.current.showModal()
+  }, [overview, search, hash])
+  return (
+    <>
+      <button
+        className="work-play"
+        aria-label="播放 Truman World 实机录像"
+        aria-haspopup="dialog"
+        onClick={() => {
+          dialog.current.showModal()
+          movie.current.play()
+        }}
+      >
+        <LuPlay aria-hidden fill="currentColor" />
+        公寓调查<time>{clock(demos.town.duration)}</time>
+      </button>
+      <dialog
+        className="town-movie"
+        aria-label="公寓停电调查"
+        ref={dialog}
+        onClose={() => movie.current.pause()}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close()
+        }}
+      >
+        <div className="movie-head">
+          <strong>Truman World</strong>
+          <button onClick={() => dialog.current.close()} aria-label="关闭录像">
+            <LuX aria-hidden />
+          </button>
+        </div>
+        <GameReel ref={movie} entry={townPage} overview={overview} />
+      </dialog>
+    </>
+  )
+}
+
+function TownHero({ run, overview }) {
+  const Title = overview ? 'h2' : 'h1'
+  return (
+    <div className="town-land">
+      <div className="town-lead">
+        <div className="work-label">
+          <span>开源</span>
+          {townPage.role}
+        </div>
+        <Title>
+          Truman <br />
+          World
+        </Title>
+        <p>{townPage.description}</p>
+        <div className="town-tools">
+          <TownMovie overview={overview} />
+          <a className="work-link" href="https://github.com/gqy20/TrumanWorld">
+            源码
+          </a>
+        </div>
+      </div>
+      <div className="town-sky">
+        <img src="/portfolio/map.jpg" alt="Truman World 海滨小镇实机全景" fetchPriority="high" />
+        <div className="town-pin" data-place={run.place}>
+          <span>
+            <LuMapPin aria-hidden />
+            <b>{run.place}</b>
+            <time>{run.time}</time>
+          </span>
+          <i />
+        </div>
+        <small>会面位置示意</small>
+      </div>
+    </div>
+  )
+}
+
+const conditions = { normal: LuSun, brief: LuCloudSun, long: LuCloudLightning }
+
+export function DecisionLab({ overview = false }) {
+  const { search } = useLocation()
+  const [selected, choose] = useState(() => {
+    const power = new URLSearchParams(search).get('power')
+    return paths.some((path) => path.id === power) ? power : 'long'
+  })
   const [phase, setPhase] = useState(1)
   const run = paths.find((p) => p.id === selected)
   const [change, action] = descriptions[run.id]
@@ -28,54 +117,81 @@ export function DecisionLab() {
     ['实际会面', run.time + ' · ' + run.place, run.events.at(-1)[1] + '。'],
   ][phase]
   return (
-    <section className="folio-chapter" id="compare" tabIndex={-1}>
-      <div className="folio-kicker">行为实验　/　规则模拟</div>
-      <h2>广场停电，约定还算数吗？</h2>
-      <p>
-        Alice 和 Lauren
-        已经约好次日见面。我用同一存档跑了三次规则模拟，只改变广场的供电条件。短暂停电和持续停电都触发了改约提议，只有后者得到确认。
+    <section id="compare" tabIndex={-1}>
+      <TownHero run={run} overview={overview} />
+      <div className="town-experiment" id="stages" tabIndex={-1}>
+        <div>
+          <h2>广场停电，他们还会赴约吗？</h2>
+          <p>Alice 和 Lauren 约好次日在广场见面。三次模拟使用同一存档，只改变供电条件。</p>
+        </div>
+        <div className="scenario-compare" role="group" aria-label="选择一组赴约记录">
+          {paths.map((path) => {
+            const Icon = conditions[path.id]
+            return (
+              <button
+                key={path.id}
+                aria-label={path.name}
+                aria-pressed={run === path}
+                onClick={() => choose(path.id)}
+              >
+                <Icon aria-hidden />
+                <span>
+                  {path.name}
+                  <strong>
+                    {path.time}　{path.place}
+                  </strong>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <p className="town-outcome" aria-live="polite">
+        <b>{run.name}</b>
+        {run.result}。
+        <span className="folio-hidden">
+          {run.time}，{run.place}
+        </span>
       </p>
-      <div className="scenario-compare" role="group" aria-label="选择一组赴约记录">
-        {paths.map((path) => (
-          <button key={path.id} aria-label={path.name} aria-pressed={run === path} onClick={() => choose(path.id)}>
-            <span>
-              {path.name}
-              {path === run && <LuCheck aria-hidden />}
-            </span>
-            <strong>
-              {path.time} · {path.place}
-            </strong>
-            <small>{descriptions[path.id][1]}</small>
-          </button>
-        ))}
-      </div>
-      <div className="phase-bar" role="group" aria-label="按阶段对比">
-        {stages.map((name, i) => (
-          <button aria-pressed={phase === i} key={name} onClick={() => setPhase(i)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="phase-panel">
-        <div aria-live="polite">
-          <small>
-            {run.name}　/　{active[0]}
-          </small>
-          <h3>{active[1]}</h3>
-          <p>{active[2]}</p>
+      {overview ? (
+        <div className="folio-links">
+          <a href={townPage.path + '?power=' + selected + '#stages'}>逐步回放赴约过程</a>
+          <a href={townPage.path + '#harness'}>决策与架构</a>
+          <a href={townPage.path + '#engineering'}>性能实测</a>
         </div>
-        <div className="decision-controls">
-          <button disabled={!phase} onClick={() => setPhase(phase - 1)}>
-            上一步
-          </button>
-          <button onClick={() => setPhase((phase + 1) % stages.length)}>
-            {phase === 3 ? '从头回放' : '下一步'}
-          </button>
-        </div>
-      </div>
-      <div className="folio-links">
-        <a href={integration + '#三组跨日赴约'}>三组赴约记录 ↗</a>
-      </div>
+      ) : (
+        <>
+          <div className="phase-bar" role="group" aria-label="按阶段对比">
+            {stages.map((name, i) => (
+              <button aria-pressed={phase === i} key={name} onClick={() => setPhase(i)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="phase-panel">
+            <div aria-live="polite">
+              <small>
+                {run.name}　/　{active[0]}
+              </small>
+              <h3>{active[1]}</h3>
+              <p>{active[2]}</p>
+            </div>
+            <div className="decision-controls">
+              <button disabled={!phase} onClick={() => setPhase(phase - 1)}>
+                上一步
+              </button>
+              <button onClick={() => setPhase((phase + 1) % stages.length)}>
+                {phase === 3 ? '从头回放' : '下一步'}
+              </button>
+            </div>
+          </div>
+          <div className="folio-links">
+            <a href={integration + '#三组跨日赴约'}>三组赴约记录</a>
+            <a href="#harness">决策与架构</a>
+            <a href="#engineering">性能实测</a>
+          </div>
+        </>
+      )}
     </section>
   )
 }
@@ -112,7 +228,6 @@ export function Harness() {
   const [, title, fact, mechanism] = pipeline[stage]
   return (
     <section className="folio-chapter" id="harness" tabIndex={-1}>
-      <div className="folio-kicker">智能体运行时　/　Agent Harness</div>
       <h2>一次改约，何时真正生效？</h2>
       <p>
         沿着持续停电这一局，查看既有约定如何改变后续行动。居民提出行动后，模拟后端负责校验并执行，再将结果同步给客户端。
@@ -149,50 +264,55 @@ export function Harness() {
         </div>
       </div>
       <div className="folio-links">
-        <a href={architecture}>运行时设计 ↗</a>
-        <a href="https://github.com/gqy20/TrumanWorld/tree/main/scenarios">场景配置 ↗</a>
-        <a href={integration + '#30-人真实请求分流抽查'}>分流记录 ↗</a>
+        <a href={architecture}>运行时设计</a>
+        <a href="https://github.com/gqy20/TrumanWorld/tree/main/scenarios">场景配置</a>
+        <a href={integration + '#30-人真实请求分流抽查'}>分流记录</a>
       </div>
     </section>
   )
 }
 
-export default function TownStudy() {
+export default function TownStudy({ overview }) {
   return (
-    <>
-      <DecisionLab />
-      <Harness />
-      <Notebook />
-      <section className="folio-chapter" id="engineering">
-        <div className="folio-kicker">UE5　/　工程实践</div>
-        <h2>复用模拟后端，验证客户端</h2>
-        <p>
-          我把资产导入、构建和实机测试封装为 Python 脚本，调用 UE5
-          原生工具，记录失败阶段和输出文件。编程助手可以根据日志修改代码，重跑同一场景。
-        </p>
-        <div className="bench-pair">
-          <div>
-            <h3>画面流畅度</h3>
-            <strong>18.43 ms</strong>
-            <p>
-              帧间隔 P95。30 名居民的离线小镇在 RTX 4060 Laptop 上离屏渲染 30 分钟，未录制，720p 中画质，限 60
-              FPS。
-            </p>
-          </div>
-          <div>
-            <h3>操作响应</h3>
-            <strong>1.37 秒</strong>
-            <p>
-              后端交互至结算的中位耗时。独立测试 12 轮，含 7 轮本地规则、3 轮模型应答和 2 轮回退，最慢一轮为 13.62
-              秒。
-            </p>
-          </div>
-        </div>
-        <div className="folio-links">
-          <a href={integration + '#人物交互-int-020'}>验收数据 ↗</a>
-          <a href="https://github.com/gqy20/TrumanWorld/tree/main/tools/unreal">UE5 项目脚本 ↗</a>
-        </div>
-      </section>
-    </>
+    <section className="folio-town">
+      <div className="folio-shell">
+        <DecisionLab overview={overview} />
+        <Notebook />
+        {!overview && (
+          <>
+            <Harness />
+            <section className="folio-chapter" id="engineering">
+              <h2>UE5 客户端的构建与实测</h2>
+              <p>
+                我把资产导入、构建和实机测试封装为 Python 脚本，调用 UE5
+                原生工具，记录失败阶段和输出文件。编程助手可以根据日志修改代码，重跑同一场景。
+              </p>
+              <div className="bench-pair">
+                <div>
+                  <h3>画面流畅度</h3>
+                  <strong>18.43 ms</strong>
+                  <p>
+                    帧间隔 P95。30 名居民的离线小镇在 RTX 4060 Laptop 上离屏渲染 30 分钟，未录制，720p 中画质，限
+                    60 FPS。
+                  </p>
+                </div>
+                <div>
+                  <h3>操作响应</h3>
+                  <strong>1.37 秒</strong>
+                  <p>
+                    后端交互至结算的中位耗时。独立测试 12 轮，含 7 轮本地规则、3 轮模型应答和 2 轮回退，最慢一轮为
+                    13.62 秒。
+                  </p>
+                </div>
+              </div>
+              <div className="folio-links">
+                <a href={integration + '#人物交互-int-020'}>验收数据</a>
+                <a href="https://github.com/gqy20/TrumanWorld/tree/main/tools/unreal">UE5 项目脚本</a>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
