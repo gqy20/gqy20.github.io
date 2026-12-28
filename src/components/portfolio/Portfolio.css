@@ -33,6 +33,7 @@
 .folio-links {display:flex;gap:4px 24px;flex-wrap:wrap;margin-top:12px}
 .folio-links,.work-link,.layer-note a {color:var(--accent);font-size:15px;font-weight:600}
 .folio-page :is(.folio-links a,.folio-links button,.work-link,.layer-note a):is(:hover,:focus-visible) {color:var(--ink)}
+.folio-chapter > :is(p,.bench-pair) + p {margin-top:12px}
 .folio-chapter {margin-top:clamp(46px,5vw,80px);scroll-margin-top:24px}
 .folio-nav nav,.folio-footer nav,.town-tools,.work-label,
 .trial-heading,.movie-head,.film-actions,.script-heading,.decision-controls {display:flex;align-items:center}
@@ -75,16 +76,16 @@
 .meeting-pair {position:absolute;transform:translate(-50%,-18%);width:9%;display:flex;pointer-events:none;gap:5%}
 .meeting-pair svg {width:47%;filter:drop-shadow(0 3px 2px #14233860);--jacket:#ea7546}
 .meeting-pair svg+svg {--jacket:#5cbdeb}
-.town-experiment,.notebook-layout,.feedback-layout,.bench-pair,.folio-inspector {
+.town-experiment,.notebook-layout,.bench-pair,.folio-inspector {
   display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--gap);align-items:center
 }
 .town-experiment {padding-top:24px;scroll-margin-top:12px}
-.scenario-compare,.frame-tabs,.folio-switch,.phase-bar {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.scenario-compare button,.frame-tabs button,.folio-switch button,.decision-controls button,.phase-bar button {background:var(--shade);border-radius:var(--pill);font-size:15px}
+.scenario-compare,.folio-switch,.phase-bar {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scenario-compare button,.folio-switch button,.decision-controls button,.phase-bar button {background:var(--shade);border-radius:var(--pill);font-size:15px}
 .scenario-compare button {font-size:16px;gap:12px;border-radius:var(--radius);padding:16px 10px;text-align:left;font-weight:600}
 .scenario-compare svg {width:22px;height:22px}
 .scenario-compare strong {display:block;font-size:14px;font-weight:450;margin-top:3px;white-space:nowrap}
-.folio-page :is(.scenario-compare,.frame-tabs,.folio-switch) button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
+.folio-page :is(.scenario-compare,.folio-switch) button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
 .folio-page .town-outcome {margin-top:24px;color:var(--ink)}
 .town-outcome b {margin-right:18px;color:var(--accent)}
 .phase-bar,.folio-switch {grid-template-columns:repeat(4,1fr)}
@@ -140,18 +141,10 @@
 .reel-script button[aria-current],.reel-script button:hover {background:var(--shade);color:var(--accent)}
 .reel-script strong {font-weight:500}
 .reel-script button:not([aria-current]) time,.reel-script>small {color:var(--mute)}
-.reel-script button small {font-size:13px}
 .reel-note {background:var(--shade);padding:20px 22px;border-radius:var(--radius)}
 .reel-note span {display:flex;align-items:center;gap:8px;color:var(--accent);font-size:15px}
 .reel-note p {margin-top:8px;color:var(--ink);min-height:3.36em}
-.feedback-layout .work-play {margin-top:24px}
-.frame-tabs {grid-template-columns:1fr 1fr;margin-bottom:12px}
-.frame-zoom {width:100%;display:block;position:relative;overflow:hidden;border-radius:var(--radius);aspect-ratio:4.9;cursor:zoom-in}
-.frame-zoom img {height:100%;object-fit:cover;object-position:left bottom}
-.frame-zoom svg {position:absolute;top:8px;right:10px;background:#101719dd;color:white;border-radius:50%;height:36px;width:36px;padding:8px}
-.frame-note {margin-top:10px;font-size:15px}
 .trial-stats {margin-top:54px}
-.trial-stats>h3 {font-size:24px}
 .folio-page dialog {margin:auto;border:0;max-height:96svh;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px 22px 18px}
 .folio-page dialog::backdrop {background:#040912df;backdrop-filter:blur(7px)}
 body:has(.folio-page dialog[open]) {overflow:hidden}
@@ -159,9 +152,6 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
 .town-movie .reel {gap:24px}
 .movie-head {margin-bottom:10px}
 .movie-head button {font-size:23px}
-.zoom-view {width:fit-content;max-width:96vw}
-.zoom-view img {width:auto;max-width:100%;max-height:64svh;margin:auto}
-.zoom-view .frame-tabs {margin:12px 0}
 @media(max-width:1050px){
   .scenario-compare button {gap:6px;flex-direction:column;padding:12px 6px;text-align:center}
   .reel {grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
@@ -186,7 +176,7 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .meeting-map figcaption {font-size:13px}
   .venue-tag span,.town-pin time {font-size:13px}
   .venue-tag span {padding:3px 8px;gap:5px}
-  .reel,.town-experiment,.feedback-layout,.notebook-layout,.folio-inspector,.bench-pair {grid-template-columns:100%;gap:20px}
+  .reel,.town-experiment,.notebook-layout,.folio-inspector,.bench-pair {grid-template-columns:100%;gap:20px}
   .town-experiment {padding-top:4px;gap:14px}
   .town-experiment p {line-height:1.55}
   .town-experiment h2 {font-size:clamp(19px,5.9vw,26px)}
@@ -201,21 +191,17 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .folio-town+.folio-trial {padding-top:34px}
   .trial-heading {display:block;margin-bottom:20px}
   .trial-heading :is(h1,h2) {font-size:44px;margin:8px 0 14px}
-  .trial-heading p,.frame-note {font-size:16px}
+  .trial-heading p {font-size:16px}
   .film-actions {gap:0 14px}
   .reel-script ol {grid-template-columns:1fr 1fr;gap:3px}
   .reel-script button {gap:8px;grid-template-columns:auto 1fr;font-size:15px}
-  .reel-script :is(svg,button small) {display:none}
+  .reel-script svg {display:none}
   .reel-note {grid-row:2}
-  .frame-zoom {aspect-ratio:2.68}
-  .frame-zoom img {position:absolute;inset:0;width:156%;max-width:none}
-  .frame-tabs button {font-size:14px}
   .folio-page .work-play {min-height:46px}
   .reel-play span {width:60px}
   .folio-page dialog {padding:8px 14px 14px}
   .town-movie .movie-head {position:sticky;top:-8px;z-index:1;background:var(--bg)}
-  .zoom-view {width:94vw}
-  .trial-stats .bench-pair {grid-template-columns:1fr 1fr;gap:12px}
+  :is(.trial-stats,#performance) .bench-pair {grid-template-columns:1fr 1fr;gap:12px}
   .trial-stats .bench-pair h3 {font-size:16px}
   .trial-stats .bench-pair strong {font-size:22px}
   .folio-links {gap:4px 15px}
@@ -240,7 +226,7 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .reel-script button {font-size:14px;gap:6px}
   .film-actions {gap:0 12px;font-size:14px}
   .film-actions svg,.film-actions span {display:none}
-  .frame-tabs button,.phase-bar button {font-size:14px}
+  .phase-bar button {font-size:14px}
   .scenario-compare strong {font-size:12px}
   .folio-links,.folio-footer {font-size:14px}
   .folio-footer nav {gap:0 14px}

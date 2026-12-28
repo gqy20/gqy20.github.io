@@ -159,9 +159,11 @@ ${style}
       body += '<h2 id="compare">原定地点不可用，约定还算数吗？</h2><p id="stages">同一存档的三组规则模拟将停电的广场标为不可用，只有双方确认后才更换地点。</p>' +
         paths.map(p => '<p>' + esc([p.name,p.result,p.time,p.place].join(' · ')) + '</p>').join('') +
         link(integration,'查看联调记录') + '<h2 id="harness">智能体运行时</h2>' +
-        '<p>居民提出行动，后端校验权限、位置和资源，再将执行结果同步到 UE5。</p>'+link(architecture,'查看智能体架构')
+        '<p>居民提出行动，后端校验权限、位置和资源，再将执行结果同步到 UE5。</p>'+link(architecture,'查看智能体架构') +
+        '<h2 id="engineering">UE5 长帧排查</h2><p>用 Unreal Insights 定位内嵌 Python 的垃圾回收开销。诊断时首次回收耗时 175 ms，停用插件后两次复测分别为 24 ms 和 82 ms。不同轮次还有加载与追踪配置差异。</p>'
     } else {
-      body += '<h2 id="feedback">对照第 31 秒与第 36 秒</h2><p>改问成功后，输入框上方的“未查到”已经换成引导文字。智能体的解说需要结合画面复核。</p>' +
+      body += '<h2 id="feedback">两次独立盲玩</h2><p>《潮落之前》七章主线的首次游玩设计时长约 120 分钟，尚无真人计时对照。两局分别重放 705 步和 604 步，最终状态与各自原局一致。</p>' +
+        '<h2 id="performance">多窗口性能实测</h2><p>缩小窗口订阅范围后，打开文书耗时 P95 从 531 ms 降至 373 ms。两路 1440p 同时录制，每路 25 个窗口，优化前后各测 240 次。</p>' +
         '<h2 id="permissions">开发者与试玩者</h2><p>开发者用命令行检查内部状态和重放会话。盲玩智能体只能依据游戏画面操作。</p>'
     }
     page(entry.path,entry.title+' · '+entry.role,entry.description,body, {

@@ -283,18 +283,21 @@ export default function TownStudy({ overview, ...selection }) {
           <>
             <Harness />
             <section className="folio-chapter" id="engineering">
-              <h2>UE5 客户端的构建与实测</h2>
+              <h2>UE5 长帧排查与复测</h2>
               <p>
-                我把资产导入、构建和实机测试封装为 Python 脚本，调用 UE5
-                原生工具，记录失败阶段和输出文件。编程助手可以根据日志修改代码，重跑同一场景。
+                切回全岛视角时，客户端会等待角色骨骼资源加载，部分室内居民还会重新从街道走进建筑。我把角色资源保留到世界卸载，重新显示室内居民时直接恢复已分配的站位。
+              </p>
+              <p>
+                用 Unreal Insights 检查 30 名居民的离线小镇时，我还发现首次垃圾回收耗时 175 ms，其中内嵌 Python 占
+                118 ms。我在游戏进程中停用该插件，继续使用外部 Python 脚本导入资产、构建和验收客户端。
               </p>
               <div className="bench-pair">
                 <div>
-                  <h3>画面流畅度</h3>
-                  <strong>18.43 ms</strong>
+                  <h3>两次复测的首次垃圾回收</h3>
+                  <strong>24 ms 和 82 ms</strong>
                   <p>
-                    帧间隔 P95。30 名居民的离线小镇在 RTX 4060 Laptop 上离屏渲染 30 分钟，未录制，720p 中画质，限
-                    60 FPS。
+                    RTX 4060 Laptop，UE5 编辑器离屏运行，1080p 高画质，限 60
+                    FPS。首轮诊断因位置文件冲突未通过整体验收。复测还调整了家具加载与追踪设置，不能据此计算整体帧率提升。
                   </p>
                 </div>
                 <div>
@@ -307,7 +310,7 @@ export default function TownStudy({ overview, ...selection }) {
                 </div>
               </div>
               <div className="folio-links">
-                <a href={integration + '#人物交互-int-020'}>验收数据</a>
+                <a href={integration + '#人物交互-int-020'}>交互验收记录</a>
                 <a href="https://github.com/gqy20/TrumanWorld/tree/main/tools/unreal">UE5 项目脚本</a>
               </div>
             </section>

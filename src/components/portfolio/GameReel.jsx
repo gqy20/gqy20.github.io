@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuPlay, LuDownload, LuLink, LuZoomIn, LuX, LuScanSearch } from 'react-icons/lu'
+import { LuPlay, LuDownload, LuLink, LuScanSearch } from 'react-icons/lu'
 import { demos, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
 import { copyText } from '../../utils/clipboard.js'
 
@@ -10,7 +10,6 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
   const demo = isTrial ? demos.fakeos : demos.town
   const initial = initialTime ?? (overview ? 0 : startTime(search, demo.duration))
   const preview = initial || demo.preview || 0
-  const stopAt = useRef(null)
   const [elapsed, setElapsed] = useState(preview)
   const video = useRef(null)
   const screen = useRef(null)
@@ -24,7 +23,6 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
 
   useEffect(() => {
     if (!initial) return
-    stopAt.current = null
     video.current.pause()
     setElapsed(Math.floor(initial))
     video.current.currentTime = initial
@@ -45,20 +43,13 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
 
   function updateTime(event) {
     const el = event.currentTarget
-    if (stopAt.current !== null && el.currentTime >= stopAt.current) {
-      const end = stopAt.current
-      stopAt.current = null
-      el.pause()
-      el.currentTime = end
-    }
     setElapsed(Math.floor(el.currentTime))
     if (el.paused || el.seeking) onTime?.(Math.floor(Math.min(el.currentTime, demo.duration - 0.1) * 10) / 10)
     else onTime?.(Math.floor(el.currentTime))
     setChapter(chapterAt(demo.chapters, el.currentTime))
   }
-  async function jump(seconds, freeze = false, end = null) {
+  async function jump(seconds) {
     const el = video.current
-    stopAt.current = end
     onTime?.(seconds)
     setElapsed(Math.floor(seconds))
     setShare('')
@@ -67,12 +58,8 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
     el.pause()
     el.currentTime = seconds
     const rect = screen.current.getBoundingClientRect()
-    if (isTrial && (freeze || rect.top < 0 || rect.bottom > window.innerHeight)) {
+    if (isTrial && (rect.top < 0 || rect.bottom > window.innerHeight)) {
       screen.current.scrollIntoView({ block: 'center' })
-    }
-    if (freeze) {
-      el.focus({ preventScroll: true })
-      return
     }
     try {
       await el.play()
@@ -101,13 +88,6 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
               aria-label={demo.name + ' 无声实机录像'}
               onTimeUpdate={updateTime}
               onPause={updateTime}
-              onSeeking={(e) => {
-                if (
-                  e.currentTarget.currentTime < frames[0].second ||
-                  e.currentTarget.currentTime > frames[1].second
-                )
-                  stopAt.current = null
-              }}
               onError={() => setFailed(true)}
             >
               <track kind="captions" srcLang="zh" label="中文步骤摘要" src={captions(demo)} />
@@ -176,15 +156,11 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
                   aria-label={clock(time) + ' ' + label}
                   aria-current={i === chapter ? 'step' : undefined}
                   disabled={failed}
-                  onClick={() => jump(time, isTrial && time === frames[1].second)}
+                  onClick={() => jump(time)}
                 >
                   <time dateTime={'PT' + time + 'S'}>{clock(time)}</time>
                   <strong>{label}</strong>
-                  {isTrial && time === frames[1].second ? (
-                    <small>定格</small>
-                  ) : (
-                    i === chapter && <LuPlay aria-hidden fill="currentColor" />
-                  )}
+                  {i === chapter && <LuPlay aria-hidden fill="currentColor" />}
                 </button>
               </li>
             ))}
@@ -201,143 +177,71 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
           </small>
         </div>
       </section>
-      {isTrial && <Feedback jump={jump} video={video} overview={overview} />}
+      {isTrial && !overview && <PlaytestResults />}
     </>
   )
 }
 
-const frames = [
-  { second: 31, label: '首次查询', description: '输入框上方显示“未查到「查 季伯指印」”。' },
-  { second: 36, label: '更换问法', description: '提示区恢复为“季伯留笺”，旧的“未查到”已消失。' },
-]
-
-function Feedback({ jump, video, overview }) {
-  const dialog = useRef(null)
-  const [frame, select] = useState(frames[1])
-  const src = '/portfolio/query-' + frame.second + '.jpg'
-  const choices = (
-    <div className="frame-tabs" role="group" aria-label="对照查询画面">
-      {frames.map((f) => (
-        <button key={f.second} aria-pressed={frame === f} onClick={() => select(f)}>
-          {clock(f.second)}　{f.label}
-        </button>
-      ))}
-    </div>
-  )
+function PlaytestResults() {
   return (
-    <section className="folio-chapter" id="feedback" tabIndex={-1}>
-      <div className="feedback-layout">
-        <div>
-          <h2>旧提示还在吗？</h2>
-          <p>
-            第 36 秒，智能体在解说中说旧提示还在。录屏显示，查询窗口已经给出新回复，输入框上方也恢复了引导文字。
-          </p>
-          <button
-            className="work-play"
-            onClick={() => {
-              select(frames[1])
-              jump(frames[0].second, false, frames[1].second)
-            }}
-          >
-            <LuPlay aria-hidden fill="currentColor" />
-            回看这 5 秒
-          </button>
-          <div className="folio-links">
-            {frames.map((f) => (
-              <button
-                key={f.second}
-                onClick={() => {
-                  select(f)
-                  jump(f.second, true)
-                }}
-              >
-                回看 {clock(f.second)}
-              </button>
-            ))}
+    <>
+      <section id="feedback" tabIndex={-1} className="folio-chapter trial-stats">
+        <h2>两次独立盲玩</h2>
+        <p>
+          《潮落之前》七章主线的首次游玩设计时长约 120
+          分钟，尚无真人计时对照。两名智能体从新存档独立通关，到达同一结局。用 CLI
+          重放后，两局的最终状态分别与各自原局一致。
+        </p>
+        <div className="bench-pair">
+          <div>
+            <h3>第一局</h3>
+            <strong>约 17 分钟</strong>
+            <p>1440p 录像，重放校验 705 步</p>
+          </div>
+          <div>
+            <h3>第二局</h3>
+            <strong>约 20 分钟</strong>
+            <p>1080p 录像，重放校验 604 步</p>
           </div>
         </div>
-        <div>
-          {choices}
-          <button
-            className="frame-zoom"
-            aria-label={'放大 ' + clock(frame.second) + ' 画面'}
-            onClick={() => {
-              video.current.pause()
-              dialog.current.showModal()
-            }}
-          >
-            <img loading="lazy" src={src} alt={frame.description} width="762" height="716" />
-            <LuZoomIn aria-hidden />
-          </button>
-          <p className="frame-note" aria-live="polite">
-            {frame.description}
-          </p>
-        </div>
-      </div>
-      <dialog
-        className="zoom-view"
-        ref={dialog}
-        aria-label="查看完整查询窗口"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close()
-        }}
-      >
-        <div className="movie-head">
-          <strong>
-            {clock(frame.second)}　{frame.label}
-          </strong>
-          <button aria-label="关闭放大" onClick={() => dialog.current.close()}>
-            <LuX aria-hidden />
-          </button>
-        </div>
-        <img src={src} alt={frame.description} />
-        {choices}
-        <p aria-live="polite">{frame.description}</p>
-      </dialog>
-      {!overview && (
-        <>
-          <div className="trial-stats">
-            <h3>两次独立盲玩</h3>
-            <p>
-              两局都从新存档开始，完成《潮落之前》七章，到达同一结局。用 CLI 重放两局操作，最终状态分别与原局一致。
-            </p>
-            <div className="bench-pair">
-              <div>
-                <h3>第一局</h3>
-                <strong>约 17 分钟</strong>
-                <p>1440p 录像，重放校验 705 步</p>
-              </div>
-              <div>
-                <h3>第二局</h3>
-                <strong>约 20 分钟</strong>
-                <p>1080p 录像，重放校验 604 步</p>
-              </div>
-            </div>
+      </section>
+      <section id="performance" className="folio-chapter" tabIndex={-1}>
+        <h2>多窗口性能优化</h2>
+        <p>
+          两局试玩后段都出现了卡顿。我用同一存档的副本，按固定顺序修改草稿、打开文书再关窗。窗口数从 9 个增加到 25
+          个，再恢复到 9 个，观察操作耗时如何变化。
+        </p>
+        <p>排查发现，无关状态的变化也会触发文件柜和阅读器重绘。我缩小了订阅范围，让未变化的窗口复用原有数据。</p>
+        <div className="bench-pair">
+          <div>
+            <h3>优化前</h3>
+            <strong>531 ms</strong>
           </div>
-          <section id="permissions" tabIndex={-1} className="folio-chapter">
-            <h2>同一次查询，谁能看到什么？</h2>
-            <p>
-              我把剧情和谜题放进 YAML 内容包，让作者独立修改。命令行与 Electron 桌面端共用一套 TypeScript
-              规则引擎，试玩者只能看到游戏窗口。
-            </p>
-            <div className="bench-pair">
-              <div>
-                <h3>开发者用 CLI 验证规则</h3>
-                <p>
-                  用 <code>dispatch</code> 提交查询，<code>state</code> 核对状态，<code>replay</code>{' '}
-                  逐步重放。这样能确认查询命中了哪条规则。
-                </p>
-              </div>
-              <div>
-                <h3>智能体用 Playwright 操作界面</h3>
-                <p>
-                  只看游戏窗口，靠点击和输入查证。它看到了新回复，却仍担心上一次查询失败。把这些解说与录屏同步，开发者就能回到当时的界面核实。
-                </p>
-              </div>
-            </div>
-          </section>
-        </>
-      )}
-    </section>
+          <div>
+            <h3>优化后</h3>
+            <strong>373 ms</strong>
+          </div>
+        </div>
+        <p>打开文书耗时 P95 降低约 30%。计时从发出打开操作开始，到正文挂载后经过两个动画帧结束。</p>
+        <p>
+          两路 1440p 画面同时录制，每路保留 9 个原有窗口，另有 16 个最小化的阅读窗。以上只比较 25
+          个窗口时的结果，优化前后各测 240 次。
+        </p>
+      </section>
+      <section id="permissions" tabIndex={-1} className="folio-chapter">
+        <h2>规则引擎与盲玩权限</h2>
+        <p>剧情作者通过 YAML 内容包配置谜题和解锁条件。CLI 和 Electron 客户端共用同一套 TypeScript 规则引擎。</p>
+        <div className="bench-pair">
+          <div>
+            <h3>开发者用 CLI 验证规则</h3>
+            <p>检查关卡依赖、模拟剧情分支，逐步重放操作，对照每一步的判定和状态变化。</p>
+          </div>
+          <div>
+            <h3>智能体用 Playwright 操作界面</h3>
+            <p>智能体只能看屏幕、点击和输入，不能读取答案、存档或规则引擎的内部状态。</p>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

@@ -87,6 +87,7 @@ function Trial({ overview, visit, onTime, initial }) {
         {overview && (
           <div className="folio-links">
             <a href={destination(fakePage, visit)}>单独打开 fakeOS</a>
+            <a href={destination(fakePage, visit, '#performance')}>多窗口性能实测</a>
             <a href={destination(fakePage, visit, '#permissions')}>规则引擎与盲玩权限</a>
           </div>
         )}

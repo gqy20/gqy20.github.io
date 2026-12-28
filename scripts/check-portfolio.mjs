@@ -97,7 +97,15 @@ try {
     await link('返回作品集').click()
     await page.locator('.folio-trial').waitFor()
     assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
-    await button('回看 00:36').click()
+    await button('播放 fakeOS 实机录像').click()
+    await page.waitForFunction(() => document.querySelector('.folio-trial video').readyState >= 2)
+    await page.locator('.folio-trial video').evaluate((v) => {
+      v.pause()
+      v.currentTime = 36
+    })
+    await page.waitForFunction(
+      () => document.querySelector('.folio-trial .script-heading time').innerText === '00:36',
+    )
     await link('单独打开 fakeOS').click()
     await page.locator('.trial-stats').waitFor()
     await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
@@ -162,27 +170,10 @@ try {
     })
     await page.keyboard.press('Escape')
     await visit(fakePage.path + '#feedback')
-    if (width === 1366 || width === 390) {
-      await button('回看这 5 秒').click()
-      await page.waitForFunction(() => {
-        const v = document.querySelector('video')
-        return v.paused && v.currentTime === 36 && !v.seeking
-      })
-    }
-    await button('回看 00:31').click()
-    await page.waitForFunction(() => {
-      const v = document.querySelector('video')
-      return v.paused && v.currentTime === 31 && v.readyState >= 2
-    })
-    await page.locator('.feedback-layout .frame-tabs button').last().click()
-    await button('放大 00:36 画面').click()
-    const dialog = page.getByRole('dialog')
-    await dialog.waitFor()
-    await dialog.getByRole('button', { name: /00:31/ }).click()
-    assert.match(await dialog.locator('img').getAttribute('src'), /31/)
-    await page.keyboard.press('Escape')
-    await dialog.waitFor({ state: 'hidden' })
-    await button('回看 00:36').click()
+    assert.equal(await page.locator('#feedback h2').innerText(), '两次独立盲玩')
+    assert.equal(await page.locator('.folio-trial dialog, .folio-trial .frame-zoom').count(), 0)
+    assert.doesNotMatch(await page.locator('.folio-trial').innerText(), /旧提示|回看这 5 秒|对照反馈/)
+    await visit(fakePage.path + '?t=36')
     await page.waitForFunction(() => {
       const v = document.querySelector('video')
       return v.paused && v.currentTime === 36 && v.readyState >= 2
@@ -198,7 +189,7 @@ try {
       const v = document.querySelector('video')
       return v.paused && v.currentTime === 36 && v.readyState >= 2
     })
-    console.log(width, 'OK: both videos, captions, branching, inspection, zoom and share')
+    console.log(width, 'OK: both videos, captions, branching, playtest results and share')
   }
   for (const [url, path] of [
     ['/portfolio/ai-games/?demo=fakeos', fakePage.path],

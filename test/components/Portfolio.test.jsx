@@ -13,9 +13,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 const button = (name) => screen.getByRole('button', { name, exact: true })
-function open() {
+function open(search = '') {
   render(
-    <MemoryRouter initialEntries={[fakePage.path]}>
+    <MemoryRouter initialEntries={[fakePage.path + search]}>
       <GameReel entry={fakePage} />
     </MemoryRouter>,
   )
@@ -35,34 +35,32 @@ it('实录按照时间戳切换解说', () => {
     })
   }
 })
-it('查询反馈定格在 36 秒，切换原速和两倍速', () => {
+it('时间线直接播放所选章节，可切换原速和两倍速', () => {
   const video = open()
-  fireEvent.click(button('回看 00:36'))
-  expect(video.currentTime).toBe(36)
-  expect(video.play).not.toHaveBeenCalled()
-  expect(button('00:36 对照反馈').getAttribute('aria-current')).toBe('step')
   fireEvent.click(button('按原速看'))
   expect(video.playbackRate).toBe(0.5)
   fireEvent.click(button('切回 2 倍速'))
   expect(video.playbackRate).toBe(1)
-  fireEvent.click(button('00:22 尝试查询'))
+  fireEvent.click(button('00:22 检索线索'))
+  expect(video.currentTime).toBe(22)
   expect(video.play).toHaveBeenCalledOnce()
+  video.currentTime = 36.12
+  fireEvent.timeUpdate(video)
+  expect(video.currentTime).toBe(36.12)
+  expect(button('00:22 检索线索').getAttribute('aria-current')).toBe('step')
   video.currentTime = 39.1
   fireEvent.timeUpdate(video)
   expect(button('00:39 签收渡印').getAttribute('aria-current')).toBe('step')
 })
-it('从首次查询回看五秒，停在新回复并可继续播放', () => {
-  const video = open()
-  fireEvent.click(button('回看这 5 秒'))
-  expect(video.currentTime).toBe(31)
-  expect(video.play).toHaveBeenCalledOnce()
-  video.currentTime = 36.12
-  fireEvent.timeUpdate(video)
+it('历史时间点仍可定格，录像后直接展示盲玩结果和性能实测', () => {
+  const pause = vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  const video = open('?t=36')
   expect(video.currentTime).toBe(36)
-  expect(video.pause).toHaveBeenCalledTimes(2)
-  video.currentTime = 40
-  fireEvent.timeUpdate(video)
-  expect(video.currentTime).toBe(40)
+  expect(pause).toHaveBeenCalled()
+  expect(screen.queryByText(/旧提示|回看这 5 秒|对照反馈/)).toBeNull()
+  expect(document.querySelector('#reel').nextElementSibling.id).toBe('feedback')
+  expect(screen.getByRole('heading', { name: '两次独立盲玩' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: '多窗口性能优化' })).toBeTruthy()
 })
 it('详情链接沿用已选供电条件，异常参数回退到持续不可用', () => {
   for (const [power, label] of [

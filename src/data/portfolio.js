@@ -25,7 +25,7 @@ export const fakePage = {
   tech: 'TypeScript · Electron · Playwright',
   description:
     '我开发了游戏框架和自动试玩工具。两名智能体只看画面，用 Playwright 操作游戏，各自通关七章，分别用时约 17 和 20 分钟。',
-  action: '查看第 36 秒的反馈',
+  action: '查看盲玩结果',
   section: 'feedback',
   tags: 'Playwright 盲玩 试玩 解谜 复盘 游戏研发 自动化',
 }
