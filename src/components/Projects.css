@@ -394,3 +394,17 @@
 @media(prefers-reduced-motion:reduce) {
   .projects-shell *,.site-masthead * { transition:none !important }
 }
+
+/* Keep the view switcher usable at compact widths. */
+@media(max-width:740px) {
+  :lang(en).projects .catalog-tools { grid-template-columns:min-content minmax(0,1fr) auto;gap:5px }
+  :lang(en).projects .catalog-views { gap:5px }
+  :lang(en).projects .catalog-tabs { flex:none;grid-template-columns:repeat(2, minmax(65px, 1fr)) }
+  :lang(en).projects .catalog-tabs button { padding:0 4px; font-size:13px }
+}
+@media(max-width:410px) {
+  :lang(en).projects .catalog-tools h1 { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+  :lang(en).projects .catalog-tools { grid-template-columns:minmax(0,1fr) auto }
+  :lang(en).projects .catalog-views { justify-self:start; gap:clamp(4px,2.6vw,12px) }
+  :lang(en).projects .catalog-tabs small { display:inline }
+}

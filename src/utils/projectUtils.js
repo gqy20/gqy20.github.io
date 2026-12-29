@@ -1,3 +1,4 @@
+import { msg } from '../i18n/projects.js'
 /**
  * 项目相关工具函数
  * 集中管理所有项目处理的通用逻辑
@@ -49,11 +50,11 @@ export const normalizeDescription = (description, name) => {
  * @returns {string} - 显示文本
  */
 export const getLinkText = (url) => {
-  if (!url) return '查看链接'
+  if (!url) return msg('link')
 
   if (url.includes('pypi.org')) {
-    return '安装使用'
+    return msg('install')
   }
 
-  return '查看演示'
+  return msg('demo')
 }

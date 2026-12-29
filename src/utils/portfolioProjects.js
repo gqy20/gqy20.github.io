@@ -1,3 +1,4 @@
+import { msg } from '../i18n/projects.js'
 import { projectLabel } from '../data/portfolio.js'
 import { profiles } from '../data/projectProfiles.js'
 import portfolioConfig from '../data/project-portfolio.js'
@@ -34,14 +35,14 @@ export const getProjectNarrative = (project) => {
 
   const description = project?.description && !project.description.includes('暂无描述')
     ? project.description
-    : `${project?.name || '这个项目'} 是一个围绕 ${track.label} 的实验。`
+    : msg('fallbackSummary', { v0: project?.name || msg('fallbackName'), v1: track.label })
 
   return {
     title: track.label,
     summary: description,
-    problem: '把想法整理成可运行、可复用的工具或流程。',
+    problem: msg('fallbackProblem'),
     built: [project?.language, ...(project?.tags || [])].filter(Boolean).slice(0, 4),
-    aiRole: `服务于${track.label}方向的工具化实践。`,
+    aiRole: msg('fallbackRole', { v0: track.label }),
     track
   }
 }

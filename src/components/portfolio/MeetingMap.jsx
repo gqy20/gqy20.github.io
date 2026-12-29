@@ -1,11 +1,12 @@
+import { msg } from '../../i18n/portfolio.js'
 import { useState } from 'react'
 import { Block, project, TownGround, ResidentGlyph } from '../lab/TownScenery.jsx'
 
 // Schematic coordinates, never the lab's clock or simulated population.
 const blocks = ['house', 'library', 'house', 'office', 'park', 'house', 'cafe', 'house', 'station']
 const venues = [
-  { name: '广场', block: 4 },
-  { name: '咖啡馆', block: 6 },
+  { id: 'square', name: msg('townSquare'), block: 4 },
+  { id: 'cafe', name: msg('cafe'), block: 6 },
 ]
 function position(id) {
   return project(1 + 2 * Math.floor(id / 3), 1 + 2 * (id % 3))
@@ -16,22 +17,22 @@ function point(id) {
 }
 export default function MeetingMap({ run }) {
   const [inspected, setInspected] = useState(null)
-  const selected = venues.find((place) => place.name === run.place)
+  const selected = venues.find((place) => place.id === run.venue)
   const detail =
-    inspected === run.place
-      ? 'Alice 和 Lauren 于 ' + run.time + ' 在' + run.place + '见面。'
-      : inspected === '广场'
-        ? '广场持续不可用，双方确认改约。'
+    inspected === run.venue
+      ? msg('meetingResult', run)
+      : inspected === 'square'
+        ? msg('confirmedVenueChange')
         : run.id === 'brief'
-          ? '咖啡馆是备选地点，提议未获确认。'
-          : '原约有效，双方没有改去咖啡馆。'
+          ? msg('unconfirmedVenue')
+          : msg('originalPlan')
   return (
     <figure className="meeting-map">
       <div className="meeting-art">
         <svg
           viewBox="0 0 1000 630"
           role="img"
-          aria-label={'会面地点示意，' + run.time + ' 在' + run.place + '会面'}
+          aria-label={msg('meetingMap', run)}
         >
           <TownGround />
           {blocks.map((kind, id) => (
@@ -40,18 +41,18 @@ export default function MeetingMap({ run }) {
             </g>
           ))}
         </svg>
-        {venues.map(({ name, block }) => (
+        {venues.map(({ id, name, block }) => (
           <button
-            key={name}
-            className={'venue-tag ' + (name === run.place ? 'town-pin' : '')}
+            key={id}
+            className={'venue-tag ' + (id === run.venue ? 'town-pin' : '')}
             style={point(block)}
-            aria-label={'查看' + name + '的赴约记录'}
-            aria-pressed={inspected === name}
-            onClick={() => setInspected(name)}
+            aria-label={msg('venueRecord', { name })}
+            aria-pressed={inspected === id}
+            onClick={() => setInspected(id)}
           >
             <span>
               <b>{name}</b>
-              {name === run.place && <time>{run.time}</time>}
+              {id === run.venue && <time>{run.time}</time>}
             </span>
           </button>
         ))}
@@ -60,7 +61,7 @@ export default function MeetingMap({ run }) {
           <ResidentGlyph id={1} />
         </div>
       </div>
-      <figcaption aria-live="polite">{inspected ? detail : '会面示意图，点选广场或咖啡馆查看记录'}</figcaption>
+      <figcaption aria-live="polite">{inspected ? detail : msg('mapHint')}</figcaption>
     </figure>
   )
 }

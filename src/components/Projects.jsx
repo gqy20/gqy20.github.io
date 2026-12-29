@@ -1,3 +1,5 @@
+import { msg } from '../i18n/projects.js'
+import { isEnglish, localPath } from '../i18n/routes.js'
 import { indexPage, projectLabel } from '../data/portfolio.js'
 import { LanguageMark, SourceLinks, ProjectLink } from './ProjectLinks.jsx'
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -13,7 +15,7 @@ import FoldMenu from './ui/FoldMenu.jsx'
 import './Projects.css'
 
 const Showcase = lazy(() => import('./ProjectShowcase.jsx'))
-const sorts = { updated: '最近更新', stars: 'Stars', name: 'A–Z' }
+const sorts = { updated: msg('updatedSort'), stars: 'Stars', name: 'A–Z' }
 
 export default function Projects() {
   const { data, loading, error, retry } = useProjectsData()
@@ -91,7 +93,7 @@ export default function Projects() {
   const pending = loading ? (
     <ProjectPlaceholder directory={directory} />
   ) : (
-    error && <InlineNotice title="项目未加载" onRetry={retry} action="重试目录" />
+    error && <InlineNotice title={msg('couldntLoadProjects')} onRetry={retry} action={msg('retry')} />
   )
 
   return (
@@ -99,21 +101,21 @@ export default function Projects() {
       <PageHeader />
       <div className="projects-shell">
         <div className="catalog-tools">
-          <h1>{directory?'开源项目':'项目'}</h1>
-          <div className="catalog-views"><div className="catalog-tabs" role="group" aria-label="项目视图" data-all={directory}>
+          <h1>{directory && !isEnglish ? msg('openSourceProjects') : msg('projects')}</h1>
+          <div className="catalog-views"><div className="catalog-tabs" role="group" aria-label={msg('projectView')} data-all={directory}>
             <button aria-pressed={!directory} onClick={() => changeView(false)}>
-              精选
+              {msg('featured')}
             </button>
-            <button aria-label="全部项目" aria-pressed={directory} onClick={() => changeView(true)}>
-              开源 <small>{total ?? '…'}</small>
+            <button aria-label={msg('allProjects')} aria-pressed={directory} onClick={() => changeView(true)}>
+              {msg('all')} <small>{total ?? '…'}</small>
             </button>
           </div>
-          <a className="catalog-games" href={indexPage.path} aria-label={indexPage.title}>AI 游戏</a></div>
+          <a className="catalog-games" href={localPath(indexPage.path)} aria-label={indexPage.title}>{msg('gameAi')}</a></div>
           <div className="catalog-actions">
             <div className="catalog-search" data-open={searching}>
               <button
                 type="button"
-                aria-label="搜索项目"
+                aria-label={msg('searchProjects')}
                 aria-expanded={searching}
                 ref={searchButton}
                 aria-controls="catalog-query"
@@ -129,8 +131,8 @@ export default function Projects() {
                 id="catalog-query"
                 ref={input}
                 type="search"
-                aria-label="搜索项目"
-                placeholder="项目、能力或关键词"
+                aria-label={msg('searchProjects')}
+                placeholder={msg('nameSkillOrKeyword')}
                 defaultValue={q}
                 tabIndex={searching ? 0 : -1}
                 aria-hidden={!searching}
@@ -149,7 +151,7 @@ export default function Projects() {
             </div>
             <FoldMenu
               id="catalog-sort"
-              label="项目排序方式"
+              label={msg('sortProjects')}
               className="catalog-sort"
               trigger={<LuArrowDownWideNarrow aria-hidden />}
             >
@@ -173,13 +175,13 @@ export default function Projects() {
         </div>
 
         {directory ? (
-          <section className="project-browser" aria-label="项目目录">
-            <nav className="capability-filter" aria-label="按能力筛选项目">
+          <section className="project-browser" aria-label={msg('projectDirectory')}>
+            <nav className="capability-filter" aria-label={msg('filterBySkill')}>
               {[
                 {
                   id: 'all',
-                  label: '全部',
-                  shortLabel: '全部',
+                  label: msg('allTracks'),
+                  shortLabel: msg('allTracks'),
                   count: model.trackCounts.reduce((sum, t) => sum + t.count, 0),
                 },
                 ...model.trackCounts,
@@ -200,7 +202,7 @@ export default function Projects() {
             </nav>
             <div className="directory-results">
               <span className="sr-only" role="status">
-                {data && '找到 ' + model.filtered.length + ' 个项目'}
+                {data && msg('matchCount', { count: model.filtered.length })}
               </span>
               {pending ||
                 (model.filtered.length ? (
@@ -211,14 +213,14 @@ export default function Projects() {
                   </ol>
                 ) : (
                   <div className="project-state">
-                    <h2>没有匹配的项目</h2>
+                    <h2>{msg('noMatchingProjects')}</h2>
                     <button
                       onClick={() => {
                         setSearching(false)
                         filter({ q: null, track: null, sort: null })
                       }}
                     >
-                      重置筛选
+                      {msg('clearFilters')}
                     </button>
                   </div>
                 ))}
@@ -239,7 +241,7 @@ export default function Projects() {
 function ProjectPlaceholder({ directory }) {
   return (
     <div className={directory ? 'catalog-loading' : 'catalog-loading catalog-loading-featured'}>
-      <Pending label="正在读取项目…" quiet />
+      <Pending label={msg('loadingProjects')} quiet />
       <div className="paper-lines" aria-hidden>
         <i />
         <i />
@@ -257,7 +259,7 @@ function DirectoryItem({ project }) {
       <ProjectLink name={name} className="directory-project-name" description={title}>{projectLabel(name)}</ProjectLink>
       <span className="directory-title">{title}</span>
       <div className="directory-meta">
-        {isArchived && <small>已归档</small>}
+        {isArchived && <small>{msg('archived')}</small>}
         <LanguageMark language={language} />
         <span className="directory-stars">
           <LuStar aria-label="Stars" />

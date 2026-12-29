@@ -1,3 +1,4 @@
+import { msg } from '../i18n/projects.js'
 import {useQuickTerminal} from './QuickTerminal.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -127,9 +128,9 @@ export default function Journey() {
       <PageHeader />
       <div className="journey-layout">
         <aside className="journey-index">
-          <h1>成长历程</h1>
+          <h1>{msg('journey')}</h1>
           <nav
-            aria-label="成长阶段"
+            aria-label={msg('milestones')}
             ref={rail}
             style={{ '--step': active, '--count': stages.length }}
             onKeyDown={(event) => {

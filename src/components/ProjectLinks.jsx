@@ -1,3 +1,5 @@
+import { msg } from '../i18n/projects.js'
+import { isHomeDocument, localPath } from '../i18n/routes.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { projectPath } from '../utils/findContent.js'
 import { turnPage } from './study/turnPage.js'
@@ -19,7 +21,7 @@ export function SourceLinks({ project }) {
         target="_blank"
         rel="noreferrer"
         aria-label={project.name + ' GitHub'}
-        data-tip="GitHub 源码"
+        data-tip={msg('sourceOnGithub')}
       >
         <LuGithub aria-hidden />
       </a>
@@ -28,8 +30,8 @@ export function SourceLinks({ project }) {
           href={project.homepage}
           target="_blank"
           rel="noreferrer"
-          aria-label={project.name + ' 外部链接'}
-          data-tip={project.homepage.includes('pypi.org') ? 'PyPI' : '项目主页'}
+          aria-label={project.name + msg('externalLink')}
+          data-tip={project.homepage.includes('pypi.org') ? 'PyPI' : msg('projectHomepage')}
         >
           <LuGlobe aria-hidden />
         </a>
@@ -44,13 +46,13 @@ export function ProjectLink({ name, className, children, description }) {
   const path = projectPath(name)
   return (
     <a
-      href={path.toLowerCase() + '/'}
+      href={localPath(path.toLowerCase() + '/')}
       className={className}
       aria-description={description}
       data-project-link={name + ':' + (className || 'title')}
       onClick={(event) => {
         if (
-          window.location.pathname !== '/' ||
+          !isHomeDocument() ||
           event.metaKey ||
           event.ctrlKey ||
           event.shiftKey ||

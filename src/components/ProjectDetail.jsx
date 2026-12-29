@@ -1,3 +1,5 @@
+import { msg } from '../i18n/projects.js'
+import { localPath } from '../i18n/routes.js'
 import { projectSearchInfo } from "../data/projectSearch.js"
 import { CatTask } from "./BitCatTask.jsx"
 import { showcasePath } from "../data/showcase.js"
@@ -10,7 +12,7 @@ import { useProjectsData } from '../hooks/useProjectsData.js'
 import { getPortfolioTrack } from '../utils/portfolioProjects.js'
 import { getLinkText } from '../utils/projectUtils.js'
 import { profiles } from '../data/projectProfiles.js'
-import blog from '../data/blog/index.json'
+import blog from '../data/blog/index.js'
 import { featured } from './study/featured.js'
 import { projectSearch } from './study/links.js'
 import ReadingLinks from './ReadingLinks.jsx'
@@ -32,9 +34,9 @@ export default function ProjectDetail() {
     <PageHeader />
     {project ? <Profile key={name} project={project} /> :
       <div className="profile-wrap">
-        {loading ? <div className="profile-hero" role="status"><h1>{name}</h1><div className="profile-placeholder" aria-label="读取项目" /></div> :
-          error ? <InlineNotice title="项目暂时无法读取" action="重新加载" onRetry={retry} /> :
-          <><h1>没找到这个项目</h1><Link to="/projects?view=all">浏览项目目录</Link></>}
+        {loading ? <div className="profile-hero" role="status"><h1>{name}</h1><div className="profile-placeholder" aria-label={msg('loadingProject')} /></div> :
+          error ? <InlineNotice title={msg('couldntLoadThisProject')} action={msg('reload')} onRetry={retry} /> :
+          <><h1>{msg('projectNotFound')}</h1><Link to="/projects?view=all">{msg('browseProjects')}</Link></>}
       </div>}
   </section>
 }
@@ -60,24 +62,24 @@ function Profile({ project }) {
           <strong>{getPortfolioTrack(project).label}</strong>
           {language && language !== 'Unknown' && <span>{language}</span>}
           {license && license !== 'Other' && <span>{license}</span>}
-          {isArchived && <span>已归档</span>}
+          {isArchived && <span>{msg('archived')}</span>}
         </div>
         <h1 tabIndex={-1} ref={heading}>{name}</h1>
         {profile?.title && <h2>{profile.title}</h2>}
         {summary && <p>{summary}</p>}
         {example && <p className="profile-example">{example}</p>}
         <div className="profile-actions">
-          {handsOn && <Link to={'/study?studio=' + handsOn}>在工作站体验</Link>}
-          {name === 'vid-agent' && <Link to="/courses/git">观看 Git 课程</Link>}
+          {handsOn && <Link to={'/study?studio=' + handsOn}>{msg('tryInTheWorkstation')}</Link>}
+          {name === 'vid-agent' && <Link to="/courses/git">{msg('watchTheGitCourse')}</Link>}
           <a href={url} target="_blank" rel="noreferrer"><LuGithub aria-hidden />GitHub</a>
           {homepage && homepage !== url && <a href={homepage} target="_blank" rel="noreferrer">{getLinkText(homepage)}</a>}
         </div>
       </div>
       {name === "bitcat" ? <CatTask /> : profile?.steps ? <ProjectDemo profile={profile} /> :
         <div className="profile-archive"><LuLayers aria-hidden /><span>{project.fullName || name}</span>
-          {updatedAt && <time dateTime={updatedAt}>更新于 {updatedAt.slice(0,10)}</time>}</div>}
+          {updatedAt && <time dateTime={updatedAt}>{msg('updated')} {updatedAt.slice(0,10)}</time>}</div>}
     </div>
-    <ReadingLinks posts={posts} className="profile-notes" heading="相关文章"
+    <ReadingLinks posts={posts} className="profile-notes" heading={msg('relatedPosts')}
       state={{ sourcePanel: 'profile', sourcePath: pathname }} />
   </div>
 }
@@ -89,13 +91,13 @@ function FeaturedPage({ demo }) {
     desk: { project:demo.id },
     changeProject(id) {
       const project = featured.find(item => item.id === id)
-      if (document.querySelector("#root[data-project]")) return window.location.replace(showcasePath(id))
+      if (document.querySelector("#root[data-project]")) return window.location.replace(localPath(showcasePath(id)))
       navigate('/projects/' + project.name, { replace:true, state })
     },
     laboratory(project, research, options) {
       const desk = { panel:'projects', project, lab:true, depth:0, issueNumber:options.issue,
         scene:{ project, ...options } }
-      if (document.querySelector("#root[data-project]")) return window.location.assign("/#/study" + projectSearch(desk))
+      if (document.querySelector("#root[data-project]")) return window.location.assign(localPath("/#/study" + projectSearch(desk)))
       navigate('/study' + projectSearch(desk), { state:{ desk, fromCatalog:true } })
     },
   }

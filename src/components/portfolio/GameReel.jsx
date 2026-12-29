@@ -1,8 +1,12 @@
+import { msg } from '../../i18n/portfolio.js'
+import { localPath, isEnglish, otherLocale } from '../../i18n/routes.js'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { LuPlay, LuDownload, LuLink, LuScanSearch } from 'react-icons/lu'
-import { demos, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
+import { demos, demosFor, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
 import { copyText } from '../../utils/clipboard.js'
+
+const otherDemos = demosFor(otherLocale)
 
 export default function GameReel({ entry, overview = false, initialTime, onTime, ref }) {
   const { search } = useLocation()
@@ -68,14 +72,14 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
     }
   }
   async function copyMoment() {
-    const url = new URL(entry.path, window.location.origin)
+    const url = new URL(localPath(entry.path), window.location.origin)
     const current = started ? video.current.currentTime : preview
     if (current) url.searchParams.set('t', Math.floor(Math.min(current, demo.duration - 0.1) * 10) / 10)
     setShare((await copyText(url.href)) ? 'copied' : url.href)
   }
   return (
     <>
-      <section className="reel" id={overview && !isTrial ? 'town-reel' : 'reel'} aria-label={demo.name + ' 录像'}>
+      <section className="reel" id={overview && !isTrial ? 'town-reel' : 'reel'} aria-label={demo.name + msg('recordingSuffix')}>
         <div className="reel-screen" ref={screen}>
           <div className="reel-film" data-asset={demo.asset}>
             <video
@@ -85,17 +89,19 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
               preload={started ? 'auto' : 'none'}
               src={src}
               poster={started ? undefined : '/portfolio/' + demo.poster}
-              aria-label={demo.name + ' 无声实机录像'}
+              aria-label={demo.name + msg('silentFootage')}
               onTimeUpdate={updateTime}
               onPause={updateTime}
               onError={() => setFailed(true)}
             >
-              <track kind="captions" srcLang="zh" label="中文步骤摘要" src={captions(demo)} />
+              <track kind="captions" srcLang={isEnglish ? 'en' : 'zh'} label={isEnglish ? 'English steps' : '中文步骤摘要'} src={captions(demo)} />
+              <track kind="captions" srcLang={isEnglish ? 'zh' : 'en'} label={isEnglish ? '中文步骤摘要' : 'English steps'}
+                src={captions(isTrial ? otherDemos.fakeos : otherDemos.town)} />
             </video>
             {!started && !failed && (
               <button
                 className="reel-play"
-                aria-label={'播放 ' + demo.name + ' 实机录像'}
+                aria-label={msg('play') + demo.name + msg('gameplaySuffix')}
                 onClick={async () => {
                   await jump(0)
                   video.current?.focus({ preventScroll: true })
@@ -108,14 +114,14 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
             )}
             {failed && (
               <div className="reel-error" role="alert">
-                播放失败，<a href={src}>直接打开 MP4</a>
+                {msg('playbackFailed')}<a href={src}>{msg('openMp4')}</a>
               </div>
             )}
           </div>
 
           <div className="film-actions">
             <span>
-              {isTrial ? '试玩节选' : '实机录像'}　{clock(demo.duration)}
+              {isTrial ? msg('playtestExcerpt') : msg('gameplay')}　{clock(demo.duration)}
             </span>
             {isTrial && (
               <button
@@ -125,31 +131,31 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
                   setOriginal(!original)
                 }}
               >
-                {original ? '切回 2 倍速' : '按原速看'}
+                {original ? msg('backTo2') : msg('originalSpeed')}
               </button>
             )}
             <button onClick={copyMoment}>
               <LuLink aria-hidden />
-              {share === 'copied' ? '已复制' : '复制时间点'}
+              {share === 'copied' ? msg('copied') : msg('copyTimestamp')}
             </button>
             <a href={src} download>
               <LuDownload aria-hidden />
-              下载视频
+              {msg('downloadVideo')}
             </a>
           </div>
           {share && share !== 'copied' && (
-            <input aria-label="手动复制时间点链接" readOnly value={share} onFocus={(e) => e.target.select()} />
+            <input aria-label={msg('copyTimestampLinkManually')} readOnly value={share} onFocus={(e) => e.target.select()} />
           )}
         </div>
         <div className="reel-script">
           <div className="script-heading">
-            <h2>{isTrial ? '智能体操作' : demo.title}</h2>
+            <h2>{isTrial ? msg('agentActions') : demo.title}</h2>
             <time>
-              {!started && isTrial ? '预览　' : ''}
+              {!started && isTrial ? msg('preview') : ''}
               {clock(elapsed)}
             </time>
           </div>
-          <ol aria-label="录像时间线">
+          <ol aria-label={msg('videoTimeline')}>
             {demo.chapters.map(([time, label], i) => (
               <li key={time}>
                 <button
@@ -168,12 +174,12 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
           <div className="reel-note">
             <span>
               <LuScanSearch aria-hidden />
-              画面解读
+              {msg('whatToWatchFor')}
             </span>
             <p aria-live="polite">{note}</p>
           </div>
           <small>
-            {isTrial ? 'Playwright　/　' + (original ? '原速' : '2 倍速') + '　/　原始解说字幕' : demo.label}
+            {isTrial ? 'Playwright　/　' + (original ? msg('normalSpeedLabel') : msg('speed')) + msg('originalCaptions') : demo.label}
           </small>
         </div>
       </section>
@@ -186,59 +192,55 @@ function PlaytestResults() {
   return (
     <>
       <section id="feedback" tabIndex={-1} className="folio-chapter trial-stats">
-        <h2>两次独立盲玩</h2>
+        <h2>{msg('twoIndependentBlindPlaytests')}</h2>
         <p>
-          《潮落之前》七章主线的首次游玩设计时长约 120
-          分钟，尚无真人计时对照。两名智能体从新存档独立通关，到达同一结局。用 CLI
-          重放后，两局的最终状态分别与各自原局一致。
+          {msg('blindPlaytestOverview')}
         </p>
         <div className="bench-pair">
           <div>
-            <h3>第一局</h3>
-            <strong>约 17 分钟</strong>
-            <p>1440p 录像，重放校验 705 步</p>
+            <h3>{msg('run1')}</h3>
+            <strong>{msg('about17Min')}</strong>
+            <p>{msg('runOne')}</p>
           </div>
           <div>
-            <h3>第二局</h3>
-            <strong>约 20 分钟</strong>
-            <p>1080p 录像，重放校验 604 步</p>
+            <h3>{msg('run2')}</h3>
+            <strong>{msg('about20Min')}</strong>
+            <p>{msg('runTwo')}</p>
           </div>
         </div>
       </section>
       <section id="performance" className="folio-chapter" tabIndex={-1}>
-        <h2>多窗口性能优化</h2>
+        <h2>{msg('multiWindowPerformance')}</h2>
         <p>
-          两局试玩后段都出现了卡顿。我用同一存档的副本，按固定顺序修改草稿、打开文书再关窗。窗口数从 9 个增加到 25
-          个，再恢复到 9 个，观察操作耗时如何变化。
+          {msg('performanceSetup')}
         </p>
-        <p>排查发现，无关状态的变化也会触发文件柜和阅读器重绘。我缩小了订阅范围，让未变化的窗口复用原有数据。</p>
+        <p>{msg('renderOptimization')}</p>
         <div className="bench-pair">
           <div>
-            <h3>优化前</h3>
+            <h3>{msg('before')}</h3>
             <strong>531 ms</strong>
           </div>
           <div>
-            <h3>优化后</h3>
+            <h3>{msg('after')}</h3>
             <strong>373 ms</strong>
           </div>
         </div>
-        <p>打开文书耗时 P95 降低约 30%。计时从发出打开操作开始，到正文挂载后经过两个动画帧结束。</p>
+        <p>{msg('performanceResult')}</p>
         <p>
-          两路 1440p 画面同时录制，每路保留 9 个原有窗口，另有 16 个最小化的阅读窗。以上只比较 25
-          个窗口时的结果，优化前后各测 240 次。
+          {msg('measurementScope')}
         </p>
       </section>
       <section id="permissions" tabIndex={-1} className="folio-chapter">
-        <h2>规则引擎与盲玩权限</h2>
-        <p>剧情作者通过 YAML 内容包配置谜题和解锁条件。CLI 和 Electron 客户端共用同一套 TypeScript 规则引擎。</p>
+        <h2>{msg('rulesAndBlindPlaytestPermissions')}</h2>
+        <p>{msg('engineDescription')}</p>
         <div className="bench-pair">
           <div>
-            <h3>开发者用 CLI 验证规则</h3>
-            <p>检查关卡依赖、模拟剧情分支，逐步重放操作，对照每一步的判定和状态变化。</p>
+            <h3>{msg('developerAccess')}</h3>
+            <p>{msg('developerTools')}</p>
           </div>
           <div>
-            <h3>智能体用 Playwright 操作界面</h3>
-            <p>智能体只能看屏幕、点击和输入，不能读取答案、存档或规则引擎的内部状态。</p>
+            <h3>{msg('agentsUsePlaywright')}</h3>
+            <p>{msg('playtestAccess')}</p>
           </div>
         </div>
       </section>

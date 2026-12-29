@@ -1,3 +1,5 @@
+import { msg } from '../i18n/projects.js'
+import { localPath } from '../i18n/routes.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LuPlay, LuPause, LuCheck, LuFileText, LuGitBranch, LuChartColumn, LuOrbit } from 'react-icons/lu'
 import { usePreviewMotion } from '../hooks/usePreviewMotion.js'
@@ -14,7 +16,7 @@ const labs = { 'mcp-builder': 'article-mcp', collaboration: 'issuelab', 'agent-s
 function Wave({ moving, reduced }) {
   const [index, choose] = useState(0)
   const [playing, toggle] = useState(true)
-  const parts = ['题目', '关键词', '摘要']
+  const parts = [msg('title'), msg('keywords'), msg('abstract')]
   return (
     <div className="jp-wave">
       <div className="jp-page" aria-hidden="true">
@@ -46,7 +48,7 @@ function Wave({ moving, reduced }) {
       </svg>
       <div className="jp-picker">
         {!reduced && (
-          <button aria-label={playing ? '暂停波形' : '播放波形'} onClick={() => toggle(!playing)}>
+          <button aria-label={playing ? msg('pauseWaveform') : msg('playWaveform')} onClick={() => toggle(!playing)}>
             {playing ? <LuPause /> : <LuPlay />}
           </button>
         )}
@@ -63,7 +65,7 @@ function Wave({ moving, reduced }) {
 function Agent({ moving }) {
   const [step, set] = useState(0)
   const [manual, pause] = useState(false)
-  const actions = ['检索题录', '筛选条目', '整理全文']
+  const actions = [msg('findRecords'), msg('selectPapers'), msg('saveFiles')]
   useEffect(() => {
     if (!moving || manual || step === 2) return
     const timeout = setTimeout(() => set(step + 1), 1900)
@@ -72,10 +74,10 @@ function Agent({ moving }) {
   return (
     <div className="jp-agent">
       <div className="jp-prompt">
-        <strong>~/papers</strong>　pdfget　<small>模拟</small>
+        <strong>~/papers</strong>　pdfget　<small>{msg('simulation')}</small>
       </div>
       <div className="jp-agent-body" key={step}>
-        <span>{['12 条检索结果', '选中 3 篇论文', '3 个文件已整理'][step]}</span>
+        <span>{[msg('previewResults'), msg('previewSelection'), msg('previewFiles')][step]}</span>
         {['memory', 'retrieval', 'agents'].map((name, i) => (
           <div key={name}>
             {step === 0 ? <LuFileText /> : <LuCheck />}
@@ -104,9 +106,9 @@ function Agent({ moving }) {
 }
 
 const works = [
-  ['Git 课程', LuGitBranch, 'vid-agent'],
-  ['轨迹', LuOrbit, 'slingshot'],
-  ['图表', LuChartColumn, 'dsh-figure-workbench'],
+  [msg('gitCourse'), LuGitBranch, 'vid-agent'],
+  [msg('trail'), LuOrbit, 'slingshot'],
+  [msg('chart'), LuChartColumn, 'dsh-figure-workbench'],
 ]
 function Creation() {
   const [index, set] = useState(0)
@@ -146,7 +148,7 @@ function Creation() {
   return (
     <div className="jp-create">
       {index === 0 ? (
-        <a href="/courses/git/" aria-label="打开看得见的 Git">
+        <a href={localPath('/courses/git/')} aria-label={msg('openGitVisualized')}>
           {visual}
         </a>
       ) : (

@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/portfolio.js'
+import { localPath, otherLocale } from '../../i18n/routes.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { casePages, indexPage, townPage, fakePage } from '../../data/portfolio.js'
@@ -22,7 +24,7 @@ function destination(entry, visit, hash = '') {
   const params = new URLSearchParams()
   if (visit.power !== 'long') params.set('power', visit.power)
   if (visit.time) params.set(entry === townPage ? 'trial' : 't', visit.time)
-  return entry.path + (params.size ? '?' + params : '') + hash
+  return localPath(entry.path) + (params.size ? '?' + params : '') + hash
 }
 function WorkNav({ entry, visit }) {
   const overview = entry === indexPage
@@ -44,10 +46,10 @@ function WorkNav({ entry, visit }) {
         <h1>{indexPage.title}</h1>
       ) : (
         <a className="work-link" href={destination(indexPage, visit, entry === fakePage ? '#fakeos' : '#stages')}>
-          技术作品集
+          {msg('portfolio')}
         </a>
       )}
-      <nav aria-label="作品集导航">
+      <nav aria-label={msg('portfolioNavigation')}>
         {casePages.map((page) => {
           const hash = page === townPage ? '#compare' : '#fakeos'
           return overview || page === entry ? (
@@ -61,8 +63,8 @@ function WorkNav({ entry, visit }) {
           )
         })}
       </nav>
-      <a className="catalog-return" href="/projects/">
-        项目目录
+      <a className="catalog-return" href={localPath('/projects/')}>
+        {msg('projectDirectory')}
       </a>
     </div>
   )
@@ -76,7 +78,7 @@ function Trial({ overview, visit, onTime, initial }) {
         <header className="trial-heading">
           <div>
             <div className="work-label">
-              <span>闭源</span>
+              <span>{msg('closedSource')}</span>
               {fakePage.role}
             </div>
             <Title>{fakePage.title}</Title>
@@ -86,9 +88,9 @@ function Trial({ overview, visit, onTime, initial }) {
         <GameReel entry={fakePage} overview={overview} initialTime={initial} onTime={onTime} />
         {overview && (
           <div className="folio-links">
-            <a href={destination(fakePage, visit)}>单独打开 fakeOS</a>
-            <a href={destination(fakePage, visit, '#performance')}>多窗口性能实测</a>
-            <a href={destination(fakePage, visit, '#permissions')}>规则引擎与盲玩权限</a>
+            <a href={destination(fakePage, visit)}>{msg('openFakeos')}</a>
+            <a href={destination(fakePage, visit, '#performance')}>{msg('performanceTests')}</a>
+            <a href={destination(fakePage, visit, '#permissions')}>{msg('rulesAndBlindPlaytestPermissions')}</a>
           </div>
         )}
       </div>
@@ -119,10 +121,15 @@ export default function Portfolio({ entry }) {
       section.focus({ preventScroll: true })
     } else window.scrollTo(0, 0)
   }, [hash, pathname, key])
+  const languageParams = new URLSearchParams(search)
+  if (visit.power !== 'long' || languageParams.has('power')) languageParams.set('power', visit.power)
+  const timeKey = entry === townPage ? 'trial' : 't'
+  if (visit.time || languageParams.has(timeKey)) languageParams.set(timeKey, visit.time)
+  const languageHref = localPath(entry.path, otherLocale) + (languageParams.size ? '?' + languageParams : '') + hash
   const other = entry === townPage ? fakePage : townPage
   return (
     <>
-      <PageHeader />
+      <PageHeader languageHref={languageHref} />
       <section
         className="folio-page"
         onClickCapture={(event) => {
@@ -160,13 +167,13 @@ export default function Portfolio({ entry }) {
           />
         )}
         <footer className="folio-footer folio-shell">
-          <nav aria-label="更多作品">
+          <nav aria-label={msg('moreWork')}>
             {!overview && (
-              <a href={destination(indexPage, visit, entry === fakePage ? '#fakeos' : '#stages')}>返回作品集</a>
+              <a href={destination(indexPage, visit, entry === fakePage ? '#fakeos' : '#stages')}>{msg('backToPortfolio')}</a>
             )}
-            {!overview && <a href={destination(other, visit)}>继续看 {other.title}</a>}
-            <a href="/projects/?view=all">开源项目目录</a>
-            <button onClick={() => window.scrollTo(0, 0)}>回到顶部</button>
+            {!overview && <a href={destination(other, visit)}>{msg('next')} {other.title}</a>}
+            <a href={localPath('/projects/?view=all')}>{msg('openSourceProjects')}</a>
+            <button onClick={() => window.scrollTo(0, 0)}>{msg('backToTop')}</button>
           </nav>
         </footer>
       </section>

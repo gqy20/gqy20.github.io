@@ -1,3 +1,5 @@
+import { msg } from '../i18n/projects.js'
+import { localPath } from '../i18n/routes.js'
 import { townPage, projectLabel } from '../data/portfolio.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLaunchLab } from '../hooks/useLaunchLab.js'
@@ -33,7 +35,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
   }, [projects.length])
   const project = projects.find((p) => p.name === selected) || projects[0]
   const launch = useLaunchLab(sceneFor(project?.name)?.id)
-  if (!project) return <p>暂无精选作品</p>
+  if (!project) return <p>{msg('noFeaturedProjectsYet')}</p>
   const { name, language } = project
   const scene = sceneFor(name)
   const story = profiles[name] || project.narrative
@@ -46,7 +48,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
   }
 
   return (
-    <section ref={frame} className="featured-projects" aria-label="精选项目">
+    <section ref={frame} className="featured-projects" aria-label={msg('featuredProjects')}>
       <div className="featured-showcase" key={name}>
         <div className="showcase-copy">
           <div className="showcase-id">
@@ -59,7 +61,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
             <ProjectLink name={name}>
               {name === 'TrumanWorld' ? (
                 <>
-                  <span>一个有记忆的</span> <span>AI 小镇</span>
+                  <span>{msg('anAiTown')}</span> <span>{msg('withAMemory')}</span>
                 </>
               ) : (
                 story.title
@@ -74,11 +76,11 @@ export default function ProjectShowcase({ projects, selected, select }) {
               </button>
             ) : (
               <ProjectLink name={name} className="showcase-visit">
-                查看项目
+                {msg('viewProject')}
               </ProjectLink>
             )}
             <SourceLinks project={project} />
-            {scene?.id === 'trumanworld' && <a className="showcase-reel" href={townPage.path+'#reel'}>UE5 实机演示</a>}
+            {scene?.id === 'trumanworld' && <a className="showcase-reel" href={localPath(townPage.path+'#reel')}>{msg('ue5Gameplay')}</a>}
           </div>
         </div>
         <div className="showcase-stage" data-scene={scene?.id || 'bitcat'} data-moving={moving}>
@@ -95,7 +97,7 @@ export default function ProjectShowcase({ projects, selected, select }) {
       </div>
       <nav
         className="showcase-picks"
-        aria-label="切换精选项目"
+        aria-label={msg('switchFeaturedProject')}
         onKeyDown={(event) => {
           if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
           event.preventDefault()

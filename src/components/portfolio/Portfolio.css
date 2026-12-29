@@ -243,3 +243,10 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .reel-script button {padding-inline:4px}
   .town-movie .reel-script ol {grid-template-columns:1fr}
 }
+
+:lang(en).work-label {align-items:baseline}
+:lang(en).work-label span {white-space:nowrap}
+@media(max-width:420px) {
+  :lang(en).work-label, :lang(en).work-label span { font-size:13px;line-height:1.4 }
+  :lang(en).work-label { gap:8px; margin-bottom:6px }
+}

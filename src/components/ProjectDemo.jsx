@@ -1,3 +1,4 @@
+import { msg } from '../i18n/projects.js'
 import { usePreviewMotion } from "../hooks/usePreviewMotion.js"
 import { useEffect, useState } from 'react'
 import { LuPause, LuPlay, LuRotateCcw } from 'react-icons/lu'
@@ -6,9 +7,9 @@ import './ProjectDemo.css'
 
 // These are short, local examples of the patterns in cc_plugins/.claude/hooks/err-catcher.py.
 const samples = [
-  ['测试', 'pytest', 'FAILED test_agent.py', 'test'],
-  ['超时', 'pytest', 'ETIMEDOUT', 'test'],
-  ['权限', 'ruff check .', 'Permission denied', 'lint'],
+  [msg('test'), 'pytest', 'FAILED test_agent.py', 'test'],
+  [msg('timeout'), 'pytest', 'ETIMEDOUT', 'test'],
+  [msg('access'), 'ruff check .', 'Permission denied', 'lint'],
 ]
 // Order matters: the source Hook returns the first matching rule.
 const rules = [
@@ -24,7 +25,7 @@ function Sketch({ kind, step, steps }) {
   if (kind === 'cat') return <svg viewBox="0 0 360 144">
     <g transform="translate(48 41) scale(1.35)"><PixelCat speaking={step === 2}/></g>
     <path d="M160 54q0-12 12-12h122q12 0 12 12v36q0 12-12 12H172l-18 9 6-21Z" fill="#fff0cd"/>
-    <text x="232" y="78" textAnchor="middle" fill="#132b40" fontSize="16">{['交给我吧','运行中…','任务完成了'][step]}</text>
+    <text x="232" y="78" textAnchor="middle" fill="#132b40" fontSize="16">{[msg('onIt'),msg('working'),msg('done')][step]}</text>
   </svg>
   if (kind === 'pool') return <svg viewBox="0 0 360 144">
     <rect x="22" y="5" width="316" height="133" rx="11" fill="#166453" stroke="#dfbf90" strokeWidth="4" />
@@ -101,21 +102,21 @@ export default function ProjectDemo({ profile, compact = false }) {
     {!compact && <div className="demo-controls">
       {hook && samples.map(([label], i) => <button type="button" key={label} aria-pressed={i===sample}
         onClick={() => { setSample(i); setDraft(null); setStep(steps.length-1); pause(true) }}>{label}</button>)}
-      <button className="demo-replay" aria-label={done?'重播示例':paused?'继续示例':'暂停示例'}
-        data-tip={done?'重播':paused?'继续':'暂停'} onClick={() => { if (done) setStep(hook ? 1 : 0); pause(!done && !paused) }}>
+      <button className="demo-replay" aria-label={done?msg('replayDemo'):paused?msg('resumeDemo'):msg('pauseDemo')}
+        data-tip={done?msg('replay'):paused?msg('resume'):msg('pause')} onClick={() => { if (done) setStep(hook ? 1 : 0); pause(!done && !paused) }}>
         {done?<LuRotateCcw/>:paused?<LuPlay/>:<LuPause/>}
       </button>
     </div>}
     {hook || command ? <div className="demo-console">
       {lines.map((line,i) => <div key={i} style={{visibility:i<=step?"visible":"hidden"}}>
-        {hook && i===1 && !compact ? <input className="hook-line" aria-label="编辑模拟命令输出"
-          autoComplete="off" spellCheck={false} maxLength={240} placeholder="输入错误信息"
+        {hook && i===1 && !compact ? <input className="hook-line" aria-label={msg('editSimulatedOutput')}
+          autoComplete="off" spellCheck={false} maxLength={240} placeholder={msg('enterAnError')}
           value={output} onChange={event => { setDraft(event.target.value); setStep(steps.length-1); pause(true) }}
         /> : line}{i===step && !(hook && i===1) && <i/>}
       </div>)}
       {hook && !compact && <small className="hook-proof" role="status">
-        {draft == null ? '可改写输出，模拟本地分类' : pattern ? '命中 '+pattern.source+' → '+code : '未匹配 · UNKNOWN'}
-        {' · '}<a href="https://github.com/gqy20/cc_plugins/blob/HEAD/.claude/hooks/err-catcher.py" target="_blank" rel="noreferrer">核对规则</a>
+        {draft == null ? msg('demoHint') : pattern ? msg('matched')+pattern.source+' → '+code : msg('noMatchUnknown')}
+        {' · '}<a href="https://github.com/gqy20/cc_plugins/blob/HEAD/.claude/hooks/err-catcher.py" target="_blank" rel="noreferrer">{msg('viewRules')}</a>
       </small>}
     </div> : <div className="demo-sketch" aria-hidden><Sketch kind={kind} step={step} steps={steps} /></div>}
     {!compact && <div className="demo-stages">{steps.map((label,i) =>
