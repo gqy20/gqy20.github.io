@@ -1,12 +1,5 @@
-<svg width="192" height="192" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="7" fill="#0a0e1a"/>
-  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#ffb86b" stroke-opacity="0.22"/>
-  <g stroke="#ffb86b" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round">
-    <line x1="16" y1="7.5" x2="7.5" y2="24"/>
-    <line x1="16" y1="7.5" x2="24.5" y2="24"/>
-    <line x1="7.5" y1="24" x2="24.5" y2="24"/>
-  </g>
-  <circle cx="16" cy="7.5" r="3.4" fill="#e8edf5"/>
-  <circle cx="7.5" cy="24" r="3.4" fill="#e8edf5"/>
-  <circle cx="24.5" cy="24" r="3.4" fill="#ffb86b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124" width="192" height="192">
+  <rect x="-12" y="-12" width="124" height="124" fill="#111f41"/>
+  <path fill="#fcf2dc" d="M50 4L92 26L78 34L50 19L22 34V65L50 80L78 65V53L51 67L37 60L92 31V73L50 96L8 73V26Z"/>
+  <path fill="#ffab70" d="M30 39L50 28L70 39L50 50Z"/>
 </svg>

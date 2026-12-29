@@ -112,7 +112,7 @@ function publishEdition({ language, dir, template, posts, articles, urls, revisi
 
   const projects = JSON.parse(fs.readFileSync('src/data/projects.json', 'utf8')).allProjects.filter(p => profiles[p.name])
   const index = localizedHome(template, language)
-  const assets = index.match(/<script id="site-theme">[\s\S]*?<\/script>|<script type="module"[^>]*src="[^"]+"[^>]*><\/script>|<link rel="(?:modulepreload|stylesheet|icon|alternate)"[^>]*>/g)
+  const assets = index.match(/<script id="site-theme">[\s\S]*?<\/script>|<script type="module"[^>]*src="[^"]+"[^>]*><\/script>|<link rel="(?:modulepreload|stylesheet|icon|apple-touch-icon|mask-icon|alternate)"[^>]*>/g)
   const analytics = `<script defer src="/visits.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8e418f0d-4e76-41d7-a3ce-b6ce9797adf2"
   data-domains="home.gqy20.top" data-do-not-track="true" data-exclude-search="true" data-before-send="homePageview"></script>`
