@@ -38,14 +38,14 @@ export const recordings = {
     chapters: [
       ['Take the job', 'The agent starts with a fresh save and reads the opening assignment.'],
       ['Look around', 'It scans the desktop for files and tools it can open.'],
-      ['Read the memo', 'It opens the handover memo and checks the rules for retaining receipts.'],
+      ['Read memo', 'It opens the handover memo and checks the rules for retaining receipts.'],
       ['Find clues', 'It changes its search terms to look for records of the ferry seal.'],
-      ['Accept the seal', 'It picks the receipt to keep, confirms the handover and moves to the next chapter.'],
+      ['Accept seal', 'It picks the receipt to keep, confirms the handover and moves to the next chapter.'],
     ],
   },
 }
 
-export const venues = { square: 'Town square', cafe: 'Café' }
+export const venues = { square: 'Square', cafe: 'Café' }
 export const runs = {
   normal: {
     name: 'Available',

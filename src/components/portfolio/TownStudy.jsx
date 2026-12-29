@@ -19,9 +19,9 @@ const descriptions = {
 
 function TownMovie({ overview }) {
   const movie = useRef(null)
-  const [seconds, setSeconds] = useState(0)
   const dialog = useRef(null)
   const { search, hash } = useLocation()
+  const [seconds, setSeconds] = useState(() => overview ? 0 : startTime(search, demos.town.duration))
   useEffect(() => {
     if (!overview && (hash === '#reel' || (!hash && startTime(search, demos.town.duration)))) {
       dialog.current.showModal()
@@ -137,7 +137,7 @@ export function DecisionLab({ overview = false, selected: choice, onSelect, deta
                 <span>
                   {path.name}
                   <strong>
-                    {path.time}　{path.place}
+                    <time>{path.time}</time> {path.place}
                   </strong>
                 </span>
               </button>

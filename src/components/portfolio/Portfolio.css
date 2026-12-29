@@ -85,6 +85,7 @@
 .scenario-compare button {font-size:16px;gap:12px;border-radius:var(--radius);padding:16px 10px;text-align:left;font-weight:600}
 .scenario-compare svg {width:22px;height:22px}
 .scenario-compare strong {display:block;font-size:14px;font-weight:450;margin-top:3px;white-space:nowrap}
+.scenario-compare time {font:inherit;margin-inline-end:.3em}
 .folio-page :is(.scenario-compare,.folio-switch) button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
 .folio-page .town-outcome {margin-top:24px;color:var(--ink)}
 .town-outcome b {margin-right:18px;color:var(--accent)}
@@ -181,7 +182,7 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .town-experiment p {line-height:1.55}
   .town-experiment h2 {font-size:clamp(19px,5.9vw,26px)}
   .scenario-compare,.phase-bar,.folio-switch {gap:6px}
-  .scenario-compare strong {white-space:normal;font-size:13px}
+  .scenario-compare strong {font-size:13px}
   .scenario-compare button {font-size:15px}
   .town-outcome b {display:none}
   .phase-panel {align-items:stretch;flex-direction:column;padding:16px}
