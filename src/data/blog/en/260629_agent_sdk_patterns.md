@@ -73,14 +73,14 @@ I put an LLM abstraction layer on top of the SDK. Here’s `AIAnalyzer` from `bi
 ```python
 # biotools_agent/src/ai_analyzer_adapter.py
 class AIAnalyzer:
-    """AI分析器统一接口,使用 Claude Code SDK 代理模式"""
+    """Shared AI analysis interface backed by a Claude Code SDK agent."""
 
     def __init__(self, config_override: dict = None):
         self.config_override = config_override or {}
         self.analyzer = AgentAIAnalyzer(self.config_override)
 
     def analyze_repository_content(self, repo_path: Path, repo_info, authors):
-        # 任何业务方调这一个方法,不知道底下是 SDK 还是 HTTP
+        # Callers use the same method for SDK and HTTP backends
         return anyio.run(
             self.analyzer.analyze_repository_content, repo_path, repo_info, authors
         )
@@ -156,7 +156,7 @@ func parseFindArgs(args []string) (findParsedArgs, error) {
             jsonOutput = true
         case "--snippet":
             snippet = true
-        // ... 业务参数
+        // ... application-specific arguments
         }
     }
 }
@@ -165,7 +165,7 @@ func parseFindArgs(args []string) (findParsedArgs, error) {
 Every command has a `--json` switch. By default, it prints a table with colors. With `--json`, it writes only structured data.
 
 ```bash
-# 人类用
+# For a person at the terminal
 $ zot find "CRISPR" --fulltext
 ┌─────┬──────────────────────┬────────┬──────┐
 │ Key │ Title                │ Year   │ Cite │
@@ -173,7 +173,7 @@ $ zot find "CRISPR" --fulltext
 │ A1B │ CRISPR-Cas9 in 2024  │ 2024   │ 142  │
 └─────┴──────────────────────┴────────┴──────┘
 
-# Agent 用
+# For an agent
 $ zot find "CRISPR" --fulltext --json
 [
   {"key":"A1B","title":"CRISPR-Cas9 in 2024","year":2024,"citations":142}
@@ -197,11 +197,11 @@ A consistently implemented `--json` mode handles all three. It’s the first ite
 Another useful option is to let the agent ask for more detail only after it has seen a small result.
 
 ```bash
-# 第一步:只给标题和 key,让 agent 决定读哪些
+# 1. Return titles and keys so the agent can pick what to read
 $ zot find "CRISPR" --json --snippet
 [{"key":"A1B","title":"CRISPR-Cas9...","snippet":"gene editing..."}]
 
-# 第二步:agent 选定 key 后,再拉全文
+# 2. Fetch the full text for the selected key
 $ zot show A1B --json --fulltext
 {"key":"A1B","title":"...","fulltext":"...30 KB..."}
 ```
@@ -223,28 +223,28 @@ One idea worth borrowing from `manim-agent` is to give Pydantic’s `Field(descr
 Most projects I’ve seen define structured output like this.
 
 ```python
-# 提示词
+# Prompt
 SYSTEM_PROMPT = """
-请分析这个仓库并返回 JSON,格式如下:
+Analyze this repository and return JSON in the following format.
 {
   "build_spec": {
-    "mode": "短模式标签,例如 proof-walkthrough",
-    "learning_goal": "单句学习目标",
+    "mode": "Short mode label, e.g. proof-walkthrough",
+    "learning_goal": "Learning objective in one sentence",
     "beats": [
       {
-        "id": "如 beat_001_intro",
-        "title": "人类可读的小节标题",
+        "id": "e.g. beat_001_intro",
+        "title": "Human-readable section title",
         "narration_intent": "...",
-        "target_duration_seconds": 数字
+        "target_duration_seconds": number
       }
     ]
   }
 }
 """
 
-# 校验
+# Validation
 def validate_output(raw_json: str) -> dict:
-    return json.loads(raw_json)  # 只能相信 prompt
+    return json.loads(raw_json)  # Relies entirely on the prompt
 ```
 
 **Renaming `beats` to `sections` means editing four things** — the prompt, schema, documentation and unit tests. Miss any one of those places and the system breaks.
@@ -296,7 +296,7 @@ class PhaseSchemaRegistry:
 
     @classmethod
     def output_format_schema(cls, phase: str) -> dict:
-        """Get JSON schema for a specific phase (喂给 SDK)."""
+        """Get the JSON schema to pass to the SDK for this phase."""
         model = cls.get_model(phase)
         return model.model_json_schema()
 
@@ -351,13 +351,13 @@ My first version gave the agent broad tools. A single `analyze_repo` call return
 When I refactored `biotools_agent`, I switched from grouping tools by use case to splitting them by the fields they return.
 
 ```python
-# 错误示范(我自己写的,现在看是反模式)
+# My original design gave one tool too many jobs
 @tool
 def analyze_repo(url: str) -> dict:
-    """返回项目的所有维度分析。"""
+    """Return all analyses for a project."""
     return {"meta": ..., "quality": ..., "security": ..., "perf": ...}
 
-# 正确切分
+# Split the work into focused tools
 @tool
 def get_repo_metadata(url: str) -> RepoMetadata: ...
 @tool
@@ -375,17 +375,17 @@ Why split them up? The less information the agent has to sift through, the more 
 Long-running agents repeat operations after network timeouts, lost context or manual retries. Here’s the first design of the `add-tag` tool in `zotero_cli`.
 
 ```bash
-# 第一版:zot add-tag --items K1 --tag "to-read"
-# 重复执行:tag 出现多次?数据库报唯一键冲突?Agent 报错?
+# First version of zot add-tag --items K1 --tag "to-read"
+# Run it twice. Duplicate tag, unique constraint violation or agent error?
 ```
 
 The fix was to give tags **set semantics**. An existing tag doesn’t need another entry.
 
 ```go
-// zotero_cli/internal/backend/tags.go (伪代码示意)
+// zotero_cli/internal/backend/tags.go (pseudocode)
 func AddTag(items []string, tag string) error {
     for _, item := range items {
-        // 用 INSERT ... ON CONFLICT DO NOTHING,确保重复调用安全
+        // INSERT ... ON CONFLICT DO NOTHING makes retries safe
         _, err := db.Exec(`
             INSERT INTO item_tags (item_key, tag) VALUES (?, ?)
             ON CONFLICT DO NOTHING
@@ -416,30 +416,30 @@ In `zotero_cli`, I split operations into three tiers.
 - **Destructive operations** such as `delete`, `remove-tag` and `move` are **off by default**. They require an explicit `--allow-destructive`.
 
 ```bash
-# 默认拒绝
+# Denied by default
 $ zot remove-tag --items K1 --tag "old"
-✗ 拒绝:删除操作需要显式 --allow-destructive 标志
-  这是为 AI agent 安全设计的:防止误删
+✗ Denied. Deletion requires the --allow-destructive flag.
+  This prevents accidental deletion by an agent.
 
-# 显式开启(警告醒目)
+# Opt in and confirm the warning
 $ zot remove-tag --items K1 --tag "old" --allow-destructive
-⚠ 警告:此操作不可逆,确认? [y/N] y
+⚠ This action cannot be undone. Continue? [y/N] y
 ✓ done
 ```
 
 Here’s how optimistic locking works with a version number.
 
 ```python
-# 伪代码
+# Pseudocode
 def update_item(key: str, fields: dict, expected_version: int) -> Result:
-    """如果当前 version != expected_version,拒绝更新(避免覆盖并发修改)。"""
+    """Reject the update if version != expected_version to avoid overwriting concurrent edits."""
     affected = db.execute("""
         UPDATE items SET version = version + 1, fields = ?
         WHERE key = ? AND version = ?
     """, fields, key, expected_version)
 
     if affected == 0:
-        return Result(success=False, error="version_conflict,需要重读")
+        return Result(success=False, error="version_conflict, reread the item")
     return Result(success=True, new_version=expected_version + 1)
 ```
 
@@ -458,18 +458,18 @@ After my fifth project I started building multi-agent systems such as `TrumanWor
 In `TrumanWorld`, each AI resident thinks and acts independently. A coordinator periodically surveys the town and collects its state.
 
 ```python
-# TrumanWorld 风格(伪代码)
+# TrumanWorld example (pseudocode)
 async def tick(self):
-    # 1. 广播当前世界状态给所有 agent
+    # 1. Broadcast the current world state to all agents
     world_state = await self.get_world_state()
 
-    # 2. 并行触发所有 agent 思考
+    # 2. Ask all agents to decide in parallel
     decisions = await asyncio.gather(*[
         agent.observe_and_decide(world_state)
         for agent in self.agents
     ])
 
-    # 3. 仲裁 + 应用
+    # 3. Resolve conflicts and apply the decisions
     for agent, decision in zip(self.agents, decisions):
         if self.arbiter.allows(decision):
             await self.world.apply(agent, decision)
@@ -489,7 +489,7 @@ async def tick(self):
 The five-phase pipeline in `manim-agent` runs in sequence — planning (phase 1) → writing code (phase 2) → reviewing the render (phase 3) → writing narration (phase 3.5) → text-to-speech (phase 4) → assembling the final video (phase 5).
 
 ```python
-# manim-agent 风格
+# Example from manim-agent
 async def run_pipeline(self, user_input: str) -> Video:
     spec = await self.phase1_planning(user_input)         # → BuildSpec
     code = await self.phase2_implementation(spec)          # → RenderedSegments
@@ -526,13 +526,13 @@ async def run_pipeline(self, user_input: str) -> Video:
 If you have no need for a full simulation like `TrumanWorld` and just want one agent to delegate a subtask to another, the Claude Agent SDK’s `Task` tool is the lightest option.
 
 ```python
-# SDK 内的委派(伪代码)
+# Delegation in the SDK (pseudocode)
 @tool
 async def delegate_research(topic: str) -> str:
-    """把研究任务委派给子 agent。"""
+    """Delegate a research task to a subagent."""
     async for msg in query(
-        prompt=f"研究 {topic} 的最新进展,返回 3 条关键信息",
-        options=ClaudeAgentOptions(model="haiku")  # 子 agent 用更便宜的模型
+        prompt=f"Research recent work on {topic} and report 3 key findings",
+        options=ClaudeAgentOptions(model="haiku")  # Use a cheaper model for the subagent
     ):
         if isinstance(msg, ResultMessage):
             return msg.result
@@ -553,15 +553,15 @@ I spent three days redesigning the event system.
 ```python
 # manim-agent/src/manim_agent/pipeline_events.py
 class EventType(str, Enum):
-    LOG = "log"               # 纯文本日志(向后兼容)
-    STATUS = "status"           # 任务状态变更
-    ERROR = "error"             # 错误
-    TOOL_START = "tool_start"     # 工具调用开始
-    TOOL_RESULT = "tool_result"   # 工具调用完成
-    THINKING = "thinking"         # 思考/推理块
-    PROGRESS = "progress"         # 进度(token/轮次/耗时)
-    TRACE_SPAN = "trace_span"     # Trace/Span 进入或退出
-    PHASE_BOUNDARY = "phase_boundary"  # Phase 边界
+    LOG = "log"               # Plain text for older clients
+    STATUS = "status"           # Task status changed
+    ERROR = "error"             # An error occurred
+    TOOL_START = "tool_start"     # Tool call started
+    TOOL_RESULT = "tool_result"   # Tool call finished
+    THINKING = "thinking"         # Reasoning block
+    PROGRESS = "progress"         # Tokens, turns and elapsed time
+    TRACE_SPAN = "trace_span"     # Span opened or closed
+    PHASE_BOUNDARY = "phase_boundary"  # Start or end of a phase
 ```
 
 I deliberately kept the enumeration small. With too few entries, unrelated events get lumped together under `LOG`. With too many, your hands cramp up writing all the `case` branches in the frontend’s `switch` statement.
@@ -575,11 +575,11 @@ class ToolStartPayload(BaseModel):
     input_summary: dict[str, Any]
 
 class ToolResultPayload(BaseModel):
-    tool_use_id: str                       # ← 配对到 tool_start
+    tool_use_id: str                       # Matches the tool_start event
     name: str = ""
     is_error: bool = False
     content: Optional[str] = None
-    duration_ms: Optional[int] = None      # ← 关键:耗时统计
+    duration_ms: Optional[int] = None      # Elapsed time in milliseconds
     error_type: Optional[str] = None       # ← execution / permission / timeout / interrupt
 
 class ProgressPayload(BaseModel):
@@ -587,8 +587,8 @@ class ProgressPayload(BaseModel):
     total_tokens: int
     tool_uses: int
     elapsed_ms: int
-    estimated_cost_cny: Optional[float]    # ← 费用估算
-    # ... 各种 token / cost 字段
+    estimated_cost_cny: Optional[float]    # Estimated cost in CNY
+    # ... other token and cost fields
 ```
 
 A shared `PipelineEvent` envelope carries every event through the same path.
@@ -598,9 +598,9 @@ class PipelineEvent(BaseModel):
     event_id: str
     type: EventType
     timestamp_ms: int
-    task_id: str                           # ← 多任务隔离
+    task_id: str                           # Keep events from different tasks separate
     phase: Optional[str] = None
-    payload: dict[str, Any]                # ← 上面那些 payload 序列化后塞这里
+    payload: dict[str, Any]                # Serialized payload for this event type
 ```
 
 > 💡 **Use a closed enum for event types and a `dict[str, Any]` for payloads.** You get type safety and flexibility. The enum catches misspelled types, and you can add payload fields without changing it.
@@ -695,9 +695,9 @@ I added an OpenTelemetry-style trace and span model.
 # manim-agent/src/manim_agent/pipeline_trace.py
 @dataclass
 class TraceSpan:
-    trace_id: str                          # ← 整次任务的唯一 ID
+    trace_id: str                          # Unique across the entire task
     span_id: str = ""
-    parent_span_id: Optional[str] = None   # ← 父子关系
+    parent_span_id: Optional[str] = None   # Links a span to its parent
     name: str = ""
     phase: Optional[str] = None
     start_ms: int
@@ -718,11 +718,11 @@ class TraceSpan:
 I got tired of calling `span.close()` by hand, so I wrote a context manager called `span_context()` for `manim-agent`.
 
 ```python
-# 用法
+# Example
 with span_context(trace_id=trace_id, name="phase1_planning", phase="phase1") as span:
     spec = await self.phase1_planning(user_input)
     span.set_tag("beat_count", len(spec.build_spec.beats))
-# span 自动 close,自动发射 TRACE_SPAN 事件
+# Exiting the block closes the span and emits TRACE_SPAN
 ```
 
 **Under the hood**, a `ContextVar` keeps track of the current span. Each coroutine or async task can safely manage its own context without sharing a global variable.
@@ -755,7 +755,7 @@ def span_context(trace_id: str, name: str, **tags):
         if span.end_ms is None:
             span.close()
         _current_span.reset(token)
-        emit_event(span)  # ← 自动发到 EventStore
+        emit_event(span)  # Forward to the EventStore
 ```
 
 **Nesting the context managers automatically builds a tree of parent and child spans.**
@@ -806,18 +806,18 @@ After my seventh project, I started using the same three layers of configuration
 ```python
 # biotools_agent/src/config.py
 class AppConfig:
-    # 第 1 层:硬编码默认值(代码里)
+    # Layer 1. Defaults in code
     DEFAULT_MODEL = "sonnet"
     DEFAULT_MAX_TOKENS = 4096
     DEFAULT_TIMEOUT_S = 120
 
-    # 第 2 层:env.example 模板(给开发者看的)
+    # Layer 2. The env.example template for developers
     # ANTHROPIC_API_KEY=
     # MODELSCOPE_API_KEY=
     # SUPABASE_URL=
     # SUPABASE_ANON_KEY=
 
-    # 第 3 层:.env 文件(实际运行值,不进 git)
+    # Layer 3. Local values in .env, kept out of Git
 ```
 
 **Why three layers?**
@@ -845,7 +845,7 @@ def analyze(repo_url: str, ..., env_file: Optional[str] = None):
         config = ConfigManager(env_file)
     else:
         config = config_manager
-    # ... 用 config 跑后续流程
+    # ... run the rest of the workflow with config
 ```
 
 **The GitHub Actions workflow** (`biotools-analysis.yml`) supplies the values through environment variables.
@@ -865,7 +865,7 @@ def analyze(repo_url: str, ..., env_file: Optional[str] = None):
 ```python
 # tests/test_github_analyzer.py
 def test_github_analyzer(monkeypatch):
-    # mock 掉 AIAnalyzer,不让它真调 LLM
+    # Mock AIAnalyzer to avoid a live model call
     monkeypatch.setattr(ai_analyzer_adapter, "AIAnalyzer", MockAnalyzer)
     ...
 ```

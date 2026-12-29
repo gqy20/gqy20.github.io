@@ -88,6 +88,7 @@ function checkPage(file, url, post) {
     assert.equal(doc.querySelector('#root')?.dataset.post, post.id)
     assert.equal(doc.querySelector('article h1')?.textContent, post.title)
     assert.ok(doc.querySelector('article')?.textContent.trim().length > post.title.length, 'Missing body for ' + url)
+    if (en) assert.doesNotMatch(doc.querySelector('article').textContent, /\p{Script=Han}/u, url)
   } else if (doc.querySelector("#root[data-project]")) {
     const name = doc.querySelector("h1").textContent
     assert.ok(doc.title.includes('gqy20'))
@@ -137,7 +138,10 @@ for (const language of languages) {
   for (const route of required) assert.ok(urls.includes(origin + local(route)), local(route))
   for (const post of publicPosts) {
     assert.ok(urls.includes(post.url))
-    if (post.markdown) checkAsset(post.markdown)
+    if (post.markdown) {
+      checkAsset(post.markdown)
+      if (language === 'en') assert.doesNotMatch(read(new URL(post.markdown).pathname), /\p{Script=Han}/u, post.url)
+    }
   }
   for (const project of projects) {
     assert.equal(localeOf(new URL(project.url).pathname), language)
@@ -152,6 +156,7 @@ for (const language of languages) {
     for (const entry of entries) {
       const link = entry.querySelector('link')
       const url = link.getAttribute('href') || link.textContent
+      if (language === 'en') assert.doesNotMatch(entry.textContent, /\p{Script=Han}/u, url)
       assert.ok(postsByURL.has(url) && localeOf(new URL(url).pathname) === language, url)
     }
     feed.window.close()

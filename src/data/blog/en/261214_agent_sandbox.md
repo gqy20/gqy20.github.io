@@ -32,18 +32,18 @@ The tools determine which actions the model can request. Permissions determine w
 Here’s the configuration in a freshly generated project.
 
 ```yaml
-tools: []                  # 不开放任何内置工具
+tools: []                  # Disable built-in tools
 allowed_tools: []
 disallowed_tools: []
-permission_mode: dontAsk   # 自动拒绝本应询问的调用
+permission_mode: dontAsk   # Deny calls that would prompt for approval
 ```
 
 The agent can read files, reason and produce structured output. It can’t change files or run commands. When a task requires writes, I expand access in the smallest increments possible. First I add the specific tools, then decide whether to change `permission_mode`.
 
 ```yaml
-tools: claude_code         # 开放完整 Claude Code 工具集
+tools: claude_code         # Enable the full Claude Code tool set
 allowed_tools: [Read, Grep, Edit]
-disallowed_tools: [Bash]   # 黑名单优先:即使在白名单里也不放行
+disallowed_tools: [Bash]   # Deny rules override the allowlist
 ```
 
 ### 2.2 Choosing a permission mode
@@ -71,10 +71,10 @@ Each layer answers a different question.
 async def confirm(tool_name, tool_input, context):
     if tool_name == "Read":
         return {"behavior": "allow", "updated_input": tool_input}
-    answer = input(f"允许 {tool_name}? [y/N] ").strip().lower()
+    answer = input(f"Allow {tool_name}? [y/N] ").strip().lower()
     if answer == "y":
         return {"behavior": "allow", "updated_input": tool_input}
-    return {"behavior": "deny", "message": "用户拒绝", "interrupt": True}
+    return {"behavior": "deny", "message": "User denied the request", "interrupt": True}
 ```
 
 An `allow` response may also rewrite the arguments. With `deny`, the model receives the reason. Add `interrupt: True` to end the turn immediately. Use this callback with `permission_mode: default`. Under `dontAsk`, the request never reaches it.
@@ -88,10 +88,10 @@ The Claude Agent SDK’s `sandbox` option uses Seatbelt on macOS and [bubblewrap
 ```yaml
 sandbox:
   enabled: true
-  failIfUnavailable: true      # 依赖缺失时直接失败,不要静默降级
+  failIfUnavailable: true      # Stop if sandbox dependencies are missing
   allowUnsandboxedCommands: false
   network:
-    allowedDomains: []         # 留空即禁止出网
+    allowedDomains: []         # An empty list blocks outbound access
 ```
 
 These are the three assumptions I’d check first.
@@ -144,7 +144,7 @@ Once connected, `allowed_tools` determines which tools can be called.
 
 ```yaml
 mcp_config: .mcp.json
-strict_mcp_config: true              # 只读这份配置,不受用户全局 MCP 设置影响
+strict_mcp_config: true              # Ignore global MCP settings
 tools: [Read, Grep]
 allowed_tools: [mcp__filesystem__read_file]
 ```
@@ -203,9 +203,9 @@ This was the hardest bug I encountered in the sandbox path.
 A model can request several tools in one turn. LangGraph runs them **concurrently**.
 
 ```python
-# 模型一次返回两个调用
+# The model requests both calls in the same turn
 write_file(path="hello.py", content="print('hi')")
-run_shell("python hello.py")  # ← 可能先执行
+run_shell("python hello.py")  # This may run first
 ```
 
 A write might take a complete round trip, for example to transfer a file through sandbox exec. A read might be a short command that finishes first.
@@ -225,7 +225,7 @@ from threading import Lock
 
 
 def serialize(backend):
-    """把后端的底层执行串行化,恢复写后读的顺序。"""
+    """Serialize backend calls so the write finishes before the read."""
     lock = Lock()
     original = backend.exec
 
@@ -259,10 +259,10 @@ from dotenv import load_dotenv
 
 
 def load_environment() -> None:
-    # 项目 .env 优先于宿主环境:显式声明 ANTHROPIC_BASE_URL 才能覆盖注入值
+    # Set ANTHROPIC_BASE_URL in .env to override the host value
     load_dotenv(override=True)
 
-    # 两种认证头同时存在时,网关可能拒掉合法的 API Key
+    # Two auth headers can cause the gateway to reject a valid key
     if os.environ.get("ANTHROPIC_API_KEY"):
         os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
 ```

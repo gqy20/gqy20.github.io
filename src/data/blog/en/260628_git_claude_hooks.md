@@ -383,27 +383,27 @@ I use `detect-task-complete.sh` as a `PostToolUse` hook with a `TaskUpdate` matc
 
 ```bash
 #!/bin/bash
-# Hook: 检测任务完成并标记技能升级待处理
-# 触发时机: TaskUpdate 将任务状态设为 completed 时
+# Flag skills for a possible upgrade when a task finishes
+# Run when TaskUpdate sets the status to completed
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/common.sh"
 init_colors
-check_jq || exit 0   # 没装 jq 就静默放行,不阻断主流程
+check_jq || exit 0   # If jq is missing, exit quietly and let the task continue
 
-# 1. 读 stdin,解析 JSON
+# 1. Read JSON from stdin
 INPUT=$(cat)
 TOOL_NAME=$(echo "$INPUT" | jq -r '.tool_name // ""')
 TASK_ID=$(echo "$INPUT" | jq -r '.tool_input.taskId // ""')
 NEW_STATUS=$(echo "$INPUT" | jq -r '.tool_input.status // ""')
 
-# 2. 只处理 TaskUpdate 且状态为 completed 的情况,否则放行
+# 2. Continue only for a TaskUpdate with status completed
 if [ "$TOOL_NAME" != "TaskUpdate" ] || [ "$NEW_STATUS" != "completed" ]; then
   exit 0
 fi
 
-# 3. 扫描该任务产出的 k_ 技能目录
+# 3. Find the k_ skill directories created by this task
 K_SKILLS=()
 for skill_dir in "$SKILLS_DIR"/${TASK_ID}_*; do
   if [ -d "$skill_dir" ] && [ -f "$skill_dir/SKILL.md" ]; then
@@ -412,15 +412,15 @@ for skill_dir in "$SKILLS_DIR"/${TASK_ID}_*; do
 done
 [ ${#K_SKILLS[@]} -eq 0 ] && exit 0
 
-# 4. 原子更新任务文件,标记 upgrade_pending
+# 4. Set upgrade_pending in an atomic update to the task file
 SKILLS_JSON=$(printf '%s\n' "${K_SKILLS[@]}" | jq -R . | jq -s .)
 atomic_json_update "$TASKS_FILE" \
     --arg tid "$TASK_ID" --argjson skills "$SKILLS_JSON" \
     '.tasks[$tid].upgrade_pending = true | .tasks[$tid].upgrade_candidates = $skills'
 
-# 5. 输出提示(stdout 进入 transcript),正常退出
-echo -e "${GREEN}📋 任务完成,已记录可升级技能${NC}"
-echo -e "${BLUE}可升级技能${NC}: ${K_SKILLS[*]}"
+# 5. Print a notice to the transcript and exit successfully
+echo -e "${GREEN}📋 Task complete. Skills flagged for review.${NC}"
+echo -e "${BLUE}Upgrade candidates${NC}: ${K_SKILLS[*]}"
 exit 0
 ```
 

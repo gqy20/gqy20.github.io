@@ -95,7 +95,7 @@ These three steps get a minimal deployment running.
 git clone https://github.com/gqy20/manim-agent.git && cd manim-agent
 uv sync --group dev
 uv pip install -e .
-make install         # 同时安装前端 Node 依赖
+make install         # Also install the frontend Node dependencies
 ```
 
 The project also supports `pip install -e ".[dev]"`. Its Makefile provides `make dev-backend`, `make dev-frontend`, `make test`, `make lint` and `make clean`.
@@ -132,20 +132,20 @@ The only accepted output here is JSON saved to `backend/output/{task_id}/phase1_
 ```json
 {
   "mode": "concept-explainer",
-  "learning_goal": "通过视觉化动画直观理解二次函数 y = ax²+bx+c 的图像——抛物线的形状、参数影响及几何特征。",
-  "audience": "初中/高中数学初学者",
+  "learning_goal": "Show how a, b and c shape the parabola y = ax²+bx+c and determine its geometry.",
+  "audience": "Secondary school students new to quadratics",
   "target_duration_seconds": 60,
   "beats": [
     {
       "id": "beat_001_intro",
-      "title": "从最简形式出发",
-      "visual_goal": "在坐标系中绘制标准抛物线 y = x²，用描点或平滑曲线方式呈现优美的 U 形曲线",
-      "narration_intent": "介绍二次函数的最基本形式 y = x²，它的图像叫做抛物线，像一座对称的山谷",
+      "title": "Start with the simplest form",
+      "visual_goal": "Plot y = x² on a pair of axes. Use points or a smooth curve to show the U shape.",
+      "narration_intent": "The simplest quadratic is y = x². Its graph is a parabola, shaped like a symmetrical valley.",
       "target_duration_seconds": 10.0,
-      "required_elements": ["笛卡尔坐标系", "y = x² 抛物线曲线", "原点和对称轴标注"],
+      "required_elements": ["Cartesian axes", "Parabola y = x²", "Labels for the origin and axis of symmetry"],
       "segment_required": true
     }
-    // ... 3–6 个 beat
+    // ... 3–6 beats in all
   ]
 }
 ```

@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import remarkGfm from 'remark-gfm'
+import { matchingExample } from './blog-code.mjs'
 import { blogFor } from '../src/data/blog/index.js'
 import { profiles } from '../src/data/projectProfiles.js'
 import { projectSearchInfo } from '../src/data/projectSearch.js'
@@ -123,7 +124,7 @@ function structure(markdown) {
   function walk(node) {
     if (node.type === 'heading') result.push(['heading', node.depth])
     if (node.type === 'table') result.push(['table', node.children.length, node.align.length])
-    if (node.type === 'code') result.push(['code', node.lang, node.lang && node.lang !== 'mermaid' ? node.value : null])
+    if (node.type === 'code') result.push(['code', node.lang, node.value])
     if (['image', 'link', 'definition'].includes(node.type)) {
       const url = node.url.replace(/^\/en\//, '/').replace(/^(\/blog\/[\w-]+)\/$/, '$1')
       result.push([node.type, url])
@@ -132,6 +133,10 @@ function structure(markdown) {
   }
   walk(parser.parse(markdown))
   return result
+}
+function sameNode(source, target) {
+  if (source[0] !== 'code') return isDeepStrictEqual(source, target)
+  return target?.[0] === 'code' && source[1] === target[1] && matchingExample(source[1], source[2], target[2])
 }
 for (const post of blogFor('zh-CN').posts) {
   const file = 'src/data/blog/en/' + post.id + '.md'
@@ -143,7 +148,15 @@ for (const post of blogFor('zh-CN').posts) {
     console.warn('English article pending:', post.id)
     continue
   }
-  entry('blog.' + post.id, { source, hash: sha(original) }, { file }, file, live && translated ? null : 'no published English post')
+  const untranslated = []
+  if (translated) {
+    for (const [line, text] of translated.split('\n').entries()) {
+      if (/\p{Script=Han}/u.test(text)) untranslated.push(line + 1)
+    }
+  }
+  const issue = !live || !translated ? 'no published English post'
+    : untranslated.length ? file + ' — untranslated Chinese on lines ' + untranslated.join(', ') : null
+  entry('blog.' + post.id, { source, hash: sha(original) }, { file }, file, issue)
   if (!live || !translated) continue
   entry('note.' + post.id, readingNote(post, 'zh-CN'), notes[post.id], editorial)
   if (command !== 'check') continue
@@ -155,8 +168,8 @@ for (const post of blogFor('zh-CN').posts) {
   if (!en.content.trim().startsWith('# ' + live.title + '\n')) errors.push(file + ' — title mismatch')
   const expected = structure(zh.content)
   const actual = structure(en.content)
-  if (!isDeepStrictEqual(expected, actual)) {
-    const at = expected.findIndex((record, i) => !isDeepStrictEqual(record, actual[i]))
+  const at = expected.findIndex((record, i) => !sameNode(record, actual[i]))
+  if (at !== -1 || expected.length !== actual.length) {
     errors.push(file + ' — changed link, heading, code or table at node ' + (at < 0 ? expected.length : at))
   }
 }

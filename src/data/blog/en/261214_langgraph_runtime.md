@@ -71,8 +71,8 @@ My rule is to **put serializable data that must survive a restart in State, and 
 By default, fields returned by a node **replace** the previous values. To accumulate values, use `Annotated`.
 
 ```python
-messages: Annotated[list[BaseMessage], add_messages]   # 追加消息
-validation_errors: Annotated[list[str], operator.add]  # 追加错误
+messages: Annotated[list[BaseMessage], add_messages]   # Append messages
+validation_errors: Annotated[list[str], operator.add]  # Accumulate validation errors
 ```
 
 Forgetting `Annotated` is an easy mistake to make. The graph silently overwrites a field you expected it to append to.
@@ -186,7 +186,7 @@ class FakeStructuredModel:
         return self
 
     async def ainvoke(self, messages, **kwargs):
-        return CodeReviewOutput(score=8, issues=[], overall="通过")
+        return CodeReviewOutput(score=8, issues=[], overall="Approved")
 
 
 runtime = LangGraphReviewRuntime(model=FakeStructuredModel(), tools=[])
@@ -206,10 +206,10 @@ from langgraph.types import interrupt
 
 @tool
 def delete_files(pattern: str) -> str:
-    """删除匹配的文件,需要人工确认。"""
+    """Delete matching files after human approval."""
     approved = interrupt({"action": "delete", "pattern": pattern})
     if not approved:
-        return "用户取消"
+        return "Canceled by user"
     ...
 ```
 
@@ -223,10 +223,10 @@ When interrupted, the template’s `run()` raises `LangGraphInterruptError`. Aft
 try:
     result = await runtime.run(prompt, CodeReviewOutput, thread_id="job-42")
 except LangGraphInterruptError as error:
-    print(f"线程 {error.thread_id} 等待确认")
+    print(f"Thread {error.thread_id} is awaiting approval")
     for item in error.interrupts:
         print(item)
-    # 外部确认后再 resume
+    # Resume after approval arrives
     result = await runtime.resume("job-42", True, CodeReviewOutput)
 ```
 
