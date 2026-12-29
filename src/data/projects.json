@@ -1,9 +1,9 @@
 {
-  "lastUpdated": "2026-12-29T14:04:34.864Z",
+  "lastUpdated": "2026-12-29T22:54:27.126Z",
   "totalRepositories": 60,
   "totalProjects": 56,
-  "totalRepositoryStars": 148,
-  "totalStars": 144,
+  "totalRepositoryStars": 149,
+  "totalStars": 145,
   "followers": 24,
   "categories": [
     "MCP工具",
@@ -312,11 +312,11 @@
         "url": "https://github.com/gqy20/TrumanWorld",
         "homepage": null,
         "language": "Python",
-        "stars": 18,
+        "stars": 19,
         "forks": 2,
         "issues": 1,
         "createdAt": "2026-03-07T09:33:56Z",
-        "updatedAt": "2026-12-28T13:53:39Z",
+        "updatedAt": "2026-12-29T19:01:55Z",
         "category": "AI应用",
         "priority": 2,
         "tags": [
@@ -597,7 +597,7 @@
           "token-usage"
         ],
         "isArchived": false,
-        "size": 13798,
+        "size": 14265,
         "license": "MIT License",
         "latestRelease": {
           "tagName": "v0.2.0",
@@ -1383,7 +1383,7 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 5055,
+        "size": 5429,
         "license": null,
         "latestRelease": {
           "tagName": "v0.5.3",
@@ -2338,11 +2338,11 @@
       "url": "https://github.com/gqy20/TrumanWorld",
       "homepage": null,
       "language": "Python",
-      "stars": 18,
+      "stars": 19,
       "forks": 2,
       "issues": 1,
       "createdAt": "2026-03-07T09:33:56Z",
-      "updatedAt": "2026-12-28T13:53:39Z",
+      "updatedAt": "2026-12-29T19:01:55Z",
       "category": "AI应用",
       "priority": 2,
       "tags": [
@@ -2623,7 +2623,7 @@
         "token-usage"
       ],
       "isArchived": false,
-      "size": 13798,
+      "size": 14265,
       "license": "MIT License",
       "latestRelease": {
         "tagName": "v0.2.0",
@@ -3405,7 +3405,7 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 5055,
+      "size": 5429,
       "license": null,
       "latestRelease": {
         "tagName": "v0.5.3",
