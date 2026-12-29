@@ -1,3 +1,4 @@
+import { localPath } from '../i18n/routes.js'
 import { Link } from 'react-router-dom'
 import { readingNote } from './study/readingNotes.js'
 import './ReadingLinks.css'
@@ -18,7 +19,7 @@ export default function ReadingLinks({ posts, heading, className, state, preview
           {intro && <span className="reading-intro" data-tip-inline="">{intro}</span>}
         </>
         return direct
-          ? <a key={post.id} data-tip={hint} href={path + '/'}>{label}</a>
+          ? <a key={post.id} data-tip={hint} href={localPath(path + '/')}>{label}</a>
           : <Link key={post.id} data-tip={hint} to={path} state={state}>{label}</Link>
       })}
     </nav>

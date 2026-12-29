@@ -1,3 +1,4 @@
+import { msg } from '../i18n/reading.js'
 import { copyText } from '../utils/clipboard.js'
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import Prism from 'prismjs'
@@ -116,7 +117,7 @@ const PrismCodeBlock = ({ children, className }) => {
   }
 
   const copied = feedback === 'copied'
-  const wrapLabel = wrap ? '保留原始行' : '自动换行'
+  const wrapLabel = wrap ? msg('keepOriginalLines') : msg('wrapLines')
   return (
     <div className="prism-code-block">
       <div className="prism-code-header">
@@ -128,17 +129,17 @@ const PrismCodeBlock = ({ children, className }) => {
           </button>
         )}
         <button type="button" onClick={copyCode} data-copied={copied || undefined}
-          data-tip={copied ? undefined : '复制代码'} aria-label={copied ? '已复制' : '复制代码'}>
+          data-tip={copied ? undefined : msg('copyCode')} aria-label={copied ? msg('copied') : msg('copyCode')}>
           {copied ? <LuCheck aria-hidden /> : <LuCopy aria-hidden />}
         </button>
       </div>
       <pre ref={pre} className="prism-source" data-wrap={wrap || undefined}
-        tabIndex={overflow && !wrap ? 0 : undefined} aria-label={name + ' 代码'}>
+        tabIndex={overflow && !wrap ? 0 : undefined} aria-label={name + msg('codeSuffix')}>
         <code className={'language-' + language} dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
       {feedback === 'manual' && <div className="manual-copy" role="status">
-        请手动复制代码
-        <textarea readOnly aria-label="代码内容" value={code} onFocus={e => e.target.select()} />
+        {msg('copyTheCodeManually')}
+        <textarea readOnly aria-label={msg('code')} value={code} onFocus={e => e.target.select()} />
       </div>}
     </div>
   )

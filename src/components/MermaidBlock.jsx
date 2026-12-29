@@ -1,3 +1,4 @@
+import { msg } from '../i18n/reading.js'
 import { useEffect, useState } from 'react'
 import { LuX } from 'react-icons/lu'
 import './MermaidBlock.css'
@@ -65,9 +66,9 @@ export default function MermaidBlock({ chart }) {
   if (error) {
     return (
       <div className="mermaid-block mermaid-block--error">
-        <p className="mermaid-error-msg" role="alert">图表未能显示</p>
-        <button className="state-button" onClick={() => setAttempt(n => n + 1)}>重试图表</button>
-        <pre aria-label="图表源码" className="mermaid-error-src">{chart}</pre>
+        <p className="mermaid-error-msg" role="alert">{msg('couldntDisplayTheDiagram')}</p>
+        <button className="state-button" onClick={() => setAttempt(n => n + 1)}>{msg('retryDiagram')}</button>
+        <pre aria-label={msg('diagramSource')} className="mermaid-error-src">{chart}</pre>
       </div>
     )
   }
@@ -81,7 +82,7 @@ export default function MermaidBlock({ chart }) {
         if (svg && e.target === e.currentTarget && ["Enter", " "].includes(e.key)) { e.preventDefault(); setFullscreen(!fullscreen) }
       }}
       tabIndex={0}
-      aria-label={fullscreen ? '点击空白处或按 ESC 关闭' : '点击放大查看'}
+      aria-label={fullscreen ? msg('closeDiagramHint') : msg('clickToEnlarge')}
     >
       {svg
         ? (
@@ -91,12 +92,12 @@ export default function MermaidBlock({ chart }) {
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         )
-        : <div role="status" className="mermaid-loading">渲染图表中…</div>}
-      {svg && !fullscreen && <span className="mermaid-zoom-hint" aria-hidden="true">🔍 点击放大</span>}
+        : <div role="status" className="mermaid-loading">{msg('renderingDiagram')}</div>}
+      {svg && !fullscreen && <span className="mermaid-zoom-hint" aria-hidden="true">{msg('zoomIn')}</span>}
       {fullscreen && (
         <button
           className="mermaid-fullscreen-close"
-          aria-label="关闭"
+          aria-label={msg('close')}
           onClick={(e) => { e.stopPropagation(); setFullscreen(false) }}
         >
           <LuX aria-hidden />

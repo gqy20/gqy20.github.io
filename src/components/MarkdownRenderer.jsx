@@ -1,3 +1,5 @@
+import { articleLink } from '../data/blog/index.js'
+import { localPath, localeOf, locale } from '../i18n/routes.js'
 import { profiles } from "../data/projectProfiles.js"
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
@@ -113,8 +115,10 @@ const MarkdownRenderer = React.memo(function MarkdownRenderer({ content }) {
           a: ({ children, href, ...props }) => {
             const repo = href?.match(/^https:\/\/github\.com\/gqy20\/([\w.-]+)\/?$/i)?.[1]
             const project = repo && Object.hasOwn(profiles, repo)
-            return <a {...props} href={project ? "/#/projects/"+encodeURIComponent(repo) : href}
-              className="markdown-link" target={project ? undefined : "_blank"} rel="noopener noreferrer">{children}</a>
+            const target = project ? localPath('/#/projects/' + encodeURIComponent(repo)) : articleLink(href)
+            const fallback = target?.startsWith('/blog/') && localeOf(target) !== locale
+            return <a {...props} href={target} hrefLang={fallback ? 'zh-CN' : undefined}
+              className="markdown-link" target={project ? undefined : "_blank"} rel="noopener noreferrer">{children}{fallback && <small lang="en"> (in Chinese)</small>}</a>
           },
           // 自定义引用渲染
           blockquote: ({ children, ...props }) => (

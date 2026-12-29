@@ -1,3 +1,6 @@
+import LanguageLink from './ui/LanguageLink.jsx'
+import { msg } from '../i18n/reading.js'
+import { localPath, otherLocale } from '../i18n/routes.js'
 import { profiles } from "../data/projectProfiles.js"
 import ReadingLinks from './ReadingLinks.jsx'
 import { topics } from '../data/topics.js'
@@ -9,7 +12,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { BlogVisual } from './DeferredVisuals'
 import './BlogPost.css'
 
-import blogIndex from '../data/blog/index.json'
+import blogIndex, { hasPost } from '../data/blog/index.js'
 import { loadedArticle, prepareArticle } from '../utils/reading.js'
 import { LuBookOpen, LuImages, LuShare2, LuGlasses, LuMinus, LuPlus, LuMinimize2 } from 'react-icons/lu'
 import { useReadingPlace } from '../hooks/useReadingPlace.js'
@@ -22,8 +25,8 @@ const allPosts = blogIndex.posts.filter(p => p.published !== false)
 const standalone = !!document.getElementById('root')?.dataset.post
 
 function BackToBlog({ className }) {
-  if (standalone) return <BackControl icon={LuBookOpen} as="a" href="/blog/" className={className} label="博客列表" />
-  return <ReturnLink to="/blog" label="博客列表" className={className} />
+  if (standalone) return <BackControl icon={LuBookOpen} as="a" href={localPath('/blog/')} className={className} label={msg('blogIndex')} />
+  return <ReturnLink to="/blog" label={msg('blogIndex')} className={className} />
 }
 
 const BlogPost = () => {
@@ -47,6 +50,7 @@ const BlogPost = () => {
   const articleRef = useRef(null)
   const rootRef = useRef(null)
   const [indexed, setIndexed] = useState(null)
+  const canSwitch = hasPost(slug, otherLocale)
   const reader = useReadingPlace(articleRef, slug, !!content && indexed === slug, !!state?.sourcePanel, key)
 
   useLayoutEffect(() => {
@@ -62,7 +66,7 @@ const BlogPost = () => {
     if (post && content === undefined) {
       prepareArticle(post.id).then(value => {
         if (active) setCurrent(value)
-      }).catch(() => { if (active) setError('加载文章失败') })
+      }).catch(() => { if (active) setError(msg('couldntLoadTheArticle')) })
     }
     return () => { active = false }
   }, [post, attempt, content])
@@ -162,7 +166,7 @@ const BlogPost = () => {
 
   const handleShare = async () => {
     const url = import.meta.env.PROD
-      ? new URL('/blog/' + encodeURIComponent(slug) + '/', window.location.origin).href
+      ? new URL(localPath('/blog/' + encodeURIComponent(slug) + '/'), window.location.origin).href
       : window.location.href
     const shareData = { title: post?.title, text: post?.excerpt, url }
     // 移动端优先系统分享
@@ -176,7 +180,7 @@ const BlogPost = () => {
       return
     }
     setManualLink(null)
-    setToast("链接已复制到剪贴板")
+    setToast(msg('linkCopied'))
     setTimeout(() => setToast(''), 2000)
   }
 
@@ -203,7 +207,7 @@ const BlogPost = () => {
       {/* 分享 toast */}
       {toast && <div role="status" className="blog-toast">{toast}</div>}
 
-      <PageHeader />
+      <PageHeader languageHref={canSwitch ? undefined : null} onLanguageSwitch={reader.switchLanguage} />
       <div className="blog-post-shell">
         <div className="blog-post-layout">
           <h1 className="blog-post-title">
@@ -219,24 +223,24 @@ const BlogPost = () => {
                 {illustrations[post.id] && !reader.focused &&
                   <button aria-expanded={illustrated === slug} aria-controls="post-illustration"
                     onClick={() => setIllustrated(illustrated === slug ? null : slug)}>
-                    <LuImages aria-hidden />图解
+                    <LuImages aria-hidden />{msg('diagram')}
                   </button>}
                 <button disabled={!content} aria-pressed={reader.focused} onClick={reader.toggle}>
-                  <LuGlasses aria-hidden />专注阅读
+                  <LuGlasses aria-hidden />{msg('focusMode')}
                 </button>
-                <button onClick={handleShare} data-tip="分享" aria-label="分享"><LuShare2 aria-hidden /><span>分享</span></button>
+                <button onClick={handleShare} data-tip={msg('share')} aria-label={msg('share')}><LuShare2 aria-hidden /><span>{msg('share')}</span></button>
               </div>
-              {manualLink && <input className="manual-link" aria-label="请手动复制文章链接" readOnly value={manualLink} onFocus={e => e.target.select()} />}
+              {manualLink && <input className="manual-link" aria-label={msg('copyTheArticleLinkManually')} readOnly value={manualLink} onFocus={e => e.target.select()} />}
             </div>
             {content && <BackToBlog className="post-return" />}
             {content && <footer className="blog-post-footer">
               <div className="author-info">
-                <a href="/about/">葛庆宇 Qingyu Ge</a>
+                <a href={localPath('/about/')}>{msg('qingyuGe')}</a>
                 {post.updated && post.updated !== post.date &&
-                  <time dateTime={post.updated}>更新于 {post.updated}</time>}
+                  <time dateTime={post.updated}>{msg('updated')} {post.updated}</time>}
               </div>
               <RelatedProjects key={slug} names={related} />
-              <ReadingLinks preview posts={relatedNotes(post, allPosts, topics)} heading="延伸阅读" className="more-articles" />
+              <ReadingLinks preview posts={relatedNotes(post, allPosts, topics)} heading={msg('furtherReading')} className="more-articles" />
             </footer>}
           </div>
           <div className="blog-post-main">
@@ -248,11 +252,12 @@ const BlogPost = () => {
 
             {loading && !error && <div aria-hidden className="chapter-index chapter-placeholder" />}
             {content && <ChapterIndex id="post-chapters" items={toc} activeId={activeId} onSelect={handleSelect}>
-              {reader.focused && <div className="reading-controls" role="group" aria-label="专注阅读">
-                <button onClick={() => reader.resize(-2)} disabled={reader.size <= 16} aria-label="减小字号"><LuMinus /></button>
+              {reader.focused && <div className="reading-controls" role="group" aria-label={msg('focusMode')}>
+                {canSwitch && <LanguageLink onSwitch={reader.switchLanguage} />}
+                <button onClick={() => reader.resize(-2)} disabled={reader.size <= 16} aria-label={msg('decreaseFontSize')}><LuMinus /></button>
                 <span>{reader.size}</span>
-                <button onClick={() => reader.resize(2)} disabled={reader.size >= 24} aria-label="增大字号"><LuPlus /></button>
-                <button onClick={reader.toggle} aria-label="退出专注阅读" data-tip="退出专注阅读" data-key="Esc"><LuMinimize2 /></button>
+                <button onClick={() => reader.resize(2)} disabled={reader.size >= 24} aria-label={msg('increaseFontSize')}><LuPlus /></button>
+                <button onClick={reader.toggle} aria-label={msg('exitFocusMode')} data-tip={msg('exitFocusMode')} data-key="Esc"><LuMinimize2 /></button>
               </div>}
             </ChapterIndex>}
             {/* 文章内容 */}
@@ -260,10 +265,10 @@ const BlogPost = () => {
               ref={articleRef}
               className="blog-post-content"
             >
-              {error ? <InlineNotice title="正文未能加载" action="重试正文"
+              {error ? <InlineNotice title={msg('couldntLoadTheArticleText')} action={msg('retryArticle')}
                 onRetry={() => { setError(null); setAttempt(n => n + 1) }}
-              /> : loading ? <Pending label="正在读取正文…" skeleton /> :
-                <RecoveryBoundary path={slug} local={<p role="alert">正文无法显示，请刷新。</p>}>
+              /> : loading ? <Pending label={msg('loadingArticle')} skeleton /> :
+                <RecoveryBoundary path={slug} local={<p role="alert">{msg('articleRenderError')}</p>}>
                   <MarkdownRenderer content={content} />
                 </RecoveryBoundary>}
             </article>
@@ -273,12 +278,12 @@ const BlogPost = () => {
         <aside className="blog-post-aside">
           <div className="aside-inner">
             {loading && !error && <div aria-hidden className="toc">
-              <h4 className="aside-label">目录</h4>
+              <h4 className="aside-label">{msg('contents')}</h4>
               <div className="paper-lines"><i /><i /><i /></div>
             </div>}
             {toc.length > 0 && (
-              <nav className="toc" aria-label="文章目录">
-                <h4 className="aside-label">目录</h4>
+              <nav className="toc" aria-label={msg('tableOfContents')}>
+                <h4 className="aside-label">{msg('contents')}</h4>
                 <ul className="toc-list">
                   <span className="toc-cursor" aria-hidden="true" />
                   {toc.map(item => (
@@ -317,11 +322,11 @@ export default BlogPost
 
 function RelatedProjects({ names }) {
   if (!names.length) return null
-  return <nav className="post-projects" aria-label="相关项目">
-    <h2>相关项目</h2>
+  return <nav className="post-projects" aria-label={msg('relatedProjects')}>
+    <h2>{msg('relatedProjects')}</h2>
     <div>
       {names.map(name =>
-        <a key={name} href={'/projects/' + encodeURIComponent(name.toLowerCase()) + '/'}>{name}</a>
+        <a key={name} href={localPath('/projects/' + encodeURIComponent(name.toLowerCase()) + '/')}>{name}</a>
       )}
     </div>
   </nav>

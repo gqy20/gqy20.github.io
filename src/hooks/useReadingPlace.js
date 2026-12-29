@@ -1,3 +1,4 @@
+import { carryView, useCarriedView } from '../i18n/handoff.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { readStudy, remember } from '../components/study/ambience.js'
 import { savedProgress, saveVisit } from '../components/study/visits.js'
@@ -19,7 +20,16 @@ function jump(article, mark) {
 }
 
 export function useReadingPlace(articleRef, slug, loaded, fromCatalog, entry) {
-  const [focused, setFocused] = useState(false)
+  const carried = useCarriedView('reading')
+  const switched = carried?.slug === slug && entry === 'default'
+  const [focused, setFocused] = useState(() => switched && carried.focused === true)
+
+  // Translations keep the same section hierarchy, but paragraphs can split.
+  function switchLanguage(href) {
+    const heads = [...(articleRef.current?.querySelectorAll('h2,h3') || [])]
+    const section = heads.findLastIndex(el => el.getBoundingClientRect().top <= 110)
+    carryView(href, 'reading', { slug, section, focused })
+  }
   const [size, setSize] = useState(lastSize)
   const anchor = useRef(null)
   const mode = useRef(focused)
@@ -45,7 +55,10 @@ export function useReadingPlace(articleRef, slug, loaded, fromCatalog, entry) {
     const last = readStudy('readingPlace')
     const returning = last?.slug === slug && (viaTerminal || fromCatalog ||
       (entry !== 'default' && last.entry === entry) || window.history.state?.readingSlug === slug)
-    if (returning || fromCatalog || viaTerminal) {
+    if (switched && Number.isInteger(carried.section) && carried.section >= 0) {
+      const heading = article.querySelectorAll('h2,h3')[carried.section]
+      if (heading) window.scrollBy(0, heading.getBoundingClientRect().top - 94)
+    } else if (returning || fromCatalog || viaTerminal) {
       const mark = returning ? last.mark : savedProgress(slug)
       if (returning && last.focused !== mode.current) {
         anchor.current = mark
@@ -97,10 +110,10 @@ export function useReadingPlace(articleRef, slug, loaded, fromCatalog, entry) {
       window.removeEventListener('scroll', scroll)
       window.removeEventListener('keydown', escape)
     }
-  }, [loaded, slug, fromCatalog, articleRef, entry])
+  }, [loaded, slug, fromCatalog, articleRef, entry, switched, carried])
 
   return {
-    focused, size, toggle: () => changeLayout(() => setFocused(!focused)),
+    focused, size, switchLanguage, toggle: () => changeLayout(() => setFocused(!focused)),
     resize: delta => changeLayout(() => {
       remember('textSize', size + delta)
       setSize(size + delta)

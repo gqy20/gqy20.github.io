@@ -3,7 +3,7 @@ import PageHeader from './PageHeader.jsx'
 import { MissingPage } from './Recovery.jsx'
 import TopicBody from './TopicBody.js'
 import { topics } from '../data/topics.js'
-import blog from '../data/blog/index.json'
+import blog from '../data/blog/index.js'
 
 export default function TopicPage() {
   const { slug } = useParams()
