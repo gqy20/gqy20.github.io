@@ -8,6 +8,8 @@
 
 从首页的线稿进入书房，点电脑打开工作站，点书架读文章，点抽屉继续上次实验。也可以按 **Ctrl / ⌘ + K** 直接搜索项目、文章或课程。
 
+首页和独立页面支持中英文切换。中文保留原网址，英文位于 `/en/`。站内搜索可以交叉检索中英文关键词。翻译更新、缺译检查和本地预览见[双语维护指南](docs/I18N.md)。
+
 ## 技术作品集
 
 从首页「AI 游戏研发作品集」、项目页「AI 游戏」或全站搜索进入[作品集](https://home.gqy20.top/portfolio/)。
@@ -70,6 +72,7 @@ pnpm dev
 开发服务器默认监听 5173 端口。要验证正式构建中的静态项目页、文章和订阅源，运行以下命令。
 
 ```sh
+pnpm i18n:check
 pnpm test
 pnpm build
 node scripts/check-publish.mjs
@@ -80,11 +83,12 @@ pnpm preview --host 127.0.0.1 --port 4173 --strictPort
 
 ```sh
 export WEBSITE_URL=http://127.0.0.1:4173
+pnpm i18n:browser
 node scripts/check-experience.mjs
 node scripts/measure-flows.mjs
 ```
 
-第一项检查无脚本分享页、实验恢复、图谱缩放、终端补全和项目路由。第二项测量书房、搜索和图谱的首次与再次进入时间，输出到 `performance-reports/flows.json`。计时包含自动化等待开销，不能直接当作 INP。
+第一项检查双语路由、交互文案、阅读位置与字幕。第二项检查无脚本分享页、实验恢复、图谱缩放、终端补全和项目路由。第三项测量书房、搜索和图谱的首次与再次进入时间，输出到 `performance-reports/flows.json`。计时包含自动化等待开销，不能直接当作 INP。
 
 运行 `pnpm perf:check` 可按需下载并运行固定版本的 Lighthouse。推送到 `main` 后，GitHub Actions 使用同一份锁文件安装依赖，将验证后的 `dist` 发布到 Pages。
 
