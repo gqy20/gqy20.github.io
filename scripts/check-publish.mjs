@@ -32,6 +32,14 @@ function checkPage(file, url, post) {
   const route = routePath(pathname)
   const projectSearchInfo = projectSearchFor(language)
   assert.equal(doc.documentElement.lang, language, url)
+  const mark = doc.querySelector('main .home-mark[aria-label="gqy20"]')
+  assert.equal(mark?.pathname, localPath('/', language), url)
+  assert.ok(mark.querySelector('svg.brand-symbol + svg.signature'), url)
+  for (const rel of ['icon', 'apple-touch-icon', 'mask-icon']) {
+    const icon = doc.querySelector('link[rel="' + rel + '"]')
+    assert.ok(icon?.href, 'Missing ' + rel + ' on ' + url)
+    checkAsset(icon.href)
+  }
   assert.equal(doc.querySelector('meta[property="og:locale"]')?.content, en ? 'en_US' : 'zh_CN', url)
   const hasTranslation = !post || languages.every(lang => postsByURL.has(origin + localPath(route, lang)))
   for (const lang of languages) {

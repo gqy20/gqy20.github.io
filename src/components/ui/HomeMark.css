@@ -3,5 +3,28 @@
   min-width:44px;min-height:44px;gap:.38em;text-decoration:none;
   color:inherit;font:600 clamp(21px,1.8vw,30px) var(--dt-font-display);
 }
-.home-mark svg { font-size:1.4em;color:var(--signal,var(--dt-accent)) }
+.home-mark svg { display:block;height:auto;flex:none }
+.home-mark .signature { width:3.275em }
+.home-mark .brand-symbol { width:1.39em }
+.home-mark .brand-symbol.compact { width:32px }
 .home-mark:is(:hover,:focus-visible) { color:var(--dt-accent) }
+
+.home-mark:is(:active,:focus-visible) .brand-light,
+.blueprint[data-surprise=orbit] .brand-light { fill:#ffb633;filter:drop-shadow(0 0 7px #ffad30) }
+@media (hover:hover) {
+  .home-mark:hover .brand-light { fill:#ffb633;filter:drop-shadow(0 0 7px #ffad30) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .brand-light { transition:fill .16s,filter .2s }
+  .home-mark:active .brand-symbol { transform:scale(.94) }
+  .brand-symbol { transition:transform .16s }
+  .blueprint[data-surprise=orbit] .brand-trace {
+    stroke-dasharray:.13 1;
+    animation:brand-trace .85s ease-in-out both;
+  }
+  @keyframes brand-trace {
+    from { stroke-dashoffset:.13;opacity:0 }
+    15%,80% { opacity:1 }
+    to { stroke-dashoffset:-1;opacity:0 }
+  }
+}

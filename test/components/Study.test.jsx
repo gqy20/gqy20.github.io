@@ -160,6 +160,25 @@ describe('书房档案', () => {
 })
 
 describe('图纸与场景切换', () => {
+  it('点击回廊标志点亮书房，再次点击延长反馈且不改变台灯设置', () => {
+    vi.useFakeTimers()
+    mountHome()
+    const mark = screen.getByRole('link', { name: 'gqy20' })
+    const plan = mark.closest('.blueprint')
+    const original = plan.dataset.lit
+    expect(mark.querySelector('.brand-light')).not.toBeNull()
+    expect(mark.querySelector('.signature')).not.toBeNull()
+    expect(fireEvent.click(mark)).toBe(false)
+    expect(plan.dataset.surprise).toBe('orbit')
+    act(() => vi.advanceTimersByTime(1000))
+    fireEvent.click(mark)
+    act(() => vi.advanceTimersByTime(600))
+    expect(plan.dataset.surprise).toBe('orbit')
+    act(() => vi.advanceTimersByTime(900))
+    expect(plan.dataset.surprise).toBeUndefined()
+    expect(plan.dataset.lit).toBe(original)
+  })
+
   it('首页时段、灯光和屏保跟随书房，输入彩蛋不干扰搜索', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 0, 12, 10, 59, 45))

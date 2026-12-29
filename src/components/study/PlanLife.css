@@ -29,12 +29,16 @@
 .blueprint[data-time=dusk] .plan-night-lights { opacity:.56; }
 .blueprint[data-surprise=coffee] .plan-steam,
 .plan-map:has([data-object=cup][data-highlight]) .plan-steam { opacity:.95; color:var(--red); }
-.plan-map:has([data-object=lamp][data-highlight]) .plan-lamp { opacity:1; }
+.plan-map:has([data-object=lamp][data-highlight]) .plan-lamp,
+.blueprint:has(.plan-logo:focus-visible) .plan-lamp,
+.blueprint[data-surprise=orbit] .plan-lamp { opacity:1; }
+@media (hover:hover) {
+  .blueprint:has(.plan-logo:hover) .plan-lamp { opacity:1; }
+}
 .plan-map:has([data-object=plant][data-highlight]) .plan-leaves { opacity:.92; }
 .plan-map:has([data-object=cat][data-highlight]) .plan-face { opacity:1; }
 .blueprint[data-surprise=pet] .plan-bitcat,
 .plan-map:has([data-object=pc][data-highlight]) .plan-bitcat { opacity:1; }
-.blueprint[data-surprise=orbit] .plan-logo svg { color:var(--pen); }
 @media(prefers-reduced-motion:no-preference) {
   .plan-lamp,.plan-leaves,.plan-steam,.plan-face,.plan-bitcat { transition:opacity .3s ease-out,color .3s; }
   .plan-map:has([data-object=pc][data-highlight]) .plan-bitcat { transition-delay:.68s; }
@@ -44,8 +48,7 @@
   .plan-steam path+path { animation-delay:-1.9s; }
   .plan-leaves { animation:leaf-sway 7s ease-in-out infinite alternate; }
   .tiny-caret,.sleep-star { animation:monitor-signal 1.8s ease-in-out infinite alternate; }
-  .blueprint[data-surprise=orbit] .plan-logo svg { animation:orbit-turn 1s cubic-bezier(.26,.7,.3,1); }
-  .blueprint[data-surprise=orbit] .plan-map .pin::before { animation:plan-pulse .65s ease-out backwards; }
+  .blueprint[data-surprise=orbit] .plan-map .pin::before { animation:plan-pulse .65s ease-out both; }
   .blueprint[data-surprise=orbit] .pin:nth-child(3n)::before { animation-delay:.24s; }
   .blueprint[data-surprise=orbit] .pin:nth-child(3n+1)::before { animation-delay:.48s; }
   .blueprint[data-paused] .plan-map *, .blueprint[data-paused] .pin::before { animation-play-state:paused; }
@@ -54,7 +57,6 @@
   @keyframes plan-steam { from{opacity:0;translate:0 6px} 35%{opacity:.9} to{opacity:0;translate:-8px -24px} }
   @keyframes leaf-sway { from{rotate:-2deg} to{rotate:4deg} }
   @keyframes monitor-signal { to{opacity:.16} }
-  @keyframes orbit-turn { to{rotate:360deg} }
   @keyframes plan-pulse { 45%{opacity:1;scale:1.35} }
 }
 

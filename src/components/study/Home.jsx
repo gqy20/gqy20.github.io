@@ -47,7 +47,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
   }, [])
   useEffect(() => {
     if (!surprise) return
-    const timer = setTimeout(() => surpriseWith(null), 3400)
+    const timer = setTimeout(() => surpriseWith(null), surprise.name === 'orbit' ? 1400 : 3400)
     return () => clearTimeout(timer)
   }, [surprise])
   useEffect(() => {
@@ -79,6 +79,14 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
   const [missing, setMissing] = useState(false)
   const [preview, setPreview] = useState(null)
   const paper = usePointerLight(active, '.pin')
+  function lightStudy() {
+    if (surprise?.name === 'orbit') {
+      for (const animation of paper.current.getAnimations?.({ subtree:true }) || []) {
+        if (['brand-trace', 'plan-pulse'].includes(animation.animationName)) animation.currentTime = 0
+      }
+    }
+    surpriseWith({ name:'orbit' })
+  }
   const warmed = useRef(null)
   function warmRoom() {
     if (warmed.current?.plate === plate || navigator.connection?.saveData) return
@@ -99,7 +107,7 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
     <div className="blueprint" ref={paper} data-time={scene} data-lit={lamp || undefined}
       data-asleep={idle || undefined} data-paused={!active || undefined} data-surprise={surprise?.name}>
       <div data-light className="paper-light" aria-hidden />
-      <PageHeader open={open} onLogo={() => surpriseWith({ name: 'orbit' })} />
+      <PageHeader open={open} onLogo={lightStudy} />
       <div className="plan-hero">
         <div className="plan-intro">
           <span className="plan-id">Turning curiosity into code.</span>

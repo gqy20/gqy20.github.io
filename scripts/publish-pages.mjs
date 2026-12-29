@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import TopicBody from '../src/components/TopicBody.js'
+import Signature from '../src/components/ui/Signature.js'
 import { projectSearchFor, projectSearchTitle } from "../src/data/projectSearch.js"
 import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
@@ -101,7 +102,8 @@ function publishEdition({ language, dir, template, posts, articles, urls, revisi
   const projectPath = name => showcasePath(encodeURIComponent(name.toLowerCase()))
   const topicPath = t => '/topics/' + t.slug + '/'
   const sections = `${link('/projects/', copy('项目', 'Projects'))} ${link('/blog/', copy('博客', 'Blog'))} ${link('/courses/git/', copy('课程', 'Courses'))} ${link('/about/', copy('关于', 'About'))}`
-  const nav = route => `<nav>${link('/', 'gqy20')} ${sections} ${switchLink(route)}</nav>`
+  const homeMark = `<a class="home-mark plan-logo" href="${local('/')}" aria-label="gqy20">${renderToStaticMarkup(createElement(Signature))}</a>`
+  const nav = route => `<nav>${homeMark} ${sections} ${switchLink(route)}</nav>`
   const topicLinks = topics.map(t => link(topicPath(t), t.title)).join(' · ')
   const topicList = copy('<h2>按主题阅读</h2>', '<h2>Browse by topic</h2>') + topicLinks
   const postList = posts => posts.map(p => `<p>${link(postPath(p), p.title)}<br>${esc(p.excerpt)}</p>`).join('')
@@ -140,7 +142,7 @@ function publishEdition({ language, dir, template, posts, articles, urls, revisi
     const label = esc(title + (type === 'SoftwareSourceCode' ? '｜gqy20' : '') + ' · ' + authorName)
     const topic = route.startsWith('/topics/')
     const header = topic ? `<header class="site-masthead page-header">
-      <div class="masthead-origin"><a class="plan-logo" href="${local('/')}">gqy20</a></div>
+      <div class="masthead-origin">${homeMark}</div>
       <nav class="masthead-links" aria-label="${copy('主导航', 'Main navigation')}"><span class="masthead-cursor" style="transform:translateX(100%)"></span>
       ${sections.replace('href="' + local('/blog/') + '"', 'aria-current="page" href="' + local('/blog/') + '"')}</nav>${switchLink(route)}</header>` : nav(route)
     const html = `<!doctype html>
@@ -166,7 +168,7 @@ ${style}
   }
 
   const home = `<main class="blueprint">
-  <header class="site-masthead plan-header"><div class="masthead-origin"><a class="plan-logo" href="${local('/')}">gqy20</a></div>
+  <header class="site-masthead plan-header"><div class="masthead-origin">${homeMark}</div>
   <nav class="masthead-links" aria-label="${copy('首页导航', 'Home navigation')}">${sections}</nav>${switchLink('/')}</header>
   <div class="plan-hero"><div class="plan-intro"><span class="plan-id">Turning curiosity into code.</span>
   <h1>${authorName} <i lang="${other}">${en ? '葛庆宇' : 'Qingyu Ge'}</i></h1><p>${esc(tagline)}${en ? ' ' : '<br>'}${esc(interests)}</p><a class="plan-portfolio" href="${local(indexPage.path)}">${indexPage.title}</a></div>

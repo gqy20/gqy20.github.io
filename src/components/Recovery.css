@@ -31,7 +31,6 @@
   padding-bottom: 14px;
 }
 .page-notice header a { font: 600 25px var(--dt-font-display); }
-.page-notice header svg { font-size: 36px; color: var(--dt-accent); }
 .page-notice small { font: 600 14px var(--dt-font-mono); color: var(--dt-accent); letter-spacing: .16em; }
 .notice-content { margin-top: clamp(40px,10vh,110px); justify-content: space-between; }
 .notice-content img { width: 47%; height: auto; mix-blend-mode: multiply; }

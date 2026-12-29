@@ -23,8 +23,7 @@
   text-decoration:none;
   color:inherit;
 }
-.site-masthead .plan-logo { font:600 clamp(25px,2.2vw,38px) var(--dt-font-display);gap:.4em }
-.site-masthead .plan-logo svg { font-size:1.5em;color:var(--nav-mark) }
+.site-masthead .plan-logo { font-size:clamp(25px,2.2vw,38px);gap:.35em }
 .site-masthead :is(a,button):is(:hover,:focus-visible) { color:var(--nav-mark) }
 
 .masthead-links {
@@ -69,7 +68,8 @@
   .site-masthead { flex-wrap:wrap;font-size:15px;padding:6px 0 10px;row-gap:5px }
   .page-header { width:90vw;margin-bottom:.5rem }
   .masthead-origin { padding:0 }
-  .site-masthead .plan-logo { font-size:23px }
+  .site-masthead .plan-logo { font-size:23px;gap:.26em }
+  .site-masthead .plan-logo .brand-symbol { width:1.3em }
   .masthead-links { position:relative;order:1;left:auto;transform:none;width:100%;max-width:none }
   .site-masthead .masthead-links a { min-height:36px }
   .masthead-appearance { margin-left:8px }
@@ -78,10 +78,6 @@
 @media(max-width:430px) {
   .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:36px;min-width:36px }
   .masthead-tools svg { width:18px;height:18px }
-}
-@media(max-width:349px) {
-  .site-masthead .plan-logo { font-size:20px }
-  .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:33px;min-width:33px }
 }
 @media(prefers-reduced-motion:no-preference) {
   .masthead-links a,.masthead-tools svg { transition:color .18s,transform .2s var(--dt-ease-out) }
@@ -92,10 +88,15 @@
 @media(min-width:941px) {
   :lang(en).site-masthead .masthead-links { width:clamp(356px,30vw,480px); }
 }
+@media(max-width:380px) {
+  .site-masthead .plan-logo { font-size:21px }
+}
 @media(max-width:369px) {
-  .site-masthead .plan-logo { font-size:18px;gap:.3em }
-  .site-masthead .plan-logo svg { font-size:1.25em }
+  .site-masthead .plan-logo { font-size:18px }
   .site-masthead .masthead-appearance { margin-left:6px }
   .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:33px;min-width:33px }
   :lang(en).site-masthead .masthead-links { font-size:14px; }
+}
+@media(max-width:340px) {
+  .site-masthead .plan-logo { font-size:16.25px }
 }

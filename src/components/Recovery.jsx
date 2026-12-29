@@ -1,7 +1,7 @@
 import { msg } from '../i18n/common.js'
 import { localPath } from '../i18n/routes.js'
 import { LuRotateCw, LuWifiOff, LuCircleAlert } from 'react-icons/lu'
-import { PiGraphLight } from 'react-icons/pi'
+import Signature from './ui/Signature.js'
 import { usePointerLight } from '../hooks/usePointerLight'
 import { Component, useEffect, useState } from 'react'
 import ReturnLink from './study/ReturnLink.jsx'
@@ -53,7 +53,7 @@ function PageNotice({ code, title, actions }) {
   const paper = usePointerLight(true)
   return <section ref={paper} className="page-notice">
     <div className="paper-light" aria-hidden data-light />
-    <header><a href={localPath('/')}><PiGraphLight aria-hidden />gqy20</a><small>{code}</small></header>
+    <header><a className="home-mark" href={localPath('/')} aria-label="gqy20"><Signature /></a><small>{code}</small></header>
     <div className="notice-content">
       <div className="notice-copy">
         <h1>{title}</h1>
