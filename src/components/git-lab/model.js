@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/course.js'
 import scenes from './fixtures.json' with { type: 'json' }
 
 export const versions = {
@@ -14,14 +15,14 @@ export const commands = [
   'git log --oneline',
 ]
 export const undoOptions = {
-  soft: ['--soft', 'git reset --soft HEAD~', '只移动 main。暂存区仍是 v3，工作区保留编辑。'],
-  mixed: ['--mixed', 'git reset --mixed HEAD~', 'main 和暂存区回到 v2，工作区保留编辑。'],
-  hard: ['--hard', 'git reset --hard HEAD~', '三个位置都回到 v2。真实仓库的未提交修改会丢失。'],
-  restored: ['restore', 'git restore app.js', '从暂存区恢复文件，分支和暂存区都没有移动。'],
+  soft: ['--soft', 'git reset --soft HEAD~', msg('resetSoft')],
+  mixed: ['--mixed', 'git reset --mixed HEAD~', msg('resetMixed')],
+  hard: ['--hard', 'git reset --hard HEAD~', msg('resetHard')],
+  restored: ['restore', 'git restore app.js', msg('restoreFile')],
   reverted: [
     'revert',
     'git revert --no-edit HEAD',
-    '从干净的 C3 出发，新建 R1 抵消 C3 的变更，原提交仍在历史中。',
+    msg('revertCommit'),
   ],
 }
 export const startUndo = scenes['08'].start

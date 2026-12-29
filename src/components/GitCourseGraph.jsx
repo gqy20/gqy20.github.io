@@ -1,3 +1,4 @@
+import { msg } from '../i18n/course.js'
 import './GitCourseGraph.css'
 
 export default function GitCourseGraph({ compact = false }) {
@@ -8,8 +9,8 @@ export default function GitCourseGraph({ compact = false }) {
       role="img"
       aria-labelledby="git-course-graph-title git-course-graph-desc"
     >
-      <title id="git-course-graph-title">Git 提交图动画</title>
-      <desc id="git-course-graph-desc">提交沿主分支前进，功能分支汇入主分支，HEAD 指针随提交移动。</desc>
+      <title id="git-course-graph-title">{msg('gitCommitGraphAnimation')}</title>
+      <desc id="git-course-graph-desc">{msg('graphDescription')}</desc>
 
       <g className="git-course-graph__grid" aria-hidden="true">
         {Array.from({ length: 12 }, (_, index) => (

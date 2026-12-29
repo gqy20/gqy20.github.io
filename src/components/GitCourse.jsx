@@ -1,9 +1,12 @@
+import { msg } from '../i18n/course.js'
+import { localPath, isEnglish } from '../i18n/routes.js'
 import { usePageSound } from './Soundscape.jsx'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LuPlay, LuRotateCw, LuX, LuLink2, LuCheck, LuFlaskConical, LuListVideo } from 'react-icons/lu'
 import { copyText } from '../utils/clipboard.js'
 import PageHeader from './PageHeader.jsx'
+import GitCourseGraph from './GitCourseGraph.jsx'
 import CourseCover from './CourseCover.jsx'
 import LessonPreview from './LessonPreview.jsx'
 import GitCourseTitleMark from './GitCourseTitleMark.jsx'
@@ -17,7 +20,7 @@ const compactLayout = '(max-width:900px), (max-height:540px)'
 function Directory({ compact, drawer, children }) {
   if (!compact)
     return (
-      <aside className="lesson-directory" aria-label="课程目录">
+      <aside className="lesson-directory" aria-label={msg('courseOutline')}>
         {children}
       </aside>
     )
@@ -25,7 +28,7 @@ function Directory({ compact, drawer, children }) {
     <dialog
       className="lesson-directory lesson-drawer"
       ref={drawer}
-      aria-label="课程目录"
+      aria-label={msg('courseOutline')}
       onClick={(e) => {
         if (e.target !== e.currentTarget) return
         const box = e.currentTarget.getBoundingClientRect()
@@ -33,8 +36,8 @@ function Directory({ compact, drawer, children }) {
       }}
     >
       <header>
-        <strong>课程目录</strong>
-        <button aria-label="收起目录" onClick={() => drawer.current.close()}>
+        <strong>{msg('courseOutline')}</strong>
+        <button aria-label={msg('closeOutline')} onClick={() => drawer.current.close()}>
           <LuX />
         </button>
       </header>
@@ -84,7 +87,7 @@ export default function GitCourse() {
   const lab = hasLab && params.get('mode') === 'lab'
   const [visited, setVisited] = useState(null)
   const shareURL =
-    window.location.origin + '/courses/git/?episode=' + lesson.number + (lab ? '&mode=lab' : '')
+    window.location.origin + localPath('/courses/git/?episode=') + lesson.number + (lab ? '&mode=lab' : '')
   usePageSound(playing && !lab ? 'silent' : 'courses')
 
   useLayoutEffect(() => {
@@ -152,20 +155,20 @@ export default function GitCourse() {
       <div className="lesson-shell">
         <header className="lesson-heading">
           <h1>
-            看得见的 <GitCourseTitleMark />
+            {isEnglish ? <><GitCourseTitleMark />, {msg('visualized')}</> : <>{msg('visualized')} <GitCourseTitleMark /></>}
           </h1>
           {hasLab && (
-            <div className="lesson-modes" role="group" aria-label="学习方式" data-lab-mode={!!lab}>
+            <div className="lesson-modes" role="group" aria-label={msg('learningMode')} data-lab-mode={!!lab}>
               <button aria-pressed={!lab} onClick={() => select(lesson)}>
-                <LuPlay aria-hidden /> 视频
+                <LuPlay aria-hidden /> {msg('video')}
               </button>
               <button aria-pressed={!!lab} onClick={() => select(lesson, true)}>
-                <LuFlaskConical aria-hidden /> 动手试试
+                <LuFlaskConical aria-hidden /> {msg('tryIt')}
               </button>
             </div>
           )}
           <span>
-            {course.episodes.length} 集 · {course.totalDuration}
+            {course.episodes.length} {msg('episodes')} {course.totalDuration}
           </span>
         </header>
         <div className="lesson-layout">
@@ -176,7 +179,7 @@ export default function GitCourse() {
                   <Suspense
                     fallback={
                       <div className="git-loading" role="status">
-                        准备实验…
+                        {msg('preparingLab')}
                       </div>
                     }
                   >
@@ -190,18 +193,24 @@ export default function GitCourse() {
                     <iframe
                       key={lesson.bvid + retry}
                       src={getBilibiliPlayerUrl(lesson.bvid)}
-                      title={'播放：' + lesson.title}
+                      title={msg('playTitle') + lesson.title}
                       allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                       referrerPolicy="strict-origin-when-cross-origin"
                     />
                   ) : (
                     <button
                       className="lesson-cover"
-                      aria-label={'播放第 ' + lesson.number + ' 集：' + lesson.title}
+                      aria-label={msg('playEpisode', { number: lesson.number, title: lesson.title })}
                       ref={play}
                       onClick={() => setPlaying(true)}
                     >
-                      <CourseCover key={lesson.number} episode={lesson} />
+                      {isEnglish ? (
+                        <span className="lesson-art" aria-hidden="true">
+                          <span>Git / {lesson.number}</span>
+                          <strong>{lesson.short}</strong>
+                          <GitCourseGraph compact />
+                        </span>
+                      ) : <CourseCover key={lesson.number} episode={lesson} />}
                       <span className="lesson-play">
                         <LuPlay aria-hidden />
                       </span>
@@ -216,26 +225,26 @@ export default function GitCourse() {
               <strong>{lesson.short}</strong>
               <div>
                 <a href={lesson.url} target="_blank" rel="noreferrer">
-                  B 站观看
+                  {msg('bilibiliMandarin')}
                 </a>
                 {playing && (
                   <button
-                    data-tip="重新加载"
-                    aria-label="重新加载播放器"
+                    data-tip={msg('reload')}
+                    aria-label={msg('reloadPlayer')}
                     onClick={() => reload((n) => n + 1)}
                   >
                     <LuRotateCw />
                   </button>
                 )}
                 <button
-                  aria-label={shared === 'copied' ? '已复制' : '复制本集链接'}
-                  data-tip={shared === 'copied' ? '已复制' : '复制本集链接'}
+                  aria-label={shared === 'copied' ? msg('copied') : msg('copyEpisodeLink')}
+                  data-tip={shared === 'copied' ? msg('copied') : msg('copyEpisodeLink')}
                   onClick={async () => setShared((await copyText(shareURL)) ? 'copied' : 'manual')}
                 >
                   {shared === 'copied' ? <LuCheck /> : <LuLink2 />}
                 </button>
                 {playing && (
-                  <button ref={close} data-tip="收起播放器" aria-label="收起播放器" onClick={stop}>
+                  <button ref={close} data-tip={msg('closePlayer')} aria-label={msg('closePlayer')} onClick={stop}>
                     <LuX />
                   </button>
                 )}
@@ -244,7 +253,7 @@ export default function GitCourse() {
             {shared === 'manual' && (
               <input
                 autoFocus
-                aria-label="本集链接"
+                aria-label={msg('episodeLink')}
                 value={shareURL}
                 readOnly
                 onFocus={(e) => e.target.select()}
@@ -256,12 +265,12 @@ export default function GitCourse() {
               <p>{lesson.description}</p>
             </div>
             {compact && (
-              <nav className="lesson-mobile" aria-label="切换课程">
+              <nav className="lesson-mobile" aria-label={msg('changeEpisode')}>
                 <button
                   disabled={!position}
                   onClick={() => select(course.episodes[position - 1], false, playing)}
                 >
-                  上一集
+                  {msg('previous')}
                 </button>
                 <button
                   aria-haspopup="dialog"
@@ -272,13 +281,13 @@ export default function GitCourse() {
                   }}
                 >
                   <LuListVideo />
-                  课程目录
+                  {msg('courseOutline')}
                 </button>
                 <button
                   disabled={position === course.episodes.length - 1}
                   onClick={() => select(course.episodes[position + 1], false, playing)}
                 >
-                  下一集
+                  {msg('next')}
                 </button>
               </nav>
             )}
@@ -290,7 +299,7 @@ export default function GitCourse() {
                 '--count': course.seasons.length,
                 '--selection': course.seasons.indexOf(season),
               }}
-              aria-label="选择季度"
+              aria-label={msg('selectSeason')}
             >
               {course.seasons.map((name) => (
                 <button
@@ -325,7 +334,7 @@ export default function GitCourse() {
                     onClick={() => select(e)}
                     aria-current={e === lesson ? 'step' : undefined}
                     ref={e === lesson ? currentLesson : undefined}
-                    aria-label={'播放第 ' + e.number + ' 集 ' + e.short}
+                    aria-label={msg('playShort', { number: e.number, title: e.short })}
                   >
                     <small>{e.number}</small>
                     <span>{e.short}</span>
@@ -334,8 +343,8 @@ export default function GitCourse() {
                   {experiments.has(e.number) && (
                     <button
                       className="lesson-lab-link"
-                      aria-label={'练习第 ' + e.number + ' 集'}
-                      data-tip="动手试试"
+                      aria-label={msg('practiceEpisode', { number: e.number })}
+                      data-tip={msg('tryIt')}
                       onClick={() => select(e, true)}
                     >
                       <LuFlaskConical />
@@ -344,8 +353,8 @@ export default function GitCourse() {
                 </li>
               ))}
             </ol>
-            <a className="lesson-maker" href="/projects/vid-agent/">
-              制作工具　vid-agent
+            <a className="lesson-maker" href={localPath('/projects/vid-agent/')}>
+              {msg('madeWithVidAgent')}
             </a>
           </Directory>
         </div>

@@ -1,8 +1,10 @@
+import { GIT_COURSE } from '../data/gitCourse.js'
+import { msg } from '../i18n/course.js'
 import CourseCover from './CourseCover.jsx'
 
 const labels = {
   '01': ['blob', 'tree', 'commit'],
-  '02': ['工作区', '暂存区', '仓库'],
+  '02': [msg('workingTree'), msg('index'), msg('repository')],
   '03': ['tree', 'parent', 'message'],
   '08': ['--soft', '--mixed', '--hard'],
 }
@@ -14,7 +16,7 @@ export default function LessonPreview({ episode }) {
   const replay = id === '07'
   return (
     <div className="lesson-peek" aria-hidden="true">
-      {episode.season !== '第一季' ? (
+      {episode.season !== GIT_COURSE.seasons[0] ? (
         <CourseCover episode={episode} />
       ) : (
         <>

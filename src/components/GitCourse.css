@@ -310,3 +310,48 @@ body:has(.git-course-page) :is(.app,.app-content,.main-content,.page-content) {m
   .lesson-mobile button[aria-haspopup] {padding-inline:2px}
   .lesson-foot :is(small,strong),.lesson-foot a {display:none!important}
 }
+
+/* The published video stills contain Chinese text. The English cover uses
+   the same commit graph as the course introduction. */
+.lesson-art {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:5%;
+  background:linear-gradient(130deg, var(--dt-surface), var(--dt-accent-tint-hover));
+  container-type:inline-size;
+}
+.lesson-art > span { font:500 3cqw/1.2 var(--dt-font-code);color:var(--dt-accent) }
+.lesson-art > strong { font:550 5.4cqw/1.25 var(--dt-font-display);margin:.2em 0 }
+.lesson-art .git-course-graph { width:69%;height:auto;max-height:63% }
+@media(max-width:375px) {
+  :lang(en).git-course-page .lesson-heading h1 { font-size:20px }
+  :lang(en).git-course-page .lesson-foot a { font-size:12px }
+  :lang(en).git-course-page .lesson-mobile button { font-size:13px;padding-inline:6px }
+}
+
+/* The landscape header has one row. Reserve both tool groups before sizing
+   the four links, including on Chinese pages with the new language switch. */
+@media (min-width:651px) and (max-height:540px) {
+  .git-course-page .site-masthead {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    column-gap:5px;
+  }
+  .git-course-page .site-masthead .masthead-links {
+    position:relative;
+    order:0;
+    left:auto;
+    transform:none;
+    justify-self:center;
+    width:min(100%,340px);
+    font-size:14px;
+  }
+  .git-course-page .masthead-appearance { margin-left:4px }
+}
+@media (min-width:651px) and (max-width:740px) and (max-height:540px) {
+  .git-course-page .site-masthead .masthead-links { font-size:13px }
+  .git-course-page .site-masthead .masthead-tools :is(button, a) { min-width:34px }
+}

@@ -1,3 +1,4 @@
+import { isEnglish } from '../i18n/routes.js'
 import { useState } from 'react'
 
 export default function CourseCover({ episode }) {
@@ -8,7 +9,7 @@ export default function CourseCover({ episode }) {
       <strong>{episode.topic}</strong>
     </span>
   )
-  if (status === 'failed') return fallback
+  if (isEnglish || status === 'failed') return fallback
   return <>
     {status === 'pending' && fallback}
     <img src={episode.cover} loading="lazy" width="1280" height="720" alt=""
