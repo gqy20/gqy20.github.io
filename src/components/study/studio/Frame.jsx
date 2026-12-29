@@ -16,10 +16,10 @@ import './Studio.css'
 import './Desktop.css'
 
 const apps = [
-  ['terminal', msg('terminal'), LuTerminal],
-  ['pool', msg('poolHall'), LuCircleDot],
-  ['wolf', msg('werewolf'), LuMoon],
-  ['projects', msg('featuredProjects'), LuFolderOpen],
+  { id: 'terminal', title: msg('terminal'), Icon: LuTerminal },
+  { id: 'pool', title: msg('poolHall'), label: msg('dockPool'), Icon: LuCircleDot },
+  { id: 'wolf', title: msg('werewolf'), Icon: LuMoon },
+  { id: 'projects', title: msg('featuredProjects'), label: msg('dockProjects'), Icon: LuFolderOpen },
 ]
 
 export default function Frame({
@@ -105,7 +105,7 @@ export default function Frame({
             </button>
           )}
           <h2 id={quick ? "quick-title" : "sheet-title"} tabIndex={-1}>
-            {full ? msg('terminal') : desktop ? msg('workstation') : apps.find(([id]) => id === view)?.[1] || msg('workstation')}
+            {full ? msg('terminal') : desktop ? msg('workstation') : apps.find(app => app.id === view)?.title || msg('workstation')}
           </h2>
           {!full && <span className="st-local">{msg('simulationLabel')}</span>}
           {!terminal && <><LanguageLink /><SoundButton /></>}
@@ -145,10 +145,12 @@ export default function Frame({
         <>
           <div className="st-companion">{cat}</div>
           <nav className="st-dock" aria-label={msg('workstationApps')}>
-            {apps.map(([id, title, Icon]) => (
+            {apps.map(({ id, title, label = title, Icon }) => (
               <button
                 key={id}
                 data-app={id}
+                aria-label={title}
+                data-tip={label !== title ? title : undefined}
                 aria-pressed={view === id}
                 onClick={() => {
                   if (id === 'terminal' && !desktop) setOverlay(true)
@@ -156,7 +158,7 @@ export default function Frame({
                 }}
               >
                 <Icon aria-hidden />
-                <span>{title}</span>
+                <span>{label}</span>
                 {((id === 'pool' && poolActive) || (id === 'wolf' && wolfActive)) && <i aria-hidden />}
               </button>
             ))}

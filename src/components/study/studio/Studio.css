@@ -105,6 +105,7 @@
   .st-bot { margin-top:8px; padding:2px 8px; }
   .st-bot > button { font-size:14px; }
   .st-bot small { font-size:11px; }
+  :lang(en).st-plan { font-family:var(--dt-font-sans); font-variant-numeric:tabular-nums; }
   .st-plan { font-size:12px; }
   .st-plan button { width:100%; }
   .st-note { margin:10px 0 0; }
@@ -112,6 +113,15 @@
   .st-cat button { width:60px; }
   .st-witnesses { gap:4px; }
   .st-witnesses button { min-height:48px; padding:8px; gap:8px; font-size:14px; }
+}
+@media(max-width:380px) {
+  :lang(en).st-aside { padding:8px; }
+  :lang(en).st-bot { padding-inline:6px; }
+  :lang(en).st-bot > button {
+    display:grid; grid-template-columns:7px 1fr; gap:3px 6px;
+    align-content:center; justify-items:start;
+  }
+  :lang(en).st-bot small { grid-column:2; margin-left:0; }
 }
 @media(max-height:520px) and (min-width:761px) {
   .st-body { display:block; overflow:auto; }

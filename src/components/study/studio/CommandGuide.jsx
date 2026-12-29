@@ -300,7 +300,7 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
           <div className="q-groups" ref={tabs} role="group" aria-label={msg('commandCategories')}>
             {categories.map((name) => (
               <button key={name} aria-pressed={group === name} onClick={() => switchGroup(name)}>
-                {msg(name)}
+                {name === 'commands' ? msg('shellTab') : msg(name)}
               </button>
             ))}
           </div>

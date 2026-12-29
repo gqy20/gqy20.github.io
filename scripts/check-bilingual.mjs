@@ -39,7 +39,7 @@ async function checkEnglish(selector) {
   const leftovers = await page.locator(selector).first().evaluate(root => {
     const found = new Set()
     for (const el of [root, ...root.querySelectorAll('*')]) {
-      if (el.closest('pre,code,[lang="zh-CN"],.language-link,[inert],[aria-hidden=true],textarea,script,style') ||
+      if (el.closest('[lang="zh-CN"],.language-link,[inert],[aria-hidden=true],textarea,script,style') ||
           !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue
       const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('')
       for (const value of [text, el.getAttribute('aria-label'), el.getAttribute('data-tip'), el.getAttribute('placeholder')]) {
@@ -49,6 +49,28 @@ async function checkEnglish(selector) {
     return [...found]
   })
   assert.deepEqual(leftovers, [], 'Unexpected Chinese copy on ' + page.url() + ': ' + leftovers.join(' / '))
+}
+async function singleLine(selector) {
+  await page.evaluate(() => document.fonts.ready)
+  const labels = await page.locator(selector).filter({ visible: true }).evaluateAll(nodes => nodes.map(el => {
+    const box = (el.closest('button') || el).getBoundingClientRect()
+    const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    const lines = new Set()
+    let overflow = false
+    while (text.nextNode()) {
+      if (!text.currentNode.textContent.trim()) continue
+      range.selectNodeContents(text.currentNode)
+      for (const rect of range.getClientRects()) {
+        lines.add(Math.round(rect.top))
+        if (rect.left < box.left - 1 || rect.right > box.right + 1) overflow = true
+      }
+    }
+    return { text: el.textContent, lines: lines.size, overflow }
+  }))
+  assert.ok(labels.length, selector)
+  assert.deepEqual(labels.filter(l => l.lines !== 1 || l.overflow), [], page.url() + ' ' + selector)
+  return labels.map(l => l.text)
 }
 async function bounds(selector) {
   await page.evaluate(() => document.fonts.ready)
@@ -177,7 +199,10 @@ try {
     const time = name === 'town' ? 16 : 36
     const path = '/portfolio/' + (name === 'town' ? 'truman-world' : 'fakeos') + '/?t=' + time
     await go('/en' + path, '.folio-page video')
-    await page.waitForFunction(time => document.querySelector('.folio-page video').currentTime === time, time)
+    await page.waitForFunction(time => {
+      const video = document.querySelector('.folio-page video')
+      return video.readyState >= 2 && !video.seeking && video.currentTime === time
+    }, time)
     const captions = await page.locator('.folio-page video').evaluate(async video => {
       const track = video.textTracks[0]
       track.mode = 'hidden'
@@ -192,6 +217,23 @@ try {
 
   for (const [width, height] of [[1366,768], [390,844], [320,568], [844,390]]) {
     await page.setViewportSize({ width, height })
+    for (const [prefix, labels] of [
+      ['', ['终端', '台球厅', '狼人杀', '精选项目']],
+      ['/en', ['Terminal', 'Pool', 'Werewolf', 'Projects']],
+    ]) {
+      await go(prefix + '/#/study?studio', '.st-dock')
+      assert.deepEqual(await singleLine('.st-dock button span'), labels)
+      await bounds('.st-dock button')
+    }
+    await page.evaluate(() => localStorage.removeItem('gqy20:last-project'))
+    const projects = page.locator('.st-dock').getByRole('button', { name: 'Featured projects' })
+    assert.equal(await projects.getAttribute('data-tip'), 'Featured projects')
+    await projects.click()
+    await page.locator('.from-studio .bench[data-project="issuelab"]').waitFor()
+    await page.locator('.cover-origin').click()
+    await page.locator('.st-dock').waitFor()
+    await go('/en/#/study?project=trumanworld&lab=1', '.resident-list')
+    await singleLine('.event-buttons button,.resident-list button')
     for (const [route, ready] of [
       ['/en/', '.app .blueprint'], ['/en/projects/?view=all', '.directory-item'],
       ['/en/about/', '.note-spread'], ['/en/portfolio/', '.folio-page'],
@@ -200,6 +242,14 @@ try {
       ['/en/blog/', '.app .blog-list'], ['/en/blog/260627_rag_kb_survey/', '.markdown-content'],
     ]) {
       await go(route, ready)
+      if (route === '/en/portfolio/') {
+        await singleLine('.scenario-compare strong')
+        await singleLine('.reel-script strong')
+        await page.locator('.town-tools .work-play').click()
+        await page.locator('.town-movie[open]').waitFor()
+        await singleLine('.town-movie .reel-script strong')
+        await page.keyboard.press('Escape')
+      }
       await bounds('.site-masthead a,.site-masthead button,.catalog-tools button,.folio-shell :is(button,a,p),.note-text nav button')
     }
     await go('/en/projects/trumanworld/', '.town-preview .town-site')

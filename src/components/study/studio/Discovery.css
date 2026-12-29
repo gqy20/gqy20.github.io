@@ -70,6 +70,7 @@
 .q-search [aria-pressed=true] { color:#98efd6 }
 .q-groups { padding:0 9px 7px;gap:1px;overflow:auto;scrollbar-width:none }
 .st-terminal .q-groups button { flex:1;border-radius:7px;min-height:34px }
+:lang(en).st-terminal .q-groups button { font-family:var(--dt-font-sans);padding-inline:4px }
 .q-groups [aria-pressed=true] { background:#8fdcca12;color:#95f4d3 }
 .q-list { padding:0 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#496169 transparent;min-height:44px;max-height:44dvh }
 .q-list p { padding:20px;color:#aac1c6 }
@@ -114,6 +115,10 @@
   .q-exhibit { padding-left:.5ch }
   .q-exhibit text { font-size:22px }
   .sh-editor[data-painted] .q-ink { overflow:visible }
+}
+@media(max-width:380px) {
+  :lang(en).st-terminal .q-list button { flex-direction:column;align-items:start;gap:2px }
+  :lang(en).q-list button span { max-width:100% }
 }
 @media(max-height:490px) {
   .q-sample .q-preview { display:none }

@@ -565,6 +565,14 @@ body:has(.laboratory[open]) {
   min-width: 0;
   min-height: 44px;
 }
+:lang(en).resident-list {
+  grid-template-columns: repeat(auto-fit, minmax(max(96px, 19%), 1fr));
+}
+:lang(en).resident-list button {
+  justify-content: flex-start;
+  white-space: nowrap;
+  padding-inline: 4px;
+}
 .resident-list i {
   width: 6px;
   height: 6px;
@@ -633,6 +641,15 @@ body:has(.laboratory[open]) {
   }
 }
 
-@media(max-width:460px) {
-  :lang(en).laboratory .event-buttons button { line-height:1.15; white-space:normal; text-align:center; text-wrap:balance }
+@media (max-width: 460px) {
+  :lang(en).town-space .event-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :lang(en).town-space .event-buttons button {
+    flex-direction: row;
+    min-height: 44px;
+    gap: 6px;
+    font-size: 13px;
+    padding: 6px 4px;
+  }
 }
