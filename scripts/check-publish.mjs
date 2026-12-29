@@ -1,6 +1,8 @@
 import { portfolioPages } from '../src/data/portfolio.js'
 import { revision } from './search-revisions.mjs'
-import { projectSearchInfo, projectSearchTitle } from '../src/data/projectSearch.js'
+import { localeOf, localPath, routePath, languages } from '../src/i18n/routes.js'
+import { blogFor } from '../src/data/blog/index.js'
+import { projectSearchFor, projectSearchTitle } from '../src/data/projectSearch.js'
 import { topics } from "../src/data/topics.js"
 import { showcases, showcasePath } from "../src/data/showcase.js"
 import assert from 'node:assert/strict'
@@ -10,7 +12,9 @@ import { JSDOM } from 'jsdom'
 
 const origin = 'https://' + fs.readFileSync('CNAME', 'utf8').trim()
 const read = file => fs.readFileSync(path.join('dist', file), 'utf8')
-const posts = JSON.parse(fs.readFileSync('src/data/blog/index.json', 'utf8')).posts.filter(p => p.published !== false)
+const postsByURL = new Map(languages.flatMap(language => blogFor(language).posts
+  .filter(p => p.published !== false)
+  .map(post => [origin + localPath('/blog/' + encodeURIComponent(post.slug) + '/', language), post])))
 
 function checkAsset(url) {
   const asset = new URL(url, origin)
@@ -22,6 +26,24 @@ function checkAsset(url) {
 function checkPage(file, url, post) {
   const dom = new JSDOM(read(file), { url })
   const doc = dom.window.document
+  const pathname = new URL(url).pathname
+  const language = localeOf(pathname)
+  const en = language === 'en'
+  const route = routePath(pathname)
+  const projectSearchInfo = projectSearchFor(language)
+  assert.equal(doc.documentElement.lang, language, url)
+  assert.equal(doc.querySelector('meta[property="og:locale"]')?.content, en ? 'en_US' : 'zh_CN', url)
+  const hasTranslation = !post || languages.every(lang => postsByURL.has(origin + localPath(route, lang)))
+  for (const lang of languages) {
+    const alternate = doc.querySelector('link[rel=alternate][hreflang="' + lang + '"]')
+    assert.equal(alternate?.href, hasTranslation ? origin + localPath(route, lang) : undefined, url)
+  }
+  const toggle = doc.querySelector('main a.language-link')
+  assert.equal(toggle?.pathname, hasTranslation ? localPath(route, en ? 'zh-CN' : 'en') : undefined, url)
+  for (const feed of ['rss', 'atom']) {
+    const link = doc.querySelector('link[rel=alternate][type="application/' + feed + '+xml"]')
+    assert.equal(link?.href, origin + localPath('/' + feed + '.xml', language), url)
+  }
   assert.equal(doc.querySelectorAll('script[src="https://cloud.umami.is/script.js"][data-before-send="homePageview"][data-domains="home.gqy20.top"]').length, 1, url)
   assert.ok(doc.querySelector('script[src="/visits.js"]'), url)
   assert.equal(doc.querySelector('link[rel=canonical]')?.href, url)
@@ -31,26 +53,35 @@ function checkPage(file, url, post) {
   assert.equal(doc.querySelector('meta[name="twitter:image"]')?.content, cover)
   checkAsset(cover)
   assert.ok(doc.querySelector('script[type=module][src]'), 'Missing app entry for ' + url)
-  if (url.startsWith(origin+'/topics/')) {
+  if (route.startsWith('/topics/')) {
     const topic = topics.find(t=>url.endsWith('/'+t.slug+'/'))
-    assert.equal(doc.querySelector('.masthead-links [aria-current]')?.textContent,'博客')
+    assert.equal(doc.querySelector('.masthead-links [aria-current]')?.textContent,en ? 'Blog' : '博客')
     assert.equal(doc.querySelectorAll('.topic-work').length,topic.projects.length)
-    assert.equal(doc.querySelectorAll('.topic-note').length,topic.posts.length)
+    assert.equal(doc.querySelectorAll('.topic-note').length,topic.posts.filter(id => blogFor(language).posts.some(p => p.id === id)).length)
   }
   for (const el of doc.querySelectorAll('video[src]')) {
     checkAsset(el.src)
     checkAsset(el.poster)
+    const captions = [...el.querySelectorAll('track[kind=captions]')]
+    assert.deepEqual(captions.map(t => t.srclang), en ? ['en','zh'] : ['zh','en'])
+    for (const track of captions) assert.match(decodeURIComponent(track.src), /WEBVTT[\s\S]+-->/)
   }
   for (const el of doc.querySelectorAll('script[src], img[src], link[rel=stylesheet]')) {
     checkAsset(el.src || el.href)
   }
   const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@graph"]
-  assert.ok(graph.some(item => item["@type"] === "Person" && item.name === "葛庆宇"))
-  assert.ok(graph.some(item => item.url === url), url)
+  assert.ok(graph.some(item => item["@type"] === "Person" && item.name === (en ? 'Qingyu Ge' : '葛庆宇')))
+  assert.ok(graph.some(item => item.url === url && item.inLanguage === language), url)
   assert.ok(doc.querySelector("main h1")?.textContent, url)
   assert.ok(doc.querySelector("meta[name=description]")?.content, url)
   for (const a of doc.querySelectorAll("main a[href^='/']")) {
-    if (a.pathname.endsWith("/")) checkAsset(a.pathname + "index.html")
+    if (a.pathname.endsWith("/")) {
+      checkAsset(a.pathname + "index.html")
+      if (a !== toggle && localeOf(a.pathname) !== language) {
+        assert.ok(en && a.pathname.startsWith('/blog/') && a.textContent.endsWith(' (in Chinese)') &&
+          !postsByURL.has(origin + localPath(a.pathname, 'en')), url + ' links to ' + a.href)
+      }
+    }
   }
   if (post) {
     assert.doesNotMatch(doc.querySelector('meta[name=robots]')?.content || '', /noindex/i)
@@ -60,7 +91,7 @@ function checkPage(file, url, post) {
   } else if (doc.querySelector("#root[data-project]")) {
     const name = doc.querySelector("h1").textContent
     assert.ok(doc.title.includes('gqy20'))
-    assert.ok(doc.title.includes(projectSearchTitle(name)))
+    assert.ok(doc.title.includes(projectSearchTitle(name, language)))
     const example = projectSearchInfo[name.toLowerCase()]?.[1]
     if (example) {
       assert.ok(doc.querySelector('main').textContent.includes(example))
@@ -70,7 +101,7 @@ function checkPage(file, url, post) {
     assert.ok(doc.querySelector("meta[property=\"og:image:alt\"]")?.content)
     if (showcases.some(p => p.name === name)) assert.equal(doc.querySelector("main img").src, cover)
     assert.equal(doc.querySelector('a[href^="https://github.com/"]').href,"https://github.com/gqy20/"+name)
-  } else if (url === origin + "/") {
+  } else if (route === "/") {
     const candidates = doc.querySelector('#plan-image')?.getAttribute('imagesrcset')
     assert.ok(candidates, 'Missing responsive homepage images')
     for (const image of candidates.split(',')) checkAsset(image.trim().split(/\s/)[0])
@@ -93,25 +124,42 @@ for (const url of urls) {
   const file = decodeURIComponent(new URL(url).pathname) + "index.html"
   assert.equal(revisions[url], revision(read(file)), url)
 }
-const projects = JSON.parse(read('projects.json'))
-const publicPosts = JSON.parse(read('blog/index.json'))
-assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + '/blog/' + encodeURIComponent(p.slug) + '/'))
 assert.equal(new Set(urls).size, urls.length)
 const required = ['/', '/about/', '/projects/', '/blog/', '/journey/', '/courses/git/',
   ...portfolioPages.map(p => p.path), ...topics.map(t => '/topics/' + t.slug + '/'), ...showcases.map(p => showcasePath(p.id))]
-for (const route of required) assert.ok(urls.includes(origin + route), route)
-for (const post of publicPosts) {
-  assert.ok(urls.includes(post.url))
-  if (post.markdown) checkAsset(post.markdown)
+const pages = new Set(urls)
+for (const language of languages) {
+  const local = route => localPath(route, language)
+  const posts = blogFor(language).posts.filter(p => p.published !== false)
+  const projects = JSON.parse(read(local('/projects.json')))
+  const publicPosts = JSON.parse(read(local('/blog/index.json')))
+  assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + local('/blog/' + encodeURIComponent(p.slug) + '/')))
+  for (const route of required) assert.ok(urls.includes(origin + local(route)), local(route))
+  for (const post of publicPosts) {
+    assert.ok(urls.includes(post.url))
+    if (post.markdown) checkAsset(post.markdown)
+  }
+  for (const project of projects) {
+    assert.equal(localeOf(new URL(project.url).pathname), language)
+    pages.add(project.url)
+  }
+  assert.ok(read(local('/llms.txt')).includes(origin + local('/about/')))
+  for (const [filename, item] of [['rss.xml', 'item'], ['atom.xml', 'entry']]) {
+    const feed = new JSDOM(read(local('/' + filename)), { contentType: 'text/xml' })
+    const entries = [...feed.window.document.querySelectorAll(item)]
+    assert.equal(entries.length, posts.length)
+    assert.deepEqual(entries.map(entry => entry.querySelector('title').textContent), posts.map(post => post.title))
+    for (const entry of entries) {
+      const link = entry.querySelector('link')
+      const url = link.getAttribute('href') || link.textContent
+      assert.ok(postsByURL.has(url) && localeOf(new URL(url).pathname) === language, url)
+    }
+    feed.window.close()
+  }
+  console.log('Verified', language, projects.length, 'projects,', posts.length, 'articles and feeds.')
 }
-for (const url of new Set([...urls, ...projects.map(p => p.url)])) {
+for (const url of pages) {
   assert.ok(url.startsWith(origin + '/') && url.endsWith('/') && !/[?#]/.test(url), url)
-  checkPage(decodeURIComponent(new URL(url).pathname) + 'index.html', url, posts[publicPosts.findIndex(p => p.url === url)])
+  checkPage(decodeURIComponent(new URL(url).pathname) + 'index.html', url, postsByURL.get(url))
 }
-assert.ok(read('llms.txt').includes(origin + '/about/'))
-for (const [filename, item] of [['rss.xml', 'item'], ['atom.xml', 'entry']]) {
-  const feed = new JSDOM(read(filename), { contentType: 'text/xml' })
-  assert.equal(feed.window.document.querySelectorAll(item).length, posts.length)
-  feed.window.close()
-}
-console.log("Verified", urls.length, "sitemap entries,", projects.length, "projects,", posts.length, "articles and feeds.")
+console.log('Verified', urls.length, 'sitemap entries and', pages.size, 'static pages.')
