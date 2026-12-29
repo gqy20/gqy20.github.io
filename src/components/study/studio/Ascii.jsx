@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { useLayoutEffect, useRef } from 'react'
 
 // Project a rotating torus onto a character grid, retaining the nearest
@@ -74,10 +75,10 @@ function train(cols, rows, t) {
 }
 const effects = { donut, rain, cat, sl: train }
 const labels = {
-  sl: '开往 ls 的小火车',
-  donut: '移动指针旋转字符圆环',
-  rain: '左右移动改变雨的方向',
-  cat: '移动指针让小猫跟随',
+  sl: msg('trainLabel'),
+  donut: msg('donutHint'),
+  rain: msg('rainHint'),
+  cat: msg('catHint'),
 }
 
 export default function Ascii({ name, compact = false, fullscreen = false, keyboard }) {

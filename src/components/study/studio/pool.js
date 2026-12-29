@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 // Equal-mass discs. One tick moves a ball by less than half a radius.
 const radius = 14
 const left = 36,
@@ -89,7 +90,7 @@ export function shoot(table, plan, error) {
       const hole = pockets.find((p) => distance([b.x, b.y], p) < 22)
       if (hole) {
         if (id === plan.id) actualPocket = hole
-        record(t, ballName(id) + '落入' + pocketName(hole))
+        record(t, ballName(id) + msg('fellIntoThe') + pocketName(hole))
         b.sunk = true
         continue
       }
@@ -102,9 +103,9 @@ export function shoot(table, plan, error) {
           record(
             t,
             ballName(id) +
-              '碰' +
-              (axis === 'x' ? (b[speed] < 0 ? '左' : '右') : b[speed] < 0 ? '上' : '下') +
-              '库',
+              msg('hitThe') +
+              (axis === 'x' ? (b[speed] < 0 ? msg('left') : msg('right')) : b[speed] < 0 ? msg('top') : msg('bottom')) +
+              msg('cushion'),
           )
           b[speed] *= -0.83
         }
@@ -123,7 +124,7 @@ export function shoot(table, plan, error) {
         const nx = dx / d,
           ny = dy / d
         const impulse = Math.max(0, (a.vx - b.vx) * nx + (a.vy - b.vy) * ny)
-        if (impulse > 0) record(t, ballName(i) + '碰到' + ballName(balls.indexOf(b)))
+        if (impulse > 0) record(t, ballName(i) + msg('hit') + ballName(balls.indexOf(b)))
         const overlap = (2 * radius - d) / 2
         a.x -= nx * overlap
         a.y -= ny * overlap
@@ -141,12 +142,12 @@ export function shoot(table, plan, error) {
   frames.push(snapshot())
   const score = balls[0].sunk ? -1 : balls.slice(1).filter((b) => b.sunk).length
   const outcome = balls[0].sunk
-    ? '白球落袋，本杆扣 1 分。'
+    ? msg('scratchOnePointDeducted')
     : actualPocket
       ? actualPocket === plan.pocket
-        ? '目标球按计划入袋。'
-        : '目标球改落' + pocketName(actualPocket) + '。'
-      : '目标球距预定袋口中心最近 ' + (closest / (radius * 2)).toFixed(1) + ' 个球径。'
+        ? msg('targetBallPocketedAsPlanned')
+        : msg('theTargetWentIntoThe') + pocketName(actualPocket) + msg('period')
+      : msg('closestPoint') + (closest / (radius * 2)).toFixed(1) + msg('distanceToPocket')
   return { frames, score, events, outcome }
 }
 
@@ -163,14 +164,14 @@ export function relayShots(table, plan, error) {
 }
 
 function ballName(i) {
-  return i ? i + ' 号球' : '白球'
+  return i ? msg('numberedBall', { id: i }) : msg('cueBall')
 }
 export function pocketName([x, y]) {
   return (
-    (x === left ? '左' : x === right ? '右' : '') + (y === top ? '上' : '下') + (x === 360 ? '中袋' : '角袋')
+    (x === left ? msg('left') : x === right ? msg('right') : '') + (y === top ? msg('top') : msg('bottom')) + (x === 360 ? msg('sidePocket') : msg('cornerPocket'))
   )
 }
 export function routeInfo(plan) {
   const cut = (Math.acos(Math.max(-1, Math.min(1, plan.alignment))) * 180) / Math.PI
-  return plan.id + ' 号球 → ' + pocketName(plan.pocket) + ' · 切角 ' + cut.toFixed(1) + '°'
+  return msg('routeName', { id: plan.id, pocket: pocketName(plan.pocket), angle: cut.toFixed(1) })
 }

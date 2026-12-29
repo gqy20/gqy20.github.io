@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 export const toys = ['sky', 'stars', 'bonsai', 'sand', 'swarm', 'life', 'maze']
 export const flags = {
   maze: ['--seed', '--solve'],
@@ -16,11 +17,11 @@ export function experiment(name, args, source, members) {
       values.push(arg)
       continue
     }
-    if (!flags[name]?.includes(arg)) return { text: '未知参数 ' + arg }
+    if (!flags[name]?.includes(arg)) return { text: msg('unknownArgument') + arg }
     const flag = arg.slice(2)
     if (['speed', 'seed', 'gravity'].includes(flag)) {
       const value = args[++i]
-      if (!value || value.startsWith('--')) return { text: arg + ' 需要参数' }
+      if (!value || value.startsWith('--')) return { text: arg + msg('needsAValue') }
       options[flag] = value
     } else options[flag] = true
   }

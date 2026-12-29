@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/study.js'
 export function PixelCat({ speaking = false }) {
   return (
     <g fill="#efad79" shapeRendering="crispEdges">
@@ -18,12 +19,12 @@ export function PixelCat({ speaking = false }) {
 export default function BitCat({ speaking, pet, tip, busy }) {
   return (
     <div className={'st-cat' + (busy ? ' busy' : '')}>
-      <button aria-label="轻抚 BitCat" data-tip="轻抚 BitCat" onClick={pet} aria-pressed={speaking}>
+      <button aria-label={msg('petBitcat')} data-tip={msg('petBitcat')} onClick={pet} aria-pressed={speaking}>
         <svg viewBox="0 0 72 54" aria-hidden="true">
           <PixelCat speaking={speaking} />
         </svg>
       </button>
-      <span role="status">{speaking ? tip : busy ? '在看了，在看了…' : 'BitCat'}</span>
+      <span role="status">{speaking ? tip : busy ? msg('imWatching') : 'BitCat'}</span>
     </div>
   )
 }

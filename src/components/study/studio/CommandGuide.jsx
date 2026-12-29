@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cycleFocus } from './cycleFocus.js'
 import { LuSearch } from 'react-icons/lu'
@@ -162,12 +163,12 @@ function Sketch({ command }) {
     </div>
   )
 }
-const categories = ['试一试', '智能体', '探索', '动画', '工作站', '命令', '全部']
+const categories = ['tryIt', 'agents', 'explore', 'motion', 'workstation', 'commands', 'all']
 
 export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSaver }) {
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
-  const [group, setGroup] = useState(ai ? '智能体' : '试一试')
+  const [group, setGroup] = useState(ai ? 'agents' : 'tryIt')
   const search = useRef(null)
   const list = useRef(null)
   const tabs = useRef(null)
@@ -175,9 +176,9 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
     const needle = query.trim().toLowerCase()
     return groups
       .flatMap(([name, entries]) => {
-        if (ai && name !== '智能体' && name !== '试一试') return []
-        if (!ai && !needle && group !== name && group !== '全部') {
-          if (name === '试一试' && group === '智能体')
+        if (ai && name !== 'agents' && name !== 'tryIt') return []
+        if (!ai && !needle && group !== name && group !== 'all') {
+          if (name === 'tryIt' && group === 'agents')
             return entries.filter(([cmd]) => cmd.startsWith('ai '))
           return []
         }
@@ -260,7 +261,7 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <section className="q-guide" role="dialog" aria-modal="true" aria-label="探索命令" onKeyDown={key}>
+      <section className="q-guide" role="dialog" aria-modal="true" aria-label={msg('exploreCommands')} onKeyDown={key}>
         <div className="q-search">
           <LuSearch aria-hidden />
           <input
@@ -269,8 +270,8 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
             aria-expanded="true"
             aria-autocomplete="list"
             ref={search}
-            placeholder={ai ? '搜索本地助手命令' : '搜索命令或玩法'}
-            aria-label="搜索命令"
+            placeholder={ai ? msg('searchAssistantCommands') : msg('searchCommandsOrActivities')}
+            aria-label={msg('searchCommands')}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
@@ -286,25 +287,25 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
           <button
             aria-pressed={saver}
             onClick={toggleSaver}
-            aria-label="闲置屏保"
-            title="闲置一分钟后显示字符雨"
+            aria-label={msg('idleScreensaver')}
+            title={msg('screensaverHint')}
           >
-            屏保
+            {msg('screensaver')}
           </button>
-          <button onClick={onClose} aria-label="关闭命令面板">
+          <button onClick={onClose} aria-label={msg('closeCommandPanel')}>
             esc
           </button>
         </div>
         {!ai && !query.trim() && (
-          <div className="q-groups" ref={tabs} role="group" aria-label="命令分类">
+          <div className="q-groups" ref={tabs} role="group" aria-label={msg('commandCategories')}>
             {categories.map((name) => (
               <button key={name} aria-pressed={group === name} onClick={() => switchGroup(name)}>
-                {name}
+                {msg(name)}
               </button>
             ))}
           </div>
         )}
-        <div className="q-list" id="q-list" ref={list} role="listbox" aria-label="命令">
+        <div className="q-list" id="q-list" ref={list} role="listbox" aria-label={msg('commands')}>
           {items.map(([cmd, desc], i) => (
             <button
               key={cmd}
@@ -321,15 +322,15 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
               <span>{desc}</span>
             </button>
           ))}
-          {!items.length && <p>没有匹配的命令</p>}
+          {!items.length && <p>{msg('noMatchingCommands')}</p>}
         </div>
         {command && (
           <div className="q-sample">
             {preview ? <Preview command={preview} sketch /> : <div className="q-preview" />}
             <div>
-              <button onClick={() => choose(command, true)}>Tab　填入</button>
-              <small className="q-key-tip">{!query && !ai && '左右切组 · '}上下选择</small>
-              <button onClick={() => choose(command, false)}>↵　运行</button>
+              <button onClick={() => choose(command, true)}>{msg('tabInsert')}</button>
+              <small className="q-key-tip">{!query && !ai && msg('leftRightToSwitch')}{msg('upDownToSelect')}</small>
+              <button onClick={() => choose(command, false)}>{msg('run')}</button>
             </div>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { randomSeed } from './physics.js'
 
 const side = 21
@@ -74,15 +75,15 @@ export function maze(ctx, opt) {
   let routes = plan()
   return {
     controls: {
-      重赛: () => (step = 0),
-      换图: () => {
+      restartMaze: () => (step = 0),
+      newMaze: () => {
         seed = Date.now()
         map = mazeMap(seed)
         goal = end
         routes = plan()
         step = 0
       },
-      结果: () => (step = 500),
+      finishMaze: () => (step = 500),
     },
     tap(p, view) {
       const x = Math.floor(((((view?.width || 800) * p.x) % 400) - 21) / 17)
@@ -112,9 +113,9 @@ export function maze(ctx, opt) {
         }
         ctx.font = '18px monospace'
         ctx.fillStyle = hue
-        ctx.fillText(i ? '贪心搜索' : '广度优先', 0, -10)
+        ctx.fillText(i ? msg('greedy') : msg('bfs'), 0, -10)
         ctx.font = '15px monospace'
-        ctx.fillText('已探 ' + count + (done ? ' · 路径 ' + (path.length - 1) : ''), 175, -10)
+        ctx.fillText(msg('visited') + count + (done ? msg('pathLength') + (path.length - 1) : ''), 175, -10)
         for (const cell of map) dot(cell, '#30434e')
         for (let k = 0; k < count; k++) dot(visits[k], hue + '77')
         if (done) for (const cell of path) dot(cell, hue, 3)

@@ -263,3 +263,4 @@
   .st-terminal .sh-job.q-stage .q-stage-controls { animation:q-stage-rise .3s ease-out both }
   @keyframes q-stage-rise { from { opacity:0;transform:translate(-50%,8px) } }
 }
+.st-shell:has(.st-shell-tools .language-link) .sh-help { right:calc(1.5vw + 134px) }

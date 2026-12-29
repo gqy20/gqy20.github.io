@@ -1,9 +1,11 @@
+import { routePath } from '../../../i18n/routes.js'
+import { msg } from '../../../i18n/terminal.js'
 import { contextFor, lessonCommand, lessonTerms, numbered, relatedResult } from "./pageContext.js"
 import { manual, surprises } from './discovery.js'
 import { readingNote } from '../readingNotes.js'
 import { assistant, skills } from './assistant.js'
 import { toys, flags, experiment } from './experiments.js'
-import blog from '../../../data/blog/index.json' with { type: 'json' }
+import blog from '../../../data/blog/index.js'
 
 export const commands = [
   ...toys,
@@ -66,7 +68,7 @@ export function parseInput(line) {
     } else if (c === "'" || c === '"') quote = c
     else if (c === '|') {
       if (active) words.push(token)
-      if (!words.length) return { error: '管道前缺少命令' }
+      if (!words.length) return { error: msg('missingCommandBeforePipe') }
       stages.push(words)
       words = []
       active = false
@@ -93,13 +95,13 @@ export function runCommand(line, cwd, files, history, context = {}) {
   let result = {}
   for (const [index, words] of stages.entries()) {
     if (index && !['ai', 'grep', 'swarm', 'stars', 'life', 'bonsai'].includes(words[0]))
-      return { text: '管道支持 grep、ai、swarm、stars、life、bonsai' }
+      return { text: msg('pipeTargets') }
     const next = execute(words, cwd, files, history, context, result)
     if (
       index < stages.length - 1 &&
       (next.text == null || next.action || next.mode != null || next.cwd || next.error)
     )
-      return { text: next.text || '只有文本输出可以传入下一条命令。' }
+      return { text: next.text || msg('textOnly') }
     result = next.members || !result.members ? next : { ...next, members: result.members }
   }
   return result
@@ -115,19 +117,19 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
     }
     return '/' + parts.join('/')
   }
-  const target = path(args[0])
-  const missing = '找不到 ' + target
+  const target = routePath(path(args[0]))
+  const missing = msg('notFound') + target
   if (toys.includes(cmd.toLowerCase())) return experiment(cmd.toLowerCase(), args, source, previous.members)
   switch (cmd.toLowerCase()) {
     case "open": {
       if (!args.length && context.project) return {action:{project:context.project.name}}
-      if (args.length > 1) return {text:'open [编号或路径]',error:true}
+      if (args.length > 1) return {text:msg('openUsage'),error:true}
       if (/^\d+$/.test(args[0])) {
         const item = contextFor(cwd)?.items[Number(args[0])-1]
-        return item ? {action:{path:item.path}} : {text:'没有这个编号，输入 ls 查看列表',error:true}
+        return item ? {action:{path:item.path}} : {text:msg('entryNotFound'),error:true}
       }
       const page = (target !== '/' || files['/README.md']) && contextFor(target.replace(/\/README\.md$/, "") || '/')
-      return page ? {action:{path:page.path}} : {text:"进入项目、课程或文章目录后再试，或输入 open /projects",error:true}
+      return page ? {action:{path:page.path}} : {text:msg('openHelp'),error:true}
     }
     case "related": return relatedResult(contextFor(cwd)?.items || [],args.join(' '))
     case "learn": return lessonCommand(args,cwd)
@@ -160,8 +162,8 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
           ' ( o.o )    Qingyu Ge',
           '  > ^ <     AI Agent · MCP',
           '',
-          'Shell    qsh · 本地模拟',
-          'Notes    ' + blog.posts.length + ' 篇',
+          msg('shellInfo'),
+          'Notes    ' + blog.posts.length + msg('posts'),
           'Projects ' + (context.total ?? '—'),
           'Uptime   ' + Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's',
           files['/tasks.log'],
@@ -185,14 +187,14 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       return args[0] === '--all' ? { text: manual } : { guide: true }
     case 'demo': return { demo: true }
     case 'shuffle': return { shuffle: surprises[Math.floor(Math.random() * surprises.length)] }
-    case 'git': return args[0] === 'graph' ? { exhibit: 'graph' } : { text: 'git graph · 项目创建时间线' }
+    case 'git': return args[0] === 'graph' ? { exhibit: 'graph' } : { text: msg('gitTimeline') }
     case 'projects': return args[0] === '--orbit' ? { exhibit: 'orbit' } : { action:'projects' }
     case 'coffee': case 'whoami': case 'papers': case 'skills':
       return { exhibit: cmd.toLowerCase() }
     case 'fortune': {
       const posts = blog.posts.filter(p => p.published !== false)
       const post = posts[Math.floor(Math.random() * posts.length)]
-      return post ? { text: readingNote(post).join('\n') + '\n' + post.date } : { text:'暂无笔记' }
+      return post ? { text: readingNote(post).join('\n') + '\n' + post.date } : { text:msg('noPostsYet') }
     }
     case 'ls': {
       const names = entries(target,files)
@@ -201,7 +203,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       if (!page?.items.length || args.length) return {text:names.join('   ')}
       const children = new Set(page.items.map(item=>item.dir+'/'))
       const extras = names.filter(name=>!children.has((cwd==='/'?'':cwd)+'/'+name))
-      return {text:[extras.join('   '),numbered(page.items),'open <编号>  ·  related'].filter(Boolean).join('\n')}
+      return {text:[extras.join('   '),numbered(page.items),msg('openNumber')].filter(Boolean).join('\n')}
     }
     case 'pwd':
       return { text: cwd }
@@ -213,16 +215,16 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       if (!args.length) return { animation: 'cat' }
       return files[target] == null ? { text: missing, error: true } : { text: files[target] }
     case 'grep': {
-      if (args.length !== (source != null ? 1 : 2)) return { text: 'grep 关键词 文件名' }
+      if (args.length !== (source != null ? 1 : 2)) return { text: msg('grepUsage') }
       const data = source ?? files[path(args[1])]
       return {
         text:
           data == null
-            ? '文件不存在'
+            ? msg('fileNotFound')
             : data
                 .split('\n')
                 .filter((row) => row.toLowerCase().includes(args[0].toLowerCase()))
-                .join('\n') || '无匹配',
+                .join('\n') || msg('noMatches'),
       }
     }
     case 'history':
@@ -238,7 +240,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
     default:
       return commands.includes(cmd.toLowerCase())
         ? { action: cmd.toLowerCase() }
-        : { text: '未找到命令，输入 help 查看。', error: true }
+        : { text: msg('unknownCommand'), error: true }
   }
 }
 

@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { useEffect, useState } from 'react'
 import { pockets } from './pool.js'
 
@@ -48,7 +49,7 @@ export default function Table({
       className="st-table"
       viewBox="0 0 720 390"
       role="img"
-      aria-label="台球桌，虚线表示两路预测，实线表示实际轨迹"
+      aria-label={msg('poolDiagram')}
     >
       <defs>
         <radialGradient id="baize" cx=".52" cy=".4" r=".72">

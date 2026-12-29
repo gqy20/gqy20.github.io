@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { maze } from './maze.js'
 import { randomSeed, fly, flock, lifeStep, sandGrid } from './physics.js'
 import { lastVisit, saveVisit } from '../visits.js'
@@ -31,7 +32,7 @@ function sky(ctx, opt) {
   }))
   const groups = [
     [
-      '小猫座',
+      msg('cat'),
       [
         [0, 0],
         [8, -42],
@@ -44,7 +45,7 @@ function sky(ctx, opt) {
       ],
     ],
     [
-      '书房座',
+      msg('studyStars'),
       [
         [0, 0],
         [36, -37],
@@ -55,7 +56,7 @@ function sky(ctx, opt) {
       ],
     ],
     [
-      '茶杯座',
+      msg('teacup'),
       [
         [0, 0],
         [80, 0],
@@ -79,8 +80,8 @@ function sky(ctx, opt) {
   }
   return {
     controls: {
-      星座: () => (marked = !marked),
-      流星: () => (meteor = !meteor),
+      constellations: () => (marked = !marked),
+      meteor: () => (meteor = !meteor),
       '＋': () => (zoom = Math.min(2.8, zoom * 1.18)),
       '－': () => (zoom = Math.max(0.72, zoom / 1.18)),
     },
@@ -144,7 +145,7 @@ function sky(ctx, opt) {
           label(ctx, '✦', x - 8, y + 6, '#fff5cb', 20)
           ctx.globalAlpha = 1
         }
-      if (!view) label(ctx, '生成星图  /  ' + date, 14, 23, '#92b7ca')
+      if (!view) label(ctx, msg('starMap') + date, 14, 23, '#92b7ca')
       if (opt.seed && !opt.date && opt.seed !== 'now')
         label(ctx, opt.seed.slice(0, 38), 16, view ? h - 110 : 399, gold, 17)
     },
@@ -166,7 +167,7 @@ function bonsai(ctx, opt) {
     }
   }
   const rand = randomSeed(seed)
-  const seasons = ['青叶', '樱花', '秋色', '冬雪']
+  const seasons = [msg('spring'), msg('blossom'), msg('autumn'), msg('snow')]
   let season = opt.sakura
     ? 1
     : opt.autumn
@@ -199,7 +200,7 @@ function bonsai(ctx, opt) {
   sprout(400, 355, (rand() - 0.5) * 0.32, 81, 0)
   let since = 0
   return {
-    controls: { 换季: () => (season = (season + 1) % 4), 重生: (t) => (since = t) },
+    controls: { season: () => (season = (season + 1) % 4), regrow: (t) => (since = t) },
     tap: () => (season = (season + 1) % 4),
     paint(t, p, dt, reduced) {
       const age = reduced ? 11 : Math.min(11, (t - since) * 5 + 1)
@@ -227,7 +228,7 @@ function bonsai(ctx, opt) {
       label(ctx, ' ╰────────────╯ ', 270, 392, gold, 26)
       label(
         ctx,
-        seasons[season] + '  /  seed ' + String(seed).slice(0, 24) + '  /  浇水成长 +' + growth,
+        seasons[season] + '  /  seed ' + String(seed).slice(0, 24) + msg('watering') + growth,
         12,
         24,
         '#a3bdba',
@@ -259,11 +260,11 @@ function sand(ctx, opt, aspect = 0) {
   return {
     bounds: { width: 800, height: h * 6.66 },
     controls: {
-      沙: () => (material = 1),
-      水: () => (material = 2),
-      石: () => (material = 3),
-      擦除: () => (material = 0),
-      清空: () => cells.fill(0),
+      sand: () => (material = 1),
+      water: () => (material = 2),
+      stone: () => (material = 3),
+      erase: () => (material = 0),
+      clear: () => cells.fill(0),
     },
     drag: brush,
     paint(t, p, dt) {
@@ -278,7 +279,7 @@ function sand(ctx, opt, aspect = 0) {
         ctx.fillStyle = v === 1 ? (i % 3 ? gold : '#fce3a9') : v === 2 ? blue : '#789497'
         ctx.fillRect((i % w) * 6.66, Math.floor(i / w) * 6.66, 6, 6)
       })
-      label(ctx, ['擦除', '沙', '水', '石'][material], 12, 24, mint, 17)
+      label(ctx, [msg('erase'), msg('sand'), msg('water'), msg('stone')][material], 12, 24, mint, 17)
     },
   }
 }
@@ -288,10 +289,10 @@ function swarm(ctx, opt) {
   let birds = flock(opt.count, opt.seed || 'studio')
   return {
     controls: {
-      聚群: () => (mode = 'flock'),
-      跟随: () => (mode = 'follow'),
-      躲避: () => (mode = 'predator'),
-      混沌: () => (mode = 'chaos'),
+      flock: () => (mode = 'flock'),
+      follow: () => (mode = 'follow'),
+      evade: () => (mode = 'predator'),
+      chaos: () => (mode = 'chaos'),
     },
     paint(t, p, dt, reduced, view) {
       const { width: w, height: h } = view || { width: 800, height: 420 }
@@ -345,7 +346,7 @@ function life(ctx, opt, aspect = 0) {
   } else cells = cells.map(() => Number(Math.random() < 0.22))
   return {
     bounds: { width: 800, height: h * 7.1 },
-    controls: { 单步: () => (cells = lifeStep(cells, w, h)), 清空: () => cells.fill(0) },
+    controls: { step: () => (cells = lifeStep(cells, w, h)), clear: () => cells.fill(0) },
     drag: (p) => (cells[Math.floor(p.y * h) * w + Math.floor(p.x * w)] = 1),
     paint(t, p, dt) {
       age += dt

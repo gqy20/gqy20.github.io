@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { pageDirectory, resumeShell } from "./pageContext.js"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -21,8 +22,8 @@ import Frame from './Frame.jsx'
 const agents = ['Codex', 'Claude']
 const fresh = { index: 0, error: 0.6, selected: 0, stage: 'ready', scores: [null, null], paused: false }
 const points = (score) =>
-  score == null ? '待命' : score < 0 ? '白球落袋 −1' : score ? '进球 +' + score : '未进球'
-const seats = (ids) => ids.map((i) => names[i]).join(' · ') || '无'
+  score == null ? msg('ready') : score < 0 ? msg('scratch1') : score ? msg('scored') + score : msg('miss')
+const seats = (ids) => ids.map((i) => names[i]).join(' · ') || msg('none')
 const nextClaim = (w) => ({ ...w, count: Math.min(5, w.count + 1) })
 const blankShell = { lines: [], history: [], cwd: '/' }
 // Only the current in-tab excursion can resume. Never write terminal history to storage.
@@ -86,7 +87,7 @@ export default function Studio({
         : { attempts: routes.map((plan) => shoot(table, plan, error)) },
     [table, routes, error, relay],
   )
-  const handoff = scores[0] == null ? '先试杆，再用实测角度纠偏' : 'Codex → Claude · 偏差 +' + measured + '°'
+  const handoff = scores[0] == null ? msg('calibrationHint') : msg('handoff') + measured + '°'
   const claims = wolf.claims.slice(0, wolf.count)
   const deduction = review(claims)
   const trace = traceClaims(claims)
@@ -116,25 +117,25 @@ export default function Studio({
   const solving = wolf.started && wolf.running && !complete
   const answer = deduction.shared[0]
   const transcript = claims.map((c) => names[c.by] + ' › ' + statement(c))
-  const result = wolf.pick === answer ? '猜对了' : '猜错了'
+  const result = wolf.pick === answer ? msg('correct') : msg('incorrect')
   const poolStatus = moving
-    ? agents[selected] + (paused ? ' 暂停' : relay && selected ? ' 纠偏中' : ' 出杆中')
+    ? agents[selected] + (paused ? msg('pausedSuffix') : relay && selected ? msg('correcting') : msg('shooting'))
     : stage === 'ready'
       ? relay
-        ? '等待试杆'
-        : '双路就绪'
+        ? msg('awaitingTestShot')
+        : msg('bothReady')
       : relay
-        ? '校准后 · ' + points(scores[1])
+        ? msg('afterCorrection') + points(scores[1])
         : scores.includes(null)
           ? points(scores[selected])
           : scores[0] === scores[1]
-            ? '平局'
-            : agents[Number(scores[1] > scores[0])] + ' 胜'
+            ? msg('tie')
+            : agents[Number(scores[1] > scores[0])] + msg('wins')
   const wolfStatus = wolf.revealed
-    ? result + ' · ' + names[answer] + ' 是狼'
+    ? result + ' · ' + names[answer] + msg('isTheWolf')
     : complete
-      ? '等待指认'
-      : wolf.count + ' / 5' + (solving ? ' 发言中' : ' 已暂停')
+      ? msg('pickASuspect')
+      : wolf.count + ' / 5' + (solving ? msg('speaking') : msg('paused'))
 
   useEffect(() => {
     if (view === 'wolf') setWolf((w) => (w.started ? w : { ...w, started: true }))
@@ -235,44 +236,44 @@ export default function Studio({
     }
   }
   const files = {
-    '/README.md': 'pool/  两条路线，从同一球位出发。\nwolf/  仅一匹狼，只有狼说谎。\n输入 help 查看命令。',
-    '/tasks.log': 'PoolHall  ' + poolStatus + '\nWerewolf  ' + (wolf.started ? wolfStatus : '待命'),
-    '/pool/mail.txt': relay ? handoff : '输入 relay，交接试杆数据。',
-    '/pool/shots.log': eventLog.join('\n') || '暂无记录 · race 开始竞赛',
+    '/README.md': msg('readme'),
+    '/tasks.log': 'PoolHall  ' + poolStatus + '\nWerewolf  ' + (wolf.started ? wolfStatus : msg('ready')),
+    '/pool/mail.txt': relay ? handoff : msg('relayCommand'),
+    '/pool/shots.log': eventLog.join('\n') || msg('noShotsYetTypeRace'),
     '/wolf/review.log': wolf.started
       ? trace
           .map(({ removed, remaining }, i) =>
             [
               transcript[i],
-              removed.length ? '排除 ' + seats(removed) : '本轮无新增排除',
-              '剩余 ' + seats(remaining),
+              removed.length ? msg('ruleOut') + seats(removed) : msg('noNewExclusions'),
+              msg('remaining') + seats(remaining),
             ].join('\n'),
           )
           .join('\n\n')
-      : '输入 wolf 开始',
+      : msg('typeWolfToStart'),
     '/pool/plans.txt': plans
       .map(
         (p, i) =>
           agents[i] +
           '  ' +
           routeInfo(p) +
-          ' · 约 ' +
+          msg('aboutDistance') +
           Math.round(p.travel / 28) +
-          ' 球径 · ' +
+          msg('ballDiametersSuffix') +
           points(scores[i]),
       )
       .join('\n'),
-    '/wolf/chat.log': wolf.started ? transcript.join('\n') : '输入 wolf 开始',
+    '/wolf/chat.log': wolf.started ? transcript.join('\n') : msg('typeWolfToStart'),
   }
   const tip = desktop
-    ? '按反引号键呼出终端，试试 donut。'
+    ? msg('terminalShortcut')
     : isPool
       ? stage === 'ready'
-        ? '虚线是预测。到接力模式看两位助手怎样合作纠偏。'
-        : '实线是实际轨迹，点助手名字对比两次出杆。'
+        ? msg('predictionHint')
+        : msg('actualHint')
       : complete
-        ? '交叉核对两组名单，只有 ' + names[answer] + ' 同时出现。'
-        : '如果某人是狼，只有那个人的证词应该为假。'
+        ? msg('listsAgree') + names[answer] + msg('appearsOnBothLists')
+        : msg('wolfHint')
 
   return (
     <Frame
@@ -292,7 +293,7 @@ export default function Studio({
       shell={
         terminal && (
           <Terminal
-            context={{ tasks: Number(moving && !paused) + Number(solving), poolStatus, wolfStatus: wolf.started ? wolfStatus : "待命", claims: wolf.started ? claims : [], pool: { table, plan: plans[selected], error } }}
+            context={{ hasShots: eventLog.length > 0, tasks: Number(moving && !paused) + Number(solving), poolStatus, wolfStatus: wolf.started ? wolfStatus : msg('ready'), claims: wolf.started ? claims : [], pool: { table, plan: plans[selected], error } }}
             files={files}
             caret={caret}
             session={shell}
@@ -319,7 +320,7 @@ export default function Studio({
             <span role="status">{isPool ? poolStatus : wolfStatus}</span>
             <IconButton
               icon={LuShuffle}
-              label={isPool ? '换球局' : '换一局'}
+              label={isPool ? msg('newTable') : msg('newRound')}
               disabled={isPool && moving}
               onClick={() => {
                 setSpeaking(false)
@@ -338,10 +339,10 @@ export default function Studio({
             />
             <div className="st-controls">
               <label>
-                偏差
+                {msg('error')}
                 <input
                   type="range"
-                  aria-label="出杆偏差"
+                  aria-label={msg('shotError')}
                   min="0"
                   max="2"
                   step=".1"
@@ -351,23 +352,23 @@ export default function Studio({
                 />
                 <output>{error.toFixed(1)}°</output>
               </label>
-              <IconButton icon={LuRotateCcw} label="回到击球前" onClick={() => reset()} />
+              <IconButton icon={LuRotateCcw} label={msg('resetShot')} onClick={() => reset()} />
               {moving ? (
                 <button className="st-main" onClick={() => setPool({ ...pool, paused: !paused })}>
                   {paused ? <LuPlay /> : <LuPause />}
-                  {paused ? '继续' : '暂停'}
+                  {paused ? msg('resume') : msg('pause')}
                 </button>
               ) : (
                 <button className="st-main" onClick={() => start(0, true)}>
                   <LuPlay />
-                  {relay ? '接力校准' : '双路对比'}
+                  {relay ? msg('relay') : msg('compare')}
                 </button>
               )}
             </div>
           </div>
           {view === 'wolf' && (
             <div className="st-wolf">
-              <div className="st-rule">五人中只有一匹狼，只有狼说谎。</div>
+              <div className="st-rule">{msg('wolfRules')}</div>
               <div className="st-witnesses">
                 <div className="st-council-center" aria-hidden="true">
                   <LuMoon />
@@ -387,12 +388,12 @@ export default function Studio({
                     <span>0{by + 1}</span>
                     <strong>{names[by]}</strong>
                     <span className="st-testimony">
-                      {i < claims.length ? statement(claims[i]) : '等待发言'}
+                      {i < claims.length ? statement(claims[i]) : msg('waitingToSpeak')}
                       {trace[i] && (
                         <small>
                           {agents[i % 2]} ·{' '}
-                          {trace[i].removed.length ? '排除 ' + seats(trace[i].removed) : '保留原判断'} · 剩{' '}
-                          {trace[i].remaining.length} 人
+                          {trace[i].removed.length ? msg('ruleOut') + seats(trace[i].removed) : msg('noChange')} ·{' '}
+                          {msg('numberOfPlayers', { count: trace[i].remaining.length })}
                         </small>
                       )}
                     </span>
@@ -403,14 +404,14 @@ export default function Studio({
               {wolf.pick != null && (
                 <div className="st-hypothesis" role="status">
                   {wolf.revealed
-                    ? result + ' · ' + names[answer] + ' 是唯一说谎者。'
-                    : conflict?.text || names[wolf.pick] + ' 符合当前证词。'}
+                    ? result + ' · ' + names[answer] + msg('isTheOnlyLiar')
+                    : conflict?.text || names[wolf.pick] + msg('fitsTheStatementsSoFar')}
                 </div>
               )}
               <div className="st-controls">
                 {wolf.revealed ? (
                   <button className="st-main" onClick={() => setWolf({ ...newCase(), started: true })}>
-                    再来一局
+                    {msg('playAgain')}
                   </button>
                 ) : (
                   <>
@@ -418,12 +419,12 @@ export default function Studio({
                       <>
                         <IconButton
                           icon={solving ? LuPause : LuPlay}
-                          label={solving ? '暂停发言' : '继续发言'}
+                          label={solving ? msg('pauseStatements') : msg('resumeStatements')}
                           onClick={() => setWolf({ ...wolf, running: !solving })}
                         />
                         <IconButton
                           icon={LuSkipForward}
-                          label="下一条证词"
+                          label={msg('nextStatement')}
                           onClick={() => setWolf(nextClaim)}
                         />
                       </>
@@ -433,7 +434,7 @@ export default function Studio({
                       disabled={wolf.pick == null || !complete}
                       onClick={() => setWolf({ ...wolf, revealed: true })}
                     >
-                      {wolf.pick == null ? '点选嫌疑人' : '指认 ' + names[wolf.pick]}
+                      {wolf.pick == null ? msg('selectASuspect') : msg('accuse') + names[wolf.pick]}
                     </button>
                   </>
                 )}
@@ -445,7 +446,7 @@ export default function Studio({
           <div className="st-kicker">
             <LuWorkflow />
             {isPool
-              ? ['竞赛', '接力'].map((mode, i) => (
+              ? [msg('race'), msg('studioRelay')].map((mode, i) => (
                   <button
                     key={mode}
                     aria-pressed={relay === !!i}
@@ -457,7 +458,7 @@ export default function Studio({
                     {mode}
                   </button>
                 ))
-              : '分组复核'}
+              : msg('groupReview')}
             <span>02 AGENTS</span>
           </div>
           <div className="st-bots">
@@ -479,33 +480,33 @@ export default function Studio({
                     {isPool
                       ? relay
                         ? i
-                          ? '纠偏'
-                          : '试杆'
+                          ? msg('studioCorrect')
+                          : msg('testShot')
                         : i
-                          ? '短路径'
-                          : '小切角'
+                          ? msg('shortPath')
+                          : msg('smallCut')
                       : i
-                        ? '偶数行'
-                        : '奇数行'}
+                        ? msg('evenRows')
+                        : msg('oddRows')}
                   </small>
                 </button>
                 {isPool ? (
                   <div className="st-plan">
                     <span>
-                      {plans[i].id} 号球 · {Math.round(plans[i].travel / 28)} 球径
+                      {msg('routeLength', { id: plans[i].id, length: Math.round(plans[i].travel / 28) })}
                     </span>
                     {relay ? (
-                      <span>{moving && selected === i ? '执行中' : points(scores[i])}</span>
+                      <span>{moving && selected === i ? msg('running') : points(scores[i])}</span>
                     ) : (
-                      <button onClick={() => start(i)} disabled={moving} aria-label={name + ' 出杆'}>
-                        {moving && i === selected ? '执行中' : scores[i] == null ? '出杆' : points(scores[i])}
+                      <button onClick={() => start(i)} disabled={moving} aria-label={name + msg('shotSuffix')}>
+                        {moving && i === selected ? msg('running') : scores[i] == null ? msg('shoot') : points(scores[i])}
                         <LuPlay />
                       </button>
                     )}
                   </div>
                 ) : (
                   <div className="st-claims">
-                    {deduction.groups[i].length === 5 ? '等待证词' : seats(deduction.groups[i])}
+                    {deduction.groups[i].length === 5 ? msg('waitingForClues') : seats(deduction.groups[i])}
                   </div>
                 )}
               </div>
@@ -514,17 +515,17 @@ export default function Studio({
           {isPool ? (
             <section className="st-analysis">
               <strong>
-                球局 0{index + 1} / 04　·　{agents[selected]}
+                {msg('table0')}{index + 1} / 04　·　{agents[selected]}
               </strong>
               <div>{routeInfo(route)}</div>
               {stage === 'done' ? (
                 <>
                   <div className="st-verdict">{shot.outcome}</div>
                   <label>
-                    轨迹回看 <span>{(cursor / 100).toFixed(2)} s</span>
+                    {msg('shotReplay')} <span>{(cursor / 100).toFixed(2)} s</span>
                     <input
-                      aria-label="轨迹回看"
-                      aria-valuetext={`${(cursor / 100).toFixed(2)} 秒`}
+                      aria-label={msg('shotReplay')}
+                      aria-valuetext={msg('seconds', { v0: (cursor / 100).toFixed(2) })}
                       type="range"
                       min="0"
                       max={lastFrame}
@@ -542,29 +543,29 @@ export default function Studio({
                         {(e.frame / 100).toFixed(2)}s　{e.text}
                       </button>
                     ))}
-                    <button onClick={() => setSeek(null)}>终局　{points(scores[selected])}</button>
+                    <button onClick={() => setSeek(null)}>{msg('final')}　{points(scores[selected])}</button>
                   </div>
                 </>
               ) : (
                 <div>
                   {relay
-                    ? '同一球位，先测白球方向，再反向补偿偏差。'
+                    ? msg('relayHint')
                     : selected
-                      ? '缩短总路程，减少偏差在长距离上的放大。'
-                      : '优先减小切角，让目标球获得更多速度。'}
+                      ? msg('shortRoute')
+                      : msg('cutHint')}
                 </div>
               )}
             </section>
           ) : (
             <section className="st-analysis">
-              <strong>{wolf.revealed ? '揭晓' : '分组依据'}</strong>
+              <strong>{wolf.revealed ? msg('reveal') : msg('howWeSplitTheClues')}</strong>
               <div>
                 {wolf.revealed
                   ? names[answer] +
-                    ' 说「' +
+                    msg('said') +
                     statement(claims.find((c) => c.by === answer)) +
-                    '」这是唯一的假话。'
-                  : '两位助手各自推理，只有同时出现在两组名单里的人仍有嫌疑。点名字查看分工。'}
+                    msg('onlyLie')
+                  : msg('sharedSuspects')}
               </div>
             </section>
           )}
@@ -572,8 +573,8 @@ export default function Studio({
             {isPool
               ? relay
                 ? handoff
-                : '虚线预测 · 实线轨迹'
-              : '候选交集 · ' + deduction.shared.length + ' 人'}
+                : msg('dashedPredictionSolidPath')
+              : msg('sharedCount', { count: deduction.shared.length })}
           </div>
         </aside>
       </div>

@@ -1,3 +1,5 @@
+import LanguageLink from '../../ui/LanguageLink.jsx'
+import { msg } from '../../../i18n/study.js'
 import RoomMark from "../../ui/RoomMark.jsx"
 import { SoundButton } from "../../Soundscape.jsx"
 import { useLayoutEffect, useRef } from 'react'
@@ -14,10 +16,10 @@ import './Studio.css'
 import './Desktop.css'
 
 const apps = [
-  ['terminal', '终端', LuTerminal],
-  ['pool', '台球厅', LuCircleDot],
-  ['wolf', '狼人杀', LuMoon],
-  ['projects', '精选项目', LuFolderOpen],
+  ['terminal', msg('terminal'), LuTerminal],
+  ['pool', msg('poolHall'), LuCircleDot],
+  ['wolf', msg('werewolf'), LuMoon],
+  ['projects', msg('featuredProjects'), LuFolderOpen],
 ]
 
 export default function Frame({
@@ -87,7 +89,7 @@ export default function Frame({
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [overlay, view, leave, setOverlay, switchView, folder, quick])
-  const returnLabel = quick ? '返回终端' : desktop || !switchView ? '返回书房' : '返回工作站'
+  const returnLabel = quick ? msg('backToTerminal') : desktop || !switchView ? msg('backToStudy') : msg('backToWorkstation')
   const close = leave || back
   return (
     <div
@@ -103,16 +105,16 @@ export default function Frame({
             </button>
           )}
           <h2 id={quick ? "quick-title" : "sheet-title"} tabIndex={-1}>
-            {full ? '终端' : desktop ? '工作站' : apps.find(([id]) => id === view)?.[1] || '工作站'}
+            {full ? msg('terminal') : desktop ? msg('workstation') : apps.find(([id]) => id === view)?.[1] || msg('workstation')}
           </h2>
-          {!full && <span className="st-local">本地模拟</span>}
-          {!terminal && <SoundButton />}
-          {!switchView && <button onClick={projects}>精选项目</button>}
+          {!full && <span className="st-local">{msg('simulationLabel')}</span>}
+          {!terminal && <><LanguageLink /><SoundButton /></>}
+          {!switchView && <button onClick={projects}>{msg('featuredProjects')}</button>}
           {!full && switchView && (
             <button
               ref={terminalButton}
-              aria-label="打开终端"
-              data-tip="打开终端" data-key="`" aria-keyshortcuts="`"
+              aria-label={msg('openTerminal')}
+              data-tip={msg('openTerminal')} data-key="`" aria-keyshortcuts="`"
               className="st-quick"
               onClick={() => setOverlay(true)}
             >
@@ -122,12 +124,13 @@ export default function Frame({
         </header>
       )}
       {terminal && (
-        <section className="st-shell" aria-label="终端窗口">
+        <section className="st-shell" aria-label={msg('terminalWindow')}>
           <div className="st-shell-tools">
+            {!quick && !overlay && <LanguageLink />}
             <SoundButton />
             <button
-              aria-label="收起"
-              data-tip="收起终端" data-key="Esc" aria-keyshortcuts="Escape"
+              aria-label={msg('minimize')}
+              data-tip={msg('minimizeTerminal')} data-key="Esc" aria-keyshortcuts="Escape"
               data-terminal-close={overlay || undefined}
               onClick={close}
             >
@@ -141,7 +144,7 @@ export default function Frame({
       {!folder && !full && switchView && (
         <>
           <div className="st-companion">{cat}</div>
-          <nav className="st-dock" aria-label="工作站应用">
+          <nav className="st-dock" aria-label={msg('workstationApps')}>
             {apps.map(([id, title, Icon]) => (
               <button
                 key={id}

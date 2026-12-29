@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/terminal.js'
 import { pageFiles } from './pageContext.js'
 import { SoundButton } from '../../Soundscape.jsx'
 import { cycleFocus } from './cycleFocus.js'
@@ -14,7 +15,7 @@ import Ascii from './Ascii.jsx'
 import './Terminal.css'
 import { LuBookOpen, LuBot, LuCircleHelp, LuFolderGit2, LuMoon, LuSun, LuActivity } from 'react-icons/lu'
 import { readStudy, sceneAt, scenes } from '../ambience.js'
-import notes from '../../../data/blog/index.json'
+import notes from '../../../data/blog/index.js'
 
 function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
   const path = '~' + (cwd === '/' ? '' : cwd)
@@ -24,7 +25,7 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
     <div className="sh-prompt">
       <span className="sh-host">
         {ai ? (
-          '✳ ai · 本地模拟'
+          msg('aiSession')
         ) : (
           <>
             gqy20<span>@study</span>
@@ -38,11 +39,11 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
           <span className="sh-env">
             {ai ? (
               <>
-                <span data-tip="本次会话的智能体">
+                <span data-tip={msg('agentsInThisSession')}>
                   <LuBot />
                   {session.members?.length || 0}
                 </span>
-                <span data-tip="本次会话的记忆">
+                <span data-tip={msg('sessionMemories')}>
                   <LuBookOpen />
                   {session.memory?.length || 0}
                 </span>
@@ -54,33 +55,33 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
               </span>
             ) : project ? (
               <>
-                {project.language !== 'Unknown' && <span data-tip="项目主要语言">{project.language}</span>}
+                {project.language !== 'Unknown' && <span data-tip={msg('primaryLanguage')}>{project.language}</span>}
                 {project.latestRelease?.tagName && (
-                  <span data-tip="最新发布">{project.latestRelease.tagName}</span>
+                  <span data-tip={msg('latestRelease')}>{project.latestRelease.tagName}</span>
                 )}
               </>
             ) : (
               <>
                 {total != null && (
-                  <span data-tip="收录项目">
+                  <span data-tip={msg('projects')}>
                     <LuFolderGit2 />
                     {total}
                   </span>
                 )}
-                <span data-tip="博客">
+                <span data-tip={msg('blog')}>
                   <LuBookOpen />
                   {notes.posts.length}
                 </span>
               </>
             )}
             {!ai && !!session.members?.length && (
-              <span data-tip="本次会话的智能体">
+              <span data-tip={msg('agentsInThisSession')}>
                 <LuBot />
                 {session.members.length}
               </span>
             )}
             {!!context?.tasks && !task && (
-              <span data-tip="进行中的任务">
+              <span data-tip={msg('runningTasks')}>
                 <LuActivity />
                 {context.tasks}
               </span>
@@ -97,24 +98,24 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
 }
 
 function keysFor(job) {
-  if (job.animation) return '方向键移动 · 空格暂停'
+  if (job.animation) return msg('motionKeys')
   if (job.experiment) {
-    if (['sky', 'stars'].includes(job.experiment)) return '左右旋转 · 上下缩放 · Enter 点亮 · 空格暂停'
-    const tap = { maze: '设终点', life: '画细胞', sand: '放置', bonsai: '换季', swarm: '跟随' }
-    return '方向键移动 · Enter ' + tap[job.experiment] + ' · 空格暂停'
+    if (['sky', 'stars'].includes(job.experiment)) return msg('starKeys')
+    const tap = { maze: msg('setGoal'), life: msg('drawCells'), sand: msg('placeMaterial'), bonsai: msg('changeSeason'), swarm: msg('follow') }
+    return msg('arrowsEnter') + tap[job.experiment] + msg('spacePause')
   }
-  if (job.watch) return '方向键滚动 · Q 停止'
+  if (job.watch) return msg('watchKeys')
   return {
-    related: '上下选择 · Enter 打开 · Esc 退出',
-    graph: '左右选项目 · 上下换类别 · Enter 打开',
-    orbit: '方向键切换 · Enter 打开项目',
-    skills: '上下切分类 · 左右选项目 · Enter 打开',
-    papers: '左右换论文 · 上下选引用 · Enter 打开',
-    society: '方向键切步骤 · 空格播放 · Enter 切换路径',
-    debate: '方向键切步骤 · 空格播放 · Enter 质疑',
-    memory: '方向键调整记忆窗口',
-    coffee: 'Enter 打开阅读推荐',
-    whoami: 'Enter 打开关于我',
+    related: msg('relatedKeys'),
+    graph: msg('graphKeys'),
+    orbit: msg('orbitKeys'),
+    skills: msg('skillsKeys'),
+    papers: msg('paperKeys'),
+    society: msg('societyKeys'),
+    debate: msg('debateKeys'),
+    memory: msg('memoryKeys'),
+    coffee: msg('enterForAReadingPick'),
+    whoami: msg('enterToOpenAbout'),
   }[job.exhibit]
 }
 
@@ -541,7 +542,7 @@ export default function Terminal({
     <section
       className="st-terminal"
       data-immersive={immersive || undefined}
-      aria-label="虚拟终端"
+      aria-label={msg('virtualTerminal')}
       ref={log}
       tabIndex={-1}
       onKeyDown={key}
@@ -561,9 +562,9 @@ export default function Terminal({
       <button
         className={'sh-help' + (idle === 'cue' || intro ? ' cue' : '')}
         type="button"
-        aria-label="命令帮助"
+        aria-label={msg('commandHelp')}
         aria-keyshortcuts="? F1"
-        title="探索命令 · ?"
+        title={msg('exploreHint')}
         aria-expanded={guide}
         aria-haspopup="dialog"
         hidden={immersive || guide}
@@ -607,7 +608,7 @@ export default function Terminal({
           inert={guide}
           role={immersive ? 'dialog' : 'region'}
           aria-modal={immersive || undefined}
-          aria-label={immersive ? sceneName + ' · 全屏动效' : '命令输出'}
+          aria-label={immersive ? sceneName + msg('fullscreenSuffix') : msg('commandOutput')}
         >
           {immersive && (
             <div className="q-stage-head">
@@ -617,9 +618,9 @@ export default function Terminal({
               <button
                 onClick={stop}
                 type="button"
-                aria-label="停止当前命令"
+                aria-label={msg('stopCurrentCommand')}
                 aria-keyshortcuts="Escape Control+c q"
-                title="返回终端 · Esc / Ctrl+C"
+                title={msg('terminalExitHelp')}
               >
                 esc
               </button>
@@ -642,7 +643,7 @@ export default function Terminal({
             <pre className="st-live">{live}</pre>
           )}
           {!immersive && (
-            <button onClick={stop} aria-label="停止当前命令">
+            <button onClick={stop} aria-label={msg('stopCurrentCommand')}>
               ^C
             </button>
           )}
@@ -717,7 +718,7 @@ export default function Terminal({
               spellCheck={false}
               placeholder=" "
               maxLength={4096}
-              aria-label="终端命令"
+              aria-label={msg('terminalCommand')}
               aria-controls={options.length ? 'sh-list' : undefined}
               aria-activedescendant={options.length ? 'sh-option-' + choice : undefined}
               value={draft}
@@ -755,7 +756,7 @@ export default function Terminal({
         <div className="q-intro-bar">
           {preview === 'scene' && (
             <button
-              aria-label={'进入演示 ' + discover.command}
+              aria-label={msg('enterDemo') + discover.command}
               className="q-showcase"
               onClick={() => submit(discover.command)}
             >
@@ -768,7 +769,7 @@ export default function Terminal({
               input.current.focus()
             }}
           >
-            跳过
+            {msg('skip')}
           </button>
         </div>
       )}
@@ -778,7 +779,7 @@ export default function Terminal({
         </div>
       )}
       {idle === 'cat' && (
-        <button className="q-idle-cat" onClick={() => submit('cat')} aria-label="逗猫">
+        <button className="q-idle-cat" onClick={() => submit('cat')} aria-label={msg('playWithTheCat')}>
           {' /\\_/\\  \n( o.o ) \n > ^ <  '}
         </button>
       )}
@@ -787,13 +788,13 @@ export default function Terminal({
           className="q-saver"
           onPointerMove={() => interrupt()}
           onClick={() => interrupt()}
-          aria-label="退出屏保"
+          aria-label={msg('exitScreensaver')}
         >
           <Ascii name="rain" />
         </button>
       )}
       {!!options.length && (
-        <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label="补全候选">
+        <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label={msg('completions')}>
           {options.map((cmd, i) => (
             <button
               key={cmd}

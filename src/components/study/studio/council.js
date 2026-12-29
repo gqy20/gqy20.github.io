@@ -1,6 +1,7 @@
+import { msg } from '../../../i18n/terminal.js'
 // A miniature deduction game. Every speaker tells the truth except one wolf.
 // Statements name the set of suspects consistent with their claim.
-export const names = ['青禾', '阿墨', '岸灯', '木星', '小满']
+export const names = [msg('qinghe'), msg('aMo'), msg('andeng'), msg('jupiter'), msg('xiaoman')]
 const seats = names.map((_, i) => i)
 function shuffle() {
   const order = [...seats]
@@ -25,8 +26,8 @@ export function newCase() {
 }
 
 export function statement({ suspects }) {
-  if (suspects.length === 4) return names[seats.find((i) => !suspects.includes(i))] + ' 是好人。'
-  return suspects.map((i) => names[i]).join('、') + (suspects.length === 1 ? ' 是狼。' : ' 之间有一匹狼。')
+  if (suspects.length === 4) return names[seats.find((i) => !suspects.includes(i))] + msg('isInnocent')
+  return suspects.map((i) => names[i]).join(msg('comma')) + (suspects.length === 1 ? msg('councilIsTheWolf') : msg('suspectList'))
 }
 
 export function candidates(claims) {
@@ -54,6 +55,6 @@ export function contradiction(claims, suspect) {
   const clash = claims.find(({ by, suspects }) => suspects.includes(suspect) !== (by !== suspect))
   if (!clash) return null
   const why =
-    clash.by === suspect ? '这句是真话，和狼必须说谎矛盾。' : names[clash.by] + ' 应该说真话，这句却不成立。'
-  return { by: clash.by, text: '若 ' + names[suspect] + ' 是狼，' + why }
+    clash.by === suspect ? msg('mustLie') : names[clash.by] + msg('falseStatement')
+  return { by: clash.by, text: msg('if') + names[suspect] + msg('wolfCondition') + why }
 }

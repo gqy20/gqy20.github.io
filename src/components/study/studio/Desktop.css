@@ -187,3 +187,18 @@
 }
 .studio .st-head button.st-origin { width:44px;min-height:44px;padding:0;justify-content:center }
 .studio .st-head .st-origin svg { width:25px;height:25px }
+
+@media(max-width:440px) {
+  :lang(en).studio .st-head .st-local { font-size:10px;letter-spacing:0;white-space:nowrap }
+  :lang(en).studio .st-head .st-local::before { display:none }
+}
+@media(max-width:800px),(pointer:coarse) {
+  .studio:not(.ws-desktop) .st-companion { left:calc(4vw + 52px);right:auto }
+  .studio:not(.ws-desktop) .st-cat span { left:-42px;right:auto }
+  :lang(en).studio .st-dock button { letter-spacing:0;line-height:1.15;min-height:76px;padding:4px 1px }
+  :lang(en).studio .st-body { padding-bottom:calc(115px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:380px) {
+  .studio:not(.ws-desktop) .st-head .st-local { display:none }
+  .studio:not(.ws-desktop) .st-head .language-link { margin-left:auto }
+}

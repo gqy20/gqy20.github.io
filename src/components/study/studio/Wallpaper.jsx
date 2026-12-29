@@ -1,3 +1,4 @@
+import { locale } from '../../../i18n/routes.js'
 import { useEffect, useState } from 'react'
 
 // A fixed sky, so background tasks and clock ticks never move the stars.
@@ -120,8 +121,8 @@ export default function Wallpaper() {
     <div className="st-wall">
       {landscape}
       <div className="st-clock">
-        <time>{now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
-        <span>{now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</span>
+        <time>{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
+        <span>{now.toLocaleDateString(locale, { month: 'long', day: 'numeric', weekday: 'long' })}</span>
       </div>
     </div>
   )

@@ -1,13 +1,14 @@
+import { msg } from '../../../i18n/terminal.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { scenes } from './scenes.js'
 
 const hints = {
-  maze: '点击通道移动终点 · 粉色为目标',
-  sky: '拖动旋转 · 滚轮缩放 · 点亮星座',
-  bonsai: '移动吹风 · 点击换季',
-  sand: '按住拖动 · 放置材料',
-  swarm: '移动指针 · 引导群体',
-  life: '拖动画细胞 · 空格暂停',
+  maze: msg('mazeHint'),
+  sky: msg('skyHint'),
+  bonsai: msg('treeHint'),
+  sand: msg('sandHint'),
+  swarm: msg('swarmHint'),
+  life: msg('lifeHint'),
 }
 
 export default function Playground({ job, keyboard }) {
@@ -133,7 +134,7 @@ export default function Playground({ job, keyboard }) {
         sync()
         return
       }
-      if (key === '单步') {
+      if (key === 'step') {
         stopped = true
         sync()
       }
@@ -170,7 +171,7 @@ export default function Playground({ job, keyboard }) {
         cursor = true
         if (scene.tap) scene.tap(pointer, view)
         else if (scene.drag) scene.drag(pointer)
-        else control.current('跟随')
+        else control.current('follow')
       } else return false
       paint()
       return true
@@ -197,7 +198,7 @@ export default function Playground({ job, keyboard }) {
       keyboard.current = null
     }
   }, [job])
-  if (!buttons) return <pre role="alert">画布不可用，请更换浏览器后再试。</pre>
+  if (!buttons) return <pre role="alert">{msg('canvasUnavailableTryAnotherBrowser')}</pre>
   return (
     <div className="sh-sandbox" data-effect={job.experiment}>
       <canvas ref={canvas} width="800" height="420" aria-label={job.experiment + ' · ' + hint} />
@@ -207,12 +208,13 @@ export default function Playground({ job, keyboard }) {
             key={k}
             data-shortcut={buttons.indexOf(k) + 1}
             aria-keyshortcuts={String(buttons.indexOf(k) + 1)}
+            aria-label={msg(k)}
             onClick={() => control.current(k)}
           >
-            {k}
+            {msg(k)}
           </button>
         ))}
-        <button onClick={() => control.current('pause')}>{paused ? '继续' : '暂停'}</button>
+        <button onClick={() => control.current('pause')}>{paused ? msg('resume') : msg('pause')}</button>
       </div>
       <small>{hint}</small>
     </div>

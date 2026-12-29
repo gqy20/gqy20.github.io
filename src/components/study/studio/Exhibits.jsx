@@ -1,3 +1,5 @@
+import { categoryLabel } from '../../../data/categories.js'
+import { msg } from '../../../i18n/terminal.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { profiles } from '../../../data/projectProfiles.js'
 import { tagline } from '../../../data/identity.js'
@@ -27,13 +29,13 @@ function polar(i, count, radius) {
 function Controls({ items, index, select, children }) {
   return (
     <div className="q-controls">
-      <button onClick={() => select((index + items.length - 1) % items.length)} aria-label="上一项">
+      <button onClick={() => select((index + items.length - 1) % items.length)} aria-label={msg('previous')}>
         −
       </button>
       <small>
         {index + 1} / {items.length}
       </small>
-      <button onClick={() => select((index + 1) % items.length)} aria-label="下一项">
+      <button onClick={() => select((index + 1) % items.length)} aria-label={msg('next')}>
         +
       </button>
       {children}
@@ -70,7 +72,7 @@ function Repositories({ projects, kind, open, keyboard }) {
     }
     return true
   })
-  if (!current) return <p>还没有项目数据。</p>
+  if (!current) return <p>{msg('noProjectDataYet')}</p>
   const points = items.map((project, i) => {
     const radius = 66 + (i % 4) * 34
     return kind === 'orbit'
@@ -90,12 +92,12 @@ function Repositories({ projects, kind, open, keyboard }) {
                 setGroup(name === group ? '' : name)
               }}
             >
-              {name} <small>{projects.filter((p) => p.category === name).length}</small>
+              {categoryLabel(name)} <small>{projects.filter((p) => p.category === name).length}</small>
             </button>
           ))}
         </div>
       ) : (
-        <svg viewBox="0 0 640 370" aria-label={kind === 'graph' ? '项目创建时间线' : '项目轨道'}>
+        <svg viewBox="0 0 640 370" aria-label={kind === 'graph' ? msg('projectTimeline') : msg('projectOrbit')}>
           {kind === 'orbit' ? (
             <>
               {[66, 100, 134, 168].map((r) => (
@@ -144,7 +146,7 @@ function Repositories({ projects, kind, open, keyboard }) {
           {current.name}
         </button>
         <small>
-          {current.createdAt.slice(0, 10)} · {current.category}
+          {current.createdAt.slice(0, 10)} · {categoryLabel(current.category)}
         </small>
       </Controls>
       <p>{profiles[current.name]?.summary || current.description}</p>
@@ -199,7 +201,7 @@ function Papers({ keyboard }) {
     }
     return true
   })
-  if (!paper) return <p>{papers ? '未能读取引用图谱' : '正在读取论文…'}</p>
+  if (!paper) return <p>{papers ? msg('couldntLoadTheCitationGraph') : msg('loadingPapers')}</p>
   return (
     <>
       <Controls items={papers} index={index} select={visit}>
@@ -217,7 +219,7 @@ function Papers({ keyboard }) {
             onClick={() => visit(papers.indexOf(p))}
           >
             <small>
-              {i === links.length - 1 ? '└' : '├'}─ {paper.refs?.includes(p.id) ? '引用' : '被引'}
+              {i === links.length - 1 ? '└' : '├'}─ {paper.refs?.includes(p.id) ? msg('references') : msg('citations')}
             </small>{' '}
             {p.name}
           </button>
@@ -263,7 +265,7 @@ function useSteps(length, keyboard, toggle) {
   })
   const controls = (
     <div className="q-controls">
-      <button onClick={playback}>{step === length - 1 ? '重播' : play ? '暂停' : '播放'}</button>
+      <button onClick={playback}>{step === length - 1 ? msg('replay') : play ? msg('pause') : msg('play')}</button>
       <button
         disabled={step === length - 1}
         onClick={() => {
@@ -271,10 +273,10 @@ function useSteps(length, keyboard, toggle) {
           set(step + 1)
         }}
       >
-        单步
+        {msg('step')}
       </button>
       <small>
-        本地模拟 · {step + 1}/{length}
+        {msg('localSimulation')} {step + 1}/{length}
       </small>
     </div>
   )
@@ -285,15 +287,15 @@ function Debate({ topic, members, keyboard }) {
   const [vote, setVote] = useState(false)
   const [step, controls] = useSteps(5, keyboard, () => setVote(!vote))
   const turns = [
-    '先做小规模实验，比较能否更快完成任务。',
-    '如果只记录成功案例，结论会偏向预期。',
-    '保留对照组，同时记录失败成本。',
-    vote ? '增加一组反例，先核对原始记录。' : '按同一指标测量两组结果。',
-    vote ? '暂缓判断，等待反例复核。' : '先试行一轮，再决定是否扩大。',
+    msg('debatePilot'),
+    msg('debateBias'),
+    msg('debateControl'),
+    vote ? msg('debateCounter') : msg('debateMeasure'),
+    vote ? msg('debateWait') : msg('debateProceed'),
   ]
   return (
     <>
-      <p>{topic || '智能体应该保留所有对话记忆吗？'}</p>
+      <p>{topic || msg('shouldAgentsRememberEveryConversation')}</p>
       {turns.slice(0, step + 1).map((line, i) => (
         <div className="q-turn" key={i}>
           <b>{members[i % 3] || ['Miso', 'Nova', 'Echo'][i % 3]}</b> {line}
@@ -301,7 +303,7 @@ function Debate({ topic, members, keyboard }) {
       ))}
       {controls}
       <button aria-pressed={vote} onClick={() => setVote(!vote)}>
-        {vote ? '撤回质疑' : '加入一条反例'}
+        {vote ? msg('withdrawChallenge') : msg('addCounterexample')}
       </button>
     </>
   )
@@ -310,15 +312,15 @@ function Debate({ topic, members, keyboard }) {
 function Society({ topic, keyboard }) {
   const [closed, setClosed] = useState(false)
   const [step, controls] = useSteps(5, keyboard, () => setClosed(!closed))
-  const agents = ['咖啡馆', '花店', '图书馆', '公园', '车站', '码头', '剧院', '广场']
+  const agents = [msg('cafe'), msg('florist'), msg('library'), msg('park'), msg('station'), msg('pier'), msg('theater'), msg('square')]
   const routes = closed ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 7, 2, 6, 3, 5, 4]
   const known = routes.slice(0, 1 + step * (closed ? 1 : 2))
   return (
     <>
       <p>
-        {topic || '咖啡馆今天免单'} · {known.length}/8 处已收到消息
+        {topic || msg('coffeeIsFreeToday')} · {known.length}{msg('newsCount')}
       </p>
-      <svg viewBox="0 0 640 370" aria-label="小镇消息传播">
+      <svg viewBox="0 0 640 370" aria-label={msg('townNews')}>
         {agents.map((name, i) => {
           const [x, y] = polar(i, 8, 143),
             j = (i + 1) % 8
@@ -347,12 +349,12 @@ function Society({ topic, keyboard }) {
           )
         })}
         <text x="320" y="191" textAnchor="middle">
-          {closed ? '单路传递' : '双向传递'}
+          {closed ? msg('oneWay') : msg('twoWay')}
         </text>
       </svg>
       {controls}
       <button aria-pressed={closed} onClick={() => setClosed(!closed)}>
-        {closed ? '重新连通广场' : '切断咖啡馆与广场的路径'}
+        {closed ? msg('reconnectTheSquare') : msg('disconnectSquare')}
       </button>
     </>
   )
@@ -362,7 +364,7 @@ function Memories({ memory, keyboard }) {
   const [size, setSize] = useState(2)
   const items = memory.length
     ? memory
-    : ['沿着小路走到书房', '记得给绿植浇水', '窗外下起小雨', '把书签留在第七页']
+    : [msg('memoryLane'), msg('rememberToWaterThePlants'), msg('itsDrizzlingOutside'), msg('memoryBookmark')]
   useKeys(keyboard, (key) => {
     const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key]
     if (!delta) return false
@@ -371,9 +373,9 @@ function Memories({ memory, keyboard }) {
   })
   return (
     <>
-      <p>{memory.length ? '会话记忆' : '示例记忆 · ai remember 一句话'}</p>
+      <p>{memory.length ? msg('sessionMemory') : msg('sampleMemoryHint')}</p>
       <label>
-        回忆窗口 {Math.min(size, items.length)}　
+        {msg('memoryWindow')} {Math.min(size, items.length)}　
         <input
           type="range"
           min="0"
@@ -406,7 +408,7 @@ function Related({ items, keyboard, open }) {
     return true
   })
   return (
-    <div ref={list} className="q-results" role="group" aria-label="关联内容">
+    <div ref={list} className="q-results" role="group" aria-label={msg('relatedItems')}>
       {items.map((item, i) => (
         <button
           type="button"
@@ -446,10 +448,10 @@ export default function Exhibit({ job, session, projects, action, keyboard }) {
   if (kind === 'coffee')
     body = (
       <>
-        <div className="q-cup" aria-label="咖啡注入杯中" role="img">
+        <div className="q-cup" aria-label={msg('pouringCoffee')} role="img">
           <i />
         </div>
-        <button onClick={() => action('coffee', session)}>带回书房 · 阅读推荐</button>
+        <button onClick={() => action('coffee', session)}>{msg('backToStudyReadingPick')}</button>
       </>
     )
   if (kind === 'whoami')
@@ -457,7 +459,7 @@ export default function Exhibit({ job, session, projects, action, keyboard }) {
       <div className="q-id">
         <pre>{'  /\\_/\\\n ( o.o )   葛庆宇  ·  Qingyu Ge\n  > ^ <    gqy20@study'}</pre>
         <p>{tagline}</p>
-        <button onClick={() => action('about', session)}>关于我</button>
+        <button onClick={() => action('about', session)}>{msg('aboutMe')}</button>
       </div>
     )
   if (['orbit', 'graph', 'skills'].includes(kind))
