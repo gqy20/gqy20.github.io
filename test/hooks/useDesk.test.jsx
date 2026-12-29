@@ -17,8 +17,18 @@ function mountDesk(path = '/study?studio') {
     const { desk, put } = result.current
     put({ ...desk, overlay }, !!desk.overlay)
   })
-  return { current: () => result.current.desk, open, show, move: n => act(() => result.current.move(n)) }
+  const projects = () => act(() => result.current.open('projects'))
+  return { current: () => result.current.desk, open, show, projects, move: n => act(() => result.current.move(n)) }
 }
+
+it('首次打开精选项目也保留工作站入口', () => {
+  localStorage.removeItem('gqy20:last-project')
+  const { current, projects, move } = mountDesk()
+  projects()
+  expect(current()).toMatchObject({ panel:'projects', project:'issuelab', fromStudio:true })
+  move(-1)
+  expect(current().panel).toBe('studio')
+})
 
 it('全屏终端只占一层历史，前进和后退都保留原应用', () => {
   const { current, open, show, move } = mountDesk()

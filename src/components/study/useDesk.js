@@ -122,14 +122,15 @@ export function useDesk() {
       }
       const previous = lastVisit('project')
       const project = featured.find((p) => p.id === (id === 'projects' ? previous : id))
+      const panel = project ? 'projects' : id
       put(
         {
           book,
           opener: returnLabel.current,
           pick: id === 'coffee' ? Math.floor(Math.random() * blog.posts.length) : undefined,
-          panel: project ? 'projects' : id,
+          panel,
           fromAbout: desk?.panel === 'about',
-          fromStudio: desk?.panel === 'studio' && !!project,
+          fromStudio: desk?.panel === 'studio' && panel === 'projects',
           project: project?.id || 'issuelab',
           origin,
         },
