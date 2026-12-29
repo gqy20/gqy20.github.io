@@ -7,10 +7,9 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const BLOG_DIR = path.join(__dirname, '..', 'src', 'data', 'blog')
-const INDEX_FILE = path.join(BLOG_DIR, 'index.json')
 
 // 阅读速度:中英混合技术文,中文信息密度高、字幅宽,取 500 字/分
-const WORDS_PER_MIN = 500
+const WORDS_PER_MIN = { 'zh-CN': 500, en: 220 }
 
 // 解析简易 YAML frontmatter(string / array / bool / number)
 function parseFrontmatter(content) {
@@ -124,14 +123,16 @@ function lintBoldSpacing(content) {
   return issues
 }
 
-function main() {
-  const files = fs.readdirSync(BLOG_DIR)
+function sync(language, sources) {
+  const english = language === 'en'
+  const dir = english ? path.join(BLOG_DIR, 'en') : BLOG_DIR
+  const files = fs.readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('_'))
 
   const posts = []
   const lintIssues = []
   for (const file of files) {
-    const content = fs.readFileSync(path.join(BLOG_DIR, file), 'utf8')
+    const content = fs.readFileSync(path.join(dir, file), 'utf8')
     const fm = parseFrontmatter(content)
     if (!fm) {
       console.warn(`⚠ 跳过(无 frontmatter): ${file}`)
@@ -141,9 +142,14 @@ function main() {
     if (fm.published === false) continue  // 草稿不进 index
 
     const id = fm.id || file.replace(/\.md$/, '')
+    if (english) {
+      const source = sources.find(post => post.id === id)
+      if (!source || source.slug !== (fm.slug || id) || file !== id + '.md')
+        throw new Error('English post does not match a published source: ' + file)
+    }
     const body = stripMarkdown(content.replace(/^---[\s\S]*?---/, '').trim())
     const total = countWords(body)
-    const minutes = Math.max(1, Math.ceil(total / WORDS_PER_MIN))
+    const minutes = Math.max(1, Math.ceil(total / WORDS_PER_MIN[language]))
 
     posts.push({
       id,
@@ -151,7 +157,7 @@ function main() {
       type: fm.type || 'survey',
       date: fm.date || '',
       updated: fm.updated || fm.date || '',
-      readTime: `${minutes}分钟`,   // 自动算,不从 frontmatter 读
+      readTime: english ? `${minutes} min read` : `${minutes}分钟`,   // 自动算,不从 frontmatter 读
       author: fm.author || '',
       tags: fm.tags || [],
       category: fm.category || '',
@@ -172,14 +178,22 @@ function main() {
   }, '')
 
   const index = {
-    lastUpdated: lastDate ? new Date(lastDate).toISOString() : new Date().toISOString(),
+    lastUpdated: lastDate ? new Date(lastDate).toISOString() : null,
     totalPosts: posts.length,
     categories: [...new Set(posts.map(p => p.category).filter(Boolean))],
     posts
   }
 
-  fs.writeFileSync(INDEX_FILE, JSON.stringify(index, null, 2) + '\n', 'utf8')
-  console.log(`✓ 同步 ${posts.length} 篇文章 → src/data/blog/index.json`)
+  const target = path.join(dir, 'index.json')
+  const output = JSON.stringify(index, null, 2) + '\n'
+  if (process.argv.includes('--check')) {
+    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== output)
+      throw new Error('Stale ' + target + '. Run pnpm sync-blog.')
+    console.log('Verified', language, posts.length, 'blog entries')
+    return posts
+  }
+  fs.writeFileSync(target, output, 'utf8')
+  console.log(`✓ 同步 ${posts.length} 篇文章 → ${path.relative(process.cwd(), dir)}/index.json`)
   for (const p of posts) {
     console.log(`  • ${p.id}: ${p.wordCount} 字 → ${p.readTime}`)
   }
@@ -193,6 +207,7 @@ function main() {
   } else {
     console.log('\n✓ 加粗语法检查通过')
   }
+  return posts
 }
 
-main()
+sync('en', sync('zh-CN'))

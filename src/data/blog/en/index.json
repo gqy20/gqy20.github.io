@@ -1,0 +1,172 @@
+{
+  "lastUpdated": "2026-12-14T00:00:00.000Z",
+  "totalPosts": 6,
+  "categories": [
+    "AI Coding",
+    "AI Applications"
+  ],
+  "posts": [
+    {
+      "id": "261214_agent_sandbox",
+      "title": "Agent Permissions and Sandboxes: Two Failures a Prompt Couldn’t Prevent",
+      "type": "tutorial",
+      "date": "2026-12-14",
+      "updated": "2026-12-14",
+      "readTime": "9 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "Claude Agent SDK",
+        "Sandboxing",
+        "Permissions",
+        "MCP",
+        "Security"
+      ],
+      "category": "AI Coding",
+      "excerpt": "How I set up least privilege in quick-template, where the SDK sandbox stops, and what I learned from a read that beat a write and an API request that went to the wrong gateway.",
+      "coverImage": "",
+      "published": true,
+      "slug": "261214_agent_sandbox",
+      "projects": [
+        "quick-template"
+      ],
+      "wordCount": 1813
+    },
+    {
+      "id": "261214_langgraph_runtime",
+      "title": "Who Picks the Next Step? Orchestrating Agents with LangGraph",
+      "type": "tutorial",
+      "date": "2026-12-14",
+      "updated": "2026-12-14",
+      "readTime": "7 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "LangGraph",
+        "StateGraph",
+        "Tool loops",
+        "Human approval",
+        "Engineering"
+      ],
+      "category": "AI Coding",
+      "excerpt": "How I choose between the Claude Agent SDK and LangGraph, then use a StateGraph, tool loop, two retry policies and interrupt/resume to build a workflow I can validate, audit and pause for approval.",
+      "coverImage": "",
+      "published": true,
+      "slug": "261214_langgraph_runtime",
+      "projects": [
+        "quick-template"
+      ],
+      "wordCount": 1369
+    },
+    {
+      "id": "260721_manim_agent",
+      "title": "Building an AI Pipeline for Math Lessons with Manim",
+      "type": "tutorial",
+      "date": "2026-07-21",
+      "updated": "2026-07-21",
+      "readTime": "19 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "Manim",
+        "Claude Agent SDK",
+        "Agent pipelines",
+        "Quality gates",
+        "EdTech"
+      ],
+      "category": "AI Coding",
+      "excerpt": "How our team turned a topic into an editable, narrated math animation with staged agents, a structured lesson plan, Manim rendering, automated checks, repair loops and an inspectable record of each run.",
+      "coverImage": "",
+      "published": true,
+      "slug": "260721_manim_agent",
+      "projects": [
+        "manim-agent"
+      ],
+      "wordCount": 4055
+    },
+    {
+      "id": "260629_agent_sdk_patterns",
+      "title": "Nine Claude Agent SDK Patterns from Fourteen Projects",
+      "type": "survey",
+      "date": "2026-06-29",
+      "updated": "2026-06-29",
+      "readTime": "22 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "Claude Agent SDK",
+        "Agents",
+        "Architecture",
+        "Engineering",
+        "Observability"
+      ],
+      "category": "AI Coding",
+      "excerpt": "Over two years, I kept rebuilding the same core across fourteen agent projects, from biotools_agent, zotero_cli, cc-insights and manim-agent to TrumanWorld, werewolf and IssueLab. Here are nine engineering patterns that recur across languages and frameworks. Three I wish I’d known about from day one are using the schema as the prompt, building an event bus and tracing requests with spans.",
+      "coverImage": "",
+      "published": true,
+      "slug": "260629_agent_sdk_patterns",
+      "projects": [
+        "biotools_agent",
+        "zotero_cli",
+        "manim-agent",
+        "cc-insights",
+        "trumanworld",
+        "werewolf",
+        "issuelab",
+        "mind",
+        "gearbox",
+        "cc_plugins",
+        "skills_demo"
+      ],
+      "wordCount": 4801
+    },
+    {
+      "id": "260628_git_claude_hooks",
+      "title": "Where Do Hooks Belong When AI Writes Code? From Git Hooks to Claude Code Hooks",
+      "type": "tutorial",
+      "date": "2026-06-28",
+      "updated": "2026-06-28",
+      "readTime": "27 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "Claude Code",
+        "Git Hooks",
+        "Agent",
+        "Observability",
+        "Engineering practices"
+      ],
+      "category": "AI Coding",
+      "excerpt": "Git hooks run your code at key points in the version control lifecycle. Claude Code hooks do the same for an AI agent. I’ll explain how Git hooks work, why AI coding needs hooks of its own and how I added application performance monitoring to Claude Code by collecting events with AI_PAD and visualizing them in cc-insights.",
+      "coverImage": "/blog/260628_git_claude_hooks.jpg",
+      "published": true,
+      "slug": "260628_git_claude_hooks",
+      "projects": [
+        "bitcat",
+        "cc_plugins",
+        "quick-template",
+        "cc-insights",
+        "skills_demo"
+      ],
+      "wordCount": 5756
+    },
+    {
+      "id": "260627_rag_kb_survey",
+      "title": "Open-Source RAG for Knowledge Bases in 2026: Architecture, Hallucination Reduction and Commercial Use",
+      "type": "survey",
+      "date": "2026-06-27",
+      "updated": "2026-06-30",
+      "readTime": "50 min read",
+      "author": "Qingyu Ge",
+      "tags": [
+        "RAG",
+        "Knowledge bases",
+        "Embeddings",
+        "Hallucination reduction",
+        "GraphRAG"
+      ],
+      "category": "AI Applications",
+      "excerpt": "How eight leading open-source RAG platforms on GitHub preprocess files, split documents into chunks and configure embeddings, and what their licenses allow. I examine how RAGFlow combines two approaches to reducing hallucinations, how GraphRAG performs in tests and what GBrain, Mem0, Graphiti and A-RAG bring to the emerging field of agent memory and context graphs in 2026.",
+      "coverImage": "/blog/260627_rag_kb_survey.jpg",
+      "published": true,
+      "slug": "260627_rag_kb_survey",
+      "projects": [],
+      "wordCount": 10802
+    }
+  ]
+}

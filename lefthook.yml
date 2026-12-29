@@ -2,8 +2,8 @@
 pre-commit:
   commands:
     sync-blog:
-      glob: "src/data/blog/*.md"
-      run: pnpm sync-blog && git add -- src/data/blog/index.json
+      glob: "src/data/blog/{*.md,en/*.md}"
+      run: pnpm sync-blog && git add -- src/data/blog/index.json src/data/blog/en/index.json
     check-staged:
       run: git diff --cached --check
 
