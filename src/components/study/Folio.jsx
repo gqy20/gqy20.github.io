@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/study.js'
+import LanguageLink from '../ui/LanguageLink.jsx'
 import { TerminalButton } from "../QuickTerminal.jsx"
 import FeaturedCover from "./FeaturedCover.jsx"
 import { SoundButton } from "../Soundscape.jsx"
@@ -12,7 +14,7 @@ import {
   LuBookmark,
 } from 'react-icons/lu'
 import { lastVisit, savedProgress } from './visits.js'
-import blog from '../../data/blog/index.json'
+import blog from '../../data/blog/index.js'
 import { timelineStages } from '../../data/timeline.js'
 import { GIT_COURSE } from '../../data/gitCourse.js'
 import { readStudy } from './ambience.js'
@@ -38,20 +40,20 @@ function Shelf({ book }) {
   const last = lastVisit('article')
   return <>
     <div className="sheet-heading">
-      <h2 id="sheet-title" tabIndex={-1}>书架</h2>
-      <StudyLink to="/blog">博客</StudyLink>
+      <h2 id="sheet-title" tabIndex={-1}>{msg('bookshelf')}</h2>
+      <StudyLink to="/blog">{msg('blog')}</StudyLink>
     </div>
     <div className="sheet-scroll shelf-list">
       {blog.posts.map(post => {
         const Cover = covers[post.id] || LuLibrary
         const progress = savedProgress(post.slug)
         return <StudyLink key={post.slug} post={post} className="sheet-row" data-picked={post.slug === book || undefined}
-          aria-label={post.title + (last === post.slug ? '，上次阅读' : '')}>
+          aria-label={post.title + (last === post.slug ? msg('lastSuffix') : '')}>
           <i className="note-cover"><Cover aria-hidden />
-            {last === post.slug && <LuBookmark className="last-mark" aria-label="上次阅读" fill="currentColor" />}
+            {last === post.slug && <LuBookmark className="last-mark" aria-label={msg('lastRead')} fill="currentColor" />}
           </i>
           <span>{readingNote(post)[0]}</span>
-          <small>{progress ? '续读 ' + progress.percent + '%' : post.readTime}</small>
+          <small>{progress ? msg('resume') + progress.percent + '%' : post.readTime}</small>
         </StudyLink>
       })}
     </div>
@@ -61,8 +63,8 @@ function Shelf({ book }) {
 function Corkboard() {
   return <>
     <div className="sheet-heading">
-      <h2 id="sheet-title" tabIndex={-1}>成长历程</h2>
-      <StudyLink to="/journey">完整时间线</StudyLink>
+      <h2 id="sheet-title" tabIndex={-1}>{msg('journey')}</h2>
+      <StudyLink to="/journey">{msg('fullTimeline')}</StudyLink>
     </div>
     <div className="sheet-scroll board-notes">
       {timelineStages.map((stage) => (
@@ -82,11 +84,11 @@ function Notebook() {
   return <>
     <div className="sheet-heading">
       <h2 id="sheet-title" tabIndex={-1}>{GIT_COURSE.title}</h2>
-      <StudyLink to="/courses/git">进入课程</StudyLink>
+      <StudyLink to="/courses/git">{msg('openCourse')}</StudyLink>
     </div>
     <div className="sheet-scroll episodes">
       {GIT_COURSE.episodes.map(ep => <StudyLink to={"/courses/git?episode=" + ep.number} className="sheet-row" key={ep.number}
-        aria-label={"第 " + ep.number + " 集，" + ep.title + "，" + ep.duration}>
+        aria-label={msg('episode', { number: ep.number, title: ep.title, duration: ep.duration })}>
         <CourseCover episode={ep} />
         <span><small>{ep.number}　·　{ep.duration}</small>{ep.short}</span>
       </StudyLink>)}
@@ -110,8 +112,8 @@ function Coffee({ navigation }) {
       <p>{teaser}</p>
     </div>
     <div className="sheet-actions">
-      <StudyLink post={post} className="ink-action">开始阅读</StudyLink>
-      <button onClick={shuffle} disabled={blog.posts.length < 2}><LuShuffle aria-hidden />换一篇</button>
+      <StudyLink post={post} className="ink-action">{msg('startReading')}</StudyLink>
+      <button onClick={shuffle} disabled={blog.posts.length < 2}><LuShuffle aria-hidden />{msg('anotherArticle')}</button>
     </div>
   </>
 }
@@ -196,7 +198,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
       const projects = () => navigation.open("projects")
       const fallback = (failed) => desk.fromStudio ? null : <StudioFrame back={back} projects={projects}>
         <div className="st-loading" role={failed ? "alert" : "status"}>
-          {failed ? "工作站未能打开，可先浏览精选项目。" : "›_"}
+          {failed ? msg('workstationFailure') : "›_"}
         </div>
       </StudioFrame>
       // The project panel is available even while the optional games are loading.
@@ -238,7 +240,7 @@ function Folio({ navigation, visible, leaving, ambience }) {
       onClick={e => { if (!leaving && e.target === e.currentTarget) close() }}>
       <div className="sheet-paper" ref={paper}>
         <div className="paper-light" data-light aria-hidden />
-        {panel === "about" && <TerminalButton />}
+        {panel === "about" && <><LanguageLink /><TerminalButton /></>}
         {panel !== "studio" && panel !== "projects" && <SoundButton />}
         {panel!=='studio' && <SheetGrip onDismiss={back} />}
         <PaperLinks active={visible && !leaving}>{content()}</PaperLinks>

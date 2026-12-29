@@ -1,0 +1,19 @@
+a.language-link, .site-masthead a.language-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 40px;
+  min-height: 44px;
+  font: 600 14px/1 var(--dt-font-sans, sans-serif);
+  letter-spacing: .02em;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 9px;
+}
+a.language-link:hover { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+.room-tools a.language-link { color: var(--cream); }
+@media (max-width: 370px) {
+  .room-tools a.language-link, .room-tools > button { min-width: 36px; }
+}
+.paper-about .sheet-paper > .language-link { position:absolute; top:2px; right:86px; z-index:3; }

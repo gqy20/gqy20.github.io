@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../i18n/index.js'
+import '../i18n/common.js'
+import LanguageLink from './ui/LanguageLink.jsx'
 import { TerminalButton } from "./QuickTerminal.jsx"
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -10,16 +14,17 @@ import { ThemeSlot } from './ThemeToggle.jsx'
 import './PageHeader.css'
 
 const links = [
-  ['projects', '项目'],
-  ['blog', '博客'],
-  ['courses/git', '课程'],
-  ['about', '关于'],
+  ['projects', 'projects'],
+  ['blog', 'blog'],
+  ['courses/git', 'courses'],
+  ['about', 'about'],
 ]
 
 // Routes mount their own headers. Keep only the last committed position for the next slide.
 let previousSection = -1
 
-export default function PageHeader({ open, onLogo }) {
+export default function PageHeader({ open, onLogo, languageHref, onLanguageSwitch }) {
+  const { t: msg } = useTranslation('common', { i18n })
   const { pathname } = useLocation()
   const section = pathname.startsWith('/topics/') ? 'blog' : pathname.startsWith('/portfolio') ? 'projects' : pathname.split('/')[1]
   const active = links.findIndex(([path]) => section === path.split('/')[0])
@@ -52,7 +57,7 @@ export default function PageHeader({ open, onLogo }) {
       <div className="masthead-origin">
         <HomeMark className="plan-logo" home={home} onClick={(event) => handle(event, onLogo)} />
       </div>
-      <nav className="masthead-links" aria-label={home ? '首页导航' : '主导航'}>
+      <nav className="masthead-links" aria-label={home ? msg('homeNavigation') : msg('mainNavigation')}>
         <span
           className="masthead-cursor"
           ref={cursor}
@@ -68,11 +73,12 @@ export default function PageHeader({ open, onLogo }) {
             aria-haspopup={path === 'about' ? 'dialog' : undefined}
             {...(path === "about" && home ? {onClick:event => handle(event, () => open("about"))} : {})}
           >
-            {label}
+            {msg(label)}
           </a>
         ))}
       </nav>
-      <div className="masthead-tools" role="group" aria-label="快捷操作">
+      <div className="masthead-tools" role="group" aria-label={msg('quickActions')}>
+        <LanguageLink href={languageHref} onSwitch={onLanguageSwitch} />
         <TerminalButton />
         <SearchButton />
         <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" data-tip="GitHub">

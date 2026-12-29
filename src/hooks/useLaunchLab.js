@@ -1,3 +1,4 @@
+import { isHomeDocument, localPath } from '../i18n/routes.js'
 import { useNavigate } from 'react-router-dom'
 import { projectSearch } from '../components/study/links.js'
 
@@ -14,7 +15,7 @@ export function useLaunchLab(project) {
       inspect: options.paper,
     }
     const path = '/study' + projectSearch(desk)
-    if (window.location.pathname !== '/') window.location.assign('/#' + path)
+    if (!isHomeDocument()) window.location.assign(localPath('/#' + path))
     else navigate(path, { state: { desk, fromCatalog: true } })
   }
 }

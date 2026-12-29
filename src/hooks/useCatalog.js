@@ -1,3 +1,4 @@
+import { isHomeDocument } from '../i18n/routes.js'
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { readStudy, remember } from '../components/study/ambience.js'
@@ -27,7 +28,7 @@ export function useCatalog(ready = true) {
       return
     }
     const el = root.current
-    const standalone = window.location.pathname !== '/'
+    const standalone = !isHomeDocument()
     const saved = standalone ? window.history.state?.catalogPlace : readStudy('catalog:' + pathname + entry.current)
     const items = () => [...el.querySelectorAll('a, button, input')]
     if (saved) {

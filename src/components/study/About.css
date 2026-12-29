@@ -184,3 +184,10 @@
   }
   .paper-about .note-photo { transform-origin:center top; transition:rotate .25s,translate .25s,transform .32s; }
 }
+
+:lang(en).study-sheet.paper-about h2 { letter-spacing:-.025em }
+@media(max-width:380px) {
+  :lang(en).study-sheet.paper-about h2 { font-size:clamp(23px,7.5vw,28px) }
+  :lang(en).note-page .note-work { gap:6px }
+  :lang(en).note-page .note-work small { font-size:11px }
+}

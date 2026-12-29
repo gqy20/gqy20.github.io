@@ -31,3 +31,17 @@ it('skips local previews and Do Not Track', () => {
   expect(tracker('localhost').homePageview).toBeUndefined()
   expect(tracker(undefined,'1').homePageview).toBeUndefined()
 })
+
+it('英文哈希与独立页面合并访问，隐藏搜索和实验参数', () => {
+  const w = tracker()
+  const visit = () => w.homePageview('event', { url: '/en/?q=private' })
+  w.location.pathname = '/en/'
+  w.location.hash = '#/projects/IssueLab?view=all&q=private'
+  expect(visit().url).toBe('/en/projects/issuelab/')
+  w.location.pathname = '/en/projects/issuelab/'
+  w.location.hash = ''
+  expect(visit()).toBeUndefined()
+  w.location.pathname = '/en/'
+  w.location.hash = '#/study?project=issuelab&lab=1'
+  expect(visit().url).toBe('/en/study/')
+})

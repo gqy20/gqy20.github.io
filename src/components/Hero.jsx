@@ -1,3 +1,8 @@
+import LanguageLink from './ui/LanguageLink.jsx'
+import { profiles } from '../data/projectProfiles.js'
+import { isEnglish } from '../i18n/routes.js'
+import { categoryLabel } from '../data/categories.js'
+import { msg } from '../i18n/archive.js'
 import { TerminalButton } from "./QuickTerminal.jsx"
 import { tagline, interests } from '../data/identity.js'
 import { Link } from "react-router-dom"
@@ -6,7 +11,7 @@ import { ChapterIndex } from './ui/FoldMenu.jsx'
 import HomeMark from './ui/HomeMark.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useProjectsData } from '../hooks/useProjectsData.js'
-import blogIndex from '../data/blog/index.json'
+import blogIndex from '../data/blog/index.js'
 import { SOCIAL_LINKS } from '../data/social.js'
 import { timelineStages } from '../data/timeline.js'
 import { GIT_COURSE } from '../data/gitCourse.js'
@@ -18,14 +23,14 @@ import './Hero.css'
 
 const archiveOrigin = { sourcePanel:"archive", sourcePath:"/archive" }
 const SECTIONS = [
-  { id: 'about',     num: '01', label: 'ABOUT', text: '自述' },
-  { id: 'stack',     num: '02', label: 'STACK', text: '技术栈' },
-  { id: 'now',       num: '03', label: 'NOW', text: '在做的事' },
-  { id: 'work',      num: '04', label: 'WORK', text: '代表作' },
-  { id: 'course',    num: '05', label: 'COURSE', text: '课程' },
-  { id: 'stages',    num: '06', label: 'STAGES', text: '成长历程' },
-  { id: 'writing',   num: '07', label: 'WRITING', text: '博客' },
-  { id: 'elsewhere', num: '08', label: 'ELSEWHERE', text: '联系方式' },
+  { id: 'about',     num: '01', label: 'ABOUT', text: msg('bio') },
+  { id: 'stack',     num: '02', label: 'STACK', text: msg('stack') },
+  { id: 'now',       num: '03', label: 'NOW', text: msg('now') },
+  { id: 'work',      num: '04', label: 'WORK', text: msg('selectedWork') },
+  { id: 'course',    num: '05', label: 'COURSE', text: msg('courses') },
+  { id: 'stages',    num: '06', label: 'STAGES', text: msg('journey') },
+  { id: 'writing',   num: '07', label: 'WRITING', text: msg('blog') },
+  { id: 'elsewhere', num: '08', label: 'ELSEWHERE', text: msg('contact') },
 ]
 
 const PAGE_LINKS = [
@@ -43,46 +48,46 @@ const SELECTED_WORK = [
 ]
 
 const NOW_DESC = {
-  'TrumanWorld': 'AI 居民拥有记忆、关系和自由意志的社会模拟',
-  'biotools_agent': '基于 Claude Agent SDK 的科研代码仓库分析 Agent',
-  'IssueLab':    '让数字分身在 GitHub Issues 中协作的多智能体网络',
+  'TrumanWorld': msg('town'),
+  'biotools_agent': msg('researchAgent'),
+  'IssueLab':    msg('lab'),
 }
 
 const AGENT_STACK = [
   {
     name: 'Claude Agent SDK',
-    role: '可执行的 Python Agent 工作流',
-    detail: '14 个项目覆盖 SDK 0.1.18 到 0.2.110 的完整迭代，并在 TrendPluse 中形成生产级重试、超时、指标和结构化输出模式。',
+    role: msg('pythonAgentWorkflows'),
+    detail: msg('python'),
     projects: ['IssueLab', 'rss2cubox', 'manim-agent', 'mind', 'biotools_agent'],
   },
   {
     name: 'Koog',
-    role: 'Android 端 Agent 运行时',
-    detail: '在 Aura 中接入 Koog 0.8.0，构建可流式对话、可调用本地工具、带记忆和关系状态的 Android AI 陪伴应用。',
+    role: msg('androidAgentRuntime'),
+    detail: msg('android'),
     projects: ['Aura'],
   },
   {
     name: 'LangGraph',
-    role: '多主体状态编排与世界演化',
-    detail: '支撑 TrumanWorld 的记忆、关系、规则治理、事件时间线和多 Agent 协同。',
+    role: msg('multiAgentWorldsAndState'),
+    detail: msg('world'),
     projects: ['TrumanWorld'],
   },
   {
     name: 'MCP / FastMCP',
-    role: '把外部能力包装成 Agent 工具',
-    detail: '把文献、网页、生物数据和领域分析能力接入 Agent 的上下文与行动链路。',
+    role: msg('toolsForAgents'),
+    detail: msg('tools'),
     projects: ['article-mcp', 'crawl-mcp', 'genome-mcp', 'protein-mcp'],
   },
   {
     name: 'Claude Code Skills / Plugins',
-    role: '扩展 AI 编程工作台',
-    detail: '围绕 Claude Code 做技能、插件和使用数据分析，让开发流程本身变成可增强对象。',
+    role: msg('toolsForAiCoding'),
+    detail: msg('coding'),
     projects: ['Skills_demo', 'cc_plugins', 'cc-insights'],
   },
   {
     name: 'GitHub Issues',
-    role: '可追踪的多 Agent 协作空间',
-    detail: '把讨论、分歧、观点演化和最终结论沉淀在 Issues 中，而不是只保留一次性答案。',
+    role: msg('collaborationWithARecord'),
+    detail: msg('issues'),
     projects: ['IssueLab'],
   },
 ]
@@ -131,18 +136,18 @@ export default function Hero() {
     <div className="home" ref={rootRef}>
       <aside className="home-sidebar">
         <div className="home-identity">
-          <div className="archive-tools"><HomeMark compact /><TerminalButton /></div>
+          <div className="archive-tools"><HomeMark compact /><LanguageLink /><TerminalButton /></div>
           <h1 className="home-name">
-            <span className="home-name__zh">葛庆宇</span>
-            <span className="home-name__en">Qingyu Ge</span>
+            <span lang="zh-CN" className="home-name__zh">葛庆宇</span>
+            <span lang="en" className="home-name__en">Qingyu Ge</span>
           </h1>
-          <p className="home-role">AI Agent 工程 · 开源工具开发</p>
+          <p className="home-role">{msg('aiAgentEngineeringOpenSource')}</p>
         </div>
 
         <nav
           id="home-section-nav"
           className="home-nav"
-          aria-label="主要章节"
+          aria-label={msg('chapters')}
         >
           {SECTIONS.map(s => (
             <a
@@ -158,7 +163,7 @@ export default function Hero() {
           ))}
         </nav>
 
-        <nav className="home-pages" aria-label="页面导航">
+        <nav className="home-pages" aria-label={msg('pageNavigation')}>
           {PAGE_LINKS.map(link => (
             <a
               key={link.href}
@@ -194,18 +199,16 @@ export default function Hero() {
         <ChapterIndex id="archive-chapters" activeId={activeSection} onSelect={selectSection} items={SECTIONS} />
         <SectionShell id="about" num="01" label="ABOUT" delay={0.05}>
           <p>
-            {tagline}{interests}
-            {projectData && <>目前有 <em className="js-stat">{projectData.totalProjects}</em> 个项目，
-            收获 <em className="js-stat">{projectData.totalStars}</em> 颗 stars。</>}
+            {tagline} {interests}{' '}
+            {projectData && <>{msg('iMaintain')} <em className="js-stat">{projectData.totalProjects}</em> {msg('projectsWith')} <em className="js-stat">{projectData.totalStars}</em> {msg('stars')}</>}
           </p>
-          {error && <p role="alert">项目数据未能加载 <button className="state-button" onClick={retry}>重试</button></p>}
+          {error && <p role="alert">{msg('couldntLoadProjects')} <button className="state-button" onClick={retry}>{msg('retry')}</button></p>}
           <p>
-            我想知道，智能体能否稳定地调用工具、管理上下文，并留下可复核的记录？
+            {msg('question')}
           </p>
           <p>
-            我用 Claude Agent SDK 构建了 <em>14</em> 个 Python 项目，
-            覆盖了 SDK 从 0.1.18 到 0.2.110 的迭代周期——
-            <a href="#/blog/260629_agent_sdk_patterns">复盘沉淀出的 9 个模式</a>。
+            {msg('iBuilt')} <em>14</em> {msg('sdkRange')}
+            <a href="#/blog/260629_agent_sdk_patterns">{msg('ninePatternsIFound')}</a>{msg('period')}
           </p>
         </SectionShell>
 
@@ -270,7 +273,7 @@ export default function Hero() {
             })}
           </div>
           <p className="home-work-more">
-            <a href="#/projects">查看全部 {projectData?.totalProjects} 个项目</a>
+            <a href="#/projects">{msg('viewAll')} {projectData?.totalProjects} {msg('projects')}</a>
           </p>
         </SectionShell>
 
@@ -280,10 +283,10 @@ export default function Hero() {
               <GitCourseGraph compact />
             </div>
             <div className="home-course-feature__copy">
-              <span className="home-course-feature__label">{GIT_COURSE.episodes.length} 集 · {GIT_COURSE.totalDuration}</span>
-              <h3>看得见的 Git</h3>
-              <p>从对象、暂存区和 commit 开始，一路画到 branch、HEAD、merge、rebase 与撤销。</p>
-              <span className="home-course-feature__link">进入课程</span>
+              <span className="home-course-feature__label">{GIT_COURSE.episodes.length} {msg('episodes')} {GIT_COURSE.totalDuration}</span>
+              <h3>{msg('gitVisualized')}</h3>
+              <p>{msg('gitIntro')}</p>
+              <span className="home-course-feature__link">{msg('openCourse')}</span>
             </div>
           </a>
         </SectionShell>
@@ -299,7 +302,7 @@ export default function Hero() {
                 </div>
                 <p className="home-stage__desc">{stage.theme}</p>
                 <p className="home-stage__outputs">
-                  <span className="home-stage__outputs-label">关键产出</span>
+                  <span className="home-stage__outputs-label">{msg('keyProjects')}</span>
                   {stage.projects.slice(0, 3).map((p, i2) => (
                     <span key={p.name} className="home-stage__output">
                       {i2 > 0 && <span className="home-stage__sep">·</span>}
@@ -345,7 +348,7 @@ export default function Hero() {
           </ul>
 
           <footer className="home-footer">
-            {projectData?.lastUpdated && <span>项目数据更新于 {projectData.lastUpdated.slice(0, 10)}</span>}
+            {projectData?.lastUpdated && <span>{msg('projectDataUpdated')} {projectData.lastUpdated.slice(0, 10)}</span>}
           </footer>
         </SectionShell>
       </div>
@@ -382,10 +385,10 @@ function WorkCard({ project }) {
         <h3 className="work-card__name">{project.name}</h3>
         {project.stars > 0 && <span className="work-card__stars">{project.stars}★</span>}
       </div>
-      <p className="work-card__desc">{project.description}</p>
+      <p className="work-card__desc">{isEnglish ? profiles[project.name]?.summary || project.description : project.description}</p>
       <div className="work-card__meta">
         <span className="work-card__lang"><LanguageIcon language={project.language} /></span>
-        <span className="work-card__category">{project.category}</span>
+        <span className="work-card__category">{categoryLabel(project.category)}</span>
       </div>
     </Link>
   )

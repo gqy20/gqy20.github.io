@@ -1,3 +1,4 @@
+import { locale } from '../../i18n/routes.js'
 import { useEffect, useState } from 'react'
 import { readStudy } from './ambience.js'
 import { PixelCat } from './studio/BitCat.jsx'
@@ -22,7 +23,7 @@ function TinyClock() {
       <path d="M86 53V44a9 9 0 0 1 18 0v9Z" fill="#203646" />
       <path d="M89 48h3m3 0h3" stroke="#ffc578" strokeWidth="3" />
       <text x="8" y="36" fill="#fff1d7" fontFamily="Georgia,serif" fontSize="21">
-        {now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+        {now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })}
       </text>
       {[0, 1, 2, 3].map((i) => (
         <circle

@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/study.js'
+import LanguageLink from '../ui/LanguageLink.jsx'
 import { useRef } from "react"
 import { SoundButton } from "../Soundscape.jsx"
 import { LuCheck, LuClock, LuCloudRain, LuLampDesk, LuSun, LuSunrise, LuSunset } from 'react-icons/lu'
@@ -55,7 +57,7 @@ function TimeArc({ scene, setMode, preview, compact }) {
         max="3"
         step="1"
         value={index}
-        aria-label="拖动切换时段"
+        aria-label={msg('dragToChangeTheTime')}
         aria-valuetext={scenes[scene]}
         onPointerDown={(e) => {
           if (e.button !== 0) return
@@ -114,7 +116,7 @@ export default function RoomBar({
       <a
         className="room-home"
         href="#/"
-        aria-label="图纸首页"
+        aria-label={msg('backToTheBlueprint')}
         onClick={(e) => {
           if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
           e.preventDefault()
@@ -135,13 +137,13 @@ export default function RoomBar({
           <i />
         </span>
       </a>
-      <h1 className="sr-only">{scenes[scene]}书房</h1>
+      <h1 className="sr-only">{msg('studyScene', { scene: scenes[scene] })}</h1>
       <div className="room-tools">
         <TimeArc {...arc} compact />
         <FoldMenu
           className="room-time"
           id="room-times"
-          label={'书房时段 · ' + (mode === 'auto' ? '自动 · ' : '') + scenes[scene]}
+          label={msg('studyTime') + (mode === 'auto' ? msg('auto') : '') + scenes[scene]}
           trigger={
             <>
               <Time aria-hidden />
@@ -180,26 +182,27 @@ export default function RoomBar({
                 }}
               >
                 <LuClock aria-hidden />
-                跟随本地时间{mode === 'auto' && <LuCheck aria-hidden />}
+                {msg('followLocalTime')}{mode === 'auto' && <LuCheck aria-hidden />}
               </button>
             </>
           )}
         </FoldMenu>
         <button
           className="room-lamp"
-          aria-label="台灯"
+          aria-label={msg('lamp')}
           aria-pressed={lamp}
-          data-tip={lamp ? '关闭台灯' : '打开台灯'}
+          data-tip={lamp ? msg('turnLampOff') : msg('turnLampOn')}
           onClick={() => setLamp(!lamp)}
         >
           <LuLampDesk aria-hidden />
         </button>
+        <LanguageLink />
         <SoundButton />
         {ready && (
           <button
             className="room-clues"
-            aria-label="显示全部线索"
-            data-tip={labels ? '收起线索' : '显示全部线索'}
+            aria-label={msg('showAllClues')}
+            data-tip={labels ? msg('hideClues') : msg('showAllClues')}
             aria-pressed={labels}
             onClick={toggleLabels}
           >

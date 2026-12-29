@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/study.js'
+import { isHomeDocument, localPath } from '../../i18n/routes.js'
 import { LuCircleAlert, LuRotateCw, LuLoaderCircle } from 'react-icons/lu'
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -38,17 +40,17 @@ export function PaperLinks({ children, active }) {
     setPending(path)
     setMessage(null)
     const feedback = setTimeout(() => {
-      if (current()) setMessage({ text: post ? '打开笔记…' : '正在打开页面…' })
+      if (current()) setMessage({ text: post ? msg('openingNote') : msg('openingPage') })
     }, 160)
     const slow = setTimeout(() => {
-      if (current()) setMessage({ text: '加载较慢…' })
+      if (current()) setMessage({ text: msg('stillLoading') })
     }, 2200)
     try {
       if (path.split('?')[0] === '/archive') await import('../Hero')
       const article = post && await prepareArticle(post.id).catch(() => null)
       if (!current()) return
       if (post && !article) {
-        setMessage({ text: '正文未能加载', retry: () => visit(path, post, top) })
+        setMessage({ text: msg('couldntLoadTheArticle'), retry: () => visit(path, post, top) })
         return
       }
       remember(key, { path, top })
@@ -57,7 +59,7 @@ export function PaperLinks({ children, active }) {
         if (current()) navigate(path, { state: { sourcePanel, sourcePath: pathname + search } })
       })
     } catch {
-      if (current()) setMessage({ text: '页面未能加载', refresh: true })
+      if (current()) setMessage({ text: msg('couldntLoadThePage'), refresh: true })
     } finally {
       clearTimeout(feedback)
       clearTimeout(slow)
@@ -70,9 +72,9 @@ export function PaperLinks({ children, active }) {
     {message && <div className="paper-feedback">
       {pending ? <LuLoaderCircle className="paper-spinner" aria-hidden /> : <LuCircleAlert aria-hidden />}
       <span role={pending ? 'status' : 'alert'}>{message.text}</span>
-      {message.retry && <button onClick={message.retry}><LuRotateCw aria-hidden />重试正文</button>}
-      {message.refresh && <button onClick={() => location.reload()}>刷新此页</button>}
-      {pending && <button onClick={cancel}>取消</button>}
+      {message.retry && <button onClick={message.retry}><LuRotateCw aria-hidden />{msg('retryArticle')}</button>}
+      {message.refresh && <button onClick={() => location.reload()}>{msg('reloadThisPage')}</button>}
+      {pending && <button onClick={cancel}>{msg('cancel')}</button>}
     </div>}
   </Visit.Provider>
 }
@@ -85,5 +87,5 @@ export default function StudyLink({ to, post, children, ...props }) {
     event.preventDefault()
     visit(path, post, event.currentTarget.closest('.sheet-scroll')?.scrollTop || 0)
   }
-  return <a {...props} href={'#' + path} onClick={click} aria-busy={pending === path}>{children}</a>
+  return <a {...props} href={isHomeDocument() ? '#' + path : localPath('/#' + path)} onClick={click} aria-busy={pending === path}>{children}</a>
 }

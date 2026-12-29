@@ -1,3 +1,4 @@
+import { localPath } from '../../i18n/routes.js'
 import { featured } from './featured.js'
 
 export function projectFromSearch(search) {
@@ -53,7 +54,7 @@ export function projectSearch({
 }
 
 export function projectLink(desk) {
-  const url = new URL(window.location.origin)
+  const url = new URL(localPath('/'), window.location.origin)
   url.hash = '/study' + projectSearch(desk)
   return url.href
 }

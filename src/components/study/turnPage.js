@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 // The destination is prefetched by StudyLink. Release the new snapshot on
 // router commit and abandon slow captures without blocking navigation.
 let transition
@@ -35,7 +36,7 @@ export function turnPage(direction, go) {
   transition = current
   // Skipping a slow or superseded snapshot rejects ready even when navigation succeeds.
   current.ready.catch(error => {
-    if (error.name !== 'AbortError') console.warn('页面快照不可用', error)
+    if (error.name !== 'AbortError') console.warn(msg('pageSnapshotUnavailable'), error)
   })
   const clear = () => {
     clearTimeout(timer)

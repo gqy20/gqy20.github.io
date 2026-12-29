@@ -5,8 +5,8 @@
   let lastPage
   window.homePageview = (type, payload) => {
     if (type !== 'event' || payload.name) return
-    const route = location.pathname === '/' && location.hash.startsWith('#/')
-      ? location.hash.slice(1) : location.pathname
+    const route = /^\/(?:en\/)?$/.test(location.pathname) && location.hash.startsWith('#/')
+      ? location.pathname.slice(0, -1) + location.hash.slice(1) : location.pathname
     const page = route.split(/[?#]/)[0].replace(/\/+$/, '').toLowerCase() + '/'
     if (page === lastPage || page.startsWith('/home-insights/')) return
     const referrer = lastPage || document.referrer.split(/[?#]/)[0]

@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/common.js'
+import { localPath } from '../../i18n/routes.js'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LuSearch, LuActivity, LuBookOpen, LuFolder, LuFlaskConical, LuCompass, LuPlay } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -13,8 +15,8 @@ export function SearchButton() {
   return (
     <button
       className="open-search"
-      aria-label="全站搜索"
-      data-tip="搜索" data-key={/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
+      aria-label={msg('siteSearch')}
+      data-tip={msg('search')} data-key={/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
       aria-keyshortcuts="Control+k Meta+k"
       aria-haspopup="dialog"
       onClick={() => window.dispatchEvent(new Event('site-search'))}
@@ -61,7 +63,7 @@ export default function SiteSearch() {
     if (sourcePath === result.path) return dismiss()
     entries.current.set(entryId, snapshot)
     dismiss()
-    navigate(result.path, { state:{ sourcePanel:'search', sourcePath, searchOrigin:entryId, fromCatalog:result.type === '实验室' } })
+    navigate(result.path, { state:{ sourcePanel:'search', sourcePath, searchOrigin:entryId, fromCatalog:result.kind === 'lab' } })
   }
   useEffect(() => {
     function show(event) {
@@ -138,7 +140,7 @@ function useSearchPosition(dialog, body, reservePreview) {
   }, [dialog, body, reservePreview])
 }
 
-const icons = { 项目:LuFolder, 笔记:LuBookOpen, 实验室:LuFlaskConical, 课程:LuPlay, 导航:LuCompass }
+const icons = { project:LuFolder, post:LuBookOpen, lab:LuFlaskConical, course:LuPlay, nav:LuCompass }
 
 function Lookup({ dismiss, initial, visit }) {
   const dialog = useRef(null)
@@ -154,7 +156,7 @@ function Lookup({ dismiss, initial, visit }) {
   const results = findContent(query, data?.allProjects)
   const index = Math.min(selected, results.length - 1)
   const current = results[index]
-  const profile = current?.type === '项目' && profiles[current.name]
+  const profile = current?.kind === 'project' && profiles[current.name]
   const projectSelected = !!profile && !quick
   useEffect(() => {
     if (projectSelected && !navigator.connection?.saveData) import('../ProjectDetail.jsx').catch(() => {})
@@ -172,7 +174,7 @@ function Lookup({ dismiss, initial, visit }) {
     input.current.focus({ preventScroll: true })
     return () => el.close()
   }, [])
-  useSearchPosition(dialog, body, results.some(item => item.type === '项目' && profiles[item.name]?.steps))
+  useSearchPosition(dialog, body, results.some(item => item.kind === 'project' && profiles[item.name]?.steps))
   useLayoutEffect(() => {
     body.current.parentElement.scrollTop = query === initial.query ? initial.scroll : 0
   }, [query, details, initial])
@@ -209,7 +211,7 @@ function Lookup({ dismiss, initial, visit }) {
     <dialog
       ref={dialog}
       className={'site-search' + (closing ? ' is-closing' : '')}
-      aria-label="全站搜索"
+      aria-label={msg('siteSearch')}
       onKeyDown={keydown}
       onClick={(event) => {
         if (event.target === dialog.current) close()
@@ -228,9 +230,9 @@ function Lookup({ dismiss, initial, visit }) {
           ref={input}
           type="search"
           role="combobox"
-          aria-label="搜索全站"
+          aria-label={msg('searchTheSite')}
           aria-expanded="true"
-          placeholder="搜索项目、文章、课程…"
+          placeholder={msg('searchPlaceholder')}
           autoComplete="off"
           enterKeyHint="search"
           spellCheck="false"
@@ -243,65 +245,65 @@ function Lookup({ dismiss, initial, visit }) {
             setDetails(false)
           }}
         />
-        <small role="status">{!quick && (loading ? '…' : results.length + ' 项')}</small>
+        <small role="status">{!quick && (loading ? '…' : msg('resultCount', { count: results.length }))}</small>
         {quick && (
           <button
-            aria-label="本页性能"
-            data-tip="本页性能"
+            aria-label={msg('pagePerformance')}
+            data-tip={msg('pagePerformance')}
             aria-expanded={details}
             onClick={() => setDetails(!details)}
           >
             <LuActivity aria-hidden />
           </button>
         )}
-        <button className="search-dismiss" aria-label="收起搜索" onClick={close}>
+        <button className="search-dismiss" aria-label={msg('closeSearch')} onClick={close}>
           <kbd>esc</kbd>
-          <span>取消</span>
+          <span>{msg('cancel')}</span>
         </button>
       </div>
       <div className="search-viewport">
         <div ref={body} className="search-content">
           {details && (
             <section className="session-health">
-              <h3>本页性能</h3>
+              <h3>{msg('pagePerformance')}</h3>
               <dl>
                 <div>
-                  <dt>最大内容绘制</dt>
+                  <dt>{msg('largestContentfulPaint')}</dt>
                   <dd>{health.paint ? health.paint + ' ms' : '—'}</dd>
                 </div>
                 <div>
-                  <dt>最长事件耗时</dt>
+                  <dt>{msg('longestEvent')}</dt>
                   <dd>{health.interaction ? health.interaction + ' ms' : '—'}</dd>
                 </div>
                 <div>
-                  <dt>加载失败</dt>
+                  <dt>{msg('failedRequests')}</dt>
                   <dd>{health.resources}</dd>
                 </div>
                 <div>
-                  <dt>脚本错误</dt>
+                  <dt>{msg('scriptErrors')}</dt>
                   <dd>{health.errors}</dd>
                 </div>
               </dl>
-              <small>仅本页，从打开到现在。未测到的项目显示为 —。</small>
+              <small>{msg('performanceScope')}</small>
             </section>
           )}
           {error && (
             <button className="search-retry" onClick={retry}>
-              重试项目目录
+              {msg('reloadProjectList')}
             </button>
           )}
           <div
             className={'search-hits' + (quick ? ' quick-links' : '')}
             id="search-hits"
             role="listbox"
-            aria-label={quick ? '快速前往' : '搜索结果'}
+            aria-label={quick ? msg('jumpTo') : msg('searchResults')}
           >
             {results.map((result, i) => {
-              const Icon = icons[result.type]
+              const Icon = icons[result.kind]
               return (
               <a
                 key={result.path}
-                href={result.publicPath || '/#' + result.path}
+                href={localPath(result.publicPath || '/#' + result.path)}
                 id={'hit-' + i}
                 role="option"
                 aria-selected={index === i}
@@ -312,13 +314,13 @@ function Lookup({ dismiss, initial, visit }) {
               >
                 {!quick && <Icon aria-hidden />}
                 {quick ? <span>{shortNames[result.path] || result.name}</span> :
-                  <span><strong>{result.type==='项目'?projectLabel(result.name):result.name}</strong>{result.summary && <small>{result.summary}</small>}</span>}
+                  <span><strong>{result.kind === 'project'?projectLabel(result.name):result.name}</strong>{result.summary && <small>{result.summary}</small>}</span>}
               </a>
               )
             })}
           </div>
           {!results.length && (
-            <p role="status">{loading ? '正在读取项目…' : '没有匹配内容，试试其他关键词。'}</p>
+            <p role="status">{loading ? msg('loadingProjects') : msg('noResultsTryAnotherKeyword')}</p>
           )}
         </div>
       </div>
@@ -330,9 +332,9 @@ function Lookup({ dismiss, initial, visit }) {
 }
 
 const shortNames = {
-  '/projects?view=all': '项目',
-  '/blog': '博客',
-  '/courses/git': '课程',
-  '/journey': '历程',
-  '/about': '关于',
+  '/projects?view=all': msg('projects'),
+  '/blog': msg('blog'),
+  '/courses/git': msg('courses'),
+  '/journey': msg('timeline'),
+  '/about': msg('about'),
 }

@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content="noindex" />
     <title>页面未找到 · Qingyu Ge</title>
+    <script>
+      if (/^\/en(?:\/|$)/.test(location.pathname)) {
+        document.documentElement.lang = 'en'
+        document.title = 'Page not found · Qingyu Ge'
+      }
+    </script>
     <style>
       :root {
         color-scheme: dark;
@@ -35,6 +42,8 @@
       }
 
       * { box-sizing: border-box; }
+      html[lang="en"] main > [lang="zh-CN"],
+      html[lang="zh-CN"] main > [lang="en"] { display: none; }
 
       body {
         display: grid;
@@ -117,12 +126,18 @@
   <body>
     <main>
       <p class="status">404</p>
-      <h1>没找到这个页面</h1>
+      <h1 lang="zh-CN">没找到这个页面</h1>
+      <h1 lang="en">Page not found</h1>
       <img src="/study/unplugged.webp" alt="" width="440" height="293" onerror="this.hidden=true">
-      <nav aria-label="错误页面导航">
+      <nav lang="zh-CN" aria-label="错误页面导航">
         <a href="/">返回首页</a>
         <a href="/#/study">进入书房</a>
       </nav>
+      <nav lang="en" aria-label="Error page navigation">
+        <a href="/en/">Back home</a>
+        <a href="/en/#/study">Enter the study</a>
+      </nav>
+      <noscript><p lang="en">Page not found. <a href="/en/">English home</a></p></noscript>
     </main>
   </body>
 </html>

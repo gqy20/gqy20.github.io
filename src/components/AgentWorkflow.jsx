@@ -1,3 +1,4 @@
+import { msg } from '../i18n/archive.js'
 import { useEffect, useRef, useState } from 'react'
 
 export default function AgentWorkflow() {
@@ -165,11 +166,11 @@ export default function AgentWorkflow() {
     <figure className="agent-workflow" ref={rootRef} data-running="false">
       <div className="agent-workflow__copy">
         <p className="agent-workflow__label">SYSTEM FLOW</p>
-        <h3>把一次回答变成可验证的工作流</h3>
-        <p>Agent 负责理解任务与编排步骤，工具层连接代码、知识库和 MCP，最终输出带有过程依据的结果。</p>
+        <h3>{msg('workflowTitle')}</h3>
+        <p>{msg('workflowIntro')}</p>
       </div>
 
-      <div className="agent-workflow__stage" tabIndex="0" aria-label="Agent 工作流动画，窄屏下可横向滚动">
+      <div className="agent-workflow__stage" tabIndex="0" aria-label={msg('workflowAlt')}>
         {!reduceMotion && (
           <button
             type="button"
@@ -177,15 +178,15 @@ export default function AgentWorkflow() {
             onClick={replay}
             disabled={isPreparing}
             aria-busy={isPreparing}
-            aria-label={isPreparing ? '正在加载工作流动画' : '播放工作流动画'}
-            data-tip={isPreparing ? '正在加载工作流动画' : '播放工作流动画'}
+            aria-label={isPreparing ? msg('loadingWorkflow') : msg('playWorkflow')}
+            data-tip={isPreparing ? msg('loadingWorkflow') : msg('playWorkflow')}
           >
             <span aria-hidden="true">↻</span>
           </button>
         )}
         <svg viewBox="0 0 760 270" role="img" aria-labelledby="agent-workflow-title agent-workflow-desc">
-          <title id="agent-workflow-title">Agent 可验证工作流</title>
-          <desc id="agent-workflow-desc">任务输入经过扫描后交给 Agent，Agent 规划并调用 MCP、代码和知识库，三类证据返回后生成验证结果。</desc>
+          <title id="agent-workflow-title">{msg('verifiableAgentWorkflow')}</title>
+          <desc id="agent-workflow-desc">{msg('flowDescription')}</desc>
 
           <g fill="none">
             <path className="agent-workflow__edge agent-workflow__edge--input" pathLength="1" d="M145 135 H236" />
@@ -213,7 +214,7 @@ export default function AgentWorkflow() {
             <path className="agent-workflow__document-line" d="M62 132 H77 M62 139 H77 M62 146 H72" />
             <rect className="agent-workflow__scan" x="52" y="112" width="35" height="2" rx="1" />
             <text x="112" y="130" textAnchor="middle">INPUT</text>
-            <text className="agent-workflow__node-note" x="112" y="150" textAnchor="middle">任务 / 资料</text>
+            <text className="agent-workflow__node-note" x="112" y="150" textAnchor="middle">{msg('taskData')}</text>
           </g>
 
           <g className="agent-workflow__node agent-workflow__node--agent agent-workflow__node--primary">
@@ -249,8 +250,8 @@ export default function AgentWorkflow() {
             <path className="agent-workflow__result-mark" d="M697 113 l5 5 10 -12" />
           </g>
         </svg>
-        <p className="agent-workflow__scroll-hint" aria-hidden="true">横向滑动查看完整流程</p>
-        <div className="agent-workflow__legend" aria-hidden="true"><span>01 理解</span><span>02 调用</span><span>03 验证</span></div>
+        <p className="agent-workflow__scroll-hint" aria-hidden="true">{msg('swipeForTheFullWorkflow')}</p>
+        <div className="agent-workflow__legend" aria-hidden="true"><span>{msg('understand')}</span><span>{msg('invoke')}</span><span>{msg('verify')}</span></div>
       </div>
     </figure>
   )

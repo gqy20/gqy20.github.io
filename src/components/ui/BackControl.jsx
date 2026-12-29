@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/common.js'
 import { LuHouse } from 'react-icons/lu'
 import './BackControl.css'
 
@@ -11,8 +12,8 @@ export default function BackControl({
   icon: Icon = LuHouse,
   ...props
 }) {
-  const destination = label.replace(/^返回/, '')
-  const action = name || '返回' + destination
+  const destination = label.replace(/^(返回|Back to )/, '')
+  const action = name || (label === msg('backHome') ? label : msg('backTo', { destination }))
   return (
     <Tag
       className={'back-control ' + className}

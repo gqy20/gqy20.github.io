@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/common.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { LuChevronDown, LuList } from 'react-icons/lu'
 import './FoldMenu.css'
@@ -93,8 +94,8 @@ export default function FoldMenu({ id, label, trigger, children, className = '' 
 export function ChapterIndex({ id, items, activeId, onSelect, children }) {
   const current = items.find(item => item.id === activeId) || items[0]
   if (!current) return children || null
-  return <nav className="chapter-index" aria-label="章节导航">
-    <FoldMenu id={id} label={'目录 · ' + current.text}
+  return <nav className="chapter-index" aria-label={msg('chapterNavigation')}>
+    <FoldMenu id={id} label={msg('contents') + current.text}
       trigger={<><LuList aria-hidden /><span>{current.text}</span>
         <small>{items.indexOf(current) + 1} / {items.length}</small></>}>
       {close => items.map(item =>

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 import { RoomAudio } from "../Soundscape.jsx"
 import { useContext, useEffect, useRef, useState } from 'react'
 import {
@@ -19,14 +20,14 @@ import './Depth.css'
 import { Monitor } from './PlanLife.jsx'
 
 const objects = [
-  { id: 'projects', name: '电脑', action: '项目', label: '工作站 · 精选项目', Icon: LuMonitor },
-  { id: 'articles', name: '书架', action: '博客', label: '博客', Icon: LuLibrary },
-  { id: 'history', name: '软木板', action: '历程', label: '成长历程', Icon: LuPin },
-  { id: 'course', name: '笔记本', action: '课程', label: '看得见的 Git', Icon: LuNotebookPen, extra: true },
-  { id: 'about', name: '手记', action: '关于我', label: '关于我', Icon: LuBookMarked, extra: true },
-  { id: 'lamp', name: '台灯', action: '开关灯', Icon: LuLampDesk, extra: true },
-  { id: 'coffee', name: '咖啡杯', action: '倒咖啡', label: '倒咖啡', Icon: LuCoffee, extra: true },
-  { id: 'drawer', name: '抽屉', action: '明信片', label: '光阴明信片', Icon: LuMailOpen, extra: true },
+  { id: 'projects', name: msg('computer'), action: msg('projects'), label: msg('workstationFeaturedProjects'), Icon: LuMonitor },
+  { id: 'articles', name: msg('bookshelf'), action: msg('blog'), label: msg('blog'), Icon: LuLibrary },
+  { id: 'history', name: msg('corkboard'), action: msg('timeline'), label: msg('journey'), Icon: LuPin },
+  { id: 'course', name: msg('courseNotebook'), action: msg('courses'), label: msg('gitVisualized'), Icon: LuNotebookPen, extra: true },
+  { id: 'about', name: msg('notebook'), action: msg('aboutMe'), label: msg('aboutMe'), Icon: LuBookMarked, extra: true },
+  { id: 'lamp', name: msg('lamp'), action: msg('toggleLamp'), Icon: LuLampDesk, extra: true },
+  { id: 'coffee', name: msg('coffeeCup'), action: msg('pourCoffee'), label: msg('pourCoffee'), Icon: LuCoffee, extra: true },
+  { id: 'drawer', name: msg('drawer'), action: msg('postcard'), label: msg('postcards'), Icon: LuMailOpen, extra: true },
 ]
 function Rain() {
   const canvas = useRef(null)
@@ -77,7 +78,7 @@ function Rain() {
   }, [])
   return <>
     <canvas width="790" height="500" aria-hidden="true" ref={canvas} />
-    <button type="button" className="rain-window" aria-label="轻叩雨窗" onClick={ripple} />
+    <button type="button" className="rain-window" aria-label={msg('tapTheRainyWindow')} onClick={ripple} />
   </>
 }
 
@@ -114,13 +115,13 @@ function Cat({ night, looking, toggle, asleep, perched, paused, curious }) {
   if (missing) return null
   const sprite = asleep ? 'nap' : (near||curious) && pose === 'cat' ? 'look' : pose
   return <button className={'room-cat' + (perched ? ' perched' : '') + (hopping ? ' hopping' : '')}
-    aria-label="轻唤窗边的小猫" aria-pressed={looking}
+    aria-label={msg('callWindowCat')} aria-pressed={looking}
     onPointerEnter={e => setNear(e.pointerType === 'mouse')} onPointerLeave={() => setNear(false)}
     onClick={toggle}>
     <img className={'pose-' + sprite} src={'/study/' + sprite + '.webp'} alt=""
       onError={() => { setNear(false); if (sprite === 'cat') setMissing(true); else setPose('cat') }} />
     {sprite === "look" && <i className="cat-gaze" aria-hidden />}
-    {looking && <span>{pose === 'stretch' ? '伸个懒腰～' : night ? '还没睡呀？' : '晒会儿太阳？'}</span>}
+    {looking && <span>{pose === 'stretch' ? msg('bigStretch') : night ? msg('stillUp') : msg('aLittleSun')}</span>}
   </button>
 }
 
@@ -274,14 +275,14 @@ export default function Room({ open, paused, ambience, exit }) {
       camera.reveal(id === 'cat' ? '.room-cat' : '.obj-' + id)
       activate(id, trigger)
     }
-    return <nav className="room-shortcuts" aria-label="书房物品">
+    return <nav className="room-shortcuts" aria-label={msg('objectsInTheStudy')}>
       {objects.filter(item => item.id !== 'lamp' && (item.id !== 'drawer' || labels)).map(({ id, Icon, label }) =>
         <button key={id} onClick={event => choose(id, event)} aria-disabled={id === 'coffee' && brewing || undefined}>
           <Icon aria-hidden />{label}
         </button>
       )}
-      <button onClick={event => choose('cat', event)}><LuCat aria-hidden />轻唤小猫</button>
-      <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />给花浇水</button>
+      <button onClick={event => choose('cat', event)}><LuCat aria-hidden />{msg('callTheCat')}</button>
+      <button onClick={event => choose('plant', event)}><LuDroplets aria-hidden />{msg('waterPlants')}</button>
     </nav>
   }
 
@@ -296,7 +297,7 @@ export default function Room({ open, paused, ambience, exit }) {
       <div className={'room-scene' + (labels ? ' show-clues' : '') + (idle ? ' room-idle' : '')} ref={sceneRef}
         style={{ '--plate': art.current ? 'url(' + art.current.src + ')' : undefined }}>
         {!ready && !art.failed && <div className="room-arrival">
-          <span className="sr-only" role="status">正在打开书房</span>
+          <span className="sr-only" role="status">{msg('openingTheStudy')}</span>
           <div className="arrival-light" aria-hidden>
             <svg viewBox="0 0 76 44" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
               <path d="M3 39h70M9 38v-4h16v4M17 34 8 18 27 6l5 6"/>
@@ -349,7 +350,7 @@ export default function Room({ open, paused, ambience, exit }) {
                     {idle ? <LuMoon /> : recent && !readStudy('monitor') ? <><recent.Icon />{recent.name}</> : <Monitor idle={false} />}
                   </i>}
                   <span className="room-marker" aria-hidden>
-                    <Icon /><span>{id === 'lamp' ? (lamp ? '关灯' : '开灯') : label}</span>
+                    <Icon /><span>{id === 'lamp' ? (lamp ? msg('lampOff') : msg('lampOn')) : label}</span>
                   </span>
                 </button>
               ))}
@@ -365,13 +366,13 @@ export default function Room({ open, paused, ambience, exit }) {
         <i className="colour-wash" aria-hidden />
         <div className="room-light" data-light aria-hidden />
         {art.failed && <div role="status" className="room-notice">
-          <LuCircleAlert aria-hidden /> {ready ? "未能切换场景" : "插图暂时无法加载"}
-          <button onClick={art.retry}><LuRotateCw aria-hidden />重试</button>
+          <LuCircleAlert aria-hidden /> {ready ? msg('couldntSwitchScenes') : msg('couldntLoadTheIllustration')}
+          <button onClick={art.retry}><LuRotateCw aria-hidden />{msg('retry')}</button>
         </div>}
       </div>
       {ready ? <PanoramaBar camera={camera} plate={art.current.plate}>{directory}</PanoramaBar>
         : <div className="panorama-wait" aria-hidden />}
-      <span className="sr-only" role="status">{brewing ? '正在倒咖啡' : fresh ? '咖啡好了，可以随便读读。' : ''}</span>
+      <span className="sr-only" role="status">{brewing ? msg('pouringCoffee') : fresh ? msg('coffeesReadyPickAStory') : ''}</span>
     </div>
   )
 }

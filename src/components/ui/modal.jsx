@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/common.js'
 import React, { useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { cn } from '../../lib/utils'
@@ -98,7 +99,7 @@ const Modal = ({
                     size="icon"
                     onClick={onClose}
                     className="-mt-1 -mr-1"
-                    aria-label="关闭对话框"
+                    aria-label={msg('closeDialog')}
                   >
                     <FaTimes />
                   </Button>
@@ -142,18 +143,18 @@ const ModalFooter = React.forwardRef(({ className, children, ...props }, ref) =>
 )
 ModalFooter.displayName = 'ModalFooter'
 
-const ModalActions = ({ onConfirm, onCancel, confirmText = '确认', cancelText = '取消', confirmVariant = 'default', confirmDisabled = false, loading = false, children }) => (
+const ModalActions = ({ onConfirm, onCancel, confirmText = msg('confirm'), cancelText = msg('cancel'), confirmVariant = 'default', confirmDisabled = false, loading = false, children }) => (
   <ModalFooter>
     {children || (
       <div className="flex items-center gap-3 w-full justify-end">
         <Button variant="outline" onClick={onCancel} disabled={loading}>{cancelText}</Button>
-        <Button variant={confirmVariant} onClick={onConfirm} disabled={confirmDisabled || loading}>{loading ? '处理中...' : confirmText}</Button>
+        <Button variant={confirmVariant} onClick={onConfirm} disabled={confirmDisabled || loading}>{loading ? msg('working') : confirmText}</Button>
       </div>
     )}
   </ModalFooter>
 )
 
-const ConfirmModal = ({ isOpen, onClose, onConfirm, title = '确认操作', message = '您确定要执行此操作吗？', confirmText = '确认', cancelText = '取消', confirmVariant = 'destructive', loading = false, ...modalProps }) => (
+const ConfirmModal = ({ isOpen, onClose, onConfirm, title = msg('confirmAction'), message = msg('confirmMessage'), confirmText = msg('confirm'), cancelText = msg('cancel'), confirmVariant = 'destructive', loading = false, ...modalProps }) => (
   <Modal isOpen={isOpen} onClose={onClose} title={title} size="small" {...modalProps}>
     <div className="text-center py-2"><p className="text-foreground my-6 leading-relaxed">{message}</p></div>
     <ModalActions onConfirm={onConfirm} onCancel={onClose} confirmText={confirmText} cancelText={cancelText} confirmVariant={confirmVariant} loading={loading} />

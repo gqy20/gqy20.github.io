@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { LuCat, LuLayoutGrid, LuLampDesk, LuLibrary } from 'react-icons/lu'
 import { readStudy, remember } from './ambience.js'
@@ -5,9 +6,9 @@ import FoldMenu from '../ui/FoldMenu.jsx'
 import './Panorama.css'
 
 const stops = [
-  { name: '窗边', Icon: LuCat, position: .10 },
-  { name: '书桌', Icon: LuLampDesk, position: .68 },
-  { name: '书架', Icon: LuLibrary, position: 1 },
+  { name: msg('window'), Icon: LuCat, position: .10 },
+  { name: msg('desk'), Icon: LuLampDesk, position: .68 },
+  { name: msg('bookshelf'), Icon: LuLibrary, position: 1 },
 ]
 
 const clamp = n => Math.min(1, Math.max(0, n))
@@ -109,19 +110,19 @@ export function PanoramaBar({ camera, plate, children }) {
   return <div className="panorama-bar">
     <div className="panorama-map">
       <label className="panorama-film" style={{ backgroundImage: 'url(/study/preview/' + plate + '.webp)' }}>
-        <input ref={camera.range} type="range" aria-label="横移书房视角" min="0" max="1000"
+        <input ref={camera.range} type="range" aria-label={msg('panAcrossTheStudy')} min="0" max="1000"
           defaultValue="680" step="5" aria-valuetext={stops[camera.selected].name}
           onInput={event => camera.travel(Number(event.target.value) / 1000, false)} />
       </label>
-      <nav aria-label="移动视角">
+      <nav aria-label={msg('pan')}>
         {stops.map(({ name, Icon, position }, i) =>
           <button key={name} aria-pressed={i === camera.selected} onClick={() => camera.travel(position)}>
             <Icon aria-hidden />{name}
           </button>)}
       </nav>
     </div>
-    <FoldMenu className="panorama-menu" id="room-index" label="书房目录"
-      trigger={<><LuLayoutGrid aria-hidden /><span>目录</span></>}>
+    <FoldMenu className="panorama-menu" id="room-index" label={msg('studyMenu')}
+      trigger={<><LuLayoutGrid aria-hidden /><span>{msg('menu')}</span></>}>
       {close => children(close)}
     </FoldMenu>
   </div>

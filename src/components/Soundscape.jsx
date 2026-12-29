@@ -1,3 +1,4 @@
+import { msg } from '../i18n/common.js'
 import { useQuickTerminal } from "./QuickTerminal.jsx"
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -115,10 +116,10 @@ export function SoundButton() {
   const audio = useContext(AudioState)
   if (!audio || audio.status === 'unsupported') return null
   const { enabled, status, toggle, meter, scene } = audio
-  const label = !enabled ? '开启声音' : status === 'error' ? '重试声音' :
-    status === 'waiting' && scene !== 'silent' ? '播放声音' : '关闭声音'
+  const label = !enabled ? msg('enableSound') : status === 'error' ? msg('retryAudio') :
+    status === 'waiting' && scene !== 'silent' ? msg('playSound') : msg('mute')
   return (
-    <button type="button" className="sound-toggle" aria-label="声音" aria-pressed={enabled}
+    <button type="button" className="sound-toggle" aria-label={msg('sound')} aria-pressed={enabled}
       data-scene={scene} data-status={enabled ? status : 'muted'} data-tip={label} onClick={toggle}>
       {enabled && status === 'waiting' ? <LuVolume1 aria-hidden /> : enabled && (scene === 'silent' || status === 'error') ? <LuVolumeOff aria-hidden /> : enabled ? <Meter key={scene} playing={(status === 'playing' || status === 'active') && scene !== 'silent'} meter={meter} /> : <LuVolumeX aria-hidden />}
     </button>

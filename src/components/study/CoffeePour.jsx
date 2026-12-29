@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 import { useEffect, useState } from 'react'
 import { LuBookOpen } from 'react-icons/lu'
 import './CoffeePour.css'
@@ -43,6 +44,6 @@ export function CoffeePour() {
 
 export function CoffeeNote({ read }) {
   return <div className="coffee-note">
-    <button onClick={read}><LuBookOpen aria-hidden />随便读读</button>
+    <button onClick={read}><LuBookOpen aria-hidden />{msg('surpriseMe')}</button>
   </div>
 }

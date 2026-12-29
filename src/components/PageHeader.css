@@ -88,3 +88,14 @@
   .masthead-tools :is(a,button):is(:hover,:focus-visible:not([data-restored])) svg { transform:scale(1.1) }
   .masthead-tools :is(a,button):active svg { transform:scale(.94) }
 }
+
+@media(min-width:941px) {
+  :lang(en).site-masthead .masthead-links { width:clamp(356px,30vw,480px); }
+}
+@media(max-width:369px) {
+  .site-masthead .plan-logo { font-size:18px;gap:.3em }
+  .site-masthead .plan-logo svg { font-size:1.25em }
+  .site-masthead .masthead-appearance { margin-left:6px }
+  .site-masthead :is(.masthead-tools,.masthead-appearance) :is(a,button) { width:33px;min-width:33px }
+  :lang(en).site-masthead .masthead-links { font-size:14px; }
+}

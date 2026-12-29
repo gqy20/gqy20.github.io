@@ -1,3 +1,4 @@
+import { msg } from '../i18n/common.js'
 import { SoundButton } from "./Soundscape.jsx"
 import { createContext, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -26,7 +27,7 @@ export function ThemeSlot() {
 }
 
 function ThemeToggle({ theme, toggleTheme, isDark }) {
-  const label = isDark ? '切换到亮色主题' : '切换到暗色主题'
+  const label = isDark ? msg('switchToLightMode') : msg('switchToDarkMode')
   return (
     <button type="button" className="theme-toggle" data-tip={label} onClick={toggleTheme} aria-label={label}>
       <span key={theme} className="theme-toggle__icon" aria-hidden="true">

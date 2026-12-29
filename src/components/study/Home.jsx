@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/study.js'
+import { isEnglish, localPath } from '../../i18n/routes.js'
 import { LuClapperboard } from 'react-icons/lu'
 import { indexPage, projectLabel } from '../../data/portfolio.js'
 import { useQuickTerminal } from "../QuickTerminal.jsx"
@@ -29,9 +31,9 @@ const planImage = document.getElementById('plan-image')
 
 // Positions are percentages of the square blueprint, independent of the room panorama.
 const planPins = [
-  ['cat','窗边的猫', 25, 52], ['lamp','台灯', 51, 42], ['books','书架', 66, 26],
-  ['board','软木板', 86, 44], ['pc','电脑', 65, 50], ['cup','咖啡杯', 79, 62],
-  ['notebook','笔记本', 49, 60], ['drawer','抽屉', 72, 75], ['plant','绿植', 89, 70],
+  ['cat',msg('windowCat'), 25, 52], ['lamp',msg('lamp'), 51, 42], ['books',msg('bookshelf'), 66, 26],
+  ['board',msg('corkboard'), 86, 44], ['pc',msg('computer'), 65, 50], ['cup',msg('coffeeCup'), 79, 62],
+  ['notebook',msg('courseNotebook'), 49, 60], ['drawer',msg('drawer'), 72, 75], ['plant',msg('plant'), 89, 70],
 ]
 
 function Blueprint({ open, enterRoom, screen, ambience, active }) {
@@ -101,13 +103,13 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
       <div className="plan-hero">
         <div className="plan-intro">
           <span className="plan-id">Turning curiosity into code.</span>
-          <h1>葛庆宇 <i lang="en">Qingyu Ge</i></h1>
-          <p>{tagline}<br />{interests}</p>
-          <a className="plan-portfolio" href={indexPage.path}><LuClapperboard aria-hidden /> AI 游戏研发作品集</a>
+          <h1>{msg('qingyuGe')} {isEnglish ? <i lang="zh-CN">葛庆宇</i> : <i lang="en">Qingyu Ge</i>}</h1>
+          <p>{tagline}{isEnglish ? ' ' : <br />}{interests}</p>
+          <a className="plan-portfolio" href={localPath(indexPage.path)}><LuClapperboard aria-hidden /> {indexPage.title}</a>
         </div>
         <div className={'plan-map' + (missing ? ' missing-art' : '')}>
           <a href="#/study" {...intent} onClick={enter}>
-            {missing ? '进入书房' :
+            {missing ? msg('enterTheStudy') :
               <img src="/study/blueprint.webp" srcSet={planImage?.getAttribute('imagesrcset')}
                 sizes={planImage?.getAttribute('imagesizes')} alt=""
                 width="1254" height="1254" fetchPriority="high" onError={() => setMissing(true)} />}
@@ -122,13 +124,13 @@ function Blueprint({ open, enterRoom, screen, ambience, active }) {
                   <span>{label}</span>
                 </span>
               ))}
-              <span className="plan-enter">进入书房</span>
+              <span className="plan-enter">{msg('enterTheStudy')}</span>
             </>}
           </a>
         </div>
       </div>
-      <section className="plan-index" aria-label="精选项目">
-        <h2>精选项目</h2>
+      <section className="plan-index" aria-label={msg('featuredProjects')}>
+        <h2>{msg('featuredProjects')}</h2>
         {featured.map(({ name, id, Icon, caption }) => (
           <button key={id} type="button" aria-haspopup="dialog"
             onPointerEnter={event => { if (event.pointerType !== 'touch') setPreview(id) }}
@@ -176,9 +178,9 @@ export default function Home({ page = 'plan' }) {
       </div>
       <FolioLayer navigation={navigation} visible={!desk?.lab} ambience={ambience} />
       {desk?.lab && <RecoveryBoundary local={<div className="study-loading" role="alert">
-        实验室未能打开<button onClick={back}>返回</button>
+        {msg('couldntOpenTheLab')}<button onClick={back}>{msg('back')}</button>
       </div>}>
-        <Suspense fallback={<div className="study-loading" role="status">打开实验室…<button onClick={back}>取消</button></div>}>
+        <Suspense fallback={<div className="study-loading" role="status">{msg('openingLab')}<button onClick={back}>{msg('cancel')}</button></div>}>
           <Laboratory navigation={navigation} />
         </Suspense>
       </RecoveryBoundary>}

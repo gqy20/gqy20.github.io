@@ -1,13 +1,14 @@
+import { msg } from '../../i18n/study.js'
 import { useEffect, useState } from 'react'
 import { LuCheck, LuDroplets } from 'react-icons/lu'
 import { lastVisit, saveVisit } from './visits.js'
 import './Garden.css'
 
 const pots = {
-  plant: '窗台',
-  fern: '窗边大盆栽',
-  vine: '书架绿萝',
-  palm: '桌边绿植',
+  plant: msg('windowsill'),
+  fern: msg('largeWindowPlant'),
+  vine: msg('pothosOnTheShelf'),
+  palm: msg('deskPlant'),
 }
 
 export function growPlant(previous, date = new Date()) {
@@ -73,7 +74,7 @@ export function Garden({ plants, onWater, splash }) {
             key={id}
             type="button"
             className={'room-object garden-pot secondary obj-' + id}
-            aria-label={name + ' · 浇水'}
+            aria-label={name + msg('waterAction')}
             onClick={() => onWater(id)}
             data-wet={wet || undefined}
           >
@@ -83,7 +84,7 @@ export function Garden({ plants, onWater, splash }) {
             {wet && <Sprinkle key={splash.count} />}
             <span className="room-marker" aria-hidden>
               {wet ? <LuCheck /> : <LuDroplets />}
-              <span>{wet ? (splash.grew ? '开花了' : '浇好了') : '浇水'}</span>
+              <span>{wet ? (splash.grew ? msg('inBloom') : msg('watered')) : msg('water')}</span>
             </span>
           </button>
         )
@@ -91,9 +92,9 @@ export function Garden({ plants, onWater, splash }) {
       <span role="status" className="sr-only">
         {splash && (
           <span key={splash.count}>
-            {pots[splash.id]}已浇水，
-            {splash.grew ? '新开了一朵花' : plants[splash.id].level === 5 ? '花已开满' : '明天还会生长'}
-            {!splash.stored && '，进度仅在本次浏览中保留'}
+            {pots[splash.id]}{msg('wateredPrefix')}
+            {splash.grew ? msg('aNewFlowerOpened') : plants[splash.id].level === 5 ? msg('inFullBloom') : msg('moreGrowthTomorrow')}
+            {!splash.stored && msg('sessionSuffix')}
           </span>
         )}
       </span>
@@ -132,7 +133,7 @@ export function WindowAir({ paused }) {
   return (
     <button
       className={'window-air ' + season}
-      aria-label="窗外微风"
+      aria-label={msg('aBreezeOutside')}
       aria-pressed={breeze}
       onClick={() => setBreeze(!breeze)}
     >

@@ -520,3 +520,24 @@
     display: none;
   }
 }
+
+/* Give longer topic names breathing room inside the clickable nodes. */
+:lang(en).scene-query { min-width:0 }
+:lang(en).scene-stars button {
+  display:grid;
+  place-items:center;
+  padding:0;
+  width:clamp(78px,6vw,94px);
+  font-size:14px;
+  white-space:nowrap;
+}
+@media(max-width:1100px) {
+  :lang(en).scene-stars button { width:69px;font-size:12px }
+}
+@media(max-width:410px) {
+  :lang(en).scene-stars { aspect-ratio:2.25 }
+  :lang(en).scene-stars button { width:64px;font-size:11px }
+  :lang(en).scene-query form { min-width:0; gap:6px; padding-left:9px }
+  :lang(en).scene-query form button { width:42px }
+  :lang(en).scene-query input { width:0; font-size:14px }
+}

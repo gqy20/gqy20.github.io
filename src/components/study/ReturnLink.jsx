@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 import { LuSearch, LuBookOpen, LuCoffee, LuNotebookPen, LuLibrary } from 'react-icons/lu'
 import RoomMark from '../ui/RoomMark.jsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -5,21 +6,21 @@ import BackControl from '../ui/BackControl.jsx'
 import { turnPage } from './turnPage.js'
 
 const names = {
-  terminal: '终端',
-  profile: '项目介绍',
-  archive: "工程档案",
-  search: '搜索',
-  catalog: '项目目录',
-  blog: '博客列表',
-  articles: '书架',
-  history: '软木板',
-  course: '笔记本',
-  coffee: '阅读推荐',
-  projects: '项目面板',
-  about: '手记',
+  terminal: msg('terminal'),
+  profile: msg('projectOverview'),
+  archive: msg('engineeringArchive'),
+  search: msg('searchOrigin'),
+  catalog: msg('projectDirectory'),
+  blog: msg('blogIndex'),
+  articles: msg('bookshelf'),
+  history: msg('corkboard'),
+  course: msg('courseNotebook'),
+  coffee: msg('recommendedReading'),
+  projects: msg('projectPanel'),
+  about: msg('notebook'),
 }
 
-export default function ReturnLink({ to = '/', label = '返回首页', className }) {
+export default function ReturnLink({ to = '/', label = msg('backHome'), className }) {
   const { state } = useLocation()
   const navigate = useNavigate()
   const panel = names[state?.sourcePanel]

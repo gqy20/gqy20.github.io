@@ -1,6 +1,7 @@
+import { msg } from '../../i18n/study.js'
 import { useEffect, useState } from 'react'
 
-export const scenes = { auto: '自动', day: '晨光', noon: '午后', dusk: '黄昏', night: '雨夜' }
+export const scenes = { auto: msg('automaticTime'), day: msg('morning'), noon: msg('noon'), dusk: msg('dusk'), night: msg('rain') }
 
 export function sceneAt(hour) {
   if (hour < 6 || hour >= 19) return 'night'

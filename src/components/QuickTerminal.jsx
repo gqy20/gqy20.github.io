@@ -1,3 +1,5 @@
+import { msg } from '../i18n/common.js'
+import { isHomeDocument } from '../i18n/routes.js'
 import {
   createContext,
   lazy,
@@ -36,8 +38,8 @@ export function TerminalButton() {
     <button
       type="button"
       className="plan-terminal"
-      aria-label="快捷终端"
-      data-tip="终端"
+      aria-label={msg('quickTerminal')}
+      data-tip={msg('terminal')}
       data-key="`"
       aria-keyshortcuts="`"
       aria-haspopup="dialog"
@@ -146,7 +148,7 @@ function ConsoleDialog({ terminal, resume, location }) {
     terminal.close()
     if (path === pathname + search || path === pathname.replace(/\/$/, '') + search) return
     // A canonical URL loads another document and loses router state.
-    if (window.location.pathname !== '/' && path.startsWith('/blog/')) {
+    if (!isHomeDocument() && path.startsWith('/blog/')) {
       remember('terminalArticle', { path, time: Date.now() })
     }
     resume.current = key
@@ -163,7 +165,7 @@ function ConsoleDialog({ terminal, resume, location }) {
     <dialog
       ref={modal}
       className="study-sheet paper-studio home-console"
-      aria-label="快捷终端"
+      aria-label={msg('quickTerminal')}
       onCancel={(e) => {
         e.preventDefault()
         close()
@@ -173,7 +175,7 @@ function ConsoleDialog({ terminal, resume, location }) {
         <RecoveryBoundary
           local={
             <div className="quick-opening">
-              终端加载失败<button onClick={terminal.close}>关闭</button>
+              {msg('couldntLoadTheTerminal')}<button onClick={terminal.close}>{msg('close')}</button>
             </div>
           }
         >

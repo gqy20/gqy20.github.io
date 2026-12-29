@@ -335,3 +335,19 @@ body:has(.study-layer) { overflow: hidden; }
   .plan-map .pin span { transition:opacity .12s; }
   .plan-map .pin:hover span { transition-delay:.4s; }
 }
+
+:lang(en).blueprint .plan-intro h1 {
+  font: 560 clamp(52px, min(6.25vw, 11vh), 110px)/1.08 var(--dt-font-display);
+  letter-spacing: -.045em;
+}
+:lang(en).blueprint .plan-intro h1 i {
+  margin-top:.45em;
+  font: 500 .36em/1.3 var(--dt-font-serif);
+  letter-spacing:.12em;
+}
+:lang(en).blueprint .plan-intro p { max-width:34ch; text-wrap:pretty; line-height:1.55; }
+@media(max-width:740px) {
+  :lang(en).blueprint .plan-intro h1 { font-size:clamp(36px,10.5vw,64px); }
+  :lang(en).blueprint .plan-intro h1 i { margin-left:.4em; }
+  :lang(en).blueprint .plan-intro p { max-width:44ch; }
+}

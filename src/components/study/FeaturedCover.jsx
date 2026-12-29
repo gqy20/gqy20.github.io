@@ -1,3 +1,6 @@
+import { msg } from '../../i18n/study.js'
+import LanguageLink from '../ui/LanguageLink.jsx'
+import { localPath } from '../../i18n/routes.js'
 import { townPage, projectLabel } from '../../data/portfolio.js'
 import { TerminalButton } from "../QuickTerminal.jsx"
 import { showcasePath } from "../../data/showcase.js"
@@ -15,7 +18,7 @@ import { copyText } from '../../utils/clipboard.js'
 import { GITHUB_URL } from '../../data/social.js'
 import { featured } from './featured.js'
 import ProjectScene from './ProjectScene.jsx'
-import blog from '../../data/blog/index.json'
+import blog from '../../data/blog/index.js'
 import { readingNote } from './readingNotes.js'
 
 function ProjectTools({ id, repo, evidence, href, EvidenceIcon }) {
@@ -27,8 +30,8 @@ function ProjectTools({ id, repo, evidence, href, EvidenceIcon }) {
     return ()=>media.removeEventListener('change',resize)
   },[])
   const [status, setStatus] = useState('')
-  const label = '复制项目链接'
-  const url = window.location.origin + showcasePath(id)
+  const label = msg('copyProjectLink')
+  const url = window.location.origin + localPath(showcasePath(id))
   useEffect(() => {
     if (status !== 'copied') return
     const timer = setTimeout(() => setStatus(''), 1800)
@@ -36,8 +39,8 @@ function ProjectTools({ id, repo, evidence, href, EvidenceIcon }) {
   }, [status])
   function links(close){
     return <>
-      <a href={repo} onClick={close} target="_blank" rel="noreferrer" data-tip={compact ? undefined : 'GitHub 源码'} aria-label="源代码">
-        <LuGithub aria-hidden />{compact && 'GitHub 源码'}
+      <a href={repo} onClick={close} target="_blank" rel="noreferrer" data-tip={compact ? undefined : msg('sourceOnGithub')} aria-label={msg('sourceCode')}>
+        <LuGithub aria-hidden />{compact && msg('sourceOnGithub')}
       </a>
       {href && <a href={href} aria-label={evidence} data-tip={compact ? undefined : evidence} onClick={close} target="_blank" rel="noreferrer">
         <EvidenceIcon aria-hidden />{compact && evidence}
@@ -47,21 +50,21 @@ function ProjectTools({ id, repo, evidence, href, EvidenceIcon }) {
           onClick={async () => setStatus(await copyText(url) ? 'copied' : 'manual')}>
           {status === 'copied' ? <LuCheck aria-hidden/> : <LuLink2 aria-hidden/>}
           {compact && status!=='copied' && label}
-          <span role="status">{status==='copied'?'已复制':''}</span>
+          <span role="status">{status==='copied'?msg('copied'):''}</span>
         </button>
-        {status === 'manual' && <input aria-label="手动复制链接" autoFocus readOnly
+        {status === 'manual' && <input aria-label={msg('copyLinkManually')} autoFocus readOnly
           onFocus={e => e.currentTarget.select()} value={url} onBlur={() => setStatus('')} />}
       </div>
     </>
   }
-  return compact ? <div className="cover-tools"><SoundButton /><FoldMenu className="project-more" id="project-options" label="更多项目操作"
+  return compact ? <div className="cover-tools"><SoundButton /><FoldMenu className="project-more" id="project-options" label={msg('moreProjectActions')}
     trigger={<LuEllipsis aria-hidden />}>{links}</FoldMenu></div>
-    : <div className="project-tools" role="group" aria-label="项目资源"><SoundButton />{links()}</div>
+    : <div className="project-tools" role="group" aria-label={msg('projectResources')}><SoundButton />{links()}</div>
 }
 
 const sources = {
-  trumanworld: [LuImages, "小镇实景", GITHUB_URL + "/TrumanWorld/blob/main/docs/images/world-view.jpg"],
-  issuelab: [LuMessagesSquare, '讨论 #61', GITHUB_URL + '/IssueLab/issues/61'],
+  trumanworld: [LuImages, msg('townScreenshot'), GITHUB_URL + "/TrumanWorld/blob/main/docs/images/world-view.jpg"],
+  issuelab: [LuMessagesSquare, msg('discussion61'), GITHUB_URL + '/IssueLab/issues/61'],
   'article-mcp': [LuPackage, 'PyPI', 'https://pypi.org/project/article-mcp/'],
 }
 
@@ -81,7 +84,7 @@ export default function FeaturedCover({ navigation, page = false }) {
   const start = useRef(null)
   const current = featured.findIndex(item => item.id === id)
   const post = blog.posts.find(item => item.projects?.includes(name.toLowerCase()))
-  const parent = desk.fromStudio ? '工作站' : desk.opener === '关于我' ? '手记' : navigation.inside ? '书房' : '首页'
+  const parent = desk.fromStudio ? msg('workstation') : desk.fromAbout ? msg('notebook') : navigation.inside ? msg('study') : msg('home')
   useEffect(() => {
     if (desk.lab || navigator.connection?.saveData) return
     const timer = setTimeout(() => import("../lab/Laboratory.jsx").catch(() => {}), id === "article-mcp" ? 0 : 200)
@@ -114,9 +117,10 @@ export default function FeaturedCover({ navigation, page = false }) {
 
   return <div className="bench cover" data-project={id}>
     <header className="bench-top">
-      {page ? <HomeMark compact /> : <button className="cover-origin" aria-label={"返回" + parent} data-tip={parent} onClick={back}>
+      {page ? <HomeMark compact /> : <button className="cover-origin" aria-label={msg('backTo') + parent} data-tip={parent} onClick={back}>
         {desk.fromStudio ? <LuMonitor aria-hidden /> : <RoomMark />}
       </button>}
+      <LanguageLink />
       {page && <><TerminalButton /><SearchButton /></>}
       <ProjectTools key={id} id={id} repo={url} {...{evidence,href,EvidenceIcon}}/>
     </header>
@@ -141,24 +145,24 @@ export default function FeaturedCover({ navigation, page = false }) {
             <button className="ink-action" data-lab onClick={() => launch(scene)}>{action}</button>
           </div>
           <div className="cover-reading">
-            {id === 'trumanworld' && <a href={townPage.path+'#reel'}>UE5 实机演示</a>}
-            {id === 'trumanworld' && <a href={townPage.path+'#stages'}>赴约实验与决策回放</a>}
+            {id === 'trumanworld' && <a href={localPath(townPage.path+'#reel')}>{msg('ue5Gameplay')}</a>}
+            {id === 'trumanworld' && <a href={localPath(townPage.path+'#stages')}>{msg('meetingExperimentAndReplay')}</a>}
             {post && <Link to={'/blog/'+post.slug} state={{ sourcePanel:page ? 'profile' : 'projects', sourcePath:pathname+search }}>
               <LuBookMarked/>{readingNote(post)[0]}</Link>}
-            {id === 'article-mcp' && <a href={url+'#5-个核心工具'} target="_blank" rel="noreferrer"><LuBookMarked/>工具定义</a>}
+            {id === 'article-mcp' && <a href={url+'#5-个核心工具'} target="_blank" rel="noreferrer"><LuBookMarked/>{msg('toolDefinitions')}</a>}
           </div>
         </div>
         <ProjectScene project={id} term={searchTerm} setTerm={setSearchTerm} active={!desk.lab} launch={launch}/>
       </div>
     </div>
-    <nav aria-label="精选项目" className="bench-nav">
+    <nav aria-label={msg('featuredProjects')} className="bench-nav">
       {featured.map(({ name, id: tab, topic, Icon }) => (
         <button key={tab} aria-label={projectLabel(name) + ' ' + topic} aria-pressed={id === tab}
           onClick={() => { if (id !== tab) changeProject(tab) }}>
           <Icon aria-hidden /><span>{projectLabel(name)}</span>
         </button>
       ))}
-      <a {...link("projects")} aria-label="项目目录" data-tip="全部项目" className="cover-directory"><LuLayoutGrid aria-hidden /></a>
+      <a {...link("projects")} aria-label={msg('projectDirectory')} data-tip={msg('allProjects')} className="cover-directory"><LuLayoutGrid aria-hidden /></a>
     </nav>
   </div>
 }

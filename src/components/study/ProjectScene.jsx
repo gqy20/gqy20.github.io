@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/study.js'
 import { usePreviewMotion } from "../../hooks/usePreviewMotion.js"
 import { RecoveryBoundary } from '../Recovery.jsx'
 import { lazy, Suspense, useState, useEffect } from 'react'
@@ -20,7 +21,7 @@ function DiscussionPreview({ active, launch }) {
   return (
     <div className="scene-discussion" onMouseEnter={() => pause(true)} onMouseLeave={() => pause(false)} onFocus={() => pause(true)} onBlur={() => pause(false)}>
       {threads.map((thread, i) => {
-        const title = i === 0 ? '三档预算，真的够用吗？' : '补齐摘要后，仍有分歧'
+        const title = i === 0 ? msg('areThreeBudgetsEnough') : msg('abstractDisagreement')
         const voice = thread.voices[reduced ? 2 : turn]
         return (
           <button key={thread.number} onClick={() => launch({ issue: thread.number })}>
@@ -64,7 +65,7 @@ export default function ProjectScene({ project, active, launch, term, setTerm })
             strokeDasharray="4 4"
           />
         </svg>
-        {['记忆', 'Agent', '评测', '检索'].map((t) => (
+        {[msg('memory'), 'Agent', msg('evaluation'), msg('retrieval')].map((t) => (
           <button key={t} onClick={() => launch({ query: t })}>
             {t}
           </button>
@@ -78,13 +79,13 @@ export default function ProjectScene({ project, active, launch, term, setTerm })
       >
         <LuSearch />
         <input
-          aria-label="检索研究主题"
-          placeholder="智能体如何选择性遗忘？"
+          aria-label={msg('searchResearchTopics')}
+          placeholder={msg('topicPlaceholder')}
           value={term}
           maxLength={160}
           onChange={(e) => setTerm(e.target.value)}
         />
-        <button aria-label="开始检索">
+        <button aria-label={msg('search')}>
           <LuArrowRight />
         </button>
       </form>

@@ -1,3 +1,4 @@
+import { msg } from '../i18n/common.js'
 import { useState, useEffect } from 'react'
 import './ScrollToTopButton.css'
 
@@ -19,8 +20,8 @@ const ScrollToTopButton = () => {
       type="button"
       className="scroll-top-btn"
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
-      aria-label="返回顶部"
-      data-tip="回到顶部"
+      aria-label={msg('backToTop')}
+      data-tip={msg('scrollToTop')}
     >
       <span aria-hidden="true">TOP</span>
     </button>

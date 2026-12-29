@@ -1,16 +1,19 @@
+import { useCarriedView } from '../../i18n/handoff.js'
 import { useQuickTerminal } from '../QuickTerminal.jsx'
-import blog from '../../data/blog/index.json'
+import blog from '../../data/blog/index.js'
 import { useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { featured } from './featured'
 import { remember } from './ambience'
+import { ticketState } from '../lab/ticket.js'
 import { projectFromSearch, projectSearch } from './links.js'
 import { lastVisit, saveVisit } from './visits.js'
 
 // A panel and its laboratory are history entries. Tabs replace
 // the current entry, so a single Back always leaves the entire sequence.
 export function useDesk() {
-  const { pathname: route, state, search } = useLocation()
+  const carried = useCarriedView('lab')
+  const { pathname: route, state, search, key } = useLocation()
   const pathname = route.replace(/\/$/, '') || '/'
   const navigate = useNavigate()
   const inside = pathname === '/study' || (pathname === '/about' && state?.inside === true)
@@ -33,8 +36,14 @@ export function useDesk() {
         app: ['pool', 'wolf', 'terminal'].includes(app) ? app : undefined,
       }
     }
-    return projectFromSearch(search)
-  }, [pathname, state, search])
+    const initial = projectFromSearch(search)
+    if (key !== 'default' || !initial?.lab || initial.project !== carried?.project) return initial
+    const resume = ticketState(initial.project, carried.resume)
+    if (!resume) return initial
+    const id = carried.resident
+    const resident = Number.isInteger(id) && id >= 0 && id < 10 ? id : undefined
+    return { ...initial, scene: { ...initial.scene, project: initial.project, resident, resume } }
+  }, [pathname, state, search, carried, key])
   const project = desk?.panel === 'projects' ? desk.project : null
   useEffect(() => {
     if (project) saveVisit('project', project)
@@ -119,6 +128,7 @@ export function useDesk() {
           opener: returnLabel.current,
           pick: id === 'coffee' ? Math.floor(Math.random() * blog.posts.length) : undefined,
           panel: project ? 'projects' : id,
+          fromAbout: desk?.panel === 'about',
           fromStudio: desk?.panel === 'studio' && !!project,
           project: project?.id || 'issuelab',
           origin,

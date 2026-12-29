@@ -1,3 +1,4 @@
+import { msg } from '../i18n/common.js'
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { FaBars, FaTimes } from 'react-icons/fa'
@@ -31,10 +32,10 @@ const Navbar = () => {
   }, [])
 
   const navItems = [
-    { name: '首页', href: '#/' },
-    { name: '旅程', href: '#/journey' },
-    { name: '项目', href: '#/projects' },
-    { name: '博客', href: '#/blog' }
+    { name: msg('home'), href: '#/' },
+    { name: msg('journey'), href: '#/journey' },
+    { name: msg('projects'), href: '#/projects' },
+    { name: msg('blog'), href: '#/blog' }
   ]
 
   return (
@@ -77,7 +78,7 @@ const Navbar = () => {
           <motion.button
             className="mobile-menu-toggle"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? '关闭导航菜单' : '打开导航菜单'}
+            aria-label={isMobileMenuOpen ? msg('closeMenu') : msg('openMenu')}
             whileTap={{ scale: 0.94 }}
           >
             {isMobileMenuOpen ? <FaTimes /> : <FaBars />}

@@ -1,5 +1,5 @@
 import { LuBookmark } from 'react-icons/lu'
-import blog from '../../data/blog/index.json'
+import blog from '../../data/blog/index.js'
 import { readingNote } from './readingNotes.js'
 import { getStamps } from './Drawer.jsx'
 import { lastVisit } from './visits.js'
