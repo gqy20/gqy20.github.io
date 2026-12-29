@@ -1,3 +1,5 @@
+import { decisionLabel } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { LuDownload, LuUpload, LuFileCheck } from 'react-icons/lu'
 import { download } from './research.js'
@@ -30,10 +32,10 @@ export default function Transfer({ local, restore }) {
     try {
       const file = createBackup(local)
       const text = JSON.stringify(file, null, 2)
-      if (new Blob([text]).size > MAX_BYTES) throw new Error('记录超过 8 MB，暂时无法备份。')
+      if (new Blob([text]).size > MAX_BYTES) throw new Error(msg('backupTooLarge'))
       parseBackup(text)
       download('research-' + file.created.slice(0, 10) + '.json', text)
-      setMessage('已生成备份 · ' + file.records.length + ' 篇')
+      setMessage(msg('backupCreated') + file.records.length + msg('paperUnits', { count: file.records.length }))
     } catch (e) {
       setError(e.message)
     }
@@ -47,7 +49,7 @@ export default function Transfer({ local, restore }) {
     setBusy(true)
     setFileFirst(false)
     try {
-      if (file.size > MAX_BYTES) throw new Error('文件超过 8 MB，请选择工作台备份。')
+      if (file.size > MAX_BYTES) throw new Error(msg('importTooLarge'))
       setIncoming(parseBackup(await file.text()))
     } catch (e) {
       setError(e.message)
@@ -59,11 +61,11 @@ export default function Transfer({ local, restore }) {
     try {
       commitBackup(preview)
     } catch {
-      setError('无法保存，请检查浏览器存储权限或剩余空间。')
+      setError(msg('cantSave'))
       return
     }
     restore(preview)
-    setMessage('已合并 ' + recordIds(incoming).size + ' 篇 · 新增 ' + preview.added + ' 篇')
+    setMessage(msg('merged') + recordIds(incoming).size + msg('newCount') + preview.added + msg('paperUnits', { count: preview.added }))
     setError('')
     setIncoming(null)
   }
@@ -74,27 +76,27 @@ export default function Transfer({ local, restore }) {
         type="file"
         accept=".json,application/json"
         hidden
-        aria-label="选择工作台备份"
+        aria-label={msg('chooseWorkspaceBackup')}
         onChange={choose}
       />
       {preview ? (
-        <section ref={panel} tabIndex={-1} aria-label="恢复预览">
+        <section ref={panel} tabIndex={-1} aria-label={msg('restorePreview')}>
           <strong>
-            <LuFileCheck /> 确认合并
+            <LuFileCheck /> {msg('confirmMerge')}
           </strong>
           <p>
-            共 {recordIds(incoming).size} 篇，新增 {preview.added} 篇。保留本机清单并合并复核进度。
+            {msg('total')} {recordIds(incoming).size} {msg('newPapers')} {preview.added} {msg('mergeHelp')}
           </p>
           {preview.conflicts.size > 0 && (
             <>
               <div className="transfer-conflicts">
-                <strong>{preview.conflicts.size} 篇有不同的批注或判断</strong>
+                <strong>{preview.conflicts.size} {msg('papersWithConflicts')}</strong>
                 {[...preview.conflicts].map((id) => (
                   <div key={id} className="transfer-conflict">
                     <b>{local.index.get(id)?.name || id}</b>
                     {[
-                      ['本机', local],
-                      ['备份', incoming],
+                      [msg('thisDevice'), local],
+                      [msg('backup'), incoming],
                     ].map(([label, state]) => {
                       const d = state.decisions[id]
                       return (
@@ -103,8 +105,8 @@ export default function Transfer({ local, restore }) {
                           {[
                             state.saved[id]?.note,
                             d?.evidence,
-                            d?.solo && '初审 ' + d.solo,
-                            d?.cross && '复核 ' + d.cross,
+                            d?.solo && msg('transferInitial') + decisionLabel(d.solo),
+                            d?.cross && msg('review') + decisionLabel(d.cross),
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -114,18 +116,18 @@ export default function Transfer({ local, restore }) {
                   </div>
                 ))}
               </div>
-              <div role="group" aria-label="冲突时优先使用" className="lab-tags">
+              <div role="group" aria-label={msg('onConflictPrefer')} className="lab-tags">
                 <button aria-pressed={!fileFirst} onClick={() => setFileFirst(false)}>
-                  本机优先
+                  {msg('preferLocal')}
                 </button>
                 <button aria-pressed={fileFirst} onClick={() => setFileFirst(true)}>
-                  备份优先
+                  {msg('preferBackup')}
                 </button>
               </div>
             </>
           )}
           <button className="lab-primary" onClick={confirm}>
-            合并到本机
+            {msg('mergeIntoThisDevice')}
           </button>
           <button
             onClick={() => {
@@ -133,7 +135,7 @@ export default function Transfer({ local, restore }) {
               setError('')
             }}
           >
-            取消
+            {msg('cancel')}
           </button>
         </section>
       ) : (
@@ -141,14 +143,14 @@ export default function Transfer({ local, restore }) {
           <div className="research-files">
             <button disabled={!recordIds(local).size || busy} onClick={backup}>
               <LuDownload />
-              备份全部
+              {msg('backUpAll')}
             </button>
             <button disabled={busy} onClick={() => input.current.click()}>
               <LuUpload />
-              {busy ? '读取中…' : '恢复备份'}
+              {busy ? msg('reading') : msg('restoreBackup')}
             </button>
           </div>
-          <small>备份包含私人批注与复核记录，仅在本机处理。</small>
+          <small>{msg('backupPrivacy')}</small>
         </>
       )}
       {error && <p role="alert">{error}</p>}

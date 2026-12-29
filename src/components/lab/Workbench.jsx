@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/lab.js'
 import { papers } from './papers.js'
 import { LuDownload } from 'react-icons/lu'
 import { bibtex, report, comparePapers, download } from './research.js'
@@ -7,13 +8,13 @@ export function Export({ items, notes, decisions }) {
   return (
     <div className="research-files">
       <button
-        data-tip="导出含批注与复核记录的 Markdown"
+        data-tip={msg('exportAnnotatedMarkdown')}
         onClick={() => download('research-records.md', report(items, notes, decisions))}
       >
         <LuDownload />
-        研究记录
+        {msg('researchNotes')}
       </button>
-      <button data-tip="导出 BibTeX 书目" onClick={() => download('atlas.bib', bibtex(items))}>
+      <button data-tip={msg('exportBibtex')} onClick={() => download('atlas.bib', bibtex(items))}>
         <LuDownload />
         BibTeX
       </button>
@@ -30,7 +31,7 @@ export function Compare({ items, open, year = Infinity }) {
     papers.filter((p) => p.year <= year),
   )
   return (
-    <div className="compare-papers" aria-label="论文对比" role="group">
+    <div className="compare-papers" aria-label={msg('comparePapers')} role="group">
       {items.map((p) => (
         <section key={p.id}>
           <button onClick={() => open(p.id)}>
@@ -38,15 +39,15 @@ export function Compare({ items, open, year = Infinity }) {
           </button>
           <small>
             {p.date}
-            {p.work ? ' · 被引 ' + p.cited : ''}
+            {p.work ? msg('citationCount') + p.cited : ''}
           </small>
           {p.work && <p>{p.summary}</p>}
         </section>
       ))}
-      {shared.length > 0 && <p>共同主题 · {shared.join(' / ')}</p>}
+      {shared.length > 0 && <p>{msg('sharedTopics')} {shared.join(' / ')}</p>}
       {path.length > 0 ? (
         <>
-          <strong>引用路径</strong>
+          <strong>{msg('citationPath')}</strong>
           <div className="paper-path">
             {path.map((p, i) => (
               <span key={p.id}>
@@ -55,7 +56,7 @@ export function Compare({ items, open, year = Infinity }) {
               </span>
             ))}
           </div>
-          <small>共同引用 · {common.length} 篇</small>
+          <small>{msg('sharedReferences')} {msg('paperCount', { count: common.length })}</small>
           <div className="lab-tags">
             {common.map((p) => (
               <button key={p.id} onClick={() => open(p.id)}>
@@ -65,7 +66,7 @@ export function Compare({ items, open, year = Infinity }) {
           </div>
         </>
       ) : (
-        <small>当前图谱没有收录可连接的引用路径。</small>
+        <small>{msg('noPath')}</small>
       )}
     </div>
   )
@@ -73,18 +74,18 @@ export function Compare({ items, open, year = Infinity }) {
 
 export default function Workbench({ items, saved, decisions, batch, open, resume, recent, children }) {
   const done = batch.filter((id) =>
-    ['保留', '排除'].includes(decisions[id]?.cross || decisions[id]?.solo),
+    ['keep', 'exclude'].includes(decisions[id]?.cross || decisions[id]?.solo),
   )
   return (
     <div className="research-desk">
       {batch.length > 0 && (
         <button className="atlas-catalog" onClick={resume}>
-          {done.length === batch.length ? '查看复核' : '继续复核'} · {done.length} / {batch.length}
+          {done.length === batch.length ? msg('viewReview') : msg('continueReview')} · {done.length} / {batch.length}
         </button>
       )}
       {recent && (
         <button className="atlas-catalog" onClick={() => open(recent.id)}>
-          上次阅读 · {recent.name}
+          {msg('lastRead')} {recent.name}
         </button>
       )}
       <Export {...{ items, notes: saved, decisions }} />

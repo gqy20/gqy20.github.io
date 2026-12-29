@@ -631,7 +631,7 @@
 .decision-zones > div[data-hot='true'] b {
   color: inherit;
 }
-.review-slip [data-decision='待定'] {
+.review-slip [data-decision='pending'] {
   color: #88540a;
 }
 .review-source {
@@ -967,3 +967,5 @@
   color: var(--gold);
   text-decoration: underline;
 }
+
+:lang(en).atlas-paper[data-drop='true']::before { content:'Drop to compare'; }

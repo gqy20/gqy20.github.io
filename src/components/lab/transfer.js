@@ -1,3 +1,5 @@
+import { convertDecisions } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import { byId } from './papers.js'
 import { packRemote, restoreRemote } from './remote.js'
 
@@ -9,7 +11,7 @@ const text = (value, max) => typeof value === 'string' && value.length <= max
 const union = (a, b) => [...new Set([...a, ...b])]
 
 function check(ok) {
-  if (!ok) throw new Error('备份格式不正确，请选择研究工作台导出的 JSON 文件。')
+  if (!ok) throw new Error(msg('invalidBackup'))
 }
 
 export function recordIds({ saved, queue, batch, decisions }) {
@@ -19,7 +21,8 @@ export function recordIds({ saved, queue, batch, decisions }) {
 // A backup includes the whole workspace, never the current search results,
 // unrelated browsing history, or the two demonstration records in IssueLab.
 export function createBackup(state) {
-  const { saved, queue, batch, decisions, mode, index } = state
+  const { saved, queue, batch, mode, index } = state
+  const decisions = convertDecisions(state.decisions, 'v1')
   const records = [...recordIds(state)].map((id) => {
     const p = index.get(id)
     return {
@@ -42,7 +45,7 @@ export function parseBackup(source) {
     check(false)
   }
   check(file?.format === FORMAT)
-  if (file.version !== 1) throw new Error('当前版本无法读取这份备份。')
+  if (file.version !== 1) throw new Error(msg('backupVersion'))
   check(Array.isArray(file.records) && file.records.length > 0 && ['cross', 'solo'].includes(file.mode))
   const saved = {},
     decisions = {},
@@ -87,7 +90,7 @@ export function mergeBackup(local, incoming, preferFile = false) {
     return preferFile ? b || a : a || b
   }
   const saved = { ...local.saved },
-    decisions = { ...local.decisions }
+    decisions = convertDecisions(local.decisions, 'v1')
   for (const [id, note] of Object.entries(incoming.saved)) {
     const old = saved[id]
     saved[id] = {
@@ -138,6 +141,6 @@ export function commitBackup({ saved, workspace, sources }, storage = window.loc
       if (old === null) storage.removeItem(key)
       else storage.setItem(key, old)
     }
-    throw new Error('无法写入本机，请检查浏览器的存储空间和权限。')
+    throw new Error(msg('storageError'))
   }
 }

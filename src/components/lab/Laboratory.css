@@ -379,7 +379,7 @@ body:has(.laboratory[open]) {
   font: 600 15px var(--dt-font-sans);
   color: #ac4719;
 }
-.review-slip [data-decision='保留'] {
+.review-slip [data-decision='keep'] {
   color: #29674d;
 }
 .review-pile .review-slip:not(:disabled):hover,
@@ -631,4 +631,8 @@ body:has(.laboratory[open]) {
   .review-flow span {
     gap: 4px;
   }
+}
+
+@media(max-width:460px) {
+  :lang(en).laboratory .event-buttons button { line-height:1.15; white-space:normal; text-align:center; text-wrap:balance }
 }

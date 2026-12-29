@@ -1,3 +1,5 @@
+import { isEnglish } from '../../i18n/routes.js'
+import { msg } from '../../i18n/town.js'
 import MemoryMap from './MemoryMap.jsx'
 import { LuNetwork, LuMap, LuHistory } from 'react-icons/lu'
 import LabSide from './LabSide.jsx'
@@ -62,7 +64,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
     if (!active || !capture) return
     capture.current = () => {
       setPlaying(false)
-      return { tick, events, compare, mask:scene?.mask, text:timeLabel(tick) + " · " + (recent ? interventions[recent.kind].text : "小镇日程") }
+      return { tick, events, compare, mask:scene?.mask, text:timeLabel(tick) + " · " + (recent ? interventions[recent.kind].text : msg('townSchedule')) }
     }
     return () => { capture.current = null }
   }, [active, capture, tick, events, compare, scene, recent])
@@ -100,7 +102,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
     ]
     setEvents(next)
     setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    record(timeLabel(tick) + ' · ' + interventions[kind].text)
+    record(timeLabel(tick) + ' · ' + interventions[kind].text, { event: kind, tick })
   }
 
   function reset() {
@@ -158,13 +160,13 @@ export default function Town({ capture, active, inspect, select, record, paper, 
           <strong>{timeLabel(tick)}</strong>
           {recent && (
             <span>
-              {interventions[recent.kind].text} · {informed}/10 人知晓
+              {interventions[recent.kind].text} · {informed}{msg('informed')}
             </span>
           )}
           <button
             className="network-mode"
-            data-tip={network ? '回到地图' : '记忆网络'}
-            aria-label={network ? '回到地图' : '记忆网络'}
+            data-tip={network ? msg('backToMap') : msg('memoryNetwork')}
+            aria-label={network ? msg('backToMap') : msg('memoryNetwork')}
             aria-pressed={network}
             onClick={() => {
               setNetwork(!network)
@@ -181,7 +183,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             }}
           >
             <LuColumns2 />
-            对照
+            {msg('compare')}
           </button>
         </div>
         {network ? (
@@ -191,7 +193,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             {compare && (
               <TownMap
                 world={original}
-                name={'原线 · 相遇 ' + original.meetings}
+                name={msg('originalMeetings') + original.meetings}
                 dim
                 tick={tick}
                 person={inspect}
@@ -204,7 +206,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
               recent={recent}
               intervene={intervene}
               dragKind={drag?.kind || highlight}
-              name={'干预线 · 相遇 ' + world.meetings}
+              name={msg('withEventMeetings') + world.meetings}
               dim={compare}
               tick={tick}
               person={inspect}
@@ -215,7 +217,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
         )}
         <div className="sim-time">
           <button
-            aria-label={running ? '暂停时间' : '推进时间'}
+            aria-label={running ? msg('pauseTime') : msg('advanceTime')}
             onClick={() => {
               if (tick === DAY) setTick(0)
               setPlaying(!running)
@@ -224,7 +226,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             {running ? <LuPause /> : <LuPlay />}
           </button>
           <input
-            aria-label="回溯小镇时间"
+            aria-label={msg('rewindTheTownClock')}
             aria-valuetext={timeLabel(tick)}
             type="range"
             min={0}
@@ -235,10 +237,10 @@ export default function Town({ capture, active, inspect, select, record, paper, 
               setTick(Number(e.target.value))
             }}
           />
-          <button data-tip="播放速度" onClick={() => setSpeed((speed + 1) % speeds.length)}>
+          <button data-tip={msg('playbackSpeed')} onClick={() => setSpeed((speed + 1) % speeds.length)}>
             {speeds[speed]}×
           </button>
-          <button aria-label="重置小镇" data-tip="重置小镇" onClick={reset}>
+          <button aria-label={msg('resetTown')} data-tip={msg('resetTown')} onClick={reset}>
             <LuRotateCcw />
           </button>
         </div>
@@ -260,14 +262,14 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                 {own
                   ? timeLabel(own.tick) +
                     ' · ' +
-                    (own.from == null ? '直接得知' : world.people[own.from].name + ' 告诉我')
-                  : '尚未得知'}{' '}
+                    (own.from == null ? msg('heardFirsthand') : world.people[own.from].name + msg('toldMe'))
+                  : msg('hasntHeard')}{' '}
                 · {interventions[recent.kind].text}
               </button>
             )}
             <div className="decision-track">
               <small>
-                {person.at == null ? '前往' : '停留在'} · {timeLabel(person.decision.tick)}{' '}
+                {person.at == null ? msg('headingTo') : msg('stayingAt')} · {timeLabel(person.decision.tick)}{' '}
                 {person.decision.reason}
               </small>
               <strong>
@@ -278,10 +280,10 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                 )}
                 {places[person.goal].name}
               </strong>
-              {original && <small>无干预时 · {places[original.people[person.id].goal].name}</small>}
+              {original && <small>{msg('withoutChanges')} {places[original.people[person.id].goal].name}</small>}
             </div>
             <div className="decision-archive">
-              <h4 className="lab-caption">决定记录 · {person.decisions.length}</h4>
+              <h4 className="lab-caption">{msg('decisions')} {person.decisions.length}</h4>
               {person.decisions
                 .slice()
                 .reverse()
@@ -298,7 +300,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                   </button>
                 ))}
             </div>
-            <h3>相识 · {person.friends.size}</h3>
+            <h3>{msg('townConnections')} {person.friends.size}</h3>
             <div className="lab-tags">
               {[...person.friends].map((id) => (
                 <button key={id} onClick={() => follow(id)}>
@@ -306,7 +308,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                 </button>
               ))}
             </div>
-            <h3>记忆</h3>
+            <h3>{msg('memories')}</h3>
             <Events
               entries={person.memory}
               seek={(n) => {
@@ -316,7 +318,7 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             />
             {!paper && (
               <button className="atlas-catalog" onClick={readPaper}>
-                共享记忆 · Agentsensus
+                {msg('sharedMemoryAgentsensus')}
               </button>
             )}
           </>
@@ -325,13 +327,13 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             <small>
               {branch && trial
                 ? trial.options.filter((_, i) => trial.enabled[i]).join(' + ') +
-                  ' · 起始 ' +
+                  msg('initially') +
                   trial.count +
-                  ' 人'
-                : '本地规则模拟 · 10 位居民'}
+                  msg('residents')
+                : msg('localSimulation10Residents')}
             </small>
-            <h2>{paper ? '消息如何传开' : '改变这一天'}</h2>
-            {paper && <small>{paper.name} · 选一件事，再查看居民记忆</small>}
+            <h2>{paper ? msg('howNewsSpreads') : msg('changeTheDay')}</h2>
+            {paper && <small>{paper.name} {msg('paperPrompt')}</small>}
             <div className="event-buttons">
               {Object.entries(interventions).map(([kind, event]) => {
                 const Icon = icons[kind]
@@ -377,13 +379,13 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                   setBranch(false)
                 }}
               >
-                回到自由探索
+                {msg('exploreFreely')}
               </button>
             )}
             {recent && (
               <button className="source-event" onClick={() => replay(recent)}>
                 <LuHistory />
-                回放传播 · {interventions[recent.kind].text}
+                {msg('replayNews')} {interventions[recent.kind].text}
               </button>
             )}
             {network && news.length > 0 && (
@@ -397,15 +399,15 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                     }}
                   >
                     <time>{timeLabel(tick)}</time>
-                    {world.people[from]?.name || '直接得知'} → {world.people[to].name}
+                    {world.people[from]?.name || msg('heardFirsthand')} → {world.people[to].name}
                   </button>
                 ))}
               </div>
             )}
             {recent && !network && (
-              <section className="route-changes" aria-label="当前改道">
+              <section className="route-changes" aria-label={msg('routeChanges')}>
                 <small>
-                  {rerouted.length ? rerouted.length + ' 人改变目的地' : '居民仍按原计划行动'}
+                  {rerouted.length ? rerouted.length + msg('changedDestination') : msg('everyoneIsFollowingTheOriginal')}
                 </small>
                 {rerouted.map((p) => (
                   <button key={p.id} onClick={() => follow(p.id)}>
@@ -420,13 +422,13 @@ export default function Town({ capture, active, inspect, select, record, paper, 
             )}
             <div className="lab-numbers">
               <span>
-                相遇 <b>{world.meetings}</b> 次
+                {msg('meetings')} <b>{world.meetings}</b> {!isEnglish && msg('times')}
               </span>
               <span>
-                结识 <b>{world.relations}</b> 对
+                {msg('townConnectionsLabel')} <b>{world.relations}</b> {!isEnglish && msg('pairsUnit')}
               </span>
             </div>
-            <div className="resident-list" aria-label="选择居民">
+            <div className="resident-list" aria-label={msg('selectAResident')}>
               {world.people.map((p) => (
                 <button key={p.id} onClick={() => follow(p.id)}>
                   <i
@@ -437,23 +439,23 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                   />
                   {p.name}
                   {recent && p.known.get(recent.kind) === recent.tick && (
-                    <span aria-label="已知晓">✓</span>
+                    <span aria-label={msg('townInformed')}>✓</span>
                   )}
                 </button>
               ))}
             </div>
             {compare && (
               <p>
-                相遇次数变化 {world.meetings > original.meetings ? '+' : ''}
+                {msg('changeInMeetings')} {world.meetings > original.meetings ? '+' : ''}
                 {world.meetings - original.meetings}
               </p>
             )}
             <h3>
-              时间线
+              {msg('timeline')}
               {events.length > 0 && (
                 <button
-                  data-tip="撤销上次事件"
-                  aria-label="撤销上次事件"
+                  data-tip={msg('undoLastEvent')}
+                  aria-label={msg('undoLastEvent')}
                   onClick={() => setEvents(events.slice(0, -1))}
                 >
                   <LuListMinus />
@@ -467,9 +469,9 @@ export default function Town({ capture, active, inspect, select, record, paper, 
                 setTick(n)
               }}
             />
-            <div className="lab-context" aria-label="模拟规则" role="note">
+            <div className="lab-context" aria-label={msg('simulationRules')} role="note">
               <p>
-                每格五分钟。消息沿邻里与相遇关系传播，居民按工作、休息与天气调整路线。两条时间线起点相同，回溯后添加事件会替换后续干预。
+                {msg('simulationRulesDetail')}
               </p>
             </div>
           </>
@@ -489,7 +491,7 @@ function Events({ entries, seek }) {
           <li key={i}>
             <button
               className="jump-tick"
-              aria-label={'回到 ' + timeLabel(entry.tick) + ' ' + entry.text}
+              aria-label={msg('returnTo') + timeLabel(entry.tick) + ' ' + entry.text}
               onClick={() => seek(entry.tick)}
             >
               <time>{timeLabel(entry.tick)}</time>

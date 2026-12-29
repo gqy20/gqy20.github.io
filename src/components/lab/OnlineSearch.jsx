@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/lab.js'
 import { remotePaper } from './remote.js'
 import { useEffect, useRef, useState } from 'react'
 import { LuGlobe } from 'react-icons/lu'
@@ -37,8 +38,8 @@ export default function OnlineSearch({ query, onPick, cache, save }) {
     <div className="atlas-remote" aria-live="polite">
       {Array.isArray(result) ? (
         <>
-          <strong>OpenAlex · 在线结果</strong>
-          {!result.length && <small>未找到匹配论文</small>}
+          <strong>{msg('openalexLiveResults')}</strong>
+          {!result.length && <small>{msg('noMatchingPapers')}</small>}
           {result.map((p) => (
             <button key={p.id} onClick={() => onPick(p)}>
               {p.title} · {p.date}
@@ -47,14 +48,14 @@ export default function OnlineSearch({ query, onPick, cache, save }) {
         </>
       ) : (
         <>
-          {result === 'error' && <small>在线检索暂不可用，本地文献仍可查看。</small>}
+          {result === 'error' && <small>{msg('offlineSearch')}</small>}
           <button disabled={result === 'pending'} onClick={search}>
             <LuGlobe />
             {result === 'pending'
-              ? '正在检索…'
+              ? msg('searching')
               : result === 'error'
-                ? '重试 OpenAlex'
-                : '用 OpenAlex 在线检索'}
+                ? msg('retryOpenalex')
+                : msg('searchOpenalex')}
           </button>
         </>
       )}

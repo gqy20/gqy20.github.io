@@ -1,17 +1,25 @@
+import { isEnglish } from '../../i18n/routes.js'
+import { msg } from '../../i18n/lab.js'
+import { summaries, tags as englishTags } from '../../data/en/papers.js'
 import data from './atlas.json'
 import selection from './selection.json'
 
 export const updated = data.updated
+const groupIds = { 记忆: 'memory', 社会: 'society', 检索: 'retrieval', 行动: 'action', 评测: 'evaluation' }
+const displayTag = tag => isEnglish ? englishTags[tag] || tag : tag
 export const themes = {
-  记忆: { label: '长期记忆', color: '#76ead0', anchor: [0.49, 0.46] },
-  社会: { label: '社会模拟', color: '#ffbc79', anchor: [0.21, 0.24] },
-  检索: { label: '文献检索', color: '#86c5ff', anchor: [0.78, 0.72] },
-  行动: { label: '推理与行动', color: '#c5a4ff', anchor: [0.23, 0.75] },
-  评测: { label: '能力评测', color: '#fb9fb8', anchor: [0.79, 0.22] },
+  memory: { short: displayTag('记忆'), label: msg('longTermMemory'), color: '#76ead0', anchor: [0.49, 0.46] },
+  society: { short: displayTag('社会'), label: msg('socialSimulation'), color: '#ffbc79', anchor: [0.21, 0.24] },
+  retrieval: { short: displayTag('检索'), label: msg('literatureSearch'), color: '#86c5ff', anchor: [0.78, 0.72] },
+  action: { short: displayTag('行动'), label: msg('reasoningAndAction'), color: '#c5a4ff', anchor: [0.23, 0.75] },
+  evaluation: { short: displayTag('评测'), label: msg('evaluation'), color: '#fb9fb8', anchor: [0.79, 0.22] },
 }
 
-function paper(id, meta, [name, group, topics, summary]) {
-  const tags = topics.split(' ')
+function paper(id, meta, [name, category, topics, sourceSummary]) {
+  const group = groupIds[category]
+  const sourceTags = topics.split(' ')
+  const tags = sourceTags.map(displayTag)
+  const summary = isEnglish ? summaries[id] || meta.title : sourceSummary
   const year = Number(meta.date.slice(0, 4))
   const text = [
     id,
@@ -20,10 +28,10 @@ function paper(id, meta, [name, group, topics, summary]) {
     meta.author,
     ...(meta.authors || []),
     year,
-    group,
+    group, category, englishTags[category],
     themes[group].label,
-    summary,
-    ...tags,
+    sourceSummary, summaries[id],
+    ...sourceTags, ...sourceTags.map(tag => englishTags[tag]),
     meta.work && name !== 'RAG' ? '智能体' : '',
   ]
     .join(' ')
@@ -60,6 +68,7 @@ export function queryTerms(input) {
     .replace(/多智能体/g, '智能体')
     .replace(/长期记忆/g, '记忆')
     .replace(/忘掉|忘记/g, '遗忘')
+    .replace(/^how (?:do|can) (?:ai )?agents (?:selectively )?forget$/i, 'agent forgetting')
     .replace(/\s+/g, ' ')
     .trim()
   return compact || plain || input.trim()

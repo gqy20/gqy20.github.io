@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/lab.js'
 import { byId, papers } from './papers.js'
 
 export function remotePaper(work) {
@@ -23,11 +24,11 @@ function sourcePaper(work, id) {
     author: authors[0] || (archived ? 'arXiv' : 'OpenAlex'),
     url: work.id,
     year,
-    date: year ? String(year) : '年份未知',
+    date: year ? String(year) : msg('unknownYear'),
     summary: title,
     remote: !archived,
     archived,
-    tags: [archived ? '归档' : '在线检索'],
+    tags: [archived ? msg('archived') : msg('onlineSearch')],
     text: [title, year, id, ...authors].join(' ').toLowerCase(),
   }
 }

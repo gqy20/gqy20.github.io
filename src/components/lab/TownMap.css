@@ -107,6 +107,8 @@
   display: grid;
   place-items: start center;
   position: absolute;
+  left:var(--site-x);
+  top:var(--site-y);
   width: 16%;
   height: 20%;
   min-width: 44px;
@@ -361,4 +363,40 @@
   .town-site small {
     display: none;
   }
+}
+
+/* A transform on the entire button puts its sign behind the residents.
+   Center the hit area on the sign and raise just its label above the walkers. */
+.town-preview .town-map .town-site {
+  --hit-height:max(20%, 38px);
+  place-items:center;
+  grid-template-columns:100%;
+  translate:none;
+  left:calc(var(--site-x) - max(8%, 22px));
+  top:calc(var(--site-y) - var(--hit-height));
+}
+.town-preview .town-map .town-site:not(:hover,:focus-visible) { z-index:auto }
+.town-preview .town-map .town-site span { z-index:11; translate:0 -8% }
+@container (max-width:540px) {
+  .town-preview .town-map .town-site { --hit-height:max(18%, 38px) }
+}
+@container (min-width:264px) and (max-width:460px) {
+  :lang(en).town-preview .town-view .town-site:not([data-hint='true']) span {
+    font-size:10px;
+    padding:2px 3px;
+    gap:2px;
+  }
+  :lang(en).town-preview .town-view .town-site span svg { font-size:10px }
+  :lang(en).town-preview .building-sign > :is(text,rect) {
+    scale:1.38;
+    transform-box:fill-box;
+    transform-origin:center;
+  }
+}
+.town-preview .town-map .town-site[data-site='coffee'] {
+  margin-top:clamp(-20px, -3.8cqw, -11px);
+  margin-left:clamp(-14px, -3.8cqw, -8px);
+}
+@container (max-width:460px) {
+  .town-preview .town-map .walker { width:clamp(12px, 4cqw, 17px) }
 }

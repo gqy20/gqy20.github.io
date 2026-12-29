@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/town.js'
 import { usePreviewMotion } from "../../hooks/usePreviewMotion.js"
 import { useState, useEffect } from 'react'
 import { worldAt } from './town.js'
@@ -28,7 +29,7 @@ export default function TownPreview({ launch, active }) {
         world={worldAt(tick, [])}
         tick={tick}
         running={moving}
-        name="小镇预览"
+        name={msg('townPreview')}
         select={(resident) => launch({ resident, tick })}
         intervene={(event) => launch({ event, tick })}
       />

@@ -68,7 +68,7 @@
   .lab-header .lab-source,.lab-utilities .lab-badge { display:none; }
   .lab-header .lab-switch .fold-trigger { padding:0 4px; gap:5px; }
 }
-@media(max-width:390px) {
+@media(max-width:428px) {
   .lab-switch .fold-trigger svg:first-child { display:none; }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -81,7 +81,7 @@
 .save-ticket {position:relative}
 .save-ticket i {position:absolute;top:8px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
 .ticket-notice {position:absolute;top:100%;right:4px;width:max-content;padding:7px 12px;font-size:13px;color:var(--mint);background:#132641;border-radius:8px}
-@media(max-width:410px) {
+@media(max-width:440px) {
   .lab-header .lab-utilities > button,.lab-utilities .lab-adjust .fold-trigger {width:36px;min-width:36px;padding:0}
   .lab-switch .fold-trigger span {font-size:14px}
 }
@@ -94,4 +94,14 @@
   .lab-switch { min-width:0 }
   .lab-switch .fold-trigger { max-width:100%;font-size:15px }
   .lab-switch .fold-trigger span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+}
+
+@media(max-width:370px) {
+  .lab-header .lab-utilities > :is(button, .language-link), .lab-utilities .lab-adjust .fold-trigger {
+    min-width:33px;
+    width:33px;
+  }
+  .lab-switch .fold-trigger .fold-chevron { display:none }
+  .lab-header .lab-switch .fold-trigger { padding-inline:2px }
+  .lab-switch .fold-trigger span { font-size:13px }
 }

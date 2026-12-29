@@ -1,3 +1,5 @@
+import { decisionLabel } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import { Export } from './Workbench.jsx'
 import { useState } from 'react'
 import { lastVisit } from '../study/visits.js'
@@ -29,8 +31,8 @@ export default function Review({
   const chosen = items.find((p) => p.id === inspect)
   const checked = items.filter((item) => decisions[item.id]?.checked)
   const done = items.filter((item) => decisions[item.id]?.[mode])
-  const kept = done.filter((item) => decisions[item.id][mode] === '保留').length
-  const pending = done.filter((item) => decisions[item.id][mode] === '待定')
+  const kept = done.filter((item) => decisions[item.id][mode] === 'keep').length
+  const pending = done.filter((item) => decisions[item.id][mode] === 'pending')
   const remaining = items.filter((p) => !decisions[p.id]?.[mode])
   const compared = items.filter((item) => decisions[item.id]?.cross && decisions[item.id]?.solo)
   const changed = compared.filter((item) => decisions[item.id].cross !== decisions[item.id].solo)
@@ -40,14 +42,15 @@ export default function Review({
   function decide(vote, item = chosen) {
     if (!item) return
     const status = decisions[item.id] || {}
-    if (mode === 'cross' && !status.checked && vote !== '待定') {
+    if (mode === 'cross' && !status.checked && vote !== 'pending') {
       select(item.id)
       return
     }
     update(item.id, { [mode]: vote })
-    if (vote !== '待定' && [...remaining, ...pending].every((p) => p === item)) {
-      const count = kept - Number(status[mode] === '保留') + Number(vote === '保留')
-      record('复核 ' + items.length + ' 篇 · 保留 ' + count + ' 篇')
+    if (vote !== 'pending' && [...remaining, ...pending].every((p) => p === item)) {
+      const count = kept - Number(status[mode] === 'keep') + Number(vote === 'keep')
+      const summary = { total: items.length, kept: count }
+      record(msg('reviewReport', summary), summary)
     }
   }
   return (
@@ -56,20 +59,20 @@ export default function Review({
         <div className="review-flow">
           <span>
             <LuNetwork />
-            研究
+            {msg('research')}
           </span>
           <i />
           {mode === 'cross' && (
             <>
               <span className={checked.length ? 'lit' : ''}>
                 <LuFileSearch />
-                复核
+                {msg('reviewReview')}
               </span>
               <i />
             </>
           )}
           <span className={final ? 'lit' : ''}>
-            <LuUsersRound />你
+            <LuUsersRound />{msg('you')}
           </span>
         </div>
         <div className="review-pile">
@@ -92,17 +95,17 @@ export default function Review({
                 onClick={() => select(p.id)}
               >
                 <small>
-                  {String(i + 1).padStart(2, '0')}　{status.checked ? '已核对' : '待核对'}
+                  {String(i + 1).padStart(2, '0')}　{status.checked ? msg('checked') : msg('unchecked')}
                 </small>
                 <strong>{p.name}</strong>
-                <span>{status.checked ? p.tags.join(' · ') : p.author + ' 等 · ' + p.year}</span>
-                <b data-decision={status[mode]}>{status[mode] || '查看证据'}</b>
+                <span>{status.checked ? p.tags.join(' · ') : p.author + msg('coAuthorYear') + p.year}</span>
+                <b data-decision={status[mode]}>{decisionLabel(status[mode]) || msg('viewEvidence')}</b>
               </button>
             )
           })}
         </div>
         <div className="decision-zones" aria-live="polite">
-          {['保留', '待定', '排除'].map((label, i) => (
+          {['keep', 'pending', 'exclude'].map((label, i) => (
             <div
               key={label}
               data-hot={zone === label}
@@ -122,12 +125,12 @@ export default function Review({
               }}
             >
               <button
-                aria-label={label}
-                disabled={!chosen || (label !== '待定' && mode === 'cross' && !data.checked)}
+                aria-label={decisionLabel(label)}
+                disabled={!chosen || (label !== 'pending' && mode === 'cross' && !data.checked)}
                 aria-pressed={data[mode] === label}
                 onClick={() => decide(label)}
               >
-                {label} <b>{[kept, pending.length, done.length - kept - pending.length][i]}</b>
+                {decisionLabel(label)} <b>{[kept, pending.length, done.length - kept - pending.length][i]}</b>
               </button>
             </div>
           ))}
@@ -136,8 +139,8 @@ export default function Review({
       <LabSide back={back} detail={inspect != null} key={inspect ?? mode}>
         <div className="lab-tags">
           {[
-            ['cross', '独立复核'],
-            ['solo', '直接审核'],
+            ['cross', msg('crossCheck')],
+            ['solo', msg('directReview')],
           ].map(([id, name]) => (
             <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
               {name}
@@ -149,7 +152,7 @@ export default function Review({
             <h2>{chosen.name}</h2>
             {data.checked ? (
               <div className="review-source">
-                <small>{chosen.work ? '精选导读' : '文献题名'}</small>
+                <small>{chosen.work ? msg('readingGuide') : msg('paperTitle')}</small>
                 <p
                   onPointerUp={(e) => {
                     const selected = window.getSelection()
@@ -177,75 +180,75 @@ export default function Review({
                       setExcerpt(null)
                     }}
                   >
-                    引用选段
+                    {msg('quotedPassage')}
                   </button>
                 )}
               </div>
             ) : (
               <button className="lab-primary" onClick={() => update(chosen.id, { checked: true })}>
                 <LuFileSearch />
-                核对记录
+                {msg('checkRecord')}
               </button>
             )}
             <a className="lab-reference" href={chosen.url} target="_blank" rel="noreferrer">
-              打开原始来源
+              {msg('openOriginalSource')}
             </a>
-            {mode === 'cross' && !data.checked && <small>先核对记录，证据不足可暂存待定。</small>}
-            {(data.checked || mode === 'solo' || data[mode] === '待定') && (
+            {mode === 'cross' && !data.checked && <small>{msg('evidenceHelp')}</small>}
+            {(data.checked || mode === 'solo' || data[mode] === 'pending') && (
               <label className="review-reason">
-                判断依据
+                {msg('reasoning')}
                 <textarea
                   rows={2}
                   maxLength={1200}
                   value={data.evidence || ''}
-                  placeholder="原文位置、支持或排除的理由"
+                  placeholder={msg('evidenceHint')}
                   onChange={(e) => update(chosen.id, { evidence: e.target.value })}
                 />
               </label>
             )}
             {data.cross && data.solo && data.cross !== data.solo && (
               <p>
-                直接审核 · {data.solo}　独立复核 · {data.cross}
+                {msg('reviewDirectReview')} {decisionLabel(data.solo)}　{msg('reviewCrossCheck')} {decisionLabel(data.cross)}
               </p>
             )}
             {data[mode] && next && (
               <button className="lab-primary" onClick={() => select(next.id)}>
-                {remaining.length ? '下一篇' : '回看待定'}
+                {remaining.length ? msg('nextPaper') : msg('revisitPending')}
               </button>
             )}
           </>
         ) : (
           <>
-            <small>个人工作台 · 来自文献图谱</small>
-            <h2>你的复核清单</h2>
-            <p>根据论文简介与原文给出你的判断。</p>
+            <small>{msg('reviewOrigin')}</small>
+            <h2>{msg('yourReviewList')}</h2>
+            <p>{msg('reviewHelp')}</p>
             {next && (
               <button className="lab-primary" onClick={() => select(next.id)}>
-                查看下一份
+                {msg('viewNext')}
               </button>
             )}
           </>
         )}
         {(!chosen || final || (!next && pending.length > 0)) && (
           <button className="atlas-catalog" onClick={browse}>
-            {pending.length ? '去图谱补充证据' : '从文献图谱选取'}
+            {pending.length ? msg('findMoreEvidence') : msg('chooseFromGraph')}
           </button>
         )}
         <Export items={items} notes={notes} decisions={decisions} />
         {compared.length > 0 && (
           <p>
-            两轮均审核 {compared.length} 篇，判断变化 {changed.length} 篇。
+            {msg('conflictReview', { total: compared.length, changed: changed.length })}
           </p>
         )}
         {final && (
           <h3>
             <LuCheck />
-            本轮完成
+            {msg('roundComplete')}
           </h3>
         )}
         {!chosen && (
           <button className="lab-reset" onClick={discussion}>
-            查看 Issue 讨论
+            {msg('viewIssueDiscussion')}
           </button>
         )}
       </LabSide>

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/lab.js'
 import { useLayoutEffect } from "react"
 import { useDiscussion } from './useDiscussion.js'
 import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu'
@@ -28,7 +29,8 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
   function change(next) {
     pause()
     update(next)
-    remember(key, next)
+    // Keep personal edits verbatim. Use the new language for the default question.
+    remember(key, { ...next, question: next.question === thread.prompt ? undefined : next.question })
     setCopy(null)
   }
   const speaker = thread.voices[active]
@@ -42,13 +44,13 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
   const text = issueDraft(thread, draft.links, draft.question)
   return (
     <LabSide detail back={back}>
-      <div className="issue-history" aria-label="讨论记录">
-        <small>讨论记录</small>
-        <div className="thread-days" aria-label="按 UTC 日期统计的评论量">
+      <div className="issue-history" aria-label={msg('discussionLog')}>
+        <small>{msg('discussionLog')}</small>
+        <div className="thread-days" aria-label={msg('commentsByUtcDate')}>
           {thread.stats.days.map((day) => (
             <i
               key={day.day}
-              data-tip={day.day + ' · ' + day.count + ' 条评论'}
+              data-tip={day.day + ' · ' + day.count + msg('comments', { count: day.count })}
               style={{
                 height: 8 + (24 * day.count) / Math.max(...thread.stats.days.map((d) => d.count)) + 'px',
               }}
@@ -66,9 +68,9 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             <VoiceMark index={i} />
             <span>
               {v.role}
-              <b aria-label={i > furthest ? '等待发言' : undefined}>{i <= furthest ? v.title : '···'}</b>
+              <b aria-label={i > furthest ? msg('waitingForTurn') : undefined}>{i <= furthest ? v.title : '···'}</b>
             </span>
-            {draft.links.includes(v.link) && <LuCheck aria-label="已引用" />}
+            {draft.links.includes(v.link) && <LuCheck aria-label={msg('quoted')} />}
           </button>
         ))}
       </div>
@@ -76,8 +78,8 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
         <Transcript {...{ thread, player }} />
         {!ended && <div className="voice-evidence">
           <p>{thread.summary}</p>
-          {exploreTown && thread.number === 61 && <button onClick={exploreTown}>看消息如何改变居民的日程</button>}
-          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>对照{thread.voices[i].role}｜{thread.voices[i].title}</button>)}
+          {exploreTown && thread.number === 61 && <button onClick={exploreTown}>{msg('newsSimulation')}</button>}
+          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>{msg('compare')}{thread.voices[i].role}｜{thread.voices[i].title}</button>)}
         </div>}
         {ended ? (
           <button
@@ -90,16 +92,16 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             }}
           >
             <LuNotebookPen />
-            引用分歧并追问
+            {msg('quoteDisagreementAndAsk')}
           </button>
         ) : (
           <div className="voice-actions">
             <button className="lab-primary" aria-pressed={included} onClick={() => toggle(speaker.link)}>
               {included ? <LuCheck /> : <LuPlus />}
-              {included ? '已引用' : '引用观点'}
+              {included ? msg('quoted') : msg('quoteThisView')}
             </button>
             <a href={speaker.link} target="_blank" rel="noreferrer">
-              原评论
+              {msg('originalComment')}
             </a>
           </div>
         )}
@@ -113,12 +115,12 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
         }}
       >
         <LuNotebookPen />
-        协作草稿 · {draft.links.length} <span>{editing ? '收起' : '编辑'}</span>
+        {msg('draft')} {draft.links.length} <span>{editing ? msg('collapse') : msg('edit')}</span>
       </button>
       {editing && (
         <div className="issue-draft" onFocus={pause}>
           <textarea
-            aria-label="追问"
+            aria-label={msg('followUpQuestion')}
             maxLength={1000}
             rows={3}
             value={draft.question}
@@ -136,21 +138,21 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             ))}
           </div>
           {draft.links.length > 0 && (
-            <pre aria-label="Markdown 预览">{text}</pre>
+            <pre aria-label={msg('markdownPreview')}>{text}</pre>
           )}
-          <small>仅在本地编辑。复制后可在 GitHub 自行发布。</small>
+          <small>{msg('localDraft')}</small>
           <button
             className="lab-primary"
             disabled={!draft.links.length || !draft.question.trim()}
             onClick={async () => setCopy(await copyText(text))}
           >
             {copy ? <LuCheck /> : <LuCopy />}
-            {copy ? '已复制' : '复制协作请求'}
+            {copy ? msg('copied') : msg('copyRequest')}
           </button>
           {copy === false && (
             <textarea
               rows={6}
-              aria-label="手动复制协作请求"
+              aria-label={msg('copyRequestManually')}
               readOnly
               autoFocus
               onFocus={(e) => e.target.select()}
@@ -161,11 +163,11 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
       )}
       {review && (
         <button className="atlas-catalog" onClick={review}>
-          我的复核清单
+          {msg('myReviewList')}
         </button>
       )}
       <button className="atlas-catalog" onClick={browse}>
-        去图谱找证据
+        {msg('findEvidenceOnTheGraph')}
       </button>
     </LabSide>
   )
@@ -184,7 +186,7 @@ function Transcript({ thread, player }) {
     >
       <small>
         {ended ? (
-          '讨论小结'
+          msg('discussionSummary')
         ) : (
           <>
             <span className="voice-wave" aria-hidden>
@@ -200,10 +202,10 @@ function Transcript({ thread, player }) {
           </>
         )}
       </small>
-      <h2>{ended ? '还需要什么证据？' : speaker.title}</h2>
+      <h2>{ended ? msg('whatEvidenceIsMissing') : speaker.title}</h2>
       <p>{ended ? thread.summary : speaker.body}</p>
       {!ended && speaker.mentions.length > 0 && (
-        <div className="voice-mentions">提及 {speaker.mentions.join(' ')}</div>
+        <div className="voice-mentions">{msg('mentions')} {speaker.mentions.join(' ')}</div>
       )}
     </div>
   )
@@ -216,16 +218,16 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
     if (!visible || !capture) return
     capture.current = () => {
       player.pause()
-      return { issue:thread.number, voice:player.index, mask, text:"#"+thread.number+" · "+(thread.voices[player.index]?.title || "讨论小结") }
+      return { issue:thread.number, voice:player.index, mask, text:"#"+thread.number+" · "+(thread.voices[player.index]?.title || msg('discussionSummary')) }
     }
     return () => { capture.current = null }
   }, [capture, visible, thread, player, mask])
   const { index, furthest, ended, running, jump, toggle, speed, faster, meter } = player
-  const control = ended ? '重播讨论' : running ? '暂停讨论' : '继续讨论'
+  const control = ended ? msg('replayDiscussion') : running ? msg('pauseDiscussion') : msg('resumeDiscussion')
   return (
     <div className="lab-workspace discussion" data-running={running} data-ended={ended}>
       <div className="lab-stage">
-        <nav className="issue-switch" aria-label="讨论案例">
+        <nav className="issue-switch" aria-label={msg('caseStudies')}>
           {threads.map((t) => (
             <button key={t.number} aria-pressed={t === thread} onClick={() => choose(t.number)}>
               #{t.number}　{t.topic}
@@ -236,12 +238,12 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
           <a className="issue-origin" href={thread.url} target="_blank" rel="noreferrer">
             <span>
               <LuMessagesSquare />
-              Issue #{thread.number} · {thread.stats.count} 条评论中的 4 条节选
+              Issue #{thread.number} · {msg('shareExcerpts', { count: thread.stats.count })}
             </span>
             <strong>{thread.title}</strong>
             <p>{thread.lead}</p>
           </a>
-          <div className="issue-voices" role="group" aria-label="选择发言">
+          <div className="issue-voices" role="group" aria-label={msg('selectAComment')}>
             <svg className="issue-routes" aria-hidden viewBox="0 0 400 80" preserveAspectRatio="none">
               {thread.voices.slice(1).map((_, i) => {
                 const x = 50 + i * 100
@@ -289,7 +291,7 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
             ))}
           </div>
           <Transcript {...{ thread, player }} />
-          <div className="issue-controls" role="group" aria-label="讨论播放">
+          <div className="issue-controls" role="group" aria-label={msg('discussionPlayback')}>
             <button
               className="issue-play"
               aria-label={control}
@@ -310,7 +312,7 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
                 />
               ))}
             </div>
-            <button className="issue-rate" aria-label={'讨论速度 ' + speed + ' 倍'} onClick={faster}>
+            <button className="issue-rate" aria-label={msg('discussionSpeed') + speed + msg('speedSuffix')} onClick={faster}>
               {speed}×
             </button>
           </div>

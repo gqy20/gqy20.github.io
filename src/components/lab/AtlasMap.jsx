@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/lab.js'
 import { useState, useLayoutEffect, useRef, useMemo } from 'react'
 import { LuCheck, LuBookmark } from 'react-icons/lu'
 import { connections, themes, maxYear } from './papers.js'
@@ -332,7 +333,7 @@ export default function AtlasMap({
       >
         {!visible.length ? (
           <button className="atlas-empty" onClick={reset}>
-            无匹配 · 清除筛选
+            {msg('noMatchesClearFilters')}
           </button>
         ) : compact ? (
           <Clusters {...{ visible, setGroup, edges }} />
@@ -397,7 +398,7 @@ export default function AtlasMap({
                     {(zoom >= 1.5 || (visible.length <= 6 && !narrow)) && (
                       <small>
                         {p.author.split(' ').at(-1)} · {p.year}
-                        {zoom >= 1.75 && <b>被引 {p.cited.toLocaleString('en-US')}</b>}
+                        {zoom >= 1.75 && <b>{msg('cited')} {p.cited.toLocaleString('en-US')}</b>}
                       </small>
                     )}
                   </span>

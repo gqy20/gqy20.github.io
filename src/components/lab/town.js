@@ -1,36 +1,37 @@
+import { msg } from '../../i18n/town.js'
 // One tick advances five minutes. Everything, including who met whom, is
 // reconstructed from the clock and event log. Scrubbing never mutates history.
 export const DAY = 132
 export const places = [
-  ['北苑', 'house'],
-  ['图书馆', 'library'],
-  ['西街', 'house'],
-  ['工作室', 'office'],
-  ['公园', 'park'],
-  ['咖啡馆', 'cafe'],
-  ['东街', 'house'],
-  ['车站', 'station'],
-  ['南苑', 'house'],
+  [msg('northCourt'), 'house'],
+  [msg('library'), 'library'],
+  [msg('westSt'), 'house'],
+  [msg('studio'), 'office'],
+  [msg('park'), 'park'],
+  [msg('cafe'), 'cafe'],
+  [msg('eastSt'), 'house'],
+  [msg('station'), 'station'],
+  [msg('southCourt'), 'house'],
 ].map(([name, kind], id) => ({ id, name, kind, u: 1 + 2 * Math.floor(id / 3), v: 1 + (id % 3) * 2 }))
 
 export const residents = [
-  ['林舟', '图书管理员', 0, 1, 5, '#ffb049'],
-  ['陈禾', '插画师', 2, 1, 4, '#e97258'],
-  ['小满', '学生', 6, 1, 5, '#72c5fc'],
-  ['阿南', '咖啡师', 8, 5, 4, '#ffcf71'],
-  ['叶知', '建筑师', 2, 3, 1, '#aa87ea'],
-  ['许诺', '花艺师', 0, 4, 7, '#64cba4'],
-  ['苏木', '编辑', 8, 3, 5, '#fcc0ad'],
-  ['晴子', '音乐人', 6, 7, 4, '#81bb79'],
-  ['高远', '摄影师', 2, 4, 1, '#fc847f'],
-  ['周然', '程序员', 0, 3, 7, '#78e0cc'],
+  [msg('linZhou'), msg('librarian'), 0, 1, 5, '#ffb049'],
+  [msg('chenHe'), msg('illustrator'), 2, 1, 4, '#e97258'],
+  [msg('xiaoman'), msg('student'), 6, 1, 5, '#72c5fc'],
+  [msg('aNan'), msg('barista'), 8, 5, 4, '#ffcf71'],
+  [msg('yeZhi'), msg('architect'), 2, 3, 1, '#aa87ea'],
+  [msg('xuNuo'), msg('florist'), 0, 4, 7, '#64cba4'],
+  [msg('suMu'), msg('editor'), 8, 3, 5, '#fcc0ad'],
+  [msg('qingzi'), msg('musician'), 6, 7, 4, '#81bb79'],
+  [msg('gaoYuan'), msg('photographer'), 2, 4, 1, '#fc847f'],
+  [msg('zhouRan'), msg('developer'), 0, 3, 7, '#78e0cc'],
 ].map(([name, role, home, job, hobby, color], id) => ({ id, name, role, home, job, hobby, color }))
 
 export const interventions = {
-  closed: { text: '图书馆闭馆', site: 1, duration: 36 },
-  coffee: { text: '咖啡免费', site: 5, duration: 24 },
-  rain: { text: '阵雨', site: 4, duration: 18 },
-  music: { text: '公园音乐会', site: 4, duration: 30 },
+  closed: { text: msg('libraryClosed'), site: 1, duration: 36 },
+  coffee: { text: msg('freeCoffee'), site: 5, duration: 24 },
+  rain: { text: msg('rain'), site: 4, duration: 18 },
+  music: { text: msg('parkConcert'), site: 4, duration: 30 },
 }
 export function timeLabel(tick) {
   const minutes = 480 + Math.floor(tick) * 5
@@ -47,27 +48,33 @@ function plan(person, tick) {
   return person.hobby
 }
 
+// Resolve labels once, outside the per-resident simulation loop.
+const reasons = {
+  schedule: msg('schedule'), coffee: msg('coffeeReason'), music: msg('concert'),
+  closed: msg('closure'), rain: msg('shelterFromRain'),
+}
+
 function choose(person, tick, known) {
   const planned = plan(person, tick)
   let goal = planned
-  let reason = '日程'
+  let reasonId = 'schedule'
   if (known.has('coffee') && person.id % 3 !== 1) {
     goal = 5
-    reason = '免费咖啡'
+    reasonId = 'coffee'
   }
   if (known.has('music') && person.id % 3 !== 0) {
     goal = 4
-    reason = '音乐会'
+    reasonId = 'music'
   }
   if (known.has('closed') && goal === 1) {
     goal = person.id % 2 ? 4 : 5
-    reason = '闭馆改道'
+    reasonId = 'closed'
   }
   if (known.has('rain') && (goal === 4 || goal === 7)) {
     goal = person.id % 2 ? 5 : person.home
-    reason = '避雨'
+    reasonId = 'rain'
   }
-  return { planned, goal, reason }
+  return { planned, goal, reasonId, reason: reasons[reasonId] }
 }
 
 function doorstep(place) {
@@ -113,7 +120,7 @@ export function worldAt(until, events = []) {
       origin: from?.id ?? null,
       kind: event.kind,
       start: event.tick,
-      text: from ? from.name + ' 告诉我，' + label : '得知' + label,
+      text: from ? msg('heardFrom', { name: from.name, label }) : msg('heard', { label }),
     })
   }
   let now = 0
@@ -151,13 +158,13 @@ export function worldAt(until, events = []) {
         !p.decision ||
         goal !== p.goal ||
         choice.planned !== p.decision.planned ||
-        reason !== p.decision.reason
+        choice.reasonId !== p.decision.reasonId
       ) {
         p.decision = { ...choice, tick: now }
         p.decisions.push(p.decision)
       }
       if (goal !== p.goal) {
-        p.memory.push({ tick: now, text: reason + ' · 前往' + places[goal].name })
+        p.memory.push({ tick: now, text: msg('headedTo', { reason, place: places[goal].name }) })
         p.goal = goal
       }
       if (now > 0) Object.assign(p, walk(p, goal))
@@ -183,11 +190,11 @@ export function worldAt(until, events = []) {
           const where = places[site].name
           person.friends.add(other.id)
           other.friends.add(person.id)
-          person.memory.push({ tick: now, text: '在' + where + '遇见' + other.name })
-          other.memory.push({ tick: now, text: '在' + where + '遇见' + person.name })
+          person.memory.push({ tick: now, text: msg('encounter', { place: where, name: other.name }) })
+          other.memory.push({ tick: now, text: msg('encounter', { place: where, name: person.name }) })
           log.push({
             tick: now,
-            text: person.name + ' 和 ' + other.name + ' 在' + where + '相遇',
+            text: msg('meetingLog', { first: person.name, second: other.name, place: where }),
             meeting: true,
           })
         }

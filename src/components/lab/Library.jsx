@@ -1,3 +1,5 @@
+import { decisionLabel } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import ReadingTrail from './ReadingTrail.jsx'
 import Transfer from './Transfer.jsx'
 import { comparePapers } from './research.js'
@@ -91,10 +93,10 @@ export default function Library({
   const [playing, setPlaying] = useState(false)
   const [mode, setMode] = useState(startSaved ? 'saved' : 'map')
   const terms = mode === 'saved' ? query : queryTerms(query)
-  const [scope, setScope] = useState('全部')
+  const [scope, setScope] = useState('all')
   useEffect(() => {
     setMode(startSaved ? 'saved' : 'map')
-    setScope('全部')
+    setScope('all')
   }, [startSaved])
   const [zoom, setZoom] = useState(scene?.resume?.zoom ?? 1)
   const viewCenter = useRef(scene?.resume?.center || [.5,.5])
@@ -131,17 +133,17 @@ export default function Library({
   }, [chosen, active])
   const filters = useMemo(
     () => ({
-      全部: (p) => saved[p.id] || batch.includes(p.id) || queue.includes(p.id) || decisions[p.id],
-      收藏: (p) => saved[p.id]?.star,
-      批注: (p) => saved[p.id]?.note,
-      待审: (p) =>
+      all: (p) => saved[p.id] || batch.includes(p.id) || queue.includes(p.id) || decisions[p.id],
+      saved: (p) => saved[p.id]?.star,
+      notes: (p) => saved[p.id]?.note,
+      pending: (p) =>
         (batch.includes(p.id) || queue.includes(p.id)) &&
-        !['保留', '排除'].includes(decisions[p.id]?.[reviewMode]),
-      已审: (p) => ['保留', '排除'].includes(decisions[p.id]?.[reviewMode]),
+        !['keep', 'exclude'].includes(decisions[p.id]?.[reviewMode]),
+      done: (p) => ['keep', 'exclude'].includes(decisions[p.id]?.[reviewMode]),
     }),
     [saved, batch, queue, decisions, reviewMode],
   )
-  const records = useMemo(() => [...index.values()].filter(filters.全部), [filters, index])
+  const records = useMemo(() => [...index.values()].filter(filters.all), [filters, index])
   const library = useMemo(
     () =>
       filterPapers(
@@ -196,7 +198,7 @@ export default function Library({
     setLocal(null)
     setGroup(nextGroup)
     setMode(nextMode)
-    setScope('全部')
+    setScope('all')
     setLimit(30)
   }
   function reset() {
@@ -226,15 +228,15 @@ export default function Library({
       !chosen &&
       queue.length === batch.length &&
       queue.every((id) => batch.includes(id)) ? (
-        <small>当前复核清单</small>
+        <small>{msg('currentReviewList')}</small>
       ) : (
         <button className="lab-primary" onClick={review}>
-          送到 IssueLab · {queue.length}
+          {msg('sendToIssuelab')} {queue.length}
         </button>
       )}
       <div className="lab-tags">
         {queue.map((id) => (
-          <button key={id} onClick={() => add(id)} data-tip="移出复核">
+          <button key={id} onClick={() => add(id)} data-tip={msg('removeFromReview')}>
             {index.get(id).name} −
           </button>
         ))}
@@ -262,8 +264,8 @@ export default function Library({
             <LuSearch />
             <input
               type="search"
-              aria-label="筛选文献"
-              placeholder={mode === 'saved' ? '论文、批注、判断依据' : '论文、作者、年份'}
+              aria-label={msg('filterPapers')}
+              placeholder={mode === 'saved' ? msg('papersNotesOrEvidence') : msg('paperAuthorOrYear')}
               value={query}
               onChange={(e) => {
                 if (inspect) select(null)
@@ -279,16 +281,16 @@ export default function Library({
           {!list && (
             <>
               <button
-                data-tip="缩小图谱"
-                aria-label="缩小图谱"
+                data-tip={msg('zoomOut')}
+                aria-label={msg('zoomOut')}
                 disabled={zoom <= (group ? 1 : 0.75)}
                 onClick={() => setZoom(zoom - 0.25)}
               >
                 <LuZoomOut />
               </button>
               <button
-                data-tip="放大图谱"
-                aria-label="放大图谱"
+                data-tip={msg('zoomIn')}
+                aria-label={msg('zoomIn')}
                 disabled={zoom === 2}
                 onClick={() => setZoom(zoom + 0.25)}
               >
@@ -296,12 +298,12 @@ export default function Library({
               </button>
             </>
           )}
-          <button data-tip="重置图谱" aria-label="重置图谱" onClick={reset}>
+          <button data-tip={msg('resetGraph')} aria-label={msg('resetGraph')} onClick={reset}>
             <LuRotateCcw />
           </button>
           <button
-            data-tip={list ? '精选图谱' : '全部文献'}
-            aria-label={list ? '精选图谱' : '全部文献'}
+            data-tip={list ? msg('curatedGraph') : msg('allPapers')}
+            aria-label={list ? msg('curatedGraph') : msg('allPapers')}
             onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
           >
             {list ? <LuNetwork /> : <LuList />}
@@ -310,20 +312,20 @@ export default function Library({
         {example && (
           <div className="query-chips">
             <span>
-              模拟分组 · {example.options.filter((_, i) => example.enabled[i]).join(' + ')} ·{' '}
+              {msg('simulatedGroups')} {example.options.filter((_, i) => example.enabled[i]).join(' + ')} ·{' '}
               {example.result}
             </span>
-            <button onClick={reset}>全部文献</button>
+            <button onClick={reset}>{msg('allPapers')}</button>
           </div>
         )}
         {pair.length === 1 && (
           <div className="query-chips">
-            <span>与 {pair[0].name} 对比 · 选另一篇</span>
-            <button onClick={() => setPair([])}>取消</button>
+            <span>{msg('and')} {pair[0].name} {msg('comparePickAnother')}</span>
+            <button onClick={() => setPair([])}>{msg('cancel')}</button>
           </div>
         )}
         {terms !== query.trim() && !chosen && mode !== 'saved' && (
-          <div className="query-chips" aria-label="提取的关键词">
+          <div className="query-chips" aria-label={msg('searchTerms')}>
             {terms.split(' ').map((word, i, parts) => (
               <button key={i} onClick={() => setQuery(parts.filter((_, j) => i !== j).join(' '))}>
                 {word} ×
@@ -332,7 +334,7 @@ export default function Library({
           </div>
         )}
         {mode === 'saved' && (
-          <div className="workspace-filter" role="group" aria-label="研究记录筛选">
+          <div className="workspace-filter" role="group" aria-label={msg('filterResearchRecords')}>
             {Object.entries(filters).map(([label, match]) => (
               <button
                 key={label}
@@ -343,7 +345,7 @@ export default function Library({
                   setLimit(30)
                 }}
               >
-                {label}
+                {msg('filter' + label[0].toUpperCase() + label.slice(1))}
                 <small>{records.filter(match).length}</small>
               </button>
             ))}
@@ -361,23 +363,23 @@ export default function Library({
                 <small>
                   {p.date}　
                   {p.archived
-                    ? '归档'
+                    ? msg('archived')
                     : p.remote
                       ? 'OpenAlex'
-                      : (p.work ? '精选' : '候选') + ' · ' + p.group}
+                      : (p.work ? msg('curated') : msg('candidate')) + ' · ' + themes[p.group].short}
                 </small>
                 <strong>{p.title}</strong>
                 <small>{p.author}</small>
                 {mode === 'saved' && saved[p.id]?.note && <em>{saved[p.id].note}</em>}
                 {mode === 'saved' && decisions[p.id]?.evidence && (
-                  <em>依据 · {decisions[p.id].evidence}</em>
+                  <em>{msg('evidence')} {decisions[p.id].evidence}</em>
                 )}
-                {mode === 'saved' && (filters.待审(p) || filters.已审(p)) && (
+                {mode === 'saved' && (filters.pending(p) || filters.done(p)) && (
                   <small className="desk-verdict">
                     {[
-                      filters.待审(p) && '待审',
-                      decisions[p.id]?.solo && '初审 · ' + decisions[p.id].solo,
-                      decisions[p.id]?.cross && '复核 · ' + decisions[p.id].cross,
+                      filters.pending(p) && msg('pending'),
+                      decisions[p.id]?.solo && msg('initial') + decisionLabel(decisions[p.id].solo),
+                      decisions[p.id]?.cross && msg('review') + decisionLabel(decisions[p.id].cross),
                     ]
                       .filter(Boolean)
                       .join('　')}
@@ -387,7 +389,7 @@ export default function Library({
             ))}
             {archived.map(([id, v]) => (
               <div key={id}>
-                <small>已离开候选库</small>
+                <small>{msg('noLongerInTheCatalog')}</small>
                 <a href={'https://arxiv.org/abs/' + id} target="_blank" rel="noreferrer">
                   {typeof v.title === 'string' ? v.title : id}
                 </a>
@@ -398,30 +400,30 @@ export default function Library({
               !archived.length &&
               (mode === 'saved' ? (
                 <div className="desk-empty">
-                  <strong>{records.length ? '没有符合筛选的研究记录' : '从一篇论文开始'}</strong>
+                  <strong>{records.length ? msg('noMatchingRecords') : msg('startWithAPaper')}</strong>
                   <small>
                     {records.length
-                      ? '试试其他关键词或年份。'
-                      : '收藏、批注或加入复核的论文会出现在这里。'}
+                      ? msg('emptySearchHint')
+                      : msg('emptyDesk')}
                   </small>
                   <button
                     onClick={() => {
                       if (!records.length) return reset()
-                      setScope('全部')
+                      setScope('all')
                       setYear(maxYear)
                       setQuery('')
                       setGroup('')
                     }}
                   >
-                    {records.length ? '清除筛选' : '浏览研究图谱'}
+                    {records.length ? msg('clearFilters') : msg('browseGraph')}
                   </button>
                 </div>
               ) : (
-                <button onClick={reset}>无匹配 · 返回图谱</button>
+                <button onClick={reset}>{msg('noMatchesBackToGraph')}</button>
               ))}
             {limit < visible.length && (
               <button onClick={() => setLimit(limit + 30)}>
-                再看 {Math.min(30, visible.length - limit)} 篇
+                {msg('show')} {Math.min(30, visible.length - limit)} {msg('more')}
               </button>
             )}
           </div>
@@ -450,12 +452,12 @@ export default function Library({
         )}
         {!list && !chosen && query && additional > 0 && (
           <button className="atlas-more" onClick={() => filter(group, 'all')}>
-            另有 {additional} 篇候选
+            {msg('another')} {additional} {msg('candidates')}
           </button>
         )}
         <div className="sim-time atlas-time">
           <button
-            aria-label={running ? '暂停演化' : '播放演化'}
+            aria-label={running ? msg('pauseTimeline') : msg('playTimeline')}
             onClick={() => {
               if (inspect) select(null)
               if (year === maxYear) setYear(minYear)
@@ -467,7 +469,7 @@ export default function Library({
           <div className="atlas-years">
             <input
               type="range"
-              aria-label="收录截至年份"
+              aria-label={msg('includePapersThroughYear')}
               style={{ '--progress': ((year - minYear) / (maxYear - minYear)) * 100 + '%' }}
               min={minYear}
               max={maxYear}
@@ -487,7 +489,7 @@ export default function Library({
       <LabSide back={back} detail={inspect != null} key={inspect || 'library'}>
         {inspect && !chosen ? (
           <>
-            <h2>这篇论文不在当前快照中</h2>
+            <h2>{msg('missingSnapshot')}</h2>
             <a
               className="lab-reference"
               href={
@@ -496,14 +498,14 @@ export default function Library({
               target="_blank"
               rel="noreferrer"
             >
-              查看原始来源
+              {msg('viewOriginalSource')}
             </a>
-            <button onClick={() => select(null)}>返回研究图谱</button>
+            <button onClick={() => select(null)}>{msg('backToResearchGraph')}</button>
           </>
         ) : comparing ? (
           <div className="pair-result">
             <button className="atlas-catalog" onClick={() => setPair([])}>
-              回到 {chosen.name}
+              {msg('returnTo')} {chosen.name}
             </button>
             <Compare items={pair} open={open} year={year} />
           </div>
@@ -523,7 +525,7 @@ export default function Library({
                       setLocal(local === inspect ? null : inspect)
                     }}
                   >
-                    {local === inspect ? '全部节点' : '仅看关联'}
+                    {local === inspect ? msg('allNodes') : msg('relatedOnly')}
                   </button>
                   <button
                     className="atlas-local"
@@ -533,7 +535,7 @@ export default function Library({
                       select(null)
                     }}
                   >
-                    对比
+                    {msg('libraryCompare')}
                   </button>
                 </>
               )
@@ -545,10 +547,10 @@ export default function Library({
         ) : (
           <>
             <div className="atlas-kicker">
-              <small>{updated} · 数据快照</small>
+              <small>{updated} {msg('snapshot')}</small>
               <button
-                aria-label="收藏与批注"
-                data-tip="研究工作台 · 收藏与批注"
+                aria-label={msg('savedPapersAndNotes')}
+                data-tip={msg('savedNotesHint')}
                 aria-pressed={mode === 'saved'}
                 onClick={workspace}
               >
@@ -557,13 +559,13 @@ export default function Library({
             </div>
             <h2>
               {mode === 'saved'
-                ? '研究工作台'
+                ? msg('researchDesk')
                 : group
                   ? themes[group].label
                   : list
-                    ? '全部文献'
-                    : '研究图谱'}
-              <em aria-live="polite">{visible.length} 篇</em>
+                    ? msg('allPapers')
+                    : msg('researchGraph')}
+              <em aria-live="polite">{msg('paperCount', { count: visible.length })}</em>
             </h2>
             {mode === 'saved' && (
               <Workbench
@@ -580,7 +582,7 @@ export default function Library({
                   restore={(next) => {
                     restore(next)
                     setSaved(next.saved)
-                    setScope('全部')
+                    setScope('all')
                     setGroup('')
                     setQuery('')
                     setYear(maxYear)
@@ -599,12 +601,12 @@ export default function Library({
                 }}
               >
                 <LuPlay />
-                沿引用读懂记忆研究
+                {msg('exploreMemoryThroughCitations')}
               </button>
             )}
             {group && (
               <button className="atlas-all" onClick={() => filter('')}>
-                全部主题
+                {msg('allTopics')}
               </button>
             )}
             {queuePanel}
@@ -622,7 +624,7 @@ export default function Library({
             )}
             {visible.length === 0 && mode !== 'saved' && (
               <div className="query-chips">
-                {['遗忘', '社会', '记忆'].map((t) => (
+                {[msg('forgetting'), msg('society'), msg('memory')].map((t) => (
                   <button
                     key={t}
                     onClick={() => {
@@ -658,9 +660,9 @@ export default function Library({
             )}
             {!list && visible.length > 0 && (
               <div className="atlas-key">
-                <span>引用</span>
-                <span>共同主题</span>
-                <span>被引量</span>
+                <span>{msg('citation')}</span>
+                <span>{msg('sharedTopic')}</span>
+                <span>{msg('citations')}</span>
               </div>
             )}
             {(list || additional > 0 || (!query.trim() && visible.length > 0)) && (
@@ -671,23 +673,23 @@ export default function Library({
                 {list ? (
                   <>
                     <LuNetwork />
-                    精选图谱
+                    {msg('curatedGraph')}
                   </>
                 ) : (
                   <>
                     <LuList />
-                    扩展至文献库 · {library.filter((p) => p.year <= year).length}
+                    {msg('expandToCatalog')} {library.filter((p) => p.year <= year).length}
                   </>
                 )}
               </button>
             )}
             {!list && !query && recent.length > 0 && (
               <div className="atlas-latest">
-                <h3>近期收录</h3>
+                <h3>{msg('recentlyAdded')}</h3>
                 {recent.map((p) => (
                   <button
                     key={p.id}
-                    aria-label={'阅读 ' + p.name}
+                    aria-label={msg('read') + p.name}
                     style={{ '--ink': themes[p.group].color }}
                     onClick={() => open(p.id)}
                   >
@@ -697,14 +699,13 @@ export default function Library({
               </div>
             )}
             <div className="lab-context">
-              <h4 className="lab-caption">数据来源</h4>
+              <h4 className="lab-caption">{msg('dataSources')}</h4>
               <p>
-                按 arXiv 首次提交日期排列。精选 {papers.length} 篇，候选 {catalog.length - papers.length}{' '}
-                篇由 article-mcp 解析，尚未逐篇复核。
+                {msg('chronology')} {papers.length} {msg('candidateCount')} {catalog.length - papers.length}{' '}
+                {msg('candidateNote')}
               </p>
               <p>
-                实线取自 OpenAlex
-                收录的引用，圆点大小按被引量对数缩放。虚线只表示共同标签。图谱只展示精选论文。
+                {msg('graphLegend')}
               </p>
             </div>
           </>
@@ -745,19 +746,19 @@ function PaperDetails({
     <>
       <div className="atlas-kicker">
         <small>
-          {p.date} · {p.archived ? '归档' : p.remote ? '在线' : p.work ? '精选' : '候选'}
+          {p.date} · {p.archived ? msg('archived') : p.remote ? msg('online') : p.work ? msg('curated') : msg('candidate')}
         </small>
         <button
           style={{ marginLeft: 'auto' }}
-          aria-label="复制论文链接"
-          data-tip={copy ? undefined : '复制论文链接'} data-copied={copy || undefined}
+          aria-label={msg('copyPaperLink')}
+          data-tip={copy ? undefined : msg('copyPaperLink')} data-copied={copy || undefined}
           onClick={async () => setCopy(await copyText(shareUrl))}
         >
           {copy ? <LuCheck /> : <LuLink />}
         </button>
         <button
-          aria-label="收藏论文"
-          data-tip={data?.star ? '取消收藏' : '收藏论文'}
+          aria-label={msg('savePaper')}
+          data-tip={data?.star ? msg('unsavePaper') : msg('savePaper')}
           aria-pressed={!!data?.star}
           onClick={() => edit({ star: !data?.star })}
         >
@@ -765,7 +766,7 @@ function PaperDetails({
         </button>
       </div>
       {copy === false && (
-        <input aria-label="论文链接" value={shareUrl} readOnly onFocus={(e) => e.target.select()} />
+        <input aria-label={msg('paperLink')} value={shareUrl} readOnly onFocus={(e) => e.target.select()} />
       )}
       <div className="atlas-paper-title">
         <h2>{p.work ? p.name : p.title}</h2>
@@ -774,14 +775,14 @@ function PaperDetails({
       {!queued && (
         <button className="lab-primary" onClick={add}>
           <LuPlus />
-          加入复核
+          {msg('addToReview')}
         </button>
       )}
       {queuePanel}
       <small>
         {p.author}
-        {p.authors?.length > 1 ? ' 等' : ''} ·{' '}
-        {p.archived ? '已离开候选库' : p.remote ? '在线检索' : themes[p.group].label}
+        {p.authors?.length > 1 ? msg('coAuthors') : ''} ·{' '}
+        {p.archived ? msg('noLongerInTheCatalog') : p.remote ? msg('onlineSearch') : themes[p.group].label}
       </small>
       {p.work && (
         <>
@@ -798,37 +799,37 @@ function PaperDetails({
           href={'https://openalex.org/' + p.work}
           target="_blank"
           rel="noreferrer"
-          data-tip={updated + ' · 被引量'}
+          data-tip={updated + msg('citationsLabel')}
         >
-          OpenAlex · 被引 {p.cited.toLocaleString('en-US')}
+          {msg('openalexCited')} {p.cited.toLocaleString('en-US')}
         </a>
       )}
-      {p.work && ['社会', '记忆'].includes(p.group) && (
+      {p.work && ['society', 'memory'].includes(p.group) && (
         <button className="atlas-catalog" onClick={() => town(p.id)}>
-          到小镇观察居民记忆
+          {msg('exploreMemoryInTown')}
         </button>
       )}
       <label className="atlas-note">
-        <span className="lab-caption"><LuNotebookPen aria-hidden /> 我的批注</span>
+        <span className="lab-caption"><LuNotebookPen aria-hidden /> {msg('myNotes')}</span>
         <textarea
           rows={3}
           maxLength={1600}
           value={data?.note || ''}
-          placeholder="仅保存在这台设备"
-          aria-label="论文批注"
+          placeholder={msg('storedOnlyOnThisDevice')}
+          aria-label={msg('notesOnThisPaper')}
           onChange={(e) => edit({ note: e.target.value })}
         />
       </label>
-      {error && <small role="alert">本地存储不可用，改动仅在当前页面保留。</small>}
+      {error && <small role="alert">{msg('unsavedNote')}</small>}
       {edges.length > 0 && (
         <>
-          <h3>精选关联</h3>
+          <h3>{msg('relatedSelections')}</h3>
           {edges.map(({ from, to, citation }) => {
             const q = from === p ? to : from
             return (
               <button key={q.id} className="atlas-relation" onClick={() => open(q.id)}>
                 <span>{q.name}</span>
-                <small>{!citation ? '同主题' : from === p ? '引用' : '被引'}</small>
+                <small>{!citation ? msg('sameTopic') : from === p ? msg('citation') : msg('cited')}</small>
               </button>
             )
           })}

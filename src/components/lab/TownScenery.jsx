@@ -148,7 +148,7 @@ export function Block({ showLabel = true, id, kind, name, active, night, interac
       )}
       {highlight && <path d="M-108 0L0-54 108 0 0 54Z" fill="#ffe89733" stroke="#ffdf92" strokeWidth="4" />}
       {showLabel && civic && !interactive && (
-        <g transform={'translate(0 ' + (kind === 'park' ? -86 : -h - 64) + ')'}>
+        <g className="building-sign" transform={'translate(0 ' + (kind === 'park' ? -86 : -h - 64) + ')'}>
           <rect
             x="-45"
             y="-18"

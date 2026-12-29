@@ -1,3 +1,5 @@
+import { decisionLabel } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import { papers, related, updated } from './papers.js'
 import { lastVisit } from '../study/visits.js'
 
@@ -51,19 +53,19 @@ export function report(items, notes = {}, decisions = {}) {
       '## ' + clean(p.title),
       p.date + ' · ' + clean(p.authors?.join(', ') || p.author) + ' · ' + p.url,
       p.work && clean(p.summary),
-      note?.note && '批注　' + clean(note.note),
-      d.checked && '已核对记录',
-      d.evidence && '依据　' + clean(d.evidence),
-      d.solo && '直接审核　' + d.solo,
-      d.cross && '独立复核　' + d.cross,
-      conflict && '**两轮判断不一致**',
-      !d.cross && !d.solo && '未表决',
+      note?.note && msg('note') + clean(note.note),
+      d.checked && msg('recordChecked'),
+      d.evidence && msg('researchEvidence') + clean(d.evidence),
+      d.solo && msg('researchDirectReview') + decisionLabel(d.solo),
+      d.cross && msg('researchCrossCheck') + decisionLabel(d.cross),
+      conflict && msg('conflict'),
+      !d.cross && !d.solo && msg('noDecision'),
     ]
       .filter(Boolean)
       .join('\n\n')
   })
   return (
-    ['# 研究记录', '图谱快照 ' + updated + ' · ' + items.length + ' 篇', ...blocks].join('\n\n') + '\n'
+    ['# ' + msg('researchNotes'), msg('graphSnapshot') + updated + ' · ' + msg('paperCount', { count: items.length }), ...blocks].join('\n\n') + '\n'
   )
 }
 const bibText = (s) =>

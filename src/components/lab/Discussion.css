@@ -550,3 +550,20 @@
 .voice-evidence { margin-block:10px; font-size:14px; }
 .voice-evidence p { margin-block:8px; color:var(--muted); font:14px/1.75 var(--dt-font-sans); }
 .voice-evidence button { display:flex; text-align:left; color:var(--gold); }
+
+/* Keep a long role name within its own lane on phones. */
+:lang(en).issue-voices button span {
+  width:100%;
+  text-align:center;
+  white-space:normal;
+  text-wrap:balance;
+  line-height:1.2;
+}
+@media(max-width:430px) {
+  :lang(en).issue-voices button span { font-size:12px }
+}
+@media (max-width: 420px) and (max-height: 635px) {
+  :lang(en).discussion .issue-board { padding-top:0;gap:4px }
+  :lang(en).discussion .issue-origin span { display:none }
+  :lang(en).discussion .issue-voices { --lane:76px }
+}

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/town.js'
 import './TownMap.css'
 import { Block, project, TownGround, ResidentGlyph } from './TownScenery.jsx'
 import { useState } from 'react'
@@ -34,7 +35,7 @@ function Walker({ person, offset, select, picked, muted, moving, heard, fresh, e
         </i>
       )}
       <span>
-        {person.name} · {person.at == null ? '去' : ''}
+        {person.name} · {person.at == null ? msg('to') : ''}
         {places[person.goal].name}
       </span>
     </button>
@@ -86,7 +87,7 @@ export default function TownMap({
           transformOrigin: cx / 10 + '% ' + cy / 6.3 + '%',
         }}
       >
-        <svg viewBox="0 0 1000 630" role="img" aria-label="九处建筑与十位居民的模拟小镇">
+        <svg viewBox="0 0 1000 630" role="img" aria-label={msg('townMap')}>
           <TownGround />
           {places.map((p) => (
             <g key={p.id} transform={'translate(' + project(p.u, p.v).join(' ') + ')'}>
@@ -147,7 +148,7 @@ export default function TownMap({
                 aria-pressed={current}
                 data-hint={focus === kind}
                 disabled={!preview && (current || tick === DAY)}
-                style={{ left: x / 10 + '%', top: (y - (kind === 'music' ? 24 : 42)) / 6.3 + '%' }}
+                style={{ '--site-x': x / 10 + '%', '--site-y': (y - (kind === 'music' ? 24 : 42)) / 6.3 + '%' }}
                 onPointerEnter={() => setOver(kind)}
                 onPointerLeave={() => setOver(null)}
                 onFocus={() => setOver(kind)}
@@ -161,7 +162,7 @@ export default function TownMap({
                   <Icon />
                   {current || focus === kind ? action.text : site.name}
                   {focus === kind && !preview && (
-                    <small>{world.people.filter((p) => p.at === site.id).length} 人在场</small>
+                    <small>{world.people.filter((p) => p.at === site.id).length} {msg('peopleHere')}</small>
                   )}
                 </span>
               </button>
@@ -192,7 +193,7 @@ export default function TownMap({
         <button
           type="button"
           className="town-lens"
-          aria-label={zoom ? '还原地图' : '放大地图'}
+          aria-label={zoom ? msg('resetMap') : msg('zoomIn')}
           onClick={() => setZoom(!zoom)}
         >
           {zoom ? '−' : '＋'}
@@ -203,8 +204,8 @@ export default function TownMap({
           className="town-weather"
           data-site="rain"
           data-hint={focus === 'rain'}
-          data-tip="阵雨"
-          aria-label="天空 · 阵雨"
+          data-tip={msg('rain')}
+          aria-label={msg('skyRain')}
           aria-pressed={rain}
           disabled={rain || tick === DAY}
           onClick={() => intervene('rain')}

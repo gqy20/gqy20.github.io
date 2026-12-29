@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/town.js'
 import { timeLabel, interventions } from './town.js'
 
 export default function MemoryMap({ people, news, event, person, select }) {
@@ -40,8 +41,8 @@ export default function MemoryMap({ people, news, event, person, select }) {
           })}
         </svg>
         <div className="memory-center">
-          {event ? interventions[event.kind].text : '相识'}
-          <b>{event ? news.length + ' / ' + people.length : connections.length + ' 对'}</b>
+          {event ? interventions[event.kind].text : msg('connections')}
+          <b>{event ? news.length + ' / ' + people.length : connections.length + msg('pairs', { count: connections.length })}</b>
         </div>
         {people.map((p) => {
           const link = news.find((item) => item.to === p.id)
@@ -58,7 +59,7 @@ export default function MemoryMap({ people, news, event, person, select }) {
               onClick={() => select(p.id)}
             >
               {p.name}
-              <small>{!event ? p.friends.size + ' 人' : link ? timeLabel(link.tick) : '未知'}</small>
+              <small>{!event ? p.friends.size + msg('residents', { count: p.friends.size }) : link ? timeLabel(link.tick) : msg('unaware')}</small>
             </button>
           )
         })}

@@ -1,3 +1,6 @@
+import { carryView } from '../../i18n/handoff.js'
+import { convertDecisions } from './decisions.js'
+import { msg } from '../../i18n/lab.js'
 import { ticketState } from "./ticket.js"
 import { latestExperiment } from "../study/visits.js"
 import LabBar from "./LabBar.jsx"
@@ -16,7 +19,7 @@ import './Library.css'
 import './Interaction.css'
 import './Discussion.css'
 
-const sections = { trumanworld: '小镇', issuelab: '工作台', 'article-mcp': '图谱' }
+const sections = { trumanworld: msg('town'), issuelab: msg('workspace'), 'article-mcp': msg('graph') }
 
 export default function Laboratory({ navigation }) {
   const { desk, put, back } = navigation
@@ -65,30 +68,37 @@ export default function Laboratory({ navigation }) {
   const [batch, setBatch] = useState(() => restoreIds('batch', index, workspace))
   const scene = desk.scene
   const personal = desk.personal && batch.length > 0
-  const [decisions, setDecisions] = useState(() => workspace?.decisions ?? readStudy('review', {}))
+  const [decisions, setDecisions] = useState(() => convertDecisions(workspace?.decisions ?? readStudy('review', {})))
   const [mode, setMode] = useState(() =>
     (workspace?.mode ?? readStudy('review-mode')) === 'solo' ? 'solo' : 'cross',
   )
   const [receipt, setReceipt] = useState('')
   const capture = useRef(null)
+  function onLanguageSwitch(href) {
+    if (personal || desk.trail) return
+    const resume = ticketState(project, capture.current?.())
+    if (!resume) return
+    const resident = project === 'trumanworld' ? desk.inspect : undefined
+    carryView(href, 'lab', { project, resident, resume })
+  }
   function saveTicket() {
     const value = capture.current?.()
     const resume = ticketState(project, value)
-    if (!resume) return "请先选择可保存的内容"
+    if (!resume) return msg('chooseSomethingToSaveFirst')
     const text = value.text
-    if (!saveVisit("experiment", JSON.stringify({ project, text, resume }))) return "设备无法保存票根"
+    if (!saveVisit("experiment", JSON.stringify({ project, text, resume }))) return msg('saveTicketError')
     setReceipt(text)
-    return "票根已存入抽屉"
+    return msg('ticketSavedToDrawer')
   }
   const detail = desk.inspect != null
   const landing = desk.labParent && (!detail || desk.paperLanding)
   const target = detail
     ? sections[project]
     : desk.labSource === 'about'
-      ? '手记'
+      ? msg('notebook')
       : desk.labSource === 'drawer'
-        ? '抽屉'
-        : '项目'
+        ? msg('drawer')
+        : msg('project')
 
   useLayoutEffect(() => {
     remember('queue', queue)
@@ -168,15 +178,15 @@ export default function Laboratory({ navigation }) {
       back()
     } else put({ ...desk, project: id, inspect: null, paperId: null, paperLanding: false }, true)
   }
-  function record(text) {
+  function record(text, summary) {
     if (latestExperiment()?.resume) return
-    const entry = { project, text }
+    const entry = { project, text, summary }
     if (saveVisit('experiment', JSON.stringify(entry))) setReceipt(text)
   }
   function sendToReview() {
     const ids = queue.slice()
 
-    record('送审 ' + ids.length + ' 篇文献')
+    record(msg('selectForReview', { count: ids.length }), { submitted: ids.length })
     setBatch(ids)
     change('issuelab', true)
   }
@@ -193,7 +203,7 @@ export default function Laboratory({ navigation }) {
     <dialog
       className="laboratory"
       data-framed={!!desk.scene?.frame}
-      aria-label="智能体实验室"
+      aria-label={msg('agentLab')}
       ref={dialog}
       onCancel={(event) => {
         event.preventDefault()
@@ -201,10 +211,10 @@ export default function Laboratory({ navigation }) {
         leave()
       }}
     >
-      <LabBar {...{ desk, put, control, leave, change, receipt, saveTicket }} label={landing ? sections[desk.labParent] : target} />
+      <LabBar {...{ desk, put, control, leave, change, receipt, saveTicket, onLanguageSwitch }} label={landing ? sections[desk.labParent] : target} />
       {storageError && (
         <small className="lab-warning" role="alert">
-          无法保存到设备，本次进度可手动导出。
+          {msg('storageWarning')}
         </small>
       )}
       <div className="lab-room" key={"trumanworld:" + (scene?.project === "trumanworld" ? scene.mask ?? "" : "")} hidden={project !== "trumanworld"}>
@@ -263,7 +273,7 @@ export default function Laboratory({ navigation }) {
               setRemote(remote)
               setQueue(workspace.queue)
               setBatch(workspace.batch)
-              setDecisions(workspace.decisions)
+              setDecisions(convertDecisions(workspace.decisions))
               setMode(workspace.mode)
             }}
             startSaved={desk.research}
