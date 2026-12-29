@@ -1,9 +1,11 @@
+import { locale } from '../i18n/routes.js'
+import { stages } from './en/editorial.js'
 // Dates mark the start of overlapping interests, not end dates for earlier work.
 function stage(id,label,period,theme,stageInsight,plate,names) {
   return {id,label,period,theme,stageInsight,plate,projects:names.map(name=>({name}))}
 }
 
-export const timelineStages = [
+const source = [
   stage('consumer','初识','2025.04','从听一篇论文开始',
     '最初，我只想把读不完的论文变成可以听的摘要。从提取文字、翻译到合成语音，我把这些小步骤串成了第一个工具。',
     'day',['pub2tts','SLAIS','ai_coding']),
@@ -23,3 +25,13 @@ export const timelineStages = [
     '用一条移动的分支讲清 Git，用一张图复盘研究过程。我在课程、交互实验和图表之间，练习把复杂的事情讲得直观一点。',
     'dusk',['vid-agent','slingshot','dsh-figure-workbench','Trail','nature-sound-detective','narra','dsh-showrunner','dance-os','hiro2','actl','feed','dsh-presentation-coach']),
 ]
+
+export function timelineFor(language) {
+  if (language !== 'en') return source
+  return source.map(item => {
+    if (!stages[item.id]) return item
+    const [label, theme, stageInsight] = stages[item.id]
+    return { ...item, label, theme, stageInsight }
+  })
+}
+export const timelineStages = timelineFor(locale)

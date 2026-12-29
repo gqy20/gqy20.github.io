@@ -1,3 +1,4 @@
+import { localPath } from '../i18n/routes.js'
 import { accounts } from './identity.js'
 import { FaGithub, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiGitee, SiBilibili } from 'react-icons/si'
@@ -10,6 +11,6 @@ export const SOCIAL_LINKS = [
   { name: 'Gitee',      url: accounts.Gitee,                   icon: SiGitee,       label: 'gitee.com/gqy20' },
   { name: 'Bilibili',   url: accounts.Bilibili,      icon: SiBilibili,    label: 'space.bilibili.com/500302320' },
   { name: 'ModelScope', url: accounts.ModelScope,     icon: 'modelscope',  label: 'modelscope.cn/profile/gqy2025' },
-  { name: 'RSS',        url: '/rss.xml',                                  icon: FaRss,         label: 'RSS / Atom feed' },
+  { name: 'RSS',        url: localPath('/rss.xml'),                                  icon: FaRss,         label: 'RSS / Atom feed' },
   { name: 'Email',      url: 'mailto:qingyu_ge@foxmail.com',              icon: FaEnvelope,    label: 'qingyu_ge@foxmail.com' },
 ]

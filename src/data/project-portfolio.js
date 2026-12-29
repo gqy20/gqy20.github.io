@@ -1,3 +1,5 @@
+import { locale } from '../i18n/routes.js'
+import { tracks, narratives } from './en/catalog.js'
 const portfolioConfig = {
   tracks: [
     { id: 'all', label: '全部项目', shortLabel: '全部' },
@@ -114,4 +116,18 @@ const portfolioConfig = {
   }
 }
 
-export default portfolioConfig
+export function catalogFor(language) {
+  if (language !== 'en') return portfolioConfig
+  return {
+    ...portfolioConfig,
+    tracks: portfolioConfig.tracks.map(track => {
+      if (!tracks[track.id]) return track
+      const [label, shortLabel] = tracks[track.id]
+      return { ...track, label, shortLabel }
+    }),
+    projects: Object.fromEntries(Object.entries(portfolioConfig.projects).map(([name, project]) =>
+      [name, narratives[name] ? { ...project, narrative: narratives[name] } : project])),
+  }
+}
+
+export default catalogFor(locale)

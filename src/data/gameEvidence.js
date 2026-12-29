@@ -1,5 +1,7 @@
+import { locale } from '../i18n/routes.js'
+import { recordings, runs, venues } from './en/portfolio.js'
 // Times are offsets in the published cuts, not simulation ticks or full play times.
-export const demos = {
+const sourceDemos = {
   town: {
     name: 'Truman World',
     title: '公寓停电调查',
@@ -41,11 +43,11 @@ export function startTime(search, duration) {
 }
 
 // Historical rule runs, not a live model or a counterfactual prediction.
-export const paths = [
+const sourcePaths = [
   {
     id: 'normal',
     name: '原址可用',
-    place: '广场',
+    venue: 'square', place: '广场',
     time: '06:15',
     result: '两人依照前一天的约定行动，没有发起改约',
     events: [
@@ -57,7 +59,7 @@ export const paths = [
   {
     id: 'brief',
     name: '短暂不可用',
-    place: '广场',
+    venue: 'square', place: '广场',
     time: '06:20',
     result: '广场在改约确认前恢复可用，双方仍按原约在广场见面',
     events: [
@@ -68,7 +70,7 @@ export const paths = [
   {
     id: 'long',
     name: '持续不可用',
-    place: '咖啡馆',
+    venue: 'cafe', place: '咖啡馆',
     time: '06:25',
     result: '双方确认改去咖啡馆，见面时间比原址可用时晚了十分钟',
     events: [
@@ -80,6 +82,24 @@ export const paths = [
     ],
   },
 ]
+
+// Timing, order and venue IDs always come from the original recordings and runs.
+export function demosFor(language) {
+  if (language !== 'en') return sourceDemos
+  return Object.fromEntries(Object.entries(sourceDemos).map(([id, demo]) => [id, {
+    ...demo, ...recordings[id],
+    chapters: demo.chapters.map(([at], i) => [at, ...recordings[id].chapters[i]]),
+  }]))
+}
+export function pathsFor(language) {
+  if (language !== 'en') return sourcePaths
+  return sourcePaths.map(path => ({
+    ...path, ...runs[path.id], place: venues[path.venue],
+    events: path.events.map(([at], i) => [at, runs[path.id].events[i]]),
+  }))
+}
+export const demos = demosFor(locale)
+export const paths = pathsFor(locale)
 
 export const integration = 'https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md'
 export const architecture =

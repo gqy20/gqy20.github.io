@@ -1,3 +1,5 @@
+import { locale } from '../../i18n/routes.js'
+import { notes as englishNotes } from '../../data/en/editorial.js'
 // Short display titles for the shelf and coffee slips. Full titles remain on
 // the articles and in the blog links’ accessible descriptions.
 const notes = {
@@ -9,8 +11,8 @@ const notes = {
   '260627_rag_kb_survey': ['8 款开源 RAG 知识库，怎么选？', '比较检索效果、部署难度和开源协议，看看怎样减少回答里的错误。'],
 }
 
-export function readingNote(post) {
-  return notes[post.id] || [post.title, post.excerpt?.split('。')[0]]
+export function readingNote(post, language = locale) {
+  return (language === 'en' ? englishNotes : notes)[post.id] || [post.title, post.excerpt?.split(/[。.!?]/)[0]]
 }
 
 export const illustrations = {

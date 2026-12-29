@@ -1,12 +1,14 @@
+import { locale } from '../i18n/routes.js'
+import { pages } from './en/portfolio.js'
 // Shared by the router, search, terminal and the static publisher.
-export const indexPage = {
+const index = {
   path: '/portfolio/',
   title: 'AI 游戏研发作品集',
   description:
     '在 Truman World 里，我让 NPC 根据各自的见闻调整计划。在 fakeOS 里，我让智能体像玩家一样读画面、找线索、解谜。',
   tags: '技术作品集 AI 游戏研发 工程档案 Portfolio',
 }
-export const townPage = {
+const town = {
   path: '/portfolio/truman-world/',
   title: 'Truman World',
   asset: 'town',
@@ -17,7 +19,7 @@ export const townPage = {
   section: 'compare',
   tags: '游戏研发 作品集 AI NPC UE5 角色决策 停电',
 }
-export const fakePage = {
+const playtest = {
   path: '/portfolio/fakeos/',
   title: 'fakeOS',
   asset: 'playtest',
@@ -29,11 +31,17 @@ export const fakePage = {
   section: 'feedback',
   tags: 'Playwright 盲玩 试玩 解谜 复盘 游戏研发 自动化',
 }
+export function portfolioFor(language) {
+  const localize = page => language === 'en' ? { ...page, ...pages[page.asset || 'index'] } : page
+  const [indexPage, townPage, fakePage] = [index, town, playtest].map(localize)
+  const casePages = [townPage, fakePage]
+  return { indexPage, townPage, fakePage, casePages, portfolioPages: [indexPage, ...casePages] }
+}
+export const { indexPage, townPage, fakePage, casePages, portfolioPages } = portfolioFor(locale)
+
 // Keep the repository slug intact for routing, git links and terminal paths.
 export const projectLabel = name => name === 'TrumanWorld' ? townPage.title : name
 
-export const casePages = [townPage, fakePage]
-export const portfolioPages = [indexPage, ...casePages]
 export const harnessPath = townPage.path + '#harness'
 export const toolsPath = fakePage.path + '#permissions'
 

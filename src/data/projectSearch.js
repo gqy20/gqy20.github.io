@@ -1,6 +1,8 @@
+import { locale } from '../i18n/routes.js'
+import translatedSearch from './en/projectSearch.js'
 // Share functional titles between the static document and in-app navigation.
 // An example adds editorial context to both the readable HTML and the live page.
-export const projectSearchInfo = {
+const sourceSearch = {
   trumanworld: ['多智能体 AI 小镇与社会模拟', '改变小镇的天气，再观察不同居民如何根据记忆调整当天的安排。'],
   issuelab: ['基于 GitHub Issues 的多智能体论文评审', '围绕同一篇论文，对照不同角色提出的质疑和补充证据，找到还需要验证的结论。'],
   'article-mcp': ['AI 文献检索与论文搜索 MCP 服务', '从 MemGPT 论文出发，沿引用图谱找到相关工作，再比较摘要和研究问题。'],
@@ -22,7 +24,11 @@ export const projectSearchInfo = {
   trendpluse: ['GitHub 开源趋势分析'],
 }
 
-export function projectSearchTitle(name) {
-  const entry = projectSearchInfo[name.toLowerCase()]
+const english = { ...sourceSearch, ...translatedSearch }
+export const projectSearchFor = language => language === 'en' ? english : sourceSearch
+export const projectSearchInfo = projectSearchFor(locale)
+
+export function projectSearchTitle(name, language = locale) {
+  const entry = projectSearchFor(language)[name.toLowerCase()]
   return entry ? name + ' — ' + entry[0] : name
 }

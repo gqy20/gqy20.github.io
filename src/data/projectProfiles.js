@@ -1,10 +1,12 @@
+import { locale } from '../i18n/routes.js'
+import translatedProfiles from './en/projectProfiles.js'
 // Editorial summaries of the public repositories. Steps describe a single
 // illustrative run, never a live request. Keep names identical to projects.json.
 function profile(kind, title, summary, steps, command) {
   return { kind, title, summary, steps:steps.split('|'), command }
 }
 
-export const profiles = {
+const sourceProfiles = {
   cc_plugins: profile('hook', '让 Claude Code 读懂一次失败', '一组研究顾问插件和开发工具。命令执行后，Hook 从输出中识别失败类型，记录它发生在哪个开发阶段。', '执行命令|捕获输出|识别阶段|归类错误'),
   bitcat: profile('cat', '在桌面边缘替你看守任务', '一只常驻 Windows 桌面的像素猫。它能记提醒、陪你聊天，在编码助手跑完长任务时叫你回来。', '接到任务|等待结果|提醒主人'),
   TrumanWorld: profile('town', '一个有记忆的 AI 小镇', '在微型实验里，让咖啡馆免费开放，观察消息如何改变居民的行动。也可以观看 UE5 客户端中的公寓调查。', '环境变化|形成记忆|居民行动'),
@@ -62,3 +64,7 @@ export const profiles = {
   ZoteroFlow: profile('document', '围绕 Zotero 整理研究文献', '在文献管理流程中加入辅助阅读和分析，帮助整理已有资料。', '浏览文献|阅读分析|整理发现'),
   'note-gen-image-sync': { kind:'archive', title:'NoteGen 图片同步仓库', summary:'为 NoteGen 笔记保存同步的图片资源。' },
 }
+
+const english = Object.fromEntries(Object.entries(sourceProfiles).map(([name, item]) => [name, { ...item, ...translatedProfiles[name] }]))
+export const profilesFor = language => language === 'en' ? english : sourceProfiles
+export const profiles = profilesFor(locale)

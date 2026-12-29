@@ -1,4 +1,6 @@
-export const topics = [
+import { locale } from '../i18n/routes.js'
+import { subjects } from './en/editorial.js'
+const source = [
   {
     slug: 'ai-agents', short: '多智能体', title: 'AI Agent 与多智能体协作',
     intro: '什么时候该把决定交给模型，什么时候该用代码固定流程？从一个带权限边界的助手开始，再看多个角色怎样共享证据、保留分歧。',
@@ -24,3 +26,7 @@ export const topics = [
     posts: ['260627_rag_kb_survey'],
   },
 ]
+
+export const topicsFor = language => language === 'en'
+  ? source.map(item => ({ ...item, ...subjects[item.slug] })) : source
+export const topics = topicsFor(locale)

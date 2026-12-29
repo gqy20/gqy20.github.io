@@ -1,6 +1,8 @@
+import { locale } from '../../i18n/routes.js'
+import { features } from '../../data/en/editorial.js'
 import { PiPlanetLight, PiFilesLight, PiCpuLight } from 'react-icons/pi'
 
-export const featured = [
+const source = [
   {
     id: 'trumanworld',
     caption: '多智能体社会模拟',
@@ -32,3 +34,7 @@ export const featured = [
     text: '从一个问题出发，沿引用找到相关研究。',
   },
 ]
+
+export const featuredFor = language => language === 'en'
+  ? source.map(item => ({ ...item, ...features[item.id] })) : source
+export const featured = featuredFor(locale)

@@ -1,3 +1,5 @@
+import { locale } from '../i18n/routes.js'
+import * as english from './en/gitCourse.js'
 import lessons from './gitLessons.json' with { type:'json' }
 
 const topics = [
@@ -38,11 +40,26 @@ const episodes = lessons.episodes.map(e=>({
   url:'https://www.bilibili.com/video/'+e.bvid+'/',
 }))
 
-export const GIT_COURSE = {
+const source = {
   slug:'git', title:lessons.title, description:lessons.tagline, episodes,
   seasons:[...new Set(episodes.map(e=>e.season))],
   totalDuration:clock(episodes.reduce((sum,e)=>sum+e.seconds,0)),
 }
+
+export function courseFor(language) {
+  if (language !== 'en') return source
+  const seasons = source.seasons.map((_, i) => 'Season ' + (i + 1))
+  return {
+    ...source, title: english.title, description: english.description, seasons,
+    episodes: episodes.map(episode => {
+      const [title, short, description] = english.lessons[episode.number] ||
+        [episode.title, episode.short, episode.description]
+      return { ...episode, title, short, description, topic: short, season: seasons[source.seasons.indexOf(episode.season)] }
+    }),
+  }
+}
+
+export const GIT_COURSE = courseFor(locale)
 
 export function getBilibiliPlayerUrl(bvid) {
   const params = new URLSearchParams({
