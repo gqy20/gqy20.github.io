@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-28T14:57:23.196Z",
+  "lastUpdated": "2026-12-29T01:19:31.079Z",
   "totalRepositories": 60,
   "totalProjects": 56,
   "totalRepositoryStars": 148,
@@ -314,7 +314,7 @@
         "language": "Python",
         "stars": 18,
         "forks": 2,
-        "issues": 7,
+        "issues": 1,
         "createdAt": "2026-03-07T09:33:56Z",
         "updatedAt": "2026-12-28T13:53:39Z",
         "category": "AI应用",
@@ -342,7 +342,7 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 276112,
+        "size": 276773,
         "license": "MIT License",
         "latestRelease": null,
         "latestTag": null,
@@ -2340,7 +2340,7 @@
       "language": "Python",
       "stars": 18,
       "forks": 2,
-      "issues": 7,
+      "issues": 1,
       "createdAt": "2026-03-07T09:33:56Z",
       "updatedAt": "2026-12-28T13:53:39Z",
       "category": "AI应用",
@@ -2368,7 +2368,7 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 276112,
+      "size": 276773,
       "license": "MIT License",
       "latestRelease": null,
       "latestTag": null,
