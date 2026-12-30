@@ -850,10 +850,6 @@
 .trail-body {
   margin-block: auto;
 }
-.trail-caption small {
-  color: var(--gold);
-  font: 15px var(--dt-font-mono);
-}
 .trail-caption h2 {
   font: 650 clamp(24px, 3vw, 44px)/1.4 var(--dt-font-serif);
   margin-top: 10px;
@@ -907,9 +903,17 @@
   font: clamp(16px, 1.6vw, 21px)/1.8 var(--dt-font-serif);
   min-height: 4em;
 }
-.reading-trail .atlas-catalog[aria-pressed='true'] {
-  color: var(--gold);
+.trail-path button:not(:last-child)::after {
+  content:'';position:absolute;left:100%;top:calc(50% - 16px);
+  width:9px;height:9px;transform:translate(-50%,-40%) rotate(-45deg);
+  border-top:2px solid currentColor;border-left:2px solid currentColor;
 }
+.reading-trail.research .lab-side .lab-body h2.trail-paper {
+  display:block;font:600 clamp(19px,1.7vw,26px)/1.4 var(--dt-font-serif);
+  overflow:visible;margin:10px 0 18px;text-wrap:pretty
+}
+.trail-source {display:block;margin-top:18px}
+.trail-source time {white-space:nowrap}
 @media (prefers-reduced-motion: no-preference) {
   .trail-caption,
   .trail-body p {

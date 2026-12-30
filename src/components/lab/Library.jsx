@@ -2,6 +2,7 @@ import { decisionLabel } from './decisions.js'
 import { msg } from '../../i18n/lab.js'
 import ReadingTrail from './ReadingTrail.jsx'
 import Transfer from './Transfer.jsx'
+import { recordIds } from './transfer.js'
 import { comparePapers } from './research.js'
 import { simulate } from '../study/Experiment.jsx'
 import LabSide from './LabSide.jsx'
@@ -255,6 +256,35 @@ export default function Library({
         exit={() => onTrail(false)}
       />
     )
+  const workspaceData = { index, saved, queue, batch, decisions, mode: reviewMode }
+  const transfer = (
+    <Transfer
+      local={workspaceData}
+      restore={(next) => {
+        restore(next)
+        setSaved(next.saved)
+        setScope('all')
+        setGroup('')
+        setQuery('')
+        setYear(maxYear)
+        setLimit(30)
+        setError(false)
+      }}
+    />
+  )
+  if (mode === 'saved' && !inspect && !recordIds(workspaceData).size) {
+    return (
+      <section className="research empty-workspace">
+        <div>
+          <LuBookmark aria-hidden />
+          <h2>{msg('startWithAPaper')}</h2>
+          <p>{msg('emptyDesk')}</p>
+          <button onClick={reset}><LuNetwork />{msg('browseGraph')}</button>
+          {transfer}
+        </div>
+      </section>
+    )
+  }
   const archived = mode === 'saved' ? Object.entries(saved).filter(([id]) => !index.has(id)) : []
   return (
     <div className="lab-workspace research">
@@ -400,22 +430,17 @@ export default function Library({
               !archived.length &&
               (mode === 'saved' ? (
                 <div className="desk-empty">
-                  <strong>{records.length ? msg('noMatchingRecords') : msg('startWithAPaper')}</strong>
-                  <small>
-                    {records.length
-                      ? msg('emptySearchHint')
-                      : msg('emptyDesk')}
-                  </small>
+                  <strong>{msg('noMatchingRecords')}</strong>
+                  <small>{msg('emptySearchHint')}</small>
                   <button
                     onClick={() => {
-                      if (!records.length) return reset()
                       setScope('all')
                       setYear(maxYear)
                       setQuery('')
                       setGroup('')
                     }}
                   >
-                    {records.length ? msg('clearFilters') : msg('browseGraph')}
+                    {msg('clearFilters')}
                   </button>
                 </div>
               ) : (
@@ -577,19 +602,7 @@ export default function Library({
                 resume={resume}
                 recent={index.get(lastVisit('paper'))}
               >
-                <Transfer
-                  local={{ index, saved, queue, batch, decisions, mode: reviewMode }}
-                  restore={(next) => {
-                    restore(next)
-                    setSaved(next.saved)
-                    setScope('all')
-                    setGroup('')
-                    setQuery('')
-                    setYear(maxYear)
-                    setLimit(30)
-                    setError(false)
-                  }}
-                />
+                {transfer}
               </Workbench>
             )}
             {!list && !query && !group && !example && (
@@ -665,22 +678,13 @@ export default function Library({
                 <span>{msg('citations')}</span>
               </div>
             )}
-            {(list || additional > 0 || (!query.trim() && visible.length > 0)) && (
+            {!list && (additional > 0 || (!query.trim() && visible.length > 0)) && (
               <button
                 className="atlas-catalog"
-                onClick={() => (onlyCandidates ? reset() : filter(group, list ? 'map' : 'all'))}
+                onClick={() => filter(group, 'all')}
               >
-                {list ? (
-                  <>
-                    <LuNetwork />
-                    {msg('curatedGraph')}
-                  </>
-                ) : (
-                  <>
-                    <LuList />
-                    {msg('expandToCatalog')} {library.filter((p) => p.year <= year).length}
-                  </>
-                )}
+                <LuList />
+                {msg('expandToCatalog')} {library.filter((p) => p.year <= year).length}
               </button>
             )}
             {!list && !query && recent.length > 0 && (
@@ -698,16 +702,14 @@ export default function Library({
                 ))}
               </div>
             )}
-            <div className="lab-context">
-              <h4 className="lab-caption">{msg('dataSources')}</h4>
+            {mode !== 'saved' && <details className="lab-context atlas-source">
+              <summary>{msg('dataSources')}</summary>
               <p>
                 {msg('chronology')} {papers.length} {msg('candidateCount')} {catalog.length - papers.length}{' '}
                 {msg('candidateNote')}
               </p>
-              <p>
-                {msg('graphLegend')}
-              </p>
-            </div>
+              {!list && <p>{msg('graphLegend')}</p>}
+            </details>}
           </>
         )}
       </LabSide>

@@ -43,14 +43,13 @@ export default function ReadingTrail({ discuss, active, step, setStep, open, exi
         </div>
         <div className="trail-body">
           <div className="trail-caption" key={step}>
-            <small>
-              {paper.year}　/　{paper.name}
-            </small>
             <h2>{title}</h2>
           </div>
-          <div className="trail-path">
+          <div className="trail-path" role="group" aria-label={msg('citationsOnThisTrail')}>
             {readingTrail.map(({ paper: p }, i) => (
-              <button key={p.id} data-past={i < step} aria-pressed={i === step} onClick={() => jump(i)}>
+              <button key={p.id} data-past={i < step}
+                aria-description={i > 0 && p.refs.includes(readingTrail[i - 1].paper.id)
+                  ? msg('citesPaper', { name: readingTrail[i - 1].paper.name }) : undefined} aria-pressed={i === step} onClick={() => jump(i)}>
                 <i>{p.year}</i>
                 <b>{p.name}</b>
               </button>
@@ -74,6 +73,7 @@ export default function ReadingTrail({ discuss, active, step, setStep, open, exi
             min="0"
             max={readingTrail.length - 1}
             value={step}
+            aria-valuetext={paper.year + ' · ' + paper.name}
             onChange={(e) => jump(Number(e.target.value))}
           />
           <span>
@@ -81,31 +81,14 @@ export default function ReadingTrail({ discuss, active, step, setStep, open, exi
           </span>
         </div>
       </div>
-      <LabSide back={exit} detail={false}>
+      <LabSide back={exit} detail={false} scrollKey={step}>
         <small>arXiv · {paper.id}</small>
-        <h2>{paper.name}</h2>
-        <p lang="en">{paper.title}</p>
+        <h2 className="trail-paper" lang="en">{paper.title}</h2>
         <button className="lab-primary" onClick={() => open(paper.id)}>
           {msg('viewPaper')}
         </button>
         {discuss && <button className="atlas-catalog" onClick={() => { run(false); discuss() }}>{msg('exploreTheMemoryBudgetDebate')}</button>}
-        <h3>{msg('citationsOnThisTrail')}</h3>
-        {readingTrail.slice(1).map(({ paper: p }, i) => {
-          const older = readingTrail[i].paper
-          return (
-            p.refs.includes(older.id) && (
-              <button
-                className="atlas-catalog"
-                aria-pressed={step === i + 1}
-                key={p.id}
-                onClick={() => jump(i + 1)}
-              >
-                {p.name} → {older.name}
-              </button>
-            )
-          )
-        })}
-        <small>OpenAlex · {updated}</small>
+        <small className="trail-source">{msg('citationSource')}<br />OpenAlex · <time dateTime={updated}>{updated}</time></small>
       </LabSide>
     </div>
   )

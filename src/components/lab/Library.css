@@ -464,3 +464,25 @@
    global reduced-motion rule supplies a nonzero transition duration. */
 .atlas-clip { overflow-anchor:none; }
 .atlas, .atlas-paper { transition-property:opacity; }
+
+.atlas-source summary {
+  cursor:pointer;min-height:44px;line-height:44px;color:var(--muted);font-size:14px;
+}
+.atlas-source summary:is(:hover,:focus-visible) {color:var(--gold)}
+.research.empty-workspace {
+  display:flex;align-items:safe center;justify-content:center;
+  height:100%;overflow:auto;padding:26px 6%;
+  background:radial-gradient(ellipse at 50% 42%, #163548, #0c192a 76%);
+}
+.empty-workspace>div {width:min(100%,440px);text-align:center}
+.empty-workspace>div>svg {width:42px;height:42px;color:var(--mint);margin:auto}
+.empty-workspace h2 {font:600 clamp(25px,3vw,36px) var(--dt-font-serif);margin:16px auto 12px}
+.empty-workspace p {color:var(--muted);margin:8px 0 24px}
+.empty-workspace>div>button {background:var(--mint);color:var(--navy);font-weight:600;padding:0 18px;border-radius:7px}
+.laboratory .empty-workspace>div>button:hover {background:var(--cream);color:var(--navy)}
+.empty-workspace .research-transfer {margin-top:28px;border:none}
+.empty-workspace .research-files {justify-content:center}
+.empty-workspace .research-transfer small {color:var(--muted)}
+.empty-workspace .research-transfer section {text-align:left}
+.empty-workspace .research-transfer .lab-primary {color:var(--navy);background:var(--gold);padding:8px 12px}
+.empty-workspace>div:has(.research-transfer section)>:not(.research-transfer) {display:none}

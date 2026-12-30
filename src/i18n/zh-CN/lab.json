@@ -123,7 +123,7 @@
   "expandToCatalog": "扩展至文献库 ·",
   "recentlyAdded": "近期收录",
   "read": "阅读 ",
-  "dataSources": "数据来源",
+  "dataSources": "数据来源与收录范围",
   "chronology": "按 arXiv 首次提交日期排列。精选",
   "candidateCount": "篇，候选",
   "candidateNote": "篇由 article-mcp 解析，尚未逐篇复核。",
@@ -268,5 +268,7 @@
   "conflictReview": "两轮均审核 {{total}} 篇，判断变化 {{changed}} 篇。",
   "shareExcerpts": "{{count}} 条评论中的 4 条节选",
   "crossCheck": "独立复核",
-  "showSummary": "查看讨论小结"
+  "showSummary": "查看讨论小结",
+  "citesPaper": "引用 {{name}}",
+  "citationSource": "箭头指向被引用的论文"
 }

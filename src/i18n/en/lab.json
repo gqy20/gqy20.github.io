@@ -123,7 +123,7 @@
   "expandToCatalog": "Expand to catalog ·",
   "recentlyAdded": "Recently added",
   "read": "Read ",
-  "dataSources": "Data sources",
+  "dataSources": "Sources and coverage",
   "chronology": "By first arXiv submission date. The graph has",
   "candidateCount": "curated papers and",
   "candidateNote": "candidates parsed by article-mcp and awaiting individual review.",
@@ -268,5 +268,7 @@
   "conflictReview": "Reviewed twice · {{total}}. Changed decisions · {{changed}}.",
   "shareExcerpts": "4 of {{count}} comments",
   "crossCheck": "Cross-check",
-  "showSummary": "View summary"
+  "showSummary": "View summary",
+  "citesPaper": "Cites {{name}}",
+  "citationSource": "Arrows point to cited papers"
 }

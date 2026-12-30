@@ -141,10 +141,10 @@ export default function Transfer({ local, restore }) {
       ) : (
         <>
           <div className="research-files">
-            <button disabled={!recordIds(local).size || busy} onClick={backup}>
+            {recordIds(local).size > 0 && <button disabled={busy} onClick={backup}>
               <LuDownload />
               {msg('backUpAll')}
-            </button>
+            </button>}
             <button disabled={busy} onClick={() => input.current.click()}>
               <LuUpload />
               {busy ? msg('reading') : msg('restoreBackup')}
