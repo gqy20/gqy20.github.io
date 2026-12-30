@@ -1,10 +1,6 @@
 {
   "noMatchesClearFilters": "无匹配 · 清除筛选",
   "cited": "被引",
-  "discussionLog": "讨论记录",
-  "commentsByUtcDate": "按 UTC 日期统计的评论量",
-  "comments": " 条评论",
-  "waitingForTurn": "等待发言",
   "quoted": "已引用",
   "newsSimulation": "看消息如何改变居民的日程",
   "compare": "对照",
@@ -271,5 +267,6 @@
   "comments_one": " 条评论",
   "conflictReview": "两轮均审核 {{total}} 篇，判断变化 {{changed}} 篇。",
   "shareExcerpts": "{{count}} 条评论中的 4 条节选",
-  "crossCheck": "独立复核"
+  "crossCheck": "独立复核",
+  "showSummary": "查看讨论小结"
 }

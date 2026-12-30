@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { threads } from '../../src/components/lab/discussions.js'
 import Discussion from '../../src/components/lab/Discussion.jsx'
 
 const tick = (ms = 11000) => act(() => vi.advanceTimersByTime(ms))
@@ -21,13 +22,33 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('证据直接可读，选择对照发言会暂停播放', () => {
+it('只对照已读发言，小结保留到最后', () => {
   render(view())
-  expect(document.querySelector('.voice-evidence p').textContent).toBeTruthy()
-  expect(document.querySelector('details')).toBeNull()
-  fireEvent.click(button(/对照批判评审/))
+  const thread = threads[0]
+  expect(screen.queryByText(thread.summary)).toBeNull()
+  expect(screen.queryByText(thread.voices[2].title)).toBeNull()
+  expect(document.querySelector('.voice-evidence')).toBeNull()
+  expect(document.querySelector('.issue-draft')).toBeNull()
+  fireEvent.click(button('正向评审'))
+  expect(document.querySelector('.voice-evidence')).toBeNull()
+  fireEvent.click(button('批判评审'))
+  const show = button('对照正向评审')
+  fireEvent.click(show)
   expect(selected()).toBe('批判评审')
+  expect(screen.getByText(thread.voices[2].body)).toBeTruthy()
+  expect(screen.getByText(thread.voices[1].body)).toBeTruthy()
   expect(button('继续讨论')).toBeDefined()
+  fireEvent.click(show)
+  expect(screen.queryByText(thread.voices[1].body)).toBeNull()
+  fireEvent.click(show)
+  const body = document.querySelector('.lab-body')
+  body.scrollTop = 140
+  fireEvent.click(button('数字分身'))
+  expect(body.scrollTop).toBe(0)
+  fireEvent.click(button(/^批判评审/))
+  expect(document.querySelector('.voice-evidence blockquote')).toBeNull()
+  fireEvent.click(button('查看讨论小结'))
+  expect(screen.getByText(thread.summary)).toBeTruthy()
 })
 
 it('自动串起四条评论，停在小结；引用分歧生成草稿，不自动提交', () => {
@@ -59,7 +80,7 @@ it('后台停止计时，恢复后接续原进度；选择发言、引用或写�
   rerender(view())
   tick(2500)
   expect(selected()).toBe('正向评审')
-  fireEvent.click(button(/批判评审 ·/))
+  fireEvent.click(button(/批判评审/))
   tick()
   expect(selected()).toBe('批判评审')
   fireEvent.click(button('继续讨论'))

@@ -150,28 +150,8 @@
 .discussion[data-ended='true'] .voice-mark {
   opacity: 1;
 }
-.issue-board .voice-transcript {
-  position: relative;
-  box-sizing: border-box;
-  border-radius: 18px;
-  background: #12283e;
-  box-shadow: 0 14px 32px #03101c38;
-  padding: 22px clamp(20px, 2.5vw, 34px);
-  min-height: 198px;
-  align-self: stretch;
-}
-.discussion[data-ended='false'] .issue-board .voice-transcript::before {
-  content: '';
-  width: 18px;
-  height: 18px;
-  position: absolute;
-  top: -9px;
-  left: var(--pointer);
-  transform: translateX(-50%) rotate(45deg);
-  background: #12283e;
-}
+.discussion .voice-transcript small { color:var(--voice); flex-wrap:wrap }
 .voice-transcript small {
-  color: var(--voice);
   font: 14px var(--dt-font-mono);
 }
 .voice-transcript h2 {
@@ -250,51 +230,6 @@
 .issue-progress .speaking::after {
   scale: var(--fraction, 0) 1;
 }
-.voice-detail .voice-transcript {
-  display: none;
-}
-.issue-history > small {
-  display: block;
-  margin: 0 0 12px;
-  letter-spacing: 0.12em;
-}
-.issue-history button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: left;
-  gap: 12px;
-  width: 100%;
-  border-radius: 12px;
-  padding: 12px 10px;
-  color: var(--voice);
-}
-.issue-history button[aria-pressed='true'] {
-  background: #1c354d;
-}
-.issue-history button.upcoming {
-  opacity: 0.62;
-}
-.issue-history .voice-mark {
-  width: 32px;
-  height: 32px;
-}
-.issue-history span {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-}
-.issue-history b {
-  font: 600 16px/1.45 var(--dt-font-serif);
-  color: var(--cream);
-}
-.issue-history .upcoming b {
-  font-size: 14px;
-  font-weight: 400;
-}
-.issue-history button:hover b {
-  color: var(--gold);
-}
 .voice-actions {
   justify-content: space-between;
   font-size: 14px;
@@ -360,11 +295,6 @@
   .voice-transcript {
     animation: lab-aside 0.32s ease-out;
   }
-  .issue-history button {
-    transition:
-      background 0.25s,
-      opacity 0.35s;
-  }
   @keyframes voice-flow {
     from {
       stroke-dashoffset: 3;
@@ -425,13 +355,6 @@
   .issue-voices button span {
     font-size: 13px;
   }
-  .issue-board .voice-transcript,
-  .issue-history {
-    display: none;
-  }
-  .voice-detail .voice-transcript {
-    display: block;
-  }
   .voice-detail {
     margin: 6px 0;
   }
@@ -489,9 +412,6 @@
   .discussion .issue-origin span {
     display: none;
   }
-  .voice-detail .voice-transcript {
-    display: block;
-  }
 }
 .voice-transcript time {
   margin-left: auto;
@@ -503,20 +423,6 @@
   font: 12px/1.6 var(--dt-font-mono);
   margin-top: 8px;
   overflow-wrap: anywhere;
-}
-.thread-days {
-  display: flex;
-  gap: 4px;
-  align-items: end;
-  margin: 0 0 14px;
-}
-.thread-days i {
-  width: 16px;
-  background: #74c6b690;
-  border-radius: 4px 4px 0 0;
-}
-.thread-days i:hover {
-  background: var(--mint);
 }
 @media (max-width: 420px) {
   .voice-transcript time {
@@ -547,10 +453,25 @@
   width: 20px;
   border-radius: 50%;
 }
-.voice-evidence { margin-block:10px; font-size:14px; }
-.voice-evidence p { margin-block:8px; color:var(--muted); font:14px/1.75 var(--dt-font-sans); }
-.voice-evidence button { display:flex; text-align:left; color:var(--gold); }
-
+@media (min-width:901px) {
+  .lab-workspace.discussion { grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr) }
+  .discussion .lab-side { display:flex;flex-direction:column }
+  .discussion .lab-body { margin-block:auto;max-width:520px;width:100%;align-self:center }
+  .discussion .issue-board { gap:clamp(32px,7vh,76px) }
+  .discussion .issue-origin strong { font-size:clamp(30px,3.1vw,50px) }
+  .discussion .voice-transcript h2 { margin:20px 0 12px }
+  .discussion .voice-transcript p { font:clamp(17px,1.4vw,22px)/1.85 var(--dt-font-serif) }
+}
+.voice-evidence { margin:12px 0; display:flex;flex-wrap:wrap;gap:2px 15px }
+.voice-evidence button,.voice-evidence a { font-size:14px; color:var(--gold) }
+.voice-evidence button[aria-pressed=true] { text-decoration:underline;text-underline-offset:5px }
+.voice-evidence blockquote { width:100%;border-left:2px solid var(--voice);padding:4px 0 0 14px }
+.voice-evidence blockquote b { color:var(--voice) }
+.voice-evidence blockquote a { min-height:32px;text-align:left;justify-content:flex-start;color:var(--voice) }
+.voice-evidence blockquote p { margin:6px 0;font-size:15px;line-height:1.65 }
+.voice-transcript { overflow-wrap:anywhere }
+.discussion .voice-actions { margin-top:20px }
+@media(max-width:430px){.voice-transcript time {margin-left:0}}
 /* Keep a long role name within its own lane on phones. */
 :lang(en).issue-voices button span {
   width:100%;

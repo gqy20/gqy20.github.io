@@ -409,7 +409,7 @@ describe('项目场景', () => {
     fireEvent.click(d.querySelector('.issue-switch button:first-child'))
     expect(d.textContent).toContain('正向评审')
     expect(d.textContent).toContain('数字分身')
-    expect(d.textContent).toContain('协作草稿 · 0')
+    expect(d.textContent).not.toContain('协作草稿')
   })
   it('私人复核保留待定与证据，不在讨论中误写裁决', async () => {
     window.localStorage.setItem(

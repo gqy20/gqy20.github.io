@@ -1,10 +1,6 @@
 {
   "noMatchesClearFilters": "No matches · Clear filters",
   "cited": "Cited",
-  "discussionLog": "Discussion log",
-  "commentsByUtcDate": "Comments by UTC date",
-  "comments": " comments",
-  "waitingForTurn": "Waiting for turn",
   "quoted": "Quoted",
   "newsSimulation": "See how news changes a resident’s plans",
   "compare": "Compare ",
@@ -271,5 +267,6 @@
   "comments_one": " comment",
   "conflictReview": "Reviewed twice · {{total}}. Changed decisions · {{changed}}.",
   "shareExcerpts": "4 of {{count}} comments",
-  "crossCheck": "Cross-check"
+  "crossCheck": "Cross-check",
+  "showSummary": "View summary"
 }

@@ -1,9 +1,7 @@
 import { msg } from '../../i18n/lab.js'
-import { useLayoutEffect } from "react"
+import { useLayoutEffect, useState } from 'react'
 import { useDiscussion } from './useDiscussion.js'
-import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu'
-import { useState } from 'react'
-import { LuMessagesSquare, LuCheck, LuCopy, LuPlus, LuNotebookPen } from 'react-icons/lu'
+import { LuPlay, LuPause, LuRotateCcw, LuArrowUpRight, LuMessagesSquare, LuCheck, LuCopy, LuPlus, LuNotebookPen } from 'react-icons/lu'
 import { threads, issueDraft } from './discussions.js'
 import { copyText } from '../../utils/clipboard.js'
 import { readStudy, remember } from '../study/ambience.js'
@@ -11,8 +9,30 @@ import LabSide from './LabSide.jsx'
 
 import { VoiceMark, colors } from '../study/VoiceMark.jsx'
 
+function VoiceEvidence({ thread, peers, pause, running }) {
+  const [comparison, compare] = useState(null)
+  const other = !running && peers.includes(comparison) ? thread.voices[comparison] : null
+  return (
+    <div className="voice-evidence">
+      {peers.map(i => (
+        <button key={i} aria-pressed={other === thread.voices[i]} onClick={() => {
+          pause()
+          compare(other === thread.voices[i] ? null : i)
+        }}>
+          {msg('compare')}{thread.voices[i].role}
+        </button>
+      ))}
+      {other && <blockquote style={{ '--voice': colors[comparison] }}>
+        <a href={other.link} target="_blank" rel="noreferrer"><b>{other.title}</b><LuArrowUpRight /></a>
+        <p>{other.body}</p>
+      </blockquote>}
+    </div>
+  )
+}
+
 function DiscussionNotes({ exploreTown, thread, player, mask, back, review, browse, editing, setEditing }) {
-  const { index: active, ended, jump, pause, furthest } = player
+  const { index: active, ended, jump, pause, heard, running } = player
+  const peers = thread.contrast.filter(i => heard.has(i) && i !== active)
   const key = 'discussion-' + thread.number
   const [draft, update] = useState(() => {
     const saved = readStudy(key, {})
@@ -43,44 +63,12 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
   const included = !ended && draft.links.includes(speaker.link)
   const text = issueDraft(thread, draft.links, draft.question)
   return (
-    <LabSide detail back={back}>
-      <div className="issue-history" aria-label={msg('discussionLog')}>
-        <small>{msg('discussionLog')}</small>
-        <div className="thread-days" aria-label={msg('commentsByUtcDate')}>
-          {thread.stats.days.map((day) => (
-            <i
-              key={day.day}
-              data-tip={day.day + ' · ' + day.count + msg('comments', { count: day.count })}
-              style={{
-                height: 8 + (24 * day.count) / Math.max(...thread.stats.days.map((d) => d.count)) + 'px',
-              }}
-            />
-          ))}
-        </div>
-        {thread.voices.map((v, i) => (
-          <button
-            key={v.link}
-            aria-pressed={i === active}
-            style={{ '--voice': colors[i] }}
-            className={i > furthest ? 'upcoming' : ''}
-            onClick={() => jump(i)}
-          >
-            <VoiceMark index={i} />
-            <span>
-              {v.role}
-              <b aria-label={i > furthest ? msg('waitingForTurn') : undefined}>{i <= furthest ? v.title : '···'}</b>
-            </span>
-            {draft.links.includes(v.link) && <LuCheck aria-label={msg('quoted')} />}
-          </button>
-        ))}
-      </div>
+    <LabSide detail back={back} scrollKey={active}>
       <div className="voice-detail" onPointerDown={pause} onFocus={pause}>
         <Transcript {...{ thread, player }} />
-        {!ended && <div className="voice-evidence">
-          <p>{thread.summary}</p>
-          {exploreTown && thread.number === 61 && <button onClick={exploreTown}>{msg('newsSimulation')}</button>}
-          {thread.contrast.filter(i=>i!==active).map(i=><button key={i} onClick={()=>jump(i)}>{msg('compare')}{thread.voices[i].role}｜{thread.voices[i].title}</button>)}
-        </div>}
+        {!ended && thread.contrast.includes(active) && peers.length > 0 && (
+          <VoiceEvidence key={active} {...{ thread, peers, pause, running }} />
+        )}
         {ended ? (
           <button
             className="lab-primary compare-voices"
@@ -94,7 +82,7 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             <LuNotebookPen />
             {msg('quoteDisagreementAndAsk')}
           </button>
-        ) : (
+        ) : (!running || active > 0) && (
           <div className="voice-actions">
             <button className="lab-primary" aria-pressed={included} onClick={() => toggle(speaker.link)}>
               {included ? <LuCheck /> : <LuPlus />}
@@ -105,8 +93,10 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
             </a>
           </div>
         )}
+        {!ended && heard.has(thread.voices.length - 1) &&
+          <button className="atlas-catalog" onClick={() => jump(thread.voices.length)}>{msg('showSummary')}</button>}
       </div>
-      <button
+      {(editing || draft.links.length > 0 || draft.question !== thread.prompt) && <button
         className="atlas-catalog"
         aria-expanded={editing}
         onClick={() => {
@@ -116,7 +106,7 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
       >
         <LuNotebookPen />
         {msg('draft')} {draft.links.length} <span>{editing ? msg('collapse') : msg('edit')}</span>
-      </button>
+      </button>}
       {editing && (
         <div className="issue-draft" onFocus={pause}>
           <textarea
@@ -161,27 +151,27 @@ function DiscussionNotes({ exploreTown, thread, player, mask, back, review, brow
           )}
         </div>
       )}
+      {ended && exploreTown && thread.number === 61 && <button className="atlas-catalog" onClick={exploreTown}>{msg('newsSimulation')}</button>}
       {review && (
         <button className="atlas-catalog" onClick={review}>
           {msg('myReviewList')}
         </button>
       )}
-      <button className="atlas-catalog" onClick={browse}>
+      {(ended || draft.links.length > 0) && <button className="atlas-catalog" onClick={browse}>
         {msg('findEvidenceOnTheGraph')}
-      </button>
+      </button>}
     </LabSide>
   )
 }
 
 function Transcript({ thread, player }) {
-  const { index, ended, pause, running } = player
+  const { index, ended, running } = player
   const speaker = thread.voices[index]
   return (
     <div
       className="voice-transcript"
       key={index}
-      style={{ '--voice': colors[index] || 'var(--gold)', '--pointer': (index + 0.5) * 25 + '%' }}
-      onPointerDown={pause}
+      style={{ '--voice': colors[index] || 'var(--gold)' }}
       aria-live={running ? 'off' : 'polite'}
     >
       <small>
@@ -195,7 +185,7 @@ function Transcript({ thread, player }) {
               <i />
               <i />
             </span>
-            @{speaker.agent}
+            {speaker.role} · @{speaker.agent}
             <time dateTime={speaker.date}>
               {speaker.date.slice(5, 10)} {speaker.date.slice(11, 16)} UTC
             </time>
@@ -222,7 +212,7 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
     }
     return () => { capture.current = null }
   }, [capture, visible, thread, player, mask])
-  const { index, furthest, ended, running, jump, toggle, speed, faster, meter } = player
+  const { index, heard, ended, running, jump, toggle, speed, faster, meter } = player
   const control = ended ? msg('replayDiscussion') : running ? msg('pauseDiscussion') : msg('resumeDiscussion')
   return (
     <div className="lab-workspace discussion" data-running={running} data-ended={ended}>
@@ -267,7 +257,7 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
                   (80 - y)
                 return (
                   <g key={i} style={{ '--route': colors[i + 1] }}>
-                    <path d={d} className={i < furthest ? 'traversed' : ''} />
+                    <path d={d} className={heard.has(i + 1) ? 'traversed' : ''} />
                     {index === i + 1 && <path d={d} pathLength="100" className="signal-bead" />}
                   </g>
                 )
@@ -277,12 +267,12 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
               <button
                 key={v.link}
                 style={{ '--voice': colors[i] }}
-                aria-label={v.role + ' · ' + v.title}
+                aria-label={heard.has(i) ? v.role + ' · ' + v.title : v.role}
                 aria-pressed={index === i}
                 data-mentioned={
                   (thread.voices[index]?.mentions.includes('@' + v.agent) && i !== index) || undefined
                 }
-                className={i > furthest ? 'upcoming' : ''}
+                className={heard.has(i) ? '' : 'upcoming'}
                 onClick={() => jump(i)}
               >
                 <VoiceMark index={i} />
@@ -290,7 +280,6 @@ function Roundtable({ exploreTown, thread, choose, mask, capture, resume, visibl
               </button>
             ))}
           </div>
-          <Transcript {...{ thread, player }} />
           <div className="issue-controls" role="group" aria-label={msg('discussionPlayback')}>
             <button
               className="issue-play"

@@ -8,7 +8,13 @@ export function useDiscussion(thread, visible, mask, resume) {
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(reduced || resume != null)
   const [index, setIndex] = useState(() => resume ?? (mask === 2 ? 2 : mask || reduced ? 1 : 0))
-  const [furthest, setFurthest] = useState(index)
+  const [heard, setHeard] = useState(() => new Set(
+    resume == null ? [index] : thread.voices.slice(0, index + 1).map((_, i) => i)
+  ))
+  function select(next) {
+    setIndex(next)
+    setHeard(previous => new Set(previous).add(next))
+  }
   const clock = useRef(0)
   const meter = useRef(null)
   const ended = index === thread.voices.length
@@ -41,8 +47,7 @@ export function useDiscussion(thread, visible, mask, resume) {
       if (fraction >= 1) {
         clearInterval(timer)
         clock.current = 0
-        setIndex(index + 1)
-        setFurthest((n) => Math.max(n, index + 1))
+        select(index + 1)
       }
     }, 100)
     return () => clearInterval(timer)
@@ -51,21 +56,20 @@ export function useDiscussion(thread, visible, mask, resume) {
   function jump(next) {
     clock.current = 0
     meter.current?.style.setProperty('--fraction', '0')
-    setIndex(next)
-    setFurthest((n) => Math.max(n, next))
+    select(next)
     setPaused(true)
   }
   function toggle() {
     if (ended) {
       clock.current = 0
       setIndex(0)
-      setFurthest(0)
+      setHeard(new Set([0]))
       setPaused(false)
     } else setPaused((v) => !v)
   }
   return {
     index,
-    furthest,
+    heard,
     meter,
     running,
     ended,
