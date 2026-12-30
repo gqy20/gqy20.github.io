@@ -53,9 +53,6 @@
 @media(max-width:1100px) {
   .blog-post-main .chapter-index { display: block; }
 }
-@media(max-width:768px) {
-  .home-main .chapter-index { display: block; margin-bottom: -2.5rem; }
-}
 .chapter-index {
   position: sticky;
   top: 0;

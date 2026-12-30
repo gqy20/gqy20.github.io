@@ -46,7 +46,6 @@ export function PaperLinks({ children, active }) {
       if (current()) setMessage({ text: msg('stillLoading') })
     }, 2200)
     try {
-      if (path.split('?')[0] === '/archive') await import('../Hero')
       const article = post && await prepareArticle(post.id).catch(() => null)
       if (!current()) return
       if (post && !article) {

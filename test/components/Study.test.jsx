@@ -438,6 +438,8 @@ describe('书房手记和咖啡', () => {
     click('手记 · 关于我')
     click('黄昏，切换书房照片')
     click('作品')
+    expect(document.querySelector('.agent-workflow')).toBeTruthy()
+    expect(screen.getByRole('link', { name: '全部项目' }).getAttribute('href')).toContain('/projects?view=all')
     click(/IssueLab\s*科研协作/)
     expect(screen.getByText('进入讨论')).toBeDefined()
     dismissSheet()

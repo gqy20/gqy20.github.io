@@ -139,13 +139,6 @@ add(
   msg('studyHelp'),
 )
 add(
-  '/archive',
-  msg('engineeringArchive'),
-  msg('projectsAndEngineeringNotes'),
-  ['/projects', '/journey'],
-  msg('archiveHelp'),
-)
-add(
   '/courses',
   msg('courses'),
   msg('gitVisualized'),

@@ -18,6 +18,3 @@ body:has(.paper-about[open]) .blueprint .plan-terminal {visibility:hidden}
 @media(max-width:440px){
   .cover .bench-top .plan-terminal {min-width:36px;width:36px}
 }
-.archive-tools {display:flex;align-items:center;gap:4px}
-.archive-tools .plan-terminal {color:var(--dt-muted)}
-.archive-tools .plan-terminal:hover {color:var(--dt-accent)}

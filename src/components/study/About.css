@@ -97,17 +97,8 @@
 .note-page { padding-block: 22px 6px; }
 .note-page h3 { font-size: clamp(24px,2.1vw,30px); margin-bottom: 16px; }
 .note-page p { line-height: 1.85; margin: 0 0 12px; }
-.note-more { display:flex; gap: 22px; color: var(--signal); font-weight: 700; margin-top: 18px; }
+.note-more { display:flex; flex-wrap:wrap;gap:0 22px; color: var(--signal); font-weight: 700; margin-top: 18px; }
 .note-more :is(a,button):hover { text-decoration: underline; text-underline-offset: 5px; }
-.note-page .note-work {
-  justify-content: flex-start;
-  min-height: 64px;
-  width: 100%;
-  border-bottom: 1px solid var(--rule);
-}
-.note-work strong { font: 600 clamp(17px,1.5vw,21px) var(--dt-font-display); }
-.note-work svg:first-child { font-size: 28px; }
-.note-work small { margin-left: auto; }
 .note-page {
   --note-icon: 24px;
   --note-gap: 12px;
@@ -188,6 +179,4 @@
 :lang(en).study-sheet.paper-about h2 { letter-spacing:-.025em }
 @media(max-width:380px) {
   :lang(en).study-sheet.paper-about h2 { font-size:clamp(23px,7.5vw,28px) }
-  :lang(en).note-page .note-work { gap:6px }
-  :lang(en).note-page .note-work small { font-size:11px }
 }

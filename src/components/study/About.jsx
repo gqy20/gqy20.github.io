@@ -1,4 +1,5 @@
 import { msg } from '../../i18n/study.js'
+import AgentWorkflow from '../AgentWorkflow.jsx'
 import { timelineStages } from '../../data/timeline.js'
 import { introduction } from '../../data/identity.js'
 import { projectPath } from "../../utils/findContent.js"
@@ -26,11 +27,12 @@ const mail = SOCIAL_LINKS.find(item => item.name === 'Email')
 
 function Recent() {
   const { data, loading, error, retry } = useProjectsData()
-  const projects = (data?.allProjects || []).filter(p => !p.isArchived && p.updatedAt)
-    .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,3)
   const releases = (data?.allProjects || []).filter(({url,latestRelease:r}) =>
     url && r?.tagName && r.publishedAt && !r.prerelease && !r.draft
   ).sort((a,b)=>b.latestRelease.publishedAt.localeCompare(a.latestRelease.publishedAt)).slice(0,2)
+  const projects = (data?.allProjects || []).filter(p => !p.isArchived && p.updatedAt &&
+    !releases.some(r => r.name === p.name && r.latestRelease.publishedAt.slice(0, 10) === p.updatedAt.slice(0, 10)))
+    .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,3)
   const post = blog.posts[0]
   return <div className="note-now">
     {releases.length > 0 && <><h3>{msg('releases')}</h3>
@@ -117,20 +119,15 @@ export default function About({ navigation }) {
       </nav>
       <section className="sheet-scroll note-page" key={section}>
         {section === 'now' ? <Recent /> : section === 'research' ? <Research navigation={navigation} /> : section === 'work' ? <>
-          {featured.map(({ id, name, topic, Icon }) =>
-            <button className="note-work" key={id} onClick={() => open(id)}>
-              <Icon aria-hidden /><strong>{name}</strong><small>{topic}</small>
-            </button>
-          )}
+          <AgentWorkflow />
           <div className="note-more">
+            <button onClick={() => open('issuelab')}>IssueLab <span>{featured.find(p => p.id === 'issuelab').topic}</span></button>
             <StudyLink to="/projects?view=all">{msg('allProjects')}</StudyLink>
-            <StudyLink to="/archive">{msg('engineeringArchive')}</StudyLink>
           </div>
         </> : section === 'contact' ? <Contact /> : <>
-          <h3>{msg('onCuriosity')}</h3>
+          <h3>{msg('bioTitle')}</h3>
           {introduction.map(line => <p key={line}>{line}</p>)}
           <div className="note-more">
-            <button onClick={() => open('issuelab')}>{msg('viewDiscussion')}</button>
             <StudyLink to="/journey" data-tip={timelineStages.map(s=>s.label).join(" · ")}>{msg('journey')}</StudyLink>
           </div>
         </>}

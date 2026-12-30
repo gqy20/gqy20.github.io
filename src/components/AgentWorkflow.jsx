@@ -1,4 +1,5 @@
-import { msg } from '../i18n/archive.js'
+import { msg } from '../i18n/study.js'
+import './AgentWorkflow.css'
 import { useEffect, useRef, useState } from 'react'
 
 export default function AgentWorkflow() {
@@ -89,9 +90,10 @@ export default function AgentWorkflow() {
 
         timeline
         .addLabel('ingest')
+        .set(root, { attr: { 'data-phase': 'input' } }, 'ingest')
         .to('.agent-workflow__node--input', { opacity: 1, scale: 1 }, 'ingest')
-        .set('.agent-workflow__scan', { autoAlpha: 1, attr: { y: 112 } }, 'ingest+=0.1')
-        .to('.agent-workflow__scan', { attr: { y: 153 }, duration: 0.65, ease: 'power1.inOut' }, 'ingest+=0.1')
+        .set('.agent-workflow__scan', { autoAlpha: 1, attr: { y: 108 } }, 'ingest+=0.1')
+        .to('.agent-workflow__scan', { attr: { y: 133 }, duration: 0.65, ease: 'power1.inOut' }, 'ingest+=0.1')
         .to('.agent-workflow__document-line', { opacity: 1, stagger: 0.08, duration: 0.22 }, 'ingest+=0.2')
         .set('.agent-workflow__scan', { autoAlpha: 0 }, 'ingest+=0.76')
         .to('.agent-workflow__edge--input', { strokeDashoffset: 0, opacity: 1, duration: 0.46 }, 'ingest+=0.72')
@@ -108,6 +110,7 @@ export default function AgentWorkflow() {
         .call(() => setText('.agent-workflow__agent-status', 'CALL'), null, 'reason+=0.84')
 
         .addLabel('dispatch', 'reason+=0.82')
+        .set(root, { attr: { 'data-phase': 'tools' } }, 'dispatch')
         .to('.agent-workflow__edge--tool', {
           strokeDashoffset: 0,
           opacity: 1,
@@ -130,6 +133,7 @@ export default function AgentWorkflow() {
         .call(() => setAllText('.agent-workflow__tool-status', 'DONE'), null, 'dispatch+=0.98')
 
         .addLabel('verify', 'dispatch+=0.94')
+        .set(root, { attr: { 'data-phase': 'result' } }, 'verify')
         .to('.agent-workflow__edge--result', {
           strokeDashoffset: 0,
           opacity: 1,
@@ -164,13 +168,8 @@ export default function AgentWorkflow() {
 
   return (
     <figure className="agent-workflow" ref={rootRef} data-running="false">
-      <div className="agent-workflow__copy">
-        <p className="agent-workflow__label">SYSTEM FLOW</p>
+      <figcaption>
         <h3>{msg('workflowTitle')}</h3>
-        <p>{msg('workflowIntro')}</p>
-      </div>
-
-      <div className="agent-workflow__stage" tabIndex="0" aria-label={msg('workflowAlt')}>
         {!reduceMotion && (
           <button
             type="button"
@@ -184,7 +183,9 @@ export default function AgentWorkflow() {
             <span aria-hidden="true">↻</span>
           </button>
         )}
-        <svg viewBox="0 0 760 270" role="img" aria-labelledby="agent-workflow-title agent-workflow-desc">
+      </figcaption>
+      <div className="agent-workflow__stage">
+        <svg viewBox="20 0 720 270" role="img" aria-labelledby="agent-workflow-title agent-workflow-desc">
           <title id="agent-workflow-title">{msg('verifiableAgentWorkflow')}</title>
           <desc id="agent-workflow-desc">{msg('flowDescription')}</desc>
 
@@ -210,11 +211,10 @@ export default function AgentWorkflow() {
 
           <g className="agent-workflow__node agent-workflow__node--input">
             <rect x="35" y="101" width="110" height="68" rx="8" />
-            <path className="agent-workflow__document" d="M55 115 H77 L84 122 V157 H55 Z M77 115 V122 H84" />
-            <path className="agent-workflow__document-line" d="M62 132 H77 M62 139 H77 M62 146 H72" />
-            <rect className="agent-workflow__scan" x="52" y="112" width="35" height="2" rx="1" />
-            <text x="112" y="130" textAnchor="middle">INPUT</text>
-            <text className="agent-workflow__node-note" x="112" y="150" textAnchor="middle">{msg('taskData')}</text>
+            <path className="agent-workflow__document" d="M76 108 H98 L105 115 V134 H76 Z M98 108 V115 H105" />
+            <path className="agent-workflow__document-line" d="M82 118 H95 M82 123 H99 M82 128 H92" />
+            <rect className="agent-workflow__scan" x="73" y="108" width="35" height="2" rx="1" />
+            <text x="90" y="157" textAnchor="middle">INPUT</text>
           </g>
 
           <g className="agent-workflow__node agent-workflow__node--agent agent-workflow__node--primary">
@@ -228,7 +228,7 @@ export default function AgentWorkflow() {
           {[
             { y: 33, name: 'MCP' },
             { y: 107, name: 'CODE' },
-            { y: 181, name: 'KNOWLEDGE' },
+            { y: 181, name: 'DOCS' },
           ].map(tool => (
             <g key={tool.name} className="agent-workflow__node agent-workflow__node--tool">
               <rect x="430" y={tool.y} width="100" height="56" rx="8" />
@@ -243,14 +243,12 @@ export default function AgentWorkflow() {
             <text x="670" y="119" textAnchor="middle">RESULT</text>
             <text className="agent-workflow__node-note agent-workflow__result-status" x="670" y="139" textAnchor="middle">VERIFIED</text>
             <g className="agent-workflow__evidence">
-              <rect x="636" y="150" width="24" height="3" rx="1.5" />
-              <rect x="664" y="150" width="14" height="3" rx="1.5" />
-              <rect x="682" y="150" width="20" height="3" rx="1.5" />
+              <rect x="638" y="149" width="34" height="3" rx="1.5" />
+              <rect x="638" y="156" width="22" height="3" rx="1.5" />
             </g>
-            <path className="agent-workflow__result-mark" d="M697 113 l5 5 10 -12" />
+            <path className="agent-workflow__result-mark" d="M680 154 l5 5 10 -12" />
           </g>
         </svg>
-        <p className="agent-workflow__scroll-hint" aria-hidden="true">{msg('swipeForTheFullWorkflow')}</p>
         <div className="agent-workflow__legend" aria-hidden="true"><span>{msg('understand')}</span><span>{msg('invoke')}</span><span>{msg('verify')}</span></div>
       </div>
     </figure>

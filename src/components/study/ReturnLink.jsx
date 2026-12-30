@@ -8,7 +8,6 @@ import { turnPage } from './turnPage.js'
 const names = {
   terminal: msg('terminal'),
   profile: msg('projectOverview'),
-  archive: msg('engineeringArchive'),
   search: msg('searchOrigin'),
   catalog: msg('projectDirectory'),
   blog: msg('blogIndex'),

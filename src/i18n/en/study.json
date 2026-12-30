@@ -17,9 +17,6 @@
   "qingyuGe": "Qingyu Ge",
   "notebookSections": "Notebook sections",
   "allProjects": "All projects",
-  "engineeringArchive": "Engineering archive",
-  "onCuriosity": "On curiosity",
-  "viewDiscussion": "View discussion",
   "journey": "Journey",
   "memoryQuestion": "Where does memory come from?",
   "memoryCaption": "Follow citations through four papers",
@@ -198,5 +195,14 @@
   "minimize": "Minimize",
   "minimizeTerminal": "Minimize terminal",
   "workstationApps": "Workstation apps",
-  "episode": "Episode {{number}}, {{title}}, {{duration}}"
+  "episode": "Episode {{number}}, {{title}}, {{duration}}",
+  "workflowTitle": "From task to evidence",
+  "loadingWorkflow": "Loading workflow…",
+  "playWorkflow": "Play workflow",
+  "verifiableAgentWorkflow": "Verifiable agent workflow",
+  "flowDescription": "After the input scan, the agent plans calls to MCP, code and the knowledge base. Evidence from all three feeds the verified result.",
+  "understand": "01 Understand",
+  "invoke": "02 Call tools",
+  "verify": "03 Verify",
+  "bioTitle": "Why I write code"
 }

@@ -3,10 +3,8 @@ import { identity } from './en/editorial.js'
 const taglineZh = '我喜欢把好奇心写成代码。'
 const interestsZh = '探索智能体的记忆、工具与协作，也做一些有趣的小东西。'
 const introductionZh = [
-  '我喜欢研究一个想法怎样变成可以运行的东西。',
-  '从几行脚本，到能够独立工作的工具，再到拥有记忆、彼此协作的智能体。',
-  '有时是为了解决一个实际问题，有时只是想看看，如果这样做，会发生什么。',
-  '这间书房收集了其中的一部分。',
+  '我做的第一个工具叫 pub2tts。论文读不完，我就写了个脚本，把摘要念给自己听。',
+  '后来，我让几个智能体读同一篇论文。比起它们给出的答案，我更想知道，它们从哪一句开始有了分歧。',
 ]
 export const identityFor = language => language === 'en' ? identity : {
   tagline: taglineZh, interests: interestsZh, introduction: introductionZh,

@@ -41,7 +41,7 @@ export default function App({ standalone }) {
 }
 
 const pageTitles = {
-  study: msg('study'), projects: msg('openSourceProjects'), about: msg('aboutMe'), archive: msg('engineeringArchive'), journey: msg('journey'),
+  study: msg('study'), projects: msg('openSourceProjects'), about: msg('aboutMe'), journey: msg('journey'),
   blog: msg('blog'), courses: msg('gitVisualized'), components: msg('componentPreview'),
 }
 const homepageTitle = document.title
@@ -75,7 +75,7 @@ function Site() {
   useLayoutEffect(() => {
     if (!leaving) return
     const path = pathname.replace(/\/$/, '')
-    const interactive = (!path && search) || ['/study', '/archive'].includes(path)
+    const interactive = (!path && search) || path === '/study'
     const target = interactive ? '/#' + (path || '/')
       : (path.startsWith('/projects/') ? path.toLowerCase() : path) + '/'
     window.location.replace(localPath(target + search + hash))
@@ -93,9 +93,8 @@ function Site() {
                 <Suspense fallback={<Pending label={msg('openingPage')} />}>
                   <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/study" element={<Home page="study" />} />
-                    <Route path="/about" element={<Home page="about" />} />
-                    <Route path="/archive" element={<Home key="archive" page="archive" />} />
+                    <Route path="/study" element={<Home />} />
+                    <Route path="/about" element={<Home />} />
                     <Route path="/projects" element={<Projects />} />
                     {portfolioPages.map(entry => <Route key={entry.path} path={entry.path} element={<Portfolio entry={entry} />} />)}
                   <Route path="/projects/:name" element={<ProjectDetail />} />

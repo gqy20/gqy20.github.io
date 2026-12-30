@@ -16,7 +16,6 @@ const scores = {
   courses: ['piano', .12],
   about: ['piano', .15],
   journey: ['plains', .15],
-  archive: ['piano', .13],
   studio: ['stars', .12],
   terminal: ['stars', .09],
   pool: ['town', .13],

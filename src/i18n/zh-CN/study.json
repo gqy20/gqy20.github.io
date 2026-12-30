@@ -17,9 +17,6 @@
   "qingyuGe": "葛庆宇",
   "notebookSections": "手记分页",
   "allProjects": "全部项目",
-  "engineeringArchive": "工程档案",
-  "onCuriosity": "关于好奇心",
-  "viewDiscussion": "查看讨论",
   "journey": "成长历程",
   "memoryQuestion": "记忆从哪里来？",
   "memoryCaption": "沿引用阅读四篇论文",
@@ -198,5 +195,14 @@
   "minimize": "收起",
   "minimizeTerminal": "收起终端",
   "workstationApps": "工作站应用",
-  "episode": "第 {{number}} 集，{{title}}，{{duration}}"
+  "episode": "第 {{number}} 集，{{title}}，{{duration}}",
+  "workflowTitle": "从任务到证据",
+  "loadingWorkflow": "正在加载工作流动画",
+  "playWorkflow": "播放工作流动画",
+  "verifiableAgentWorkflow": "Agent 可验证工作流",
+  "flowDescription": "任务输入经过扫描后交给 Agent，Agent 规划并调用 MCP、代码和知识库，三类证据返回后生成验证结果。",
+  "understand": "01 理解",
+  "invoke": "02 调用",
+  "verify": "03 验证",
+  "bioTitle": "为什么写代码"
 }

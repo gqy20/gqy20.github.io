@@ -6,7 +6,7 @@ const index = {
   title: 'AI 游戏研发作品集',
   description:
     '在 Truman World 里，我让 NPC 根据各自的见闻调整计划。在 fakeOS 里，我让智能体像玩家一样读画面、找线索、解谜。',
-  tags: '技术作品集 AI 游戏研发 工程档案 Portfolio',
+  tags: '技术作品集 AI 游戏研发 Portfolio',
 }
 const town = {
   path: '/portfolio/truman-world/',

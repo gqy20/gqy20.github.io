@@ -2,10 +2,8 @@ export const identity = {
   tagline: 'I build AI agents and explore how they remember, use tools and work together.',
   interests: 'Sometimes I build things just for the fun of it.',
   introduction: [
-    'I like finding out what it takes to turn an idea into something that runs.',
-    'I started with a few scripts. Then came tools that could work on their own, and eventually agents that remember and collaborate.',
-    'Sometimes I have a problem to solve. Other times I just want to see what happens if I try.',
-    'This study holds a few of those experiments.',
+    'My first tool was pub2tts. I had more papers than I could read, so I wrote a script to read the abstracts aloud to me.',
+    'Later, I asked several agents to read the same paper. What caught my attention was the point where they started to disagree.',
   ],
 }
 

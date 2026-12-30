@@ -23,7 +23,6 @@ import PlanLife, { Monitor } from './PlanLife.jsx'
 import './Home.css'
 import './PlanLife.css'
 
-const Archive = lazy(() => import('../Hero.jsx'))
 const loadLaboratory=()=>import('../lab/Laboratory.jsx')
 const Laboratory = lazy(loadLaboratory)
 const planImage = document.getElementById('plan-image')
@@ -170,7 +169,7 @@ function Stage({ navigation, inside, paused, ambience }) {
   </>
 }
 
-export default function Home({ page = 'plan' }) {
+export default function Home() {
   const ambience = useScene()
   const navigation = useDesk()
   const { desk, back } = navigation
@@ -181,8 +180,7 @@ export default function Home({ page = 'plan' }) {
   return (
     <>
       <div inert={!!desk?.lab}>
-        {page === 'archive' ? <Archive /> :
-          <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!quick?.active} ambience={ambience} />}
+        <Stage navigation={navigation} inside={navigation.inside} paused={!!desk || !!quick?.active} ambience={ambience} />
       </div>
       <FolioLayer navigation={navigation} visible={!desk?.lab} ambience={ambience} />
       {desk?.lab && <RecoveryBoundary local={<div className="study-loading" role="alert">

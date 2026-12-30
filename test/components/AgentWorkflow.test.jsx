@@ -13,7 +13,7 @@ describe('AgentWorkflow', () => {
   it('renders a complete static workflow before loading animation code', () => {
     const { container } = render(<AgentWorkflow />)
 
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('把一次回答变成可验证的工作流')
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('从任务到证据')
     expect(screen.getByRole('button', { name: '播放工作流动画' }).disabled).toBe(false)
     expect(container.querySelector('.agent-workflow__agent-status').textContent).toBe('READY')
     expect(container.querySelectorAll('.agent-workflow__tool-status')).toHaveLength(3)
