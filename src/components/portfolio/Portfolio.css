@@ -109,11 +109,11 @@
 .bench-pair strong {display:block;font-size:clamp(26px,2.1vw,38px);font-weight:600;color:var(--accent);letter-spacing:-.025em}
 
 /* Replay desk */
-.folio-trial {padding:28px 0 80px}
+.folio-trial {padding:28px 0 46px}
 .folio-town+.folio-trial {padding-top:36px}
 .trial-heading {gap:var(--gap);margin-bottom:32px;align-items:flex-end}
 .trial-heading :is(h1,h2) {margin:10px 0 0}
-.trial-heading p {max-width:34em;font-size:17px;padding-bottom:5px}
+.trial-heading p {max-width:30em;font-size:18px;line-height:1.55;text-wrap:balance;padding-bottom:5px}
 .folio-trial .work-link {margin-top:22px}
 .reel {display:grid;grid-template-columns:minmax(0,2fr) minmax(310px,1fr);gap:var(--gap);align-items:start}
 .reel-film {position:relative;aspect-ratio:16/9;overflow:hidden;background:#080b0e;border-radius:var(--radius)}
@@ -145,7 +145,14 @@
 .reel-note {background:var(--shade);padding:20px 22px;border-radius:var(--radius)}
 .reel-note span {display:flex;align-items:center;gap:8px;color:var(--accent);font-size:15px}
 .reel-note p {margin-top:8px;color:var(--ink);min-height:3.36em}
-.trial-stats {margin-top:54px}
+.trial-stats {
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--gap);align-items:center;
+  margin-top:clamp(28px,4vw,60px);scroll-margin-top:24px
+}
+.trial-stats h2 {margin-bottom:8px}
+.trial-stats h3 {font:500 14px var(--dt-font-sans);color:var(--mute)}
+.trial-stats strong {display:block;font:600 clamp(23px,2.05vw,34px)/1.35 var(--dt-font-serif);color:var(--accent);margin:5px 0}
+.trial-stats small {color:var(--mute);font-size:14px}
 .folio-page dialog {margin:auto;border:0;max-height:96svh;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px 22px 18px}
 .folio-page dialog::backdrop {background:#040912df;backdrop-filter:blur(7px)}
 body:has(.folio-page dialog[open]) {overflow:hidden}
@@ -202,9 +209,10 @@ body:has(.folio-page dialog[open]) {overflow:hidden}
   .reel-play span {width:60px}
   .folio-page dialog {padding:8px 14px 14px}
   .town-movie .movie-head {position:sticky;top:-8px;z-index:1;background:var(--bg)}
-  :is(.trial-stats,#performance) .bench-pair {grid-template-columns:1fr 1fr;gap:12px}
-  .trial-stats .bench-pair h3 {font-size:16px}
-  .trial-stats .bench-pair strong {font-size:22px}
+  .trial-stats {grid-template-columns:1fr 1fr;gap:18px 12px}
+  .trial-stats header {grid-column:1/-1}
+  .trial-stats strong {font-size:22px}
+  .trial-stats small {font-size:13px}
   .folio-links {gap:4px 15px}
 }
 @media(max-width:495px){

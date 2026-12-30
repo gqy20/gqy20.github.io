@@ -15,7 +15,7 @@
 从首页「AI 游戏研发作品集」、项目页「AI 游戏」或全站搜索进入[作品集](https://home.gqy20.top/portfolio/)。
 
 - [Truman World](https://home.gqy20.top/portfolio/truman-world/) 提供公寓调查实录、三组赴约对照实验、四种身份的笔记与实机测试结果。
-- [fakeOS](https://home.gqy20.top/portfolio/fakeos/) 展示智能体如何在桌面游戏里自主试玩。可查看[盲玩结果](https://home.gqy20.top/portfolio/fakeos/#feedback)和[多窗口性能实测](https://home.gqy20.top/portfolio/fakeos/#performance)。
+- [fakeOS](https://home.gqy20.top/portfolio/fakeos/) 可按操作跳转到试玩片段，或直接查看[两局盲玩结果](https://home.gqy20.top/portfolio/fakeos/#feedback)。
 
 预览时使用 `pnpm preview --host 127.0.0.1 --port 4173 --strictPort`。另开终端运行 `node scripts/check-portfolio.mjs`，检查两个播放器、同步字幕、分支回放、身份视图、触屏布局与无脚本入口。维护方式见[作品集说明](docs/CONTENT.md#技术作品集)。
 

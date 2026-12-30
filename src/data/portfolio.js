@@ -26,8 +26,8 @@ const playtest = {
   role: '桌面推理游戏框架',
   tech: 'TypeScript · Electron · Playwright',
   description:
-    '我开发了游戏框架和自动试玩工具。两名智能体只看画面，用 Playwright 操作游戏，各自通关七章，分别用时约 17 和 20 分钟。',
-  action: '查看盲玩结果',
+    '不读存档和答案，只看屏幕，智能体能通关《潮落之前》吗？',
+  action: '查看两局盲玩结果',
   section: 'feedback',
   tags: 'Playwright 盲玩 试玩 解谜 复盘 游戏研发 自动化',
 }
@@ -43,4 +43,3 @@ export const { indexPage, townPage, fakePage, casePages, portfolioPages } = port
 export const projectLabel = name => name === 'TrumanWorld' ? townPage.title : name
 
 export const harnessPath = townPage.path + '#harness'
-export const toolsPath = fakePage.path + '#permissions'

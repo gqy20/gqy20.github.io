@@ -11,9 +11,9 @@ export const pages = {
     tags: 'game AI NPC UE5 decisions blackout',
   },
   playtest: {
-    role: 'Desktop mystery game framework',
-    description: 'I built the framework and automated playtesting tools. Two agents used Playwright and only what they could see on screen. They each completed all seven chapters, in about 17 and 20 minutes respectively.',
-    action: 'Review the blind playtests',
+    role: 'Mystery game framework',
+    description: 'Can an agent finish Before the Tide Falls using only on-screen clues?',
+    action: 'Compare both runs',
     tags: 'Playwright blind playtest puzzles replay game development automation',
   },
 }

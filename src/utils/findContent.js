@@ -1,4 +1,4 @@
-import { portfolioFor, harnessPath, toolsPath } from '../data/portfolio.js'
+import { portfolioFor, harnessPath } from '../data/portfolio.js'
 import { timelineFor } from '../data/timeline.js'
 import { showcasePath } from '../data/showcase.js'
 import { profilesFor } from '../data/projectProfiles.js'
@@ -52,7 +52,6 @@ function buildIndex(language) {
   }
   const library = [
     entry('nav', harnessPath, ['智能体运行时 · Agent Harness', 'Agent Harness'], ['架构 记忆 上下文 感知 裁决 architecture memory context perception']),
-    entry('nav', toolsPath, ['开发工具 · 试玩权限', 'Developer tools and playtest permissions'], ['CLI 关卡 回放 replay levels']),
     entry('lab', '/study?project=article-mcp&lab=1&tour=memory', ['记忆从哪里来？', 'Where does memory come from?'], ['记忆 研究 路径 research tour'],
       local(['读论文，核对预算争议，再观察小镇消息传播', 'Follow the papers, review the budget debate and trace news through town.'])),
     entry('lab', '/study?project=trumanworld&lab=1', ['微型小镇实验', 'Town simulation'], ['居民 记忆 干预 平行世界 TrumanWorld memory residents intervention']),

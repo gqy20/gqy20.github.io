@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import PlaytestResults from '../src/components/portfolio/PlaytestResults.js'
 import TopicBody from '../src/components/TopicBody.js'
 import Signature from '../src/components/ui/Signature.js'
 import { projectSearchFor, projectSearchTitle } from "../src/data/projectSearch.js"
@@ -218,15 +219,7 @@ ${style}
           '<h2 id="engineering">UE5 长帧排查</h2><p>用 Unreal Insights 定位内嵌 Python 的垃圾回收开销。诊断时首次回收耗时 175 ms，停用插件后两次复测分别为 24 ms 和 82 ms。不同轮次还有加载与追踪配置差异。</p>',
           '<h2 id="engineering">Investigating long frames in UE5</h2><p>Unreal Insights traced garbage collection costs to embedded Python. The first collection took 175 ms during diagnosis and 24 ms and 82 ms in two retests with the plugin disabled. Loading and tracing settings also differed.</p>')
     } else {
-      body += copy(
-          '<h2 id="feedback">两次独立盲玩</h2><p>《潮落之前》七章主线的首次游玩设计时长约 120 分钟，尚无真人计时对照。两局分别重放 705 步和 604 步，最终状态与各自原局一致。</p>',
-          '<h2 id="feedback">Two independent blind playtests</h2><p>Before the Tide Falls was designed for a first playthrough of about 120 minutes across seven chapters. No human timings are available. Replays of 705 and 604 steps each reproduced the final state of the original run.</p>') +
-        copy(
-          '<h2 id="performance">多窗口性能实测</h2><p>缩小窗口订阅范围后，打开文书耗时 P95 从 531 ms 降至 373 ms。两路 1440p 同时录制，每路 25 个窗口，优化前后各测 240 次。</p>',
-          '<h2 id="performance">Multi-window performance</h2><p>After narrowing window subscriptions, P95 document open time fell from 531 ms to 373 ms. Two 1440p views ran concurrently, with 25 windows per view and 240 measurements each before and after.</p>') +
-        copy(
-          '<h2 id="permissions">开发者与试玩者</h2><p>开发者用命令行检查内部状态和重放会话。盲玩智能体只能依据游戏画面操作。</p>',
-          '<h2 id="permissions">Developer and player access</h2><p>Developers can inspect state and replay sessions through the CLI. Playtest agents work from the screen alone.</p>')
+      body += renderToStaticMarkup(createElement(PlaytestResults, { language }))
     }
     page(entry.path,entry.title+' · '+entry.role,entry.description,body, {
       type:'WebPage', parent:[indexPage.path,copy('技术作品集', 'Portfolio')], image, alt:demo.name+' · '+demo.title,

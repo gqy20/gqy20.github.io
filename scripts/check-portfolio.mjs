@@ -106,11 +106,12 @@ try {
     await page.waitForFunction(
       () => document.querySelector('.folio-trial .script-heading time').innerText === '00:36',
     )
-    await link('单独打开 fakeOS').click()
+    await link(fakePage.action).click()
     await page.locator('.trial-stats').waitFor()
     await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
     await link('技术作品集').click()
     await page.locator('.town-land').waitFor()
+    assert.equal(new URL(page.url()).hash, '#feedback')
     await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
     assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
     assert.ok(Math.abs(await page.locator('#fakeos').evaluate((el) => el.getBoundingClientRect().top)) < 80)
@@ -172,7 +173,8 @@ try {
     await visit(fakePage.path + '#feedback')
     assert.equal(await page.locator('#feedback h2').innerText(), '两次独立盲玩')
     assert.equal(await page.locator('.folio-trial dialog, .folio-trial .frame-zoom').count(), 0)
-    assert.doesNotMatch(await page.locator('.folio-trial').innerText(), /旧提示|回看这 5 秒|对照反馈/)
+    assert.deepEqual(await page.locator('#feedback strong').allTextContents(), ['约 17 分钟', '约 20 分钟'])
+    assert.equal(await page.locator('#feedback ~ section').count(), 0)
     await visit(fakePage.path + '?t=36')
     await page.waitForFunction(() => {
       const v = document.querySelector('video')

@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { LuPlay, LuDownload, LuLink, LuScanSearch } from 'react-icons/lu'
 import { demos, demosFor, captions, chapterAt, clock, startTime } from '../../data/gameEvidence.js'
+import PlaytestResults from './PlaytestResults.js'
 import { copyText } from '../../utils/clipboard.js'
 
 const otherDemos = demosFor(otherLocale)
@@ -184,66 +185,6 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
         </div>
       </section>
       {isTrial && !overview && <PlaytestResults />}
-    </>
-  )
-}
-
-function PlaytestResults() {
-  return (
-    <>
-      <section id="feedback" tabIndex={-1} className="folio-chapter trial-stats">
-        <h2>{msg('twoIndependentBlindPlaytests')}</h2>
-        <p>
-          {msg('blindPlaytestOverview')}
-        </p>
-        <div className="bench-pair">
-          <div>
-            <h3>{msg('run1')}</h3>
-            <strong>{msg('about17Min')}</strong>
-            <p>{msg('runOne')}</p>
-          </div>
-          <div>
-            <h3>{msg('run2')}</h3>
-            <strong>{msg('about20Min')}</strong>
-            <p>{msg('runTwo')}</p>
-          </div>
-        </div>
-      </section>
-      <section id="performance" className="folio-chapter" tabIndex={-1}>
-        <h2>{msg('multiWindowPerformance')}</h2>
-        <p>
-          {msg('performanceSetup')}
-        </p>
-        <p>{msg('renderOptimization')}</p>
-        <div className="bench-pair">
-          <div>
-            <h3>{msg('before')}</h3>
-            <strong>531 ms</strong>
-          </div>
-          <div>
-            <h3>{msg('after')}</h3>
-            <strong>373 ms</strong>
-          </div>
-        </div>
-        <p>{msg('performanceResult')}</p>
-        <p>
-          {msg('measurementScope')}
-        </p>
-      </section>
-      <section id="permissions" tabIndex={-1} className="folio-chapter">
-        <h2>{msg('rulesAndBlindPlaytestPermissions')}</h2>
-        <p>{msg('engineDescription')}</p>
-        <div className="bench-pair">
-          <div>
-            <h3>{msg('developerAccess')}</h3>
-            <p>{msg('developerTools')}</p>
-          </div>
-          <div>
-            <h3>{msg('agentsUsePlaywright')}</h3>
-            <p>{msg('playtestAccess')}</p>
-          </div>
-        </div>
-      </section>
     </>
   )
 }

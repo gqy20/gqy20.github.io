@@ -2,6 +2,7 @@ import { msg } from '../../i18n/portfolio.js'
 import { localPath, otherLocale } from '../../i18n/routes.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { LuArrowUpRight } from 'react-icons/lu'
 import { casePages, indexPage, townPage, fakePage } from '../../data/portfolio.js'
 import { demos, paths, startTime } from '../../data/gameEvidence.js'
 import PageHeader from '../PageHeader.jsx'
@@ -87,11 +88,9 @@ function Trial({ overview, visit, onTime, initial }) {
         </header>
         <GameReel entry={fakePage} overview={overview} initialTime={initial} onTime={onTime} />
         {overview && (
-          <div className="folio-links">
-            <a href={destination(fakePage, visit)}>{msg('openFakeos')}</a>
-            <a href={destination(fakePage, visit, '#performance')}>{msg('performanceTests')}</a>
-            <a href={destination(fakePage, visit, '#permissions')}>{msg('rulesAndBlindPlaytestPermissions')}</a>
-          </div>
+          <a className="work-link" href={destination(fakePage, visit, '#feedback')}>
+            {fakePage.action} <LuArrowUpRight aria-hidden />
+          </a>
         )}
       </div>
     </section>

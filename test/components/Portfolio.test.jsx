@@ -52,15 +52,17 @@ it('时间线直接播放所选章节，可切换原速和两倍速', () => {
   fireEvent.timeUpdate(video)
   expect(button('00:39 签收渡印').getAttribute('aria-current')).toBe('step')
 })
-it('历史时间点仍可定格，录像后直接展示盲玩结果和性能实测', () => {
+it('分享链接定格到指定时间，录像后只保留两局完整盲玩结果', () => {
   const pause = vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   const video = open('?t=36')
   expect(video.currentTime).toBe(36)
   expect(pause).toHaveBeenCalled()
-  expect(screen.queryByText(/旧提示|回看这 5 秒|对照反馈/)).toBeNull()
-  expect(document.querySelector('#reel').nextElementSibling.id).toBe('feedback')
+  const results = document.querySelector('#reel').nextElementSibling
+  expect(results.id).toBe('feedback')
+  expect(results.nextElementSibling).toBeNull()
   expect(screen.getByRole('heading', { name: '两次独立盲玩' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: '多窗口性能优化' })).toBeTruthy()
+  expect(results.textContent).toMatch(/第一局约 17 分钟回放验证 705 步/)
+  expect(results.textContent).toMatch(/第二局约 20 分钟回放验证 604 步/)
 })
 it('详情链接沿用已选供电条件，异常参数回退到持续不可用', () => {
   for (const [power, label] of [
