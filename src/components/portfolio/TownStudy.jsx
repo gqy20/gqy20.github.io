@@ -4,19 +4,21 @@ import { LuArrowDown, LuArrowUpRight, LuGithub, LuPlay, LuX } from 'react-icons/
 import LanguageLink from '../ui/LanguageLink.jsx'
 import { msg } from '../../i18n/portfolio.js'
 import { localPath, locale, otherLocale } from '../../i18n/routes.js'
-import { paths, demos, clock, startTime, trailerCaptions } from '../../data/gameEvidence.js'
+import { paths, demos, clock, startTime, meetingFilm, trailerCaptions } from '../../data/gameEvidence.js'
 import { townPage } from '../../data/portfolio.js'
 import GameReel from './GameReel.jsx'
 import MeetingReplay from './MeetingReplay.jsx'
 import Notebook from './Notebook.jsx'
-
-const trailer = '/portfolio/truman-meeting.mp4'
 
 function TownHero({ overview, onIntervene }) {
   const { search } = useLocation()
   const dialog = useRef(null)
   const video = useRef(null)
   const [failed, setFailed] = useState(false)
+  const [hypothetical, setHypothetical] = useState(false)
+  function syncFilm(event) {
+    setHypothetical(event.currentTarget.currentTime >= meetingFilm.hypotheticalAt)
+  }
   const Title = overview ? 'h2' : 'h1'
   return (
     <header className="town-land">
@@ -31,7 +33,7 @@ function TownHero({ overview, onIntervene }) {
               if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') setFailed(true)
             })
           }}>
-            <LuPlay fill="currentColor" aria-hidden /> {msg('film')} <time>00:33</time>
+            <LuPlay fill="currentColor" aria-hidden /> {msg('film')} <time>{clock(meetingFilm.duration)}</time>
           </button>
           <Link to={{ search, hash: '#stages' }} onClick={onIntervene}>{msg('intervene')} <LuArrowDown aria-hidden /></Link>
         </div>
@@ -40,13 +42,19 @@ function TownHero({ overview, onIntervene }) {
         onClick={e => { if (e.target === dialog.current) dialog.current.close() }}
         onClose={() => video.current?.pause()}>
         <div className="movie-head">
-          <strong>{msg('filmTitle')}</strong>
+          <div aria-live="polite">
+            <strong>{msg(hypothetical ? 'promoHypothesis' : 'filmTitle')}</strong>
+            {hypothetical && !failed && <span className="film-question" aria-description={msg('promoQuestion')}>{msg('promoPrediction')}</span>}
+          </div>
           <button onClick={() => dialog.current.close()} aria-label={msg('closeRecording')}><LuX /></button>
         </div>
-        {failed ? <p role="alert">{msg('playbackFailed')}<a href={trailer}>{msg('openMp4')}</a></p> :
-          <video ref={video} controls playsInline preload="none" src={trailer} onError={() => setFailed(true)}>
-            <track kind="subtitles" srcLang={locale} label={msg('promoTrack')} src={trailerCaptions(locale)}
-              default={locale === 'zh-CN'} />
+        {failed ? <p role="alert">{msg('playbackFailed')}<a href={meetingFilm.src}>{msg('openMp4')}</a></p> :
+          <video ref={video} controls playsInline preload="none" src={meetingFilm.src}
+            onTimeUpdate={syncFilm} onSeeked={syncFilm} onError={() => setFailed(true)}>
+            {[locale, otherLocale].map(lang =>
+              <track key={lang} kind="subtitles" srcLang={lang} label={msg('promoTrack', { lng: lang })}
+                src={trailerCaptions(lang)} default={lang === locale && lang === 'zh-CN'} />
+            )}
           </video>}
       </dialog>
     </header>

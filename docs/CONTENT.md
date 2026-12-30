@@ -22,7 +22,8 @@
 
 [入口数据](../src/data/portfolio.js)供路由、搜索、站内终端与静态发布共用。每种语言只生成作品集首页和两款作品的详情页。[实录与实验](../src/data/gameEvidence.js)中的章节时间按公开节选的播放位置填写，单位为秒。步骤字幕与时间线共用同一份文字。播放链接的 `?t=36` 表示节选第 36 秒，打开后暂停在该位置。更新时核对片长、首帧、跳转点、字幕、无脚本播放与手机竖屏布局。
 
-- Truman World 的赴约短片使用 `truman-meeting.mp4`（33 秒，英文配音）及同名 JPG，独立于公寓调查录像。广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约，回放不调用在线模型。路线和气泡为示意，确认和会面顺序按记录呈现。通过 `?power=normal|brief|long#stages` 选择供电条件。身份笔记取自 INT-019，`#reel` 和 `?t=16` 仍打开原来的 44 秒公寓录像。
+- Truman World 的赴约短片使用 `truman-meeting.mp4`（V4，42 秒，1080p，英文配音）及同名 JPG，独立于公寓调查录像。字幕按 V4 英文 SRT 的 14 段配音时间同步。29.1 秒起为未实跑的假设题。两人已同意在咖啡馆见面，只有 Alice 知道广场复电。请观众分别预测 Alice 和 Lauren 的去向，不能把预测算作第四组实验结果。
+- 广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约，回放不调用在线模型。路线和气泡为示意，确认和会面顺序按记录呈现。通过 `?power=normal|brief|long#stages` 选择供电条件。身份笔记取自 INT-019，`#reel` 和 `?t=16` 仍打开原来的 44 秒公寓录像。
 - fakeOS 使用获准公开的 52 秒节选，取自 1440p 试玩复看版的第 9–61 秒。保留两倍速、开场谜面和原始解说字幕，播放器中的步骤摘要可手动开启。两局通关用时来自完整实录，不能从节选时长推断。两局结果由 `PlaytestResults.js` 统一渲染到详情页和无脚本页面，入口为 `#feedback`。
 - `public/portfolio/` 仅放可随站点分发的实机录像、已授权的配音短片和封面。不上传未授权素材、私有源码、题库、私人操作日志、个人简历或招聘通信。
 

@@ -9,7 +9,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { accounts, identityFor } from '../src/data/identity.js'
 import { portfolioFor } from '../src/data/portfolio.js'
-import { demosFor, pathsFor, captions, trailerCaptions } from '../src/data/gameEvidence.js'
+import { msg as portfolioMessage } from '../src/i18n/portfolio.js'
+import { demosFor, pathsFor, captions, clock, meetingFilm, trailerCaptions } from '../src/data/gameEvidence.js'
 import { topicsFor } from '../src/data/topics.js'
 import { exampleFor } from '../src/data/projectCommands.js'
 import { profilesFor } from '../src/data/projectProfiles.js'
@@ -200,10 +201,13 @@ ${style}
       '</p>'
     if (town) {
       body += '<h2 id="compare">' + copy('广场停电了，他们还会见面吗？', 'If the square goes dark, will they still meet?') + '</h2>' +
-        '<video controls playsinline preload="none" style="width:100%" poster="/portfolio/truman-meeting.jpg" src="/portfolio/truman-meeting.mp4">' +
+        '<video controls playsinline preload="none" style="width:100%" poster="/portfolio/truman-meeting.jpg" src="' + meetingFilm.src + '">' +
         [language, other].map(lang => '<track kind="subtitles" srclang="' + (lang === 'en' ? 'en' : 'zh') + '" label="' +
-          (lang === 'en' ? 'English story captions' : '中文剧情字幕') + '" src="' + esc(trailerCaptions(lang)) + '"' +
+          esc(portfolioMessage('promoTrack', { lng:lang })) + '" src="' + esc(trailerCaptions(lang)) + '"' +
           (lang === language ? ' default' : '') + '>').join('') + '</video>' +
+        '<p>' + esc(portfolioMessage('filmTitle', { lng:language })) + ' · ' + clock(meetingFilm.duration) + '</p>' +
+        '<p><strong>' + esc(portfolioMessage('promoHypothesis', { lng:language })) + '</strong> ' +
+          esc(portfolioMessage('promoQuestion', { lng:language })) + '</p>' +
         '<ul id="stages">' + paths.map(p => '<li>' + esc([p.name, p.time, p.place].join(' · ')) + '</li>').join('') + '</ul>'
     }
     body += (town ? '<h2 id="notebook">' : '<h2>') + esc(demo.title) + '</h2>' +

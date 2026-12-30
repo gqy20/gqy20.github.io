@@ -122,8 +122,32 @@ export function captions({ chapters, duration }) {
   return 'data:text/vtt;charset=utf-8,' + encodeURIComponent('WEBVTT\n\n' + cues.join('\n\n') + '\n')
 }
 
+export const meetingFilm = {
+  src: '/portfolio/truman-meeting.mp4',
+  duration: 42,
+  hypotheticalAt: 29.1,
+}
+
+// Exact speech intervals from the V4 SRT. Keep silent gaps between lines.
+const speech = [
+  '00:00.260 --> 00:02.910',
+  '00:03.100 --> 00:05.000',
+  '00:05.130 --> 00:06.210',
+  '00:07.180 --> 00:08.960',
+  '00:09.060 --> 00:11.140',
+  '00:11.340 --> 00:13.250',
+  '00:18.570 --> 00:20.640',
+  '00:20.740 --> 00:22.720',
+  '00:29.380 --> 00:31.420',
+  '00:31.790 --> 00:33.550',
+  '00:33.600 --> 00:35.170',
+  '00:36.100 --> 00:37.450',
+  '00:39.170 --> 00:40.340',
+  '00:40.730 --> 00:41.960',
+]
+
 export function trailerCaptions(language) {
   const lines = msg('promoCues', { lng: language, returnObjects: true })
-  const times = [0, 3, 5, 7, 10, 12, 14, 16, 18, 20, 23, 26, 30]
-  return captions({ duration: 33, chapters: times.map((at, i) => [at, '', lines[i]]) })
+  const cues = speech.map((time, i) => time + '\n' + lines[i])
+  return 'data:text/vtt;charset=utf-8,' + encodeURIComponent('WEBVTT\n\n' + cues.join('\n\n') + '\n')
 }

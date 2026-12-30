@@ -31,6 +31,11 @@
 .meeting-film .movie-head {padding:6px 12px 0 20px;margin:0}
 .meeting-film video {max-height:calc(96svh - 80px);background:#0f1924}
 .meeting-film p {padding:16px}
+.meeting-film .film-question {margin-left:16px;font-size:14px}
+@media(max-width:600px) {
+  .meeting-film .movie-head {min-height:60px;font-size:14px;line-height:1.45}
+  .meeting-film .film-question {display:block;margin-left:0}
+}
 .meeting-replay {
   display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
   grid-template-areas:'intro map' 'dialogue map' 'controls map';
