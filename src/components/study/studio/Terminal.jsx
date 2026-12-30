@@ -1,5 +1,10 @@
+import Signature from '../../ui/Signature.js'
+import StudyWindow from './StudyWindow.jsx'
+import { CommandShelf, Directory, TouchKeys } from './CommandShelf.jsx'
+import { suggested, relatedCommands } from './Suggestions.js'
+import './Console.css'
 import { msg } from '../../../i18n/terminal.js'
-import { pageFiles } from './pageContext.js'
+import { contextFor, pageFiles } from './pageContext.js'
 import { SoundButton } from '../../Soundscape.jsx'
 import { cycleFocus } from './cycleFocus.js'
 import { CommandGuide, Preview, Syntax } from './CommandGuide.jsx'
@@ -55,7 +60,9 @@ function Prompt({ cwd, pending, ai, session, context, total, scene, project }) {
               </span>
             ) : project ? (
               <>
-                {project.language !== 'Unknown' && <span data-tip={msg('primaryLanguage')}>{project.language}</span>}
+                {project.language !== 'Unknown' && (
+                  <span data-tip={msg('primaryLanguage')}>{project.language}</span>
+                )}
                 {project.latestRelease?.tagName && (
                   <span data-tip={msg('latestRelease')}>{project.latestRelease.tagName}</span>
                 )}
@@ -101,7 +108,13 @@ function keysFor(job) {
   if (job.animation) return msg('motionKeys')
   if (job.experiment) {
     if (['sky', 'stars'].includes(job.experiment)) return msg('starKeys')
-    const tap = { maze: msg('setGoal'), life: msg('drawCells'), sand: msg('placeMaterial'), bonsai: msg('changeSeason'), swarm: msg('follow') }
+    const tap = {
+      maze: msg('setGoal'),
+      life: msg('drawCells'),
+      sand: msg('placeMaterial'),
+      bonsai: msg('changeSeason'),
+      swarm: msg('follow'),
+    }
     return msg('arrowsEnter') + tap[job.experiment] + msg('spacePause')
   }
   if (job.watch) return msg('watchKeys')
@@ -139,16 +152,26 @@ export default function Terminal({
   const mirror = useRef(null)
   const [atEnd, setAtEnd] = useState(true)
   const [composing, setComposing] = useState(false)
-  const [running, setRunning] = useState(null)
+  const [running, setRunning] = useState(() => session.returnView ?? null)
+  useLayoutEffect(() => {
+    if (session.returnView) update({ ...session, returnView: null })
+  }, [session, update])
   const [options, setOptions] = useState([])
   const [choice, choose] = useState(0)
   const beforeMenu = useRef('')
   const menu = useRef(null)
   useLayoutEffect(() => {
-    menu.current?.querySelector('[aria-selected=true]')?.scrollIntoView?.({ block: 'nearest' })
+    const list = menu.current
+    const item = list?.children[choice]
+    if (!item) return
+    const bounds = list.getBoundingClientRect()
+    const rect = item.getBoundingClientRect()
+    if (rect.top < bounds.top) list.scrollTop += rect.top - bounds.top
+    else if (rect.bottom > bounds.bottom) list.scrollTop += rect.bottom - bounds.bottom
   }, [choice, options])
   const input = useRef(null)
   const log = useRef(null)
+  const entry = useRef(null)
   const stage = useRef(null)
   const keyboard = useRef(null)
   const sceneName =
@@ -168,62 +191,130 @@ export default function Terminal({
     }
   }, [caret])
   const savedScroll = useRef(null)
+  const followLive = useRef(true)
   const cursor = useRef(history.length)
   const saved = useRef('')
   const [hovered, setHovered] = useState('')
   const [parameter, setParameter] = useState('')
   const free = !mode && !draft && !running && !composing && !options.length && !context?.tasks
   const discover = useDiscovery(scene, free, !lines.length && !history.length)
-  const { guide, setGuide, selection, setSelection, interrupt, intro, idle, preview, typing } = discover
+  const { guide, setGuide, selection, setSelection, interrupt, intro, idle, typing } = discover
   const dispatch = useRef(null)
   const suspended = useRef(null)
-  const candidate = guide ? hovered : selection || intro ? typing : ''
+  const candidate = guide ? hovered : selection ? typing : ''
+  const [highlight, highlightRow] = useState(-1)
+  const { picks, recent } = suggested(cwd, history, mode)
+  const hasDraft = !!draft
+  const welcome = !mode && !running && !lines.length
+  const showPicks = !guide && !running && !composing && !selection && !options.length && atEnd
+  const spawned = lines.at(-1)?.spawned
+  const crew = [
+    [mode ? '/society' : 'ai society', msg('qCrew')],
+    [mode ? '/debate' : 'ai debate', msg('qLink')],
+  ]
+  const rows = !showPicks ? [] : draft ? relatedCommands(draft, mode) : welcome ? picks : spawned ? crew : []
+  const selected = rows[highlight]?.[0]
+  const directory = lines.at(-1)?.listing
+  const promptReady = !running && !guide && !composing && !selection
+  const greeting = { day: 'helloDay', noon: 'helloNoon', dusk: 'helloDusk', night: 'helloNight' }[scene]
   const idleCommand = idle === 'first' ? discover.command : 'projects --orbit'
+  // Debounce only the canvas, not the editor or its position.
+  const showParameter =
+    !composing &&
+    !guide &&
+    !running &&
+    !options.length &&
+    atEnd &&
+    !draft.includes('\n') &&
+    /^(?:swarm |bonsai --seed |sky --|life --|sand --|(?:ai |\/)spawn \d+\s*\|)/.test(draft)
   useEffect(() => {
-    if (
-      !draft ||
-      composing ||
-      guide ||
-      running ||
-      options.length ||
-      !atEnd ||
-      draft.includes('\n') ||
-      !/^(?:swarm |bonsai --seed |sky --|life --|sand --|(?:ai |\/)spawn \d+\s*\|)/.test(draft)
-    ) {
+    if (!showParameter) {
       setParameter('')
       return
     }
     const timer = setTimeout(() => setParameter(draft), 260)
     return () => clearTimeout(timer)
-  }, [draft, composing, guide, running, options.length, atEnd])
+  }, [draft, showParameter])
   const matches = !composing && atEnd && !draft.includes('\n') ? completions(draft, cwd, files, mode) : []
   const completion = matches.length === 1 ? matches[0] : ''
   const proposed = suggestion(draft, history, mode)
-  const target = proposed || completion || (idle && !draft ? idleCommand : '')
+  const target = selected || proposed || completion || (idle && !draft ? idleCommand : '')
   const hint =
     !composing && !options.length && atEnd && !candidate && target.startsWith(draft)
       ? target.slice(draft.length)
       : ''
   const live = running?.watch && runCommand(running.watch, cwd, files, history).text
 
+  // With history above the prompt, open suggestions into the larger free
+  // space. Their height must not move the editor as matches come and go.
   useLayoutEffect(() => {
-    if (guide || immersive || selection) return
-    log.current.scrollTop = savedScroll.current ?? log.current.scrollHeight
-    savedScroll.current = null
-  }, [lines, running, live, options, parameter, preview, immersive, guide, selection])
+    const area = entry.current
+    const viewport = log.current
+    let previousHeight = viewport.clientHeight
+    function place() {
+      if (!input.current) return
+      // The software keyboard can change the layout after visualViewport fires.
+      // Reveal the focused editor only on shrink, never on a history scroll.
+      if (
+        viewport.clientHeight < previousHeight &&
+        viewport.closest('[data-keyboard]') &&
+        document.activeElement === input.current
+      ) {
+        const clipped = input.current.getBoundingClientRect().bottom - viewport.getBoundingClientRect().bottom
+        if (clipped > 0) viewport.scrollTop += clipped + 12
+      }
+      previousHeight = viewport.clientHeight
+      const top = area.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
+      const above = hasDraft && !welcome && top > viewport.clientHeight / 2
+      area.toggleAttribute('data-above', above)
+      area.style.setProperty(
+        '--available',
+        Math.max(0, Math.min(top, viewport.clientHeight - input.current.form.offsetHeight) - 40) + 'px',
+      )
+    }
+    place()
+    if (!window.ResizeObserver) return
+    const observer = new ResizeObserver(place)
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [hasDraft, welcome, lines])
+
+  // A command or a return from a running scene reveals the prompt. Background
+  // UI updates (previews, hints, idle cues) never take over history scrolling.
+  useLayoutEffect(() => {
+    if (immersive) return
+    const el = log.current
+    el.scrollTop = lines.length || running ? el.scrollHeight : 0
+    followLive.current = true
+  }, [lines, running, immersive])
 
   useLayoutEffect(() => {
-    if (running || guide || restoreRange.current) return
+    if (live && followLive.current) log.current.scrollTop = log.current.scrollHeight
+  }, [live])
+
+  useLayoutEffect(() => {
+    if (guide || savedScroll.current == null) return
+    log.current.scrollTop = savedScroll.current
+    savedScroll.current = null
+  }, [guide])
+
+  useLayoutEffect(() => {
+    if (running || guide || (!draft && highlight < 0)) return
     const field = input.current
+    entry.current.removeAttribute('data-reading')
     const range = document.createRange()
     if (!range.getBoundingClientRect) return
     range.setStart(mirror.current.firstChild, field.selectionStart)
     range.collapse(true)
     const caret = range.getBoundingClientRect()
     const box = log.current.getBoundingClientRect()
-    if (caret.bottom > box.bottom - 20) log.current.scrollTop += caret.bottom - box.bottom + 24
-    else if (caret.top < box.top) log.current.scrollTop -= box.top - caret.top + 16
-  }, [draft, running])
+    if (entry.current.hasAttribute('data-above') && caret.bottom > box.bottom - 20)
+      log.current.scrollTop = log.current.scrollHeight
+    else if (caret.bottom > box.bottom - 20) log.current.scrollTop += caret.bottom - box.bottom + 24
+    else if (caret.top < box.top) log.current.scrollTop += caret.top - box.top - 16
+    const active = log.current.querySelector('.q-pick[data-active=true]')
+    if (active) active.scrollIntoView?.({ block: 'nearest' })
+  }, [draft, highlight])
 
   // The mirror has the exact same text metrics as the editor, including CJK.
   // Let the browser navigate visual rows before switching to shell history.
@@ -243,6 +334,7 @@ export default function Terminal({
   }
 
   function editLine(change) {
+    highlightRow(-1)
     setDraft(change)
     setOptions([])
     cursor.current = history.length
@@ -273,6 +365,7 @@ export default function Terminal({
   }, [running, guide])
 
   function resetInput() {
+    highlightRow(-1)
     setAtEnd(true)
     setDraft('')
     setOptions([])
@@ -290,9 +383,10 @@ export default function Terminal({
   }
 
   function openGuide() {
+    highlightRow(-1)
     const field = input.current
     const el = log.current
-    savedScroll.current = el.scrollHeight - el.clientHeight - el.scrollTop > 8 ? el.scrollTop : null
+    savedScroll.current = el.scrollTop
     guideRange.current = [field.selectionStart, field.selectionEnd, field.selectionDirection]
     interrupt()
     setOptions([])
@@ -303,8 +397,8 @@ export default function Terminal({
     setGuide(false)
     setRunning(null)
     setHovered('')
+    savedScroll.current = null
     if (insert) {
-      savedScroll.current = null
       suspended.current = null
       restoreRange.current = [cmd.length, cmd.length, 'none']
       editLine(cmd)
@@ -333,7 +427,7 @@ export default function Terminal({
 
   function submit(value, fromGuide = false) {
     interrupt()
-    let line = value
+    let line = !mode && directory && /^\d+$/.test(value.trim()) ? 'open ' + value.trim() : value
     const name = line.trim().toLowerCase()
     if (['?', 'help', 'ai help', '/help'].includes(name)) {
       resetInput()
@@ -367,10 +461,29 @@ export default function Terminal({
     const output =
       result.action === 'clear'
         ? []
-        : [...lines, { cwd, line, ai: mode, text: result.exhibit ? undefined : result.text }].slice(-40)
+        : [
+            ...lines,
+            {
+              cwd,
+              line,
+              ai: mode,
+              listing: result.listing,
+              spawned: result.members && !job,
+              text:
+                result.exhibit || result.listing
+                  ? undefined
+                  : result.members && !job
+                    ? result.members.length +
+                      msg('memberCount') +
+                      result.members.slice(0, 8).join(' · ') +
+                      (result.members.length > 8 ? ' …' : '')
+                    : result.text,
+            },
+          ].slice(-40)
     const updated = {
       ...session,
       lines: output,
+      returnView: null,
       failed: !!result.error,
       history: next,
       cwd: result.cwd || cwd,
@@ -393,6 +506,25 @@ export default function Terminal({
     if (result.action && result.action !== 'clear') action(result.action, updated)
   }
 
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const shell = log.current.closest('.st-shell')
+    if (!shell) return
+    function resize() {
+      const cropped = viewport.scale === 1 && window.innerHeight - viewport.height > 90
+      shell.style.setProperty('--viewport-height', cropped ? viewport.height + 'px' : '100%')
+      shell.style.setProperty('--viewport-top', cropped ? viewport.offsetTop + 'px' : '0px')
+      shell.toggleAttribute('data-keyboard', cropped)
+    }
+    resize()
+    viewport.addEventListener('resize', resize)
+    viewport.addEventListener('scroll', resize)
+    return () => {
+      viewport.removeEventListener('resize', resize)
+      viewport.removeEventListener('scroll', resize)
+    }
+  }, [])
   function key(e) {
     if (e.nativeEvent.isComposing || composing || e.keyCode === 229) {
       // Leave native IME confirmation alone. A plain Enter delivered before
@@ -467,6 +599,37 @@ export default function Terminal({
       return
     }
     const field = input.current
+    if (e.target === field && !options.length && !draft && directory && e.key === 'ArrowDown') {
+      e.preventDefault()
+      log.current.querySelector('.q-directory [data-current]')?.focus()
+      return
+    }
+    if (
+      rows.length &&
+      !showParameter &&
+      e.target === field &&
+      !e.shiftKey &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey
+    ) {
+      if (
+        (e.key === 'ArrowDown' && cursor.current === history.length) ||
+        (e.key === 'ArrowUp' && highlight >= 0)
+      ) {
+        e.preventDefault()
+        highlightRow((highlight + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length)
+        return
+      }
+      if (selected && ['Tab', 'Enter', 'Escape'].includes(e.key)) {
+        e.preventDefault()
+        e.stopPropagation()
+        highlightRow(-1)
+        if (e.key === 'Tab') editLine(selected)
+        if (e.key === 'Enter') submit(selected)
+        return
+      }
+    }
     if (options.length && e.target === field) {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -514,10 +677,8 @@ export default function Terminal({
       if (e.shiftKey || !atBoundary(e.key === 'ArrowUp')) return
       e.preventDefault()
       if (cursor.current === history.length) saved.current = draft
-      cursor.current = Math.max(
-        0,
-        Math.min(history.length, cursor.current + (e.key === 'ArrowUp' ? -1 : 1)),
-      )
+      cursor.current = Math.max(0, Math.min(history.length, cursor.current + (e.key === 'ArrowUp' ? -1 : 1)))
+      highlightRow(-1)
       setDraft(history[cursor.current] ?? saved.current)
       setOptions([])
     } else if (
@@ -541,6 +702,8 @@ export default function Terminal({
   return (
     <section
       className="st-terminal"
+      data-scene={scene}
+      data-welcome={welcome || undefined}
       data-immersive={immersive || undefined}
       aria-label={msg('virtualTerminal')}
       ref={log}
@@ -548,6 +711,11 @@ export default function Terminal({
       onKeyDown={key}
       onPointerDown={(e) => {
         if (!e.target.closest('button,.q-guide')) interrupt()
+      }}
+      onScroll={({ currentTarget: el }) => {
+        followLive.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8
+        // Scrolling up reveals the history underneath the floating choices.
+        entry.current.toggleAttribute('data-reading', !followLive.current)
       }}
       onWheel={() => {
         if (idle || intro) interrupt()
@@ -559,6 +727,11 @@ export default function Terminal({
         else if (!running && !guide) input.current.focus({ preventScroll: true })
       }}
     >
+      {!immersive && !guide && (
+        <div className="q-brand" aria-hidden="true">
+          <Signature compact /> <b>gqy20</b> <span>/</span> qsh
+        </div>
+      )}
       <button
         className={'sh-help' + (idle === 'cue' || intro ? ' cue' : '')}
         type="button"
@@ -571,10 +744,14 @@ export default function Terminal({
         onClick={openGuide}
       >
         <LuCircleHelp aria-hidden />
+        <span>{msg('qHelp')}</span>
       </button>
       {guide && (
         <CommandGuide
           ai={mode}
+          cwd={cwd}
+          picks={picks}
+          recent={recent}
           onPreview={setHovered}
           choose={chooseCommand}
           saver={discover.saver}
@@ -586,8 +763,18 @@ export default function Terminal({
           }}
         />
       )}
-      <div role="log" className="st-log" inert={guide || immersive}>
-        {lines.map(({ cwd, line, text, ai }, i) => (
+      {(welcome || intro) && !immersive && (
+        <div className={'q-welcome' + (intro ? ' q-intro' : '')} inert={guide}>
+          <div className="q-greeting">
+            <small>{cwd === '/' ? msg('studyWelcome') : msg('qPage')}</small>
+            <h2>{cwd === '/' ? msg(greeting) : contextFor(cwd)?.title || cwd}</h2>
+            <span>{msg('siteCounts', { projects: total ?? '…', posts: notes.posts.length })}</span>
+          </div>
+          <StudyWindow scene={scene} wake={() => submit('cat')} />
+        </div>
+      )}
+      <div role="log" className="st-log" inert={guide || !!running}>
+        {lines.map(({ cwd, line, text, ai, listing }, i) => (
           <div key={i}>
             <Prompt cwd={cwd} ai={ai} />
             <div className="sh-command">
@@ -596,6 +783,15 @@ export default function Terminal({
                 <Syntax text={line} ai={ai} />
               </span>
             </div>
+            {listing && (
+              <Directory
+                listing={listing}
+                current={i === lines.length - 1}
+                run={submit}
+                onExit={() => input.current.focus()}
+                open={(path) => action({ path }, session)}
+              />
+            )}
             {text && <pre>{text}</pre>}
           </div>
         ))}
@@ -630,6 +826,11 @@ export default function Terminal({
           {running.exhibit ? (
             <Exhibit
               job={running}
+              follow={(name) => submit(mode ? '/' + name : 'ai ' + name)}
+              remember={(result) => {
+                update({ ...session, memory: [...(session.memory || []), result].slice(-12) })
+                setRunning({ exhibit: 'memory' })
+              }}
               keyboard={keyboard}
               projects={data?.allProjects || []}
               session={session}
@@ -643,140 +844,151 @@ export default function Terminal({
             <pre className="st-live">{live}</pre>
           )}
           {!immersive && (
-            <button onClick={stop} aria-label={msg('stopCurrentCommand')}>
-              ^C
+            <button className="q-stop" onClick={stop} aria-label={msg('stopCurrentCommand')}>
+              <kbd>Esc</kbd> {msg('qStop')}
             </button>
           )}
         </div>
       )}
-      <form
-        className="sh-line"
-        inert={guide || immersive}
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!running && !composing) submit(draft)
-        }}
-      >
-        {!running && (
-          <Prompt
-            cwd={cwd}
-            ai={mode}
-            session={session}
-            context={context}
-            total={total}
-            scene={scene}
-            project={project}
-            pending={draft.includes('\n') && parseInput(draft).pending}
-          />
-        )}
-        {intro && preview && (
-          <div className="q-intro" aria-hidden>
-            <div>
-              <span>%</span> neofetch
-            </div>
-            <pre>
-              {'  /\\_/\\     Qingyu Ge\n ( o.o )    ' +
-                (total ?? '…') +
-                ' projects · ' +
-                notes.posts.length +
-                ' notes\n  > ^ <     AI Agent · MCP'}
-            </pre>
-          </div>
-        )}
-        <div className="sh-command" hidden={!!running}>
-          <span aria-hidden className={session.failed ? 'sh-failed' : undefined}>
-            {session.failed ? '×' : '%'}
-          </span>
-          <div
-            className="sh-editor"
-            data-painted={(!composing && !!(draft || candidate || hint)) || undefined}
-          >
-            {draft.includes('\n') && (
-              <div className="sh-continuations" aria-hidden>
-                {draft.split('\n').map((line, i) => (
-                  <div key={i}>{line || '\u200b'}</div>
-                ))}
-              </div>
-            )}
-            <div ref={mirror} aria-hidden className="sh-size">
-              {draft + '\u200b'}
-            </div>
-            <textarea
-              rows={1}
-              autoCorrect="off"
-              onCompositionStart={() => {
-                interrupt()
-                setComposing(true)
-              }}
-              onCompositionEnd={() => setComposing(false)}
-              onSelect={(e) =>
-                setAtEnd(e.target.selectionStart === draft.length && e.target.selectionEnd === draft.length)
-              }
-              ref={input}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              placeholder=" "
-              maxLength={4096}
-              aria-label={msg('terminalCommand')}
-              aria-controls={options.length ? 'sh-list' : undefined}
-              aria-activedescendant={options.length ? 'sh-option-' + choice : undefined}
-              value={draft}
-              readOnly={!!running}
-              enterKeyHint="go"
-              onChange={(e) => {
-                interrupt()
-                if (!composing && e.target.value === '?' && !draft) return openGuide()
-                setDraft(e.target.value)
-                if (options.length) {
-                  choose(0)
-                  setOptions(completions(e.target.value, cwd, files, mode))
-                }
-                cursor.current = history.length
-              }}
+      <div className="q-input-area" ref={entry}>
+        <form
+          className="sh-line"
+          inert={guide || immersive}
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!running && !composing) submit(draft)
+          }}
+        >
+          {!running && (
+            <Prompt
+              cwd={cwd}
+              ai={mode}
+              session={session}
+              context={context}
+              total={total}
+              scene={scene}
+              project={project}
+              pending={draft.includes('\n') && parseInput(draft).pending}
             />
-            {!composing && (
-              <div className="q-ink" aria-hidden>
-                {candidate ? (
-                  <span className={guide ? 'q-suggest' : 'q-typed'}>
-                    <Syntax text={candidate} ai={mode} />
-                  </span>
-                ) : (
-                  <>
-                    <Syntax text={draft} ai={mode} />
-                    {hint && <span className="q-hint">{hint}</span>}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </form>
-      {intro && (
-        <div className="q-intro-bar">
-          {preview === 'scene' && (
-            <button
-              aria-label={msg('enterDemo') + discover.command}
-              className="q-showcase"
-              onClick={() => submit(discover.command)}
-            >
-              <Preview command={discover.command} />
-            </button>
           )}
-          <button
-            onClick={() => {
-              interrupt()
-              input.current.focus()
-            }}
-          >
-            {msg('skip')}
+          <div className="sh-command" hidden={!!running}>
+            <span aria-hidden className={session.failed ? 'sh-failed' : undefined}>
+              {session.failed ? '×' : '%'}
+            </span>
+            <div
+              className="sh-editor"
+              data-painted={(!composing && !!(draft || candidate || hint)) || undefined}
+            >
+              {draft.includes('\n') && (
+                <div className="sh-continuations" aria-hidden>
+                  {draft.split('\n').map((line, i) => (
+                    <div key={i}>{line || '\u200b'}</div>
+                  ))}
+                </div>
+              )}
+              <div ref={mirror} aria-hidden className="sh-size">
+                {draft + '\u200b'}
+              </div>
+              <textarea
+                rows={1}
+                autoCorrect="off"
+                onCompositionStart={() => {
+                  interrupt()
+                  setComposing(true)
+                }}
+                onCompositionEnd={() => setComposing(false)}
+                onSelect={(e) =>
+                  setAtEnd(e.target.selectionStart === draft.length && e.target.selectionEnd === draft.length)
+                }
+                ref={input}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                placeholder=" "
+                maxLength={4096}
+                aria-label={msg('terminalCommand')}
+                aria-controls={options.length ? 'sh-list' : undefined}
+                aria-activedescendant={options.length ? 'sh-option-' + choice : undefined}
+                value={draft}
+                readOnly={!!running}
+                enterKeyHint="go"
+                onChange={(e) => {
+                  interrupt()
+                  if (!composing && e.target.value === '?' && !draft) return openGuide()
+                  highlightRow(-1)
+                  setDraft(e.target.value)
+                  if (options.length) {
+                    choose(0)
+                    setOptions(completions(e.target.value, cwd, files, mode))
+                  }
+                  cursor.current = history.length
+                }}
+              />
+              {!composing && (
+                <div className="q-ink" aria-hidden>
+                  {candidate ? (
+                    <span className={guide ? 'q-suggest' : 'q-typed'}>
+                      <Syntax text={candidate} ai={mode} />
+                    </span>
+                  ) : (
+                    <>
+                      <Syntax text={draft} ai={mode} />
+                      {hint && <span className="q-hint">{hint}</span>}
+                      {!draft && !hint && welcome && <span className="q-placeholder">{msg('qInput')}</span>}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </form>
+        {session.failed && !draft && promptReady && (
+          <button className="q-error-help" onClick={openGuide}>
+            <code aria-hidden>{'( o.o )'}</code>
+            {msg('qUnknown')}
           </button>
+        )}
+        <div className="q-feedback">
+          {!!rows.length && !showParameter && (
+            <CommandShelf cwd={cwd} rows={rows} active={highlight} typed={!!draft} submit={submit} />
+          )}
+          {showParameter && parameter && !selection && (
+            <div className="q-parameter">
+              <Preview command={parameter} />
+            </div>
+          )}
+          {!!options.length && (
+            <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label={msg('completions')}>
+              {options.map((cmd, i) => (
+                <button
+                  key={cmd}
+                  role="option"
+                  id={'sh-option-' + i}
+                  aria-selected={choice === i}
+                  tabIndex={-1}
+                  onClick={() => {
+                    editLine(cmd)
+                    input.current.focus()
+                  }}
+                >
+                  {cmd}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
-      {parameter && !guide && !running && !composing && !intro && !selection && !!draft && (
-        <div className="q-parameter">
-          <Preview command={parameter} />
-        </div>
+      </div>
+      {promptReady && (
+        <TouchKeys
+          canRun={!!(selected || draft.trim() || options.length)}
+          canGoBack={!!history.length || highlight >= 0 || !!options.length}
+          dispatch={(name) => {
+            const field = input.current
+            field.focus({ preventScroll: true })
+            if (name === 'Tab' && !draft && !hint && !selected) return openGuide()
+            field.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+          }}
+        />
       )}
       {idle === 'cat' && (
         <button className="q-idle-cat" onClick={() => submit('cat')} aria-label={msg('playWithTheCat')}>
@@ -792,25 +1004,6 @@ export default function Terminal({
         >
           <Ascii name="rain" />
         </button>
-      )}
-      {!!options.length && (
-        <div className="sh-hints" role="listbox" id="sh-list" ref={menu} aria-label={msg('completions')}>
-          {options.map((cmd, i) => (
-            <button
-              key={cmd}
-              role="option"
-              id={'sh-option-' + i}
-              aria-selected={choice === i}
-              tabIndex={-1}
-              onClick={() => {
-                editLine(cmd)
-                input.current.focus()
-              }}
-            >
-              {cmd}
-            </button>
-          ))}
-        </div>
       )}
     </section>
   )

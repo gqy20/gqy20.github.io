@@ -13,6 +13,7 @@ function Emblem({ compact }) {
     className: compact ? 'brand-symbol compact' : 'brand-symbol',
     viewBox: '0 0 100 100',
     width: compact ? 32 : 44,
+    height: compact ? 32 : undefined,
   },
   h('path', {
     fill: 'var(--nav-color, var(--dt-ink))',

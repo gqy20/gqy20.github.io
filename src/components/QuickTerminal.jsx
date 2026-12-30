@@ -100,6 +100,23 @@ export function TerminalLayer() {
   const location = useLocation()
   const resume = useRef(null)
   const lastRoute = useRef(location)
+  // A canonical project page loads a different document. Keep only the public
+  // planet and camera on the departing history entry, never command text.
+  useLayoutEffect(() => {
+    function restoreOrbit() {
+      const snapshot = window.history.state?.orbitReturn
+      if (!snapshot) return
+      const state = { ...window.history.state }
+      delete state.orbitReturn
+      window.history.replaceState(state, '')
+      const shell = terminal.session.current?.shell || {lines:[],history:[],cwd:'/'}
+      terminal.session.current = { shell:{ ...shell, returnView:{exhibit:'orbit',snapshot} } }
+      terminal.open(document.activeElement)
+    }
+    restoreOrbit()
+    window.addEventListener('pageshow', restoreOrbit)
+    return () => window.removeEventListener('pageshow', restoreOrbit)
+  }, [terminal.open, terminal.session])
   // Native dialog restoration happens during removal. Finish only after React
   // has committed the underlying page, never on a different history entry.
   useLayoutEffect(() => {
@@ -132,7 +149,7 @@ function ConsoleDialog({ terminal, resume, location }) {
     const node = modal.current
     const trigger = terminal.origin.current
     node.showModal()
-    node.querySelector('.st-terminal textarea')?.focus({ preventScroll: true })
+    node.querySelector('.st-terminal textarea:not([readonly])')?.focus({ preventScroll: true })
     return () => {
       // Suppress the hint even if close() synchronously sends focusin.
       if (trigger?.matches?.('.plan-terminal')) trigger.dataset.restored = 'true'
@@ -145,6 +162,10 @@ function ConsoleDialog({ terminal, resume, location }) {
       ? '/projects/' + encodeURIComponent(command.project)
       : command?.path || pages[command]
     if (!path) return
+    const snapshot = terminal.session.current?.shell?.returnView?.snapshot
+    if (snapshot && path.toLowerCase() === pathname.replace(/\/$/,'').toLowerCase()) return
+    if (snapshot && !isHomeDocument())
+      window.history.replaceState({...window.history.state,orbitReturn:snapshot},'')
     terminal.close()
     if (path === pathname + search || path === pathname.replace(/\/$/, '') + search) return
     // A canonical URL loads another document and loses router state.

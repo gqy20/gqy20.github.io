@@ -9,7 +9,6 @@ export function useDiscovery(scene, eligible, fresh) {
   const [intro, setIntro] = useState(() => fresh && eligible && !reduced && !readStudy('qsh-demo'))
   const [idle, setIdle] = useState(null)
   const [tick, setTick] = useState(0)
-  const [preview, setPreview] = useState('')
   const [typing, setTyping] = useState('')
   const [selection, setSelection] = useState('')
   const [guide, setGuide] = useState(false)
@@ -31,32 +30,9 @@ export function useDiscovery(scene, eligible, fresh) {
       setIntro(false)
       return
     }
-    const timers = []
-    const at = (delay, fn) => timers.push(setTimeout(fn, delay))
-    const type = (word, start) =>
-      Array.from(word, (_, i) => at(start + i * 54, () => setTyping(word.slice(0, i + 1))))
-    if (!reduced) type('neofetch', 240)
-    at(reduced ? 0 : 850, () => setTyping(''))
-    at(reduced ? 0 : 900, () => setPreview('profile'))
-    if (!reduced) type(command, 1500)
-    at(reduced ? 0 : 1550 + command.length * 54, () => {
-      setTyping(command)
-      setPreview('scene')
-    })
-    at(6800, () => {
-      setIntro(false)
-      setTyping('')
-      setPreview('')
-    })
-    function hide() {
-      if (document.hidden) setIntro(false)
-    }
-    document.addEventListener('visibilitychange', hide)
-    return () => {
-      timers.forEach(clearTimeout)
-      document.removeEventListener('visibilitychange', hide)
-    }
-  }, [intro, command, reduced])
+    const timer = setTimeout(() => setIntro(false), 2400)
+    return () => clearTimeout(timer)
+  }, [intro])
   useEffect(() => {
     if (!selection) return
     const timers = []
@@ -92,7 +68,6 @@ export function useDiscovery(scene, eligible, fresh) {
   function interrupt() {
     if (intro || selection) {
       setTyping('')
-      setPreview('')
       setIntro(false)
       setSelection('')
     }
@@ -107,7 +82,6 @@ export function useDiscovery(scene, eligible, fresh) {
     intro,
     setIntro,
     idle,
-    preview,
     typing,
     guide,
     setGuide,

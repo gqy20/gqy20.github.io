@@ -207,6 +207,46 @@ try {
   await input.press('Escape')
   await input.waitFor({state:'hidden'})
 
+  // A narrow desktop window has a scrollable study behind the full-screen
+  // console. Neither the page nor the prompt should move while typing.
+  await page.setViewportSize({width:732,height:828})
+  await go('/#/study?studio=terminal')
+  await input.waitFor()
+  await page.evaluate(()=>document.fonts.ready)
+  const terminal = page.locator('.st-terminal')
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY), 'hidden')
+  const promptY = async () => Math.round((await input.boundingBox()).y)
+  assert.equal(await page.locator('.q-touch-keys').isVisible(),false,'Touch keys should stay hidden without a software keyboard')
+  assert.equal(await page.locator('.q-brand,.q-pick').evaluateAll(nodes => nodes.every(node => {
+    const style=getComputedStyle(node)
+    return style.borderTopWidth === '0px' && style.borderBottomWidth === '0px'
+  })),true,'No horizontal separators in the terminal')
+  const welcomeY = await promptY()
+  await input.press('p')
+  assert.equal(await promptY(),welcomeY)
+  for (const command of ['ls','ls']) {
+    await input.fill(command)
+    await input.press('Enter')
+  }
+  const historyY = await promptY()
+  for (const part of ['p','proj','projects']) {
+    await input.fill(part)
+    assert.equal(await promptY(),historyY)
+  }
+  await input.fill('bonsai --seed 42')
+  const offset = await terminal.evaluate(el => (el.scrollTop = 100))
+  await page.locator('.q-parameter canvas').waitFor({state:'attached'})
+  const scrollTop = () => terminal.evaluate(el=>el.scrollTop)
+  assert.equal(await scrollTop(),offset,'Preview interrupted history reading')
+  await page.keyboard.press('F1')
+  await page.locator('.q-guide').waitFor()
+  await page.keyboard.press('Escape')
+  assert.equal(await scrollTop(),offset,'Help changed history position')
+  await page.keyboard.press('End')
+  await page.keyboard.insertText('1')
+  await page.locator('.q-parameter canvas').waitFor()
+  assert.equal(await promptY(),historyY)
+
   const {allProjects} = JSON.parse(fs.readFileSync('src/data/projects.json'))
   for (const theme of ['light','dark']) {
     await page.setViewportSize(theme === 'light' ? {width:320,height:740} : {width:1440,height:900})

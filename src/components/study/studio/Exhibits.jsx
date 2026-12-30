@@ -1,3 +1,6 @@
+import ProjectOrbit from './ProjectOrbit.jsx'
+import blog from '../../../data/blog/index.js'
+import { readingNote } from '../readingNotes.js'
 import { categoryLabel } from '../../../data/categories.js'
 import { msg } from '../../../i18n/terminal.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -56,9 +59,7 @@ function Repositories({ projects, kind, open, keyboard }) {
     if (!current) return false
     if (kind === 'graph' && ['ArrowUp', 'ArrowDown'].includes(key)) {
       const row = groups[nextItem(key, groups.indexOf(current.category), groups.length)]
-      const candidates = items
-        .map((project, i) => (project.category === row ? i : -1))
-        .filter((i) => i >= 0)
+      const candidates = items.map((project, i) => (project.category === row ? i : -1)).filter((i) => i >= 0)
       select(candidates.reduce((near, i) => (Math.abs(i - index) < Math.abs(near - index) ? i : near)))
     } else if (kind === 'skills' && ['ArrowUp', 'ArrowDown'].includes(key)) {
       const categories = ['', ...groups]
@@ -73,12 +74,10 @@ function Repositories({ projects, kind, open, keyboard }) {
     return true
   })
   if (!current) return <p>{msg('noProjectDataYet')}</p>
-  const points = items.map((project, i) => {
-    const radius = 66 + (i % 4) * 34
-    return kind === 'orbit'
-      ? polar(i, items.length, radius)
-      : [32 + (i / Math.max(items.length - 1, 1)) * 576, 70 + groups.indexOf(project.category) * 44]
-  })
+  const points = items.map((project, i) => [
+    32 + (i / Math.max(items.length - 1, 1)) * 576,
+    70 + groups.indexOf(project.category) * 44,
+  ])
   return (
     <div className="q-repos">
       {kind === 'skills' ? (
@@ -97,27 +96,14 @@ function Repositories({ projects, kind, open, keyboard }) {
           ))}
         </div>
       ) : (
-        <svg viewBox="0 0 640 370" aria-label={kind === 'graph' ? msg('projectTimeline') : msg('projectOrbit')}>
-          {kind === 'orbit' ? (
-            <>
-              {[66, 100, 134, 168].map((r) => (
-                <circle key={r} cx="320" cy="185" r={r} stroke="#26515b" fill="none" />
-              ))}
-              <text x="320" y="191" textAnchor="middle">
-                gqy20
-              </text>
-            </>
-          ) : (
-            <>
-              <text x="20" y="24">
-                created · {items[0].createdAt.slice(0, 10)} — {items.at(-1).createdAt.slice(0, 10)}
-              </text>
-              {groups.map((name, i) => (
-                <line key={name} x1="18" y1={70 + i * 44} x2="622" y2={70 + i * 44} stroke="#254651" />
-              ))}
-              <polyline points={points.join(' ')} stroke="#6cafa2" opacity=".5" fill="none" />
-            </>
-          )}
+        <svg viewBox="0 0 640 370" aria-label={msg('projectTimeline')}>
+          <text x="20" y="24">
+            created · {items[0].createdAt.slice(0, 10)} — {items.at(-1).createdAt.slice(0, 10)}
+          </text>
+          {groups.map((name, i) => (
+            <line key={name} x1="18" y1={70 + i * 44} x2="622" y2={70 + i * 44} stroke="#254651" />
+          ))}
+          <polyline points={points.join(' ')} stroke="#6cafa2" opacity=".5" fill="none" />
           {points.map(([x, y], i) => (
             <g
               key={items[i].name}
@@ -219,7 +205,8 @@ function Papers({ keyboard }) {
             onClick={() => visit(papers.indexOf(p))}
           >
             <small>
-              {i === links.length - 1 ? '└' : '├'}─ {paper.refs?.includes(p.id) ? msg('references') : msg('citations')}
+              {i === links.length - 1 ? '└' : '├'}─{' '}
+              {paper.refs?.includes(p.id) ? msg('references') : msg('citations')}
             </small>{' '}
             {p.name}
           </button>
@@ -265,7 +252,9 @@ function useSteps(length, keyboard, toggle) {
   })
   const controls = (
     <div className="q-controls">
-      <button onClick={playback}>{step === length - 1 ? msg('replay') : play ? msg('pause') : msg('play')}</button>
+      <button onClick={playback}>
+        {step === length - 1 ? msg('replay') : play ? msg('pause') : msg('play')}
+      </button>
       <button
         disabled={step === length - 1}
         onClick={() => {
@@ -298,7 +287,7 @@ function Debate({ topic, members, keyboard }) {
       <p>{topic || msg('shouldAgentsRememberEveryConversation')}</p>
       {turns.slice(0, step + 1).map((line, i) => (
         <div className="q-turn" key={i}>
-          <b>{members[i % 3] || ['Miso', 'Nova', 'Echo'][i % 3]}</b> {line}
+          <b>{members[i % (members.length || 3)] || ['Miso', 'Nova', 'Echo'][i % 3]}</b> {line}
         </div>
       ))}
       {controls}
@@ -309,22 +298,46 @@ function Debate({ topic, members, keyboard }) {
   )
 }
 
-function Society({ topic, keyboard }) {
+function Society({ topic, keyboard, members, remember, follow }) {
   const [closed, setClosed] = useState(false)
   const [step, controls] = useSteps(5, keyboard, () => setClosed(!closed))
-  const agents = [msg('cafe'), msg('florist'), msg('library'), msg('park'), msg('station'), msg('pier'), msg('theater'), msg('square')]
+  const agents = [
+    msg('cafe'),
+    msg('florist'),
+    msg('library'),
+    msg('park'),
+    msg('station'),
+    msg('pier'),
+    msg('theater'),
+    msg('square'),
+  ]
   const routes = closed ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 7, 2, 6, 3, 5, 4]
   const known = routes.slice(0, 1 + step * (closed ? 1 : 2))
+  const delivery = members.length
+    ? msg('qDelivery', { agent: members[known.at(-1) % members.length], place: agents[known.at(-1)] })
+    : ''
+  const result = [
+    topic || msg('coffeeIsFreeToday'),
+    closed ? msg('oneWay') : msg('twoWay'),
+    known.length + msg('newsCount'),
+    delivery,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <>
       <p>
-        {topic || msg('coffeeIsFreeToday')} · {known.length}{msg('newsCount')}
+        {topic || msg('coffeeIsFreeToday')} · {known.length}
+        {msg('newsCount')}
       </p>
-      <svg viewBox="0 0 640 370" aria-label={msg('townNews')}>
+      <svg viewBox="60 -10 520 400" aria-label={msg('townNews')}>
+        <circle cx="320" cy="185" r="96" fill="#0d21319c" stroke="#365760" strokeDasharray="2 6" />
+        <circle cx="320" cy="185" r="71" fill="none" stroke="#234754" />
         {agents.map((name, i) => {
           const [x, y] = polar(i, 8, 143),
             j = (i + 1) % 8
           const [a, b] = polar(j, 8, 143)
+          const [tx, ty] = polar(i, 8, i===2 || i===6 ? 165 : 186)
           return (
             <g key={name}>
               <line
@@ -341,8 +354,14 @@ function Society({ topic, keyboard }) {
                 }
                 strokeWidth="2"
               />
-              <circle cx={x} cy={y} r="11" fill={known.includes(i) ? '#ffc480' : '#527581'} />
-              <text x={x} y={y + 31} textAnchor="middle">
+              {known.includes(i) && <circle cx={x} cy={y} r="21" fill="#ffbe7322" />}
+              <circle cx={x} cy={y} r="12" fill={known.includes(i) ? '#ffc480' : '#527581'} />
+              <text
+                x={tx}
+                y={ty + 6}
+                textAnchor={i===2 ? 'start' : i===6 ? 'end' : 'middle'}
+                style={{ fill: known.includes(i) ? '#ffce90' : '#9cb7c2' }}
+              >
                 {name}
               </text>
             </g>
@@ -352,10 +371,15 @@ function Society({ topic, keyboard }) {
           {closed ? msg('oneWay') : msg('twoWay')}
         </text>
       </svg>
+      {delivery && <small aria-live="polite">{delivery}</small>}
       {controls}
       <button aria-pressed={closed} onClick={() => setClosed(!closed)}>
         {closed ? msg('reconnectTheSquare') : msg('disconnectSquare')}
       </button>
+      <div className="q-controls">
+        <button onClick={() => remember(result)}>{msg('qSaved')}</button>
+        {members.length > 0 && <button onClick={() => follow('debate')}>{msg('qLink')}</button>}
+      </div>
     </>
   )
 }
@@ -429,30 +453,59 @@ function Related({ items, keyboard, open }) {
   )
 }
 
-export default function Exhibit({ job, session, projects, action, keyboard }) {
+function Coffee({ open }) {
+  const [post] = useState(() => {
+    const posts = blog.posts.filter((p) => p.published !== false)
+    return posts[Math.floor(Math.random() * posts.length)]
+  })
+  return (
+    <>
+      <div className="q-cup" aria-label={msg('pouringCoffee')} role="img">
+        <i />
+      </div>
+      {post && (
+        <button className="q-coffee-note" onClick={() => open('/blog/' + post.slug)}>
+          <span>{readingNote(post)[0]}</span>
+          <small>{msg('qPickNote')} ↗</small>
+        </button>
+      )}
+    </>
+  )
+}
+
+export default function Exhibit({ job, session, projects, action, keyboard, follow, remember }) {
   const kind = job.exhibit
   let body
   if (kind === 'related')
     body = (
-      <Related
-        items={job.items}
-        keyboard={keyboard}
-        open={(item) => action({ path: item.path }, session)}
-      />
+      <Related items={job.items} keyboard={keyboard} open={(item) => action({ path: item.path }, session)} />
     )
   if (kind === 'papers') body = <Papers keyboard={keyboard} />
   if (kind === 'debate')
     body = <Debate keyboard={keyboard} topic={job.topic} members={session.members || []} />
-  if (kind === 'society') body = <Society keyboard={keyboard} topic={job.topic} />
-  if (kind === 'memory') body = <Memories keyboard={keyboard} memory={session.memory || []} />
-  if (kind === 'coffee')
+  if (kind === 'society')
     body = (
-      <>
-        <div className="q-cup" aria-label={msg('pouringCoffee')} role="img">
-          <i />
-        </div>
-        <button onClick={() => action('coffee', session)}>{msg('backToStudyReadingPick')}</button>
-      </>
+      <Society
+        keyboard={keyboard}
+        topic={job.topic}
+        members={session.members || []}
+        follow={follow}
+        remember={remember}
+      />
+    )
+  if (kind === 'memory') body = <Memories keyboard={keyboard} memory={session.memory || []} />
+  if (kind === 'coffee') body = <Coffee open={(path) => action({ path }, session)} />
+  if (kind === 'orbit')
+    body = (
+      <ProjectOrbit
+        projects={projects}
+        snapshot={job.snapshot}
+        initial={session.cwd.split('/')[2]}
+        keyboard={keyboard}
+        open={(project, snapshot) =>
+          action({ project }, { ...session, returnView: { exhibit: 'orbit', snapshot } })
+        }
+      />
     )
   if (kind === 'whoami')
     body = (
@@ -462,7 +515,7 @@ export default function Exhibit({ job, session, projects, action, keyboard }) {
         <button onClick={() => action('about', session)}>{msg('aboutMe')}</button>
       </div>
     )
-  if (['orbit', 'graph', 'skills'].includes(kind))
+  if (['graph', 'skills'].includes(kind))
     body = (
       <Repositories
         keyboard={keyboard}

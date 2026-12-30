@@ -74,7 +74,7 @@ it('全局快捷键避开编辑器，退出保留焦点、选区和网址', asyn
   field.setSelectionRange(2, 6)
   press(field, 'Escape')
   expect(document.activeElement).toBe(trigger)
-  expect(trigger.dataset.restored).toBe("true")
+  expect(trigger.dataset.restored).toBe('true')
   expect(screen.queryByRole('dialog')).toBeNull()
   press(trigger, '`')
   const again = await editor()
@@ -94,9 +94,7 @@ it('在站内换页后保留历史，使用当前章节打开实验', async () =
   expect(screen.getByRole('log').textContent).toContain('retained')
   expect(document.querySelector('.sh-line em').textContent).toBe('~/courses/git/04')
   run(again, 'learn')
-  await waitFor(() =>
-    expect(screen.getByTestId('url').textContent).toBe('/courses/git?episode=04&mode=lab'),
-  )
+  await waitFor(() => expect(screen.getByTestId('url').textContent).toBe('/courses/git?episode=04&mode=lab'))
   expect(screen.queryByRole('dialog')).toBeNull()
 }, 40000)
 
@@ -156,4 +154,35 @@ it('从首页选实验，非实验课程进入该集。手动进入目录后再�
   expect(run('ai explain', '/courses/git/04').text).toContain('HEAD')
   expect(run('ls', '/journey/making').text).toContain('vid-agent')
   expect(completions('cd projects/cc', '/', pageFiles)).toContain('cd projects/cc_plugins/')
+})
+
+it('项目页推荐说明，可直接搜索项目，命令面板只列出已知的常用命令', async () => {
+  mount()
+  press(document, '`')
+  const field = await editor()
+  expect(document.querySelector('.q-pick b').textContent).toBe('ai explain')
+  run(field, 'pwd')
+  run(field, 'echo private-text')
+  press(field, 'F1')
+  fireEvent.click(screen.getByText('最近使用'))
+  const list = document.querySelector('.q-list')
+  expect(list.textContent).toContain('pwd')
+  expect(list.textContent).not.toContain('private-text')
+  const search = screen.getByLabelText('搜索命令')
+  fireEvent.change(search, { target: { value: 'IssueLab' } })
+  expect(list.querySelector('b').textContent).toBe('open /projects/IssueLab')
+  press(search, 'Tab')
+  expect(field.value).toBe('open /projects/IssueLab')
+  press(field, 'Enter')
+  await waitFor(() => expect(screen.getByTestId('url').textContent).toBe('/projects/IssueLab'))
+})
+
+it('ls 支持直接输入序号打开对应条目', async () => {
+  mount()
+  press(document, '`')
+  const field = await editor()
+  run(field, 'ls')
+  const target = runCommand('open 1', '/projects/cc_plugins', pageFiles, []).action.path
+  run(field, '01')
+  await waitFor(() => expect(screen.getByTestId('url').textContent).toBe(target))
 })

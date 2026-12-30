@@ -9,7 +9,7 @@
 .sh-editor[data-painted] textarea:placeholder-shown { caret-color:#99f4db }
 .q-ink .q-hint,.q-ink .q-suggest { color:#76949d }
 .q-suggest span { color:inherit }
-.q-cmd,.q-intro span { color:#87edc7 }
+.q-cmd { color:#87edc7 }
 .q-invalid { color:#ff958b }
 .q-flag { color:#8fc6fe }
 .q-string { color:#dcafff }
@@ -27,23 +27,13 @@
 }
 .st-terminal .sh-help:enabled:hover,.sh-help.cue { color:#98f1d7;background:#9af7d811 }
 .sh-help svg { width:20px; height:20px }
-.q-intro,.q-intro-bar { color:#a3c8ce }
-.q-intro pre { margin:10px 0 }
-.st-terminal .q-intro-bar button { padding:0 .6em; font-size:13px; color:#9bb5bb }
-.q-intro-bar { display:flex; flex-direction:column; align-items:flex-start; margin-left:2ch }
 .q-preview { pointer-events:none; overflow:hidden }
 .q-preview canvas { width:100%; height:100%; display:block; object-fit:contain }
-.st-terminal .q-showcase {
-  width:min(780px,100%,78dvh);display:block;padding:0;
-  border-radius:8px;cursor:pointer;
-  background:radial-gradient(ellipse,#102f40,transparent 74%);
-}
-.q-showcase .q-preview { aspect-ratio:800/420; width:100%; display:grid; place-items:center }
 .st-terminal .q-preview .sh-art {
   margin:0;width:auto;height:auto;max-width:100%;font-size:min(2.8vw,1.8dvh,19px);line-height:1.06;
   overflow:hidden;
 }
-.q-parameter { width:min(420px,92%);margin:.65em 2ch 0 }
+.q-parameter { width:min(420px,100%);margin:.65em 0 0 }
 .q-parameter .q-preview:not(:empty) { aspect-ratio:800/420;max-height:28dvh }
 .st-terminal .q-idle-cat { position:absolute;right:6%;bottom:7%;color:#ffcf96;white-space:pre;font:inherit }
 .st-terminal .q-saver {
@@ -57,7 +47,7 @@
   position:absolute;right:clamp(12px,2vw,36px);top:max(48px,env(safe-area-inset-top) + 45px);
   display:flex;flex-direction:column;width:min(440px,calc(100% - 24px));
   max-height:calc(100% - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  background:#0e212beF;color:#e2eee9;border:1px solid #94cabc36;border-radius:16px;
+  background:#0e212beF;color:#e2eee9;border-radius:16px;
   box-shadow:0 16px 62px #0005;backdrop-filter:blur(22px);overflow:hidden;
   font:400 14px/1.5 var(--dt-font-mono);
 }

@@ -116,7 +116,7 @@
 .st-shell:has(.q-stage,.q-guide) .st-shell-tools,
 .st-terminal .sh-help[hidden] { display:none }
 .st-terminal[data-immersive] { overflow:hidden;cursor:default }
-.st-terminal[data-immersive] > :is(.st-log,.sh-line) { display:none }
+.st-terminal[data-immersive] > :is(.st-log,.q-input-area) { display:none }
 .st-terminal .sh-job.q-stage {
   position:absolute;
   inset:0;
@@ -263,4 +263,3 @@
   .st-terminal .sh-job.q-stage .q-stage-controls { animation:q-stage-rise .3s ease-out both }
   @keyframes q-stage-rise { from { opacity:0;transform:translate(-50%,8px) } }
 }
-.st-shell:has(.st-shell-tools .language-link) .sh-help { right:calc(1.5vw + 134px) }

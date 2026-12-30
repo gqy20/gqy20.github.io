@@ -203,7 +203,7 @@ function execute([cmd = '', ...args], cwd, files, history, context, previous) {
       if (!page?.items.length || args.length) return {text:names.join('   ')}
       const children = new Set(page.items.map(item=>item.dir+'/'))
       const extras = names.filter(name=>!children.has((cwd==='/'?'':cwd)+'/'+name))
-      return {text:[extras.join('   '),numbered(page.items),msg('openNumber')].filter(Boolean).join('\n')}
+      return {listing:{extras, items:page.items, base:cwd==='/'?'/':cwd+'/'},text:[extras.join('   '),numbered(page.items),msg('openNumber')].filter(Boolean).join('\n')}
     }
     case 'pwd':
       return { text: cwd }

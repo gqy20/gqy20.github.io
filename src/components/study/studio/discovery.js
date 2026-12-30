@@ -50,6 +50,7 @@ export const groups = [
     'agents',
     [
       ['ai', msg('talkToTheLocalAssistant')],
+      ['ai spawn 8', msg('qTeam')],
       ['ai society', msg('followNewsThroughTown')],
       ['ai memory', msg('viewAndReplayMemories')],
       [msg('rememberExample'), msg('saveASessionMemory')],

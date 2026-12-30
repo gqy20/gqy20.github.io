@@ -1,9 +1,11 @@
 import { msg } from '../../../i18n/terminal.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cycleFocus } from './cycleFocus.js'
-import { LuSearch } from 'react-icons/lu'
+import { LuKeyboard, LuMonitor, LuSearch } from 'react-icons/lu'
 import { commands, runCommand } from './shell.js'
 import { skills } from './assistant.js'
+import { contextFor } from './pageContext.js'
+import { profiles } from '../../../data/projectProfiles.js'
 import { groups } from './discovery.js'
 import { scenes } from './scenes.js'
 import Ascii from './Ascii.jsx'
@@ -100,12 +102,12 @@ export function previewJob(command) {
   return job.experiment || job.animation ? job : null
 }
 
-export function Preview({ command, sketch = false }) {
+export function Preview({ command, sketch = false, cwd = '/' }) {
   const job = useMemo(() => previewJob(command), [command])
   if (!job)
     return sketch ? (
       <div className="q-preview" aria-hidden>
-        <Sketch command={command} />
+        <Sketch command={command} cwd={cwd} />
       </div>
     ) : null
   return (
@@ -117,7 +119,7 @@ export function Preview({ command, sketch = false }) {
 
 // Small passive sketches for the inspector. They do not navigate, spawn a
 // task, load the paper catalogue, or consult the user's terminal history.
-function Sketch({ command }) {
+function Sketch({ command, cwd }) {
   const cmd = command.replace(/^\//, 'ai ')
   if (cmd === 'coffee')
     return (
@@ -125,7 +127,31 @@ function Sketch({ command }) {
         <i />
       </div>
     )
-  if (cmd === 'projects --orbit' || cmd === 'ai society' || cmd === 'papers') {
+  if (cmd === 'ai society')
+    return (
+      <svg className="q-mini-town" viewBox="0 0 240 120">
+        <path
+          d="M28 64 73 21 136 40 205 27 181 90 107 102 28 64M73 21 107 102 136 40 181 90"
+          stroke="#487b88"
+          fill="none"
+          strokeDasharray="4 3"
+        />
+        {[
+          [28, 64],
+          [73, 21],
+          [107, 102],
+          [136, 40],
+          [181, 90],
+          [205, 27],
+        ].map(([x, y], i) => (
+          <g key={x} transform={'translate(' + x + ' ' + y + ')'} style={{ animationDelay: i * 0.33 + 's' }}>
+            <circle r="14" fill="#1e434d" />
+            <path d="M-7 -2 0 -8 7 -2V6H2V0H-2V6H-7Z" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+    )
+  if (cmd === 'projects --orbit' || cmd === 'projects' || cmd === 'papers') {
     return (
       <svg className="q-mini-orbit" viewBox="0 0 220 100">
         {[20, 33, 46].map((r) => (
@@ -147,14 +173,29 @@ function Sketch({ command }) {
       </svg>
     )
   }
+  const prefix = 'open /projects/'
+  const project = cmd.startsWith(prefix) && profiles[cmd.slice(prefix.length)]
+  if (project)
+    return (
+      <div className="q-guide-project">
+        <b>{cmd.slice(prefix.length)}</b>
+        <p>{project.summary}</p>
+      </div>
+    )
+  const page = contextFor(cwd)
+  if (cmd === 'cat README.md' && page) return <p className="q-mini-readme">{page.readme.slice(0, 160)}</p>
   const lines =
-    cmd.startsWith('ai ') || cmd === 'ai'
-      ? ['Miso   ──╮', 'Nova   ──┼──  local', 'Echo   ──╯']
-      : cmd === 'git graph'
-        ? ['●──●──╮', '   ╰──●──●──●', '      ╰──●']
-        : cmd === 'whoami' || cmd === 'neofetch'
-          ? [' /\\_/\\', '( o.o )  gqy20', ' > ^ <']
-          : ['% ' + command]
+    cmd === 'pwd'
+      ? [cwd]
+      : (cmd === 'ls' || cmd === 'related') && page?.items.length
+        ? page.items.slice(0, 3).map((item, i) => '0' + (i + 1) + '  ' + item.title)
+        : cmd.startsWith('ai ') || cmd === 'ai'
+          ? ['Miso   ──╮', 'Nova   ──┼──  local', 'Echo   ──╯']
+          : cmd === 'git graph'
+            ? ['●──●──╮', '   ╰──●──●──●', '      ╰──●']
+            : cmd === 'whoami' || cmd === 'neofetch'
+              ? [' /\\_/\\', '( o.o )  gqy20', ' > ^ <']
+              : ['~' + (cwd === '/' ? '' : cwd), '❯ ' + command]
   return (
     <div className="q-mini-lines">
       {lines.map((line, i) => (
@@ -165,8 +206,37 @@ function Sketch({ command }) {
 }
 const categories = ['tryIt', 'agents', 'explore', 'motion', 'workstation', 'commands', 'all']
 
-export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSaver }) {
+function Shortcuts() {
+  const shortcuts = [
+    ['↑ ↓', msg('qHistory')],
+    ['← →', msg('qSwitch')],
+    ['Tab', msg('qFill')],
+    ['Enter', msg('qRun')],
+    ['Shift + Enter', msg('qNewline')],
+    ['Ctrl + C', msg('qCancel')],
+    ['Ctrl + L', msg('qClear')],
+    ['? / F1', msg('exploreCommands')],
+  ]
+  return (
+    <section className="q-shortcuts" aria-label={msg('qShortcuts')}>
+      <h3>{msg('qShortcuts')}</h3>
+      <dl>
+        {shortcuts.map(([key, label]) => (
+          <div key={key}>
+            <dt>{label}</dt>
+            <dd>
+              <kbd>{key}</kbd>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+export function CommandGuide({ ai, cwd, picks, recent, onPreview, onClose, choose, saver, toggleSaver }) {
   const [query, setQuery] = useState('')
+  const [shortcuts, setShortcuts] = useState(false)
   const [index, setIndex] = useState(0)
   const [group, setGroup] = useState(ai ? 'agents' : 'tryIt')
   const search = useRef(null)
@@ -174,12 +244,14 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
   const tabs = useRef(null)
   const items = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return groups
+    if (group === 'qRecent' && !needle) return recent
+    if (!ai && group === 'tryIt' && !needle)
+      return [...picks, ...groups[0][1].filter(([cmd]) => !picks.some(([pick]) => cmd === pick))]
+    const matches = groups
       .flatMap(([name, entries]) => {
         if (ai && name !== 'agents' && name !== 'tryIt') return []
         if (!ai && !needle && group !== name && group !== 'all') {
-          if (name === 'tryIt' && group === 'agents')
-            return entries.filter(([cmd]) => cmd.startsWith('ai '))
+          if (name === 'tryIt' && group === 'agents') return entries.filter(([cmd]) => cmd.startsWith('ai '))
           return []
         }
         return entries
@@ -187,8 +259,14 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
           .map(([cmd, desc]) => [ai ? '/' + cmd.slice(3) : cmd, desc])
       })
       .filter(([cmd, desc]) => (cmd + ' ' + desc).toLowerCase().includes(needle))
-  }, [group, ai, query])
-  const command = items[index]?.[0] || ''
+    if (ai || !needle) return matches
+    const projects = Object.entries(profiles)
+      .filter(([name, p]) => (name + ' ' + p.title).toLowerCase().includes(needle))
+      .map(([name, p]) => ['open /projects/' + name, p.title])
+    return [...matches, ...projects]
+  }, [group, ai, query, picks, recent])
+  const tabsToShow = recent.length ? [...categories, 'qRecent'] : categories
+  const command = shortcuts ? '' : items[index]?.[0] || ''
   const [preview, setPreview] = useState('')
   useLayoutEffect(() => {
     search.current.focus({ preventScroll: true })
@@ -209,10 +287,15 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
     setGroup(name)
     setIndex(0)
     list.current.scrollTop = 0
-    tabs.current?.children[categories.indexOf(name)]?.scrollIntoView?.({
+    tabs.current?.children[tabsToShow.indexOf(name)]?.scrollIntoView?.({
       block: 'nearest',
       inline: 'nearest',
     })
+    search.current.focus({ preventScroll: true })
+  }
+  function dismiss() {
+    if (!shortcuts) return onClose()
+    setShortcuts(false)
     search.current.focus({ preventScroll: true })
   }
   function key(e) {
@@ -220,19 +303,19 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
     if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Escape') {
       e.preventDefault()
-      onClose()
+      dismiss()
       return
     }
     if (e.key === 'Tab' && (e.shiftKey || e.target !== search.current || !command)) {
       return cycleFocus(e, e.currentTarget)
     }
-    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (shortcuts || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       if (query) return
       e.preventDefault()
       if (ai) return move(index + (e.key === 'ArrowRight' ? 1 : -1))
-      const next = categories.indexOf(group) + (e.key === 'ArrowRight' ? 1 : -1)
-      switchGroup(categories[(next + categories.length) % categories.length])
+      const next = tabsToShow.indexOf(group) + (e.key === 'ArrowRight' ? 1 : -1)
+      switchGroup(tabsToShow[(next + tabsToShow.length) % tabsToShow.length])
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       move(index + (e.key === 'ArrowDown' ? 1 : -1))
@@ -261,13 +344,19 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <section className="q-guide" role="dialog" aria-modal="true" aria-label={msg('exploreCommands')} onKeyDown={key}>
+      <section
+        className="q-guide"
+        role="dialog"
+        aria-modal="true"
+        aria-label={msg('exploreCommands')}
+        onKeyDown={key}
+      >
         <div className="q-search">
           <LuSearch aria-hidden />
           <input
             type="search"
             role="combobox"
-            aria-expanded="true"
+            aria-expanded={!shortcuts}
             aria-autocomplete="list"
             ref={search}
             placeholder={ai ? msg('searchAssistantCommands') : msg('searchCommandsOrActivities')}
@@ -276,63 +365,84 @@ export function CommandGuide({ ai, onPreview, onClose, choose, saver, toggleSave
             autoCapitalize="off"
             spellCheck={false}
             value={query}
-            aria-controls="q-list"
+            aria-controls={shortcuts ? undefined : 'q-list'}
             aria-activedescendant={command ? 'q-item-' + index : undefined}
             onChange={(e) => {
               setQuery(e.target.value)
               setIndex(0)
-              list.current.scrollTop = 0
+              setShortcuts(false)
+              if (list.current) list.current.scrollTop = 0
             }}
           />
+          <button
+            aria-label={msg('qShortcuts')}
+            title={msg('qShortcuts')}
+            aria-pressed={shortcuts}
+            onClick={() => (shortcuts ? dismiss() : setShortcuts(true))}
+          >
+            <LuKeyboard aria-hidden />
+          </button>
           <button
             aria-pressed={saver}
             onClick={toggleSaver}
             aria-label={msg('idleScreensaver')}
             title={msg('screensaverHint')}
           >
-            {msg('screensaver')}
+            <LuMonitor aria-hidden />
           </button>
-          <button onClick={onClose} aria-label={msg('closeCommandPanel')}>
+          <button
+            onClick={dismiss}
+            aria-label={shortcuts ? msg('exploreCommands') : msg('closeCommandPanel')}
+          >
             esc
           </button>
         </div>
-        {!ai && !query.trim() && (
-          <div className="q-groups" ref={tabs} role="group" aria-label={msg('commandCategories')}>
-            {categories.map((name) => (
-              <button key={name} aria-pressed={group === name} onClick={() => switchGroup(name)}>
-                {name === 'commands' ? msg('shellTab') : msg(name)}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="q-list" id="q-list" ref={list} role="listbox" aria-label={msg('commands')}>
-          {items.map(([cmd, desc], i) => (
-            <button
-              key={cmd}
-              role="option"
-              aria-selected={i === index}
-              id={'q-item-' + i}
-              tabIndex={-1}
-              onPointerMove={(e) => {
-                if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setIndex(i)
-              }}
-              onClick={() => choose(cmd, false)}
-            >
-              <b>{cmd}</b>
-              <span>{desc}</span>
-            </button>
-          ))}
-          {!items.length && <p>{msg('noMatchingCommands')}</p>}
-        </div>
-        {command && (
-          <div className="q-sample">
-            {preview ? <Preview command={preview} sketch /> : <div className="q-preview" />}
-            <div>
-              <button onClick={() => choose(command, true)}>{msg('tabInsert')}</button>
-              <small className="q-key-tip">{!query && !ai && msg('leftRightToSwitch')}{msg('upDownToSelect')}</small>
-              <button onClick={() => choose(command, false)}>{msg('run')}</button>
+        {shortcuts ? (
+          <Shortcuts />
+        ) : (
+          <>
+            {!ai && !query.trim() && (
+              <div className="q-groups" ref={tabs} role="group" aria-label={msg('commandCategories')}>
+                {tabsToShow.map((name) => (
+                  <button key={name} aria-pressed={group === name} onClick={() => switchGroup(name)}>
+                    {name === 'commands' ? msg('shellTab') : msg(name)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="q-list" id="q-list" ref={list} role="listbox" aria-label={msg('commands')}>
+              {items.map(([cmd, desc], i) => (
+                <button
+                  key={cmd}
+                  role="option"
+                  aria-selected={i === index}
+                  id={'q-item-' + i}
+                  tabIndex={-1}
+                  onPointerMove={(e) => {
+                    if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setIndex(i)
+                  }}
+                  onClick={(e) => {
+                    if (e.detail && window.matchMedia('(pointer: coarse)').matches) setIndex(i)
+                    else choose(cmd, false)
+                  }}
+                >
+                  <b>{cmd}</b>
+                  <span>{desc}</span>
+                </button>
+              ))}
+              {!items.length && <p>{msg('noMatchingCommands')}</p>}
             </div>
-          </div>
+            {command && (
+              <div className="q-sample">
+                <b>{command}</b>
+                {preview ? <Preview command={preview} sketch cwd={cwd} /> : <div className="q-preview" />}
+                <div>
+                  <button onClick={() => choose(command, true)}>{msg('tabInsert')}</button>
+                  <button onClick={() => choose(command, false)}>{msg('run')}</button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
