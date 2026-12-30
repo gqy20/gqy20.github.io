@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-30T03:54:15.265Z",
-  "totalRepositories": 60,
+  "lastUpdated": "2026-12-30T13:16:30.081Z",
+  "totalRepositories": 64,
   "totalProjects": 56,
   "totalRepositoryStars": 149,
   "totalStars": 145,
@@ -342,7 +342,7 @@
           "typescript"
         ],
         "isArchived": false,
-        "size": 277191,
+        "size": 277412,
         "license": "MIT License",
         "latestRelease": null,
         "latestTag": null,
@@ -597,17 +597,17 @@
           "token-usage"
         ],
         "isArchived": false,
-        "size": 14265,
+        "size": 14956,
         "license": "MIT License",
         "latestRelease": {
-          "tagName": "v0.2.0",
-          "name": "v0.2.0 · cc-insights",
-          "publishedAt": "2026-07-04T14:22:34Z",
+          "tagName": "v0.2.1",
+          "name": "v0.2.1 · cc-insights",
+          "publishedAt": "2026-12-30T09:05:43Z",
           "prerelease": false,
           "draft": false
         },
         "latestTag": null,
-        "totalReleases": 4,
+        "totalReleases": 5,
         "totalTags": 5
       },
       {
@@ -1354,7 +1354,7 @@
         "id": 1492139324,
         "name": "dsh-presentation-coach",
         "fullName": "gqy20/dsh-presentation-coach",
-        "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
+        "description": "PPT 演讲搭子 · 在 DeepSeek Harness 中制作可编辑的 PPTX，试讲时根据发言追问，回听后引用问题改稿。DSH plugin for editable PowerPoint decks, live captions and slide-aware rehearsal feedback.",
         "url": "https://github.com/gqy20/dsh-presentation-coach",
         "homepage": null,
         "language": "TypeScript",
@@ -1362,7 +1362,7 @@
         "forks": 0,
         "issues": 0,
         "createdAt": "2026-12-11T03:33:25Z",
-        "updatedAt": "2026-12-27T10:15:15Z",
+        "updatedAt": "2026-12-30T12:40:01Z",
         "category": "Web开发",
         "priority": 4,
         "tags": [
@@ -1374,21 +1374,23 @@
           "deepseek-harness",
           "dsh",
           "dsh-plugin",
+          "live-captions",
           "powerpoint",
           "pptx",
           "presentation",
           "public-speaking",
           "rehearsal",
           "slides",
+          "speaker-notes",
           "typescript"
         ],
         "isArchived": false,
-        "size": 5429,
-        "license": null,
+        "size": 7769,
+        "license": "MIT License",
         "latestRelease": {
-          "tagName": "v0.5.3",
-          "name": "v0.5.3",
-          "publishedAt": "2026-12-27T13:00:46Z",
+          "tagName": "v0.5.5",
+          "name": "v0.5.5",
+          "publishedAt": "2026-12-30T12:44:01Z",
           "prerelease": false,
           "draft": false
         },
@@ -2368,7 +2370,7 @@
         "typescript"
       ],
       "isArchived": false,
-      "size": 277191,
+      "size": 277412,
       "license": "MIT License",
       "latestRelease": null,
       "latestTag": null,
@@ -2623,17 +2625,17 @@
         "token-usage"
       ],
       "isArchived": false,
-      "size": 14265,
+      "size": 14956,
       "license": "MIT License",
       "latestRelease": {
-        "tagName": "v0.2.0",
-        "name": "v0.2.0 · cc-insights",
-        "publishedAt": "2026-07-04T14:22:34Z",
+        "tagName": "v0.2.1",
+        "name": "v0.2.1 · cc-insights",
+        "publishedAt": "2026-12-30T09:05:43Z",
         "prerelease": false,
         "draft": false
       },
       "latestTag": null,
-      "totalReleases": 4,
+      "totalReleases": 5,
       "totalTags": 5
     },
     {
@@ -3376,7 +3378,7 @@
       "id": 1492139324,
       "name": "dsh-presentation-coach",
       "fullName": "gqy20/dsh-presentation-coach",
-      "description": "DeepSeek Harness (DSH) desktop plugin that builds slide decks from an outline or Markdown, writes per-slide scripts, runs rehearsals with live captions and Q&A, checks citations, and exports PPTX/PDF · DSH PPT 演讲搭子",
+      "description": "PPT 演讲搭子 · 在 DeepSeek Harness 中制作可编辑的 PPTX，试讲时根据发言追问，回听后引用问题改稿。DSH plugin for editable PowerPoint decks, live captions and slide-aware rehearsal feedback.",
       "url": "https://github.com/gqy20/dsh-presentation-coach",
       "homepage": null,
       "language": "TypeScript",
@@ -3384,7 +3386,7 @@
       "forks": 0,
       "issues": 0,
       "createdAt": "2026-12-11T03:33:25Z",
-      "updatedAt": "2026-12-27T10:15:15Z",
+      "updatedAt": "2026-12-30T12:40:01Z",
       "category": "Web开发",
       "priority": 4,
       "tags": [
@@ -3396,21 +3398,23 @@
         "deepseek-harness",
         "dsh",
         "dsh-plugin",
+        "live-captions",
         "powerpoint",
         "pptx",
         "presentation",
         "public-speaking",
         "rehearsal",
         "slides",
+        "speaker-notes",
         "typescript"
       ],
       "isArchived": false,
-      "size": 5429,
-      "license": null,
+      "size": 7769,
+      "license": "MIT License",
       "latestRelease": {
-        "tagName": "v0.5.3",
-        "name": "v0.5.3",
-        "publishedAt": "2026-12-27T13:00:46Z",
+        "tagName": "v0.5.5",
+        "name": "v0.5.5",
+        "publishedAt": "2026-12-30T12:44:01Z",
         "prerelease": false,
         "draft": false
       },
@@ -4060,6 +4064,22 @@
     }
   ],
   "excludedRepositories": [
+    {
+      "name": "awesome-dsh-plugins",
+      "reason": "fork"
+    },
+    {
+      "name": "awesome-deepseek-harness-plugins",
+      "reason": "fork"
+    },
+    {
+      "name": "dshsea",
+      "reason": "fork"
+    },
+    {
+      "name": "awesome-dsh-plugin",
+      "reason": "fork"
+    },
     {
       "name": "gqy20.github.io",
       "reason": "site-repository"
