@@ -1,4 +1,5 @@
 import { locale } from '../i18n/routes.js'
+import { msg } from '../i18n/portfolio.js'
 import { recordings, runs, venues } from './en/portfolio.js'
 // Times are offsets in the published cuts, not simulation ticks or full play times.
 const sourceDemos = {
@@ -101,9 +102,6 @@ export function pathsFor(language) {
 export const demos = demosFor(locale)
 export const paths = pathsFor(locale)
 
-export const integration = 'https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md'
-export const architecture =
-  'https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/AGENT_WORLD_ARCHITECTURE.md'
 export const chapterAt = (chapters, seconds) =>
   Math.max(
     0,
@@ -122,4 +120,10 @@ export function captions({ chapters, duration }) {
     return stamp(start) + ' --> ' + stop + '\n' + text
   })
   return 'data:text/vtt;charset=utf-8,' + encodeURIComponent('WEBVTT\n\n' + cues.join('\n\n') + '\n')
+}
+
+export function trailerCaptions(language) {
+  const lines = msg('promoCues', { lng: language, returnObjects: true })
+  const times = [0, 3, 5, 7, 10, 12, 14, 16, 18, 20, 23, 26, 30]
+  return captions({ duration: 33, chapters: times.map((at, i) => [at, '', lines[i]]) })
 }

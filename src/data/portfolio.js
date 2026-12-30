@@ -41,5 +41,3 @@ export const { indexPage, townPage, fakePage, casePages, portfolioPages } = port
 
 // Keep the repository slug intact for routing, git links and terminal paths.
 export const projectLabel = name => name === 'TrumanWorld' ? townPage.title : name
-
-export const harnessPath = townPage.path + '#harness'

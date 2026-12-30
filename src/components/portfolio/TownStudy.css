@@ -1,0 +1,193 @@
+.folio-town {padding-bottom:36px}
+.town-land {
+  position:relative; isolation:isolate; display:grid; align-items:center;
+  width:100%; margin:14px 0 0; aspect-ratio:3.4; background:#112133; border-radius:18px;
+  color:#fff5dd;
+}
+/* The poster is a frame of the film. Keep its title bars outside this wide crop. */
+.town-land > img {
+  position:absolute; right:0; inset-block:0; width:64%; height:100%; object-fit:cover;
+  object-position:center 79%; z-index:-2; border-radius:inherit;
+}
+.town-land::before {
+  content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+  background:linear-gradient(90deg,#102235 0% 36%,#102235e6 41%,#10223500 67%);
+}
+.town-lead {padding:28px 5%}
+.town-lead > span,.town-kicker {font:550 14px/1.5 var(--dt-font-sans);letter-spacing:.04em}
+.town-lead > span {color:#ffce89}
+.town-lead > :is(h1,h2) {
+  font:580 clamp(44px,5.7vw,94px)/1.07 var(--dt-font-display);
+  letter-spacing:-.055em; margin:9px 0 24px;
+}
+.town-tools {display:flex;white-space:nowrap;align-items:center;gap:24px}
+.town-tools .work-play {color:#132436;background:#ffcf8a;font-size:15px}
+.town-tools .work-play:enabled:hover {background:#ffe8bf;color:#132436}
+.town-tools .work-play time {font:13px var(--dt-font-code)}
+.town-tools a {font-size:15px;font-weight:560}
+.town-tools a:hover {color:#ffcf8a}
+.town-tools :is(a,button):focus-visible {outline-color:#ffcf8a}
+.folio-page .meeting-film {width:min(94vw,1250px);max-width:94vw;padding:0 0 12px}
+.meeting-film .movie-head {padding:6px 12px 0 20px;margin:0}
+.meeting-film video {max-height:calc(96svh - 80px);background:#0f1924}
+.meeting-film p {padding:16px}
+.meeting-replay {
+  display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+  grid-template-areas:'intro map' 'dialogue map' 'controls map';
+  gap:14px 4%;align-content:center;align-items:center;
+  padding:clamp(32px,4vw,66px) 2%;scroll-margin-top:12px;
+}
+.replay-intro {grid-area:intro;align-self:end}
+.town-kicker {display:block;color:var(--accent);font-size:13px}
+.meeting-replay h2,.notebook-layout h2 {
+  font-size:clamp(30px,2.9vw,48px);line-height:1.32;margin:8px 0 20px;
+  text-wrap:balance;
+}
+:lang(zh-CN).meeting-replay h2 {word-break:keep-all;overflow-wrap:anywhere}
+.scenario-compare,.folio-switch {
+  display:flex;align-items:center;padding:4px;gap:2px;
+  background:var(--shade);border-radius:12px;width:100%;
+}
+.scenario-compare button,.folio-switch button {
+  flex:1;white-space:nowrap;font-size:15px;font-weight:540;border-radius:9px;
+}
+.folio-page :is(.scenario-compare,.folio-switch) button[aria-pressed=true] {
+  background:var(--ink);color:var(--bg);
+}
+.exchange {grid-area:dialogue;display:grid;min-height:128px;align-content:center;gap:10px}
+.exchange-line {display:flex;align-items:center;gap:9px}
+.actor-0 {--jacket:#f08447}
+.actor-1 {--jacket:#4eb0ea}
+.exchange-line svg {width:29px;flex:none}
+.exchange-line span {background:var(--shade);padding:6px 14px;border-radius:11px 11px 11px 2px;line-height:1.6;font-size:15px}
+.exchange-line b {font:600 13px var(--dt-font-code);margin-right:12px;color:var(--accent)}
+.exchange-line.actor-1 {flex-direction:row-reverse}
+.exchange-line.actor-1 span {border-radius:11px 11px 2px 11px}
+.exchange-line.actor-1 b {color:var(--ink)}
+.meeting-end {display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.meeting-end strong {font:620 clamp(23px,2vw,32px) var(--dt-font-serif)}
+.meeting-end span {color:var(--accent);font-weight:560}
+.meeting-end .folio-hidden {left:0;overflow:clip}
+.replay-controls {grid-area:controls;display:flex;align-items:center;gap:12px;align-self:start}
+.replay-controls button {border-radius:50%;font-size:19px}
+.replay-controls .run-toggle {color:var(--bg);background:var(--ink);font-size:16px}
+.replay-controls .run-toggle:enabled:hover {background:var(--accent);color:var(--on-accent)}
+.replay-controls input {flex:1;min-width:48px;accent-color:var(--accent);height:44px;cursor:ew-resize}
+.replay-controls output {font:550 14px var(--dt-font-code);text-align:right;min-width:5em}
+.meeting-art {
+  grid-area:map;position:relative;container-type:inline-size;isolation:isolate;width:min(100%,740px);justify-self:center;
+  background:radial-gradient(ellipse at center,var(--shade),transparent 69%);
+}
+.meeting-art > svg {display:block;width:100%;filter:drop-shadow(0 15px 9px #10233824)}
+.square-off {filter:grayscale(1) brightness(.53)}
+.walk-route {stroke:var(--jacket);filter:drop-shadow(0 1px 1px #152338)}
+.meeting-art .venue-tag {
+  position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+  background:#102235;color:#fff3d6;min-height:38px;border-radius:8px;padding:4px 12px;
+  font-size:14px;gap:7px;font-weight:600;box-shadow:0 4px 10px #071a3838;
+}
+.meeting-art .venue-tag::after {
+  content:'';position:absolute;top:99%;border:7px solid transparent;border-top-color:#102235;
+}
+.meeting-art .venue-tag svg {color:#ffc35b;font-size:17px}
+.meeting-art .cafe-tag {left:78.4%;top:31%}
+.meeting-art[data-offline=true] .square-switch,
+.meeting-art[data-venue=cafe] .cafe-tag,.meeting-art .venue-tag:is(:hover,[aria-pressed=true]){
+  color:#142338;background:#ffd28b;
+}
+.meeting-art[data-offline=true] .square-switch::after,
+.meeting-art[data-venue=cafe] .cafe-tag::after,.meeting-art .venue-tag:is(:hover,[aria-pressed=true])::after {border-top-color:#ffd28b}
+.meeting-art[data-offline=true] .square-switch svg,
+.meeting-art[data-venue=cafe] .cafe-tag svg,.meeting-art .venue-tag:is(:hover,[aria-pressed=true]) svg {color:#953816}
+.meeting-art .meeting-person {
+  position:absolute;left:0;top:0;width:clamp(40px,8%,64px);
+  padding:0; aspect-ratio:1;min-width:0;min-height:0;border-radius:50%;background:transparent;
+}
+.meeting-person svg {width:65%;filter:drop-shadow(0 2px 2px #10233860)}
+.meeting-person.actor-1 svg {transform:scaleX(-1)}
+.meeting-person[aria-pressed=true],.meeting-person:hover {background:#fff5c977}
+.meeting-art button:focus-visible {outline:3px solid #fff5c9;box-shadow:0 0 0 6px #102235}
+@media(prefers-reduced-motion:no-preference){
+  .meeting-person:hover svg {translate:0 -4px}
+  .meeting-person svg,.meeting-art g {transition:translate .15s,filter .3s}
+  .exchange-line,.meeting-end,.case-note,.empty-notes {animation:town-entry .24s ease-out}
+  @keyframes town-entry {from{opacity:.2;translate:0 4px}}
+}
+.notebook-layout {display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:4%;align-items:center;padding:42px 2%;scroll-margin-top:8px}
+.case-intro .case-play {position:relative;display:block;overflow:hidden;border-radius:12px;width:100%}
+.case-play img {aspect-ratio:2.6;object-fit:cover;filter:brightness(.8)}
+.case-play span {display:flex;align-items:center;gap:8px;position:absolute;inset:auto 0 0;color:white;background:linear-gradient(transparent,#07162be8);padding:38px 18px 12px;font-size:15px}
+.case-play:hover img {filter:brightness(1)}
+.folio-notebook {
+  background:repeating-linear-gradient(transparent 0 29px,var(--dt-line) 29px 30px),var(--dt-surface);
+  border-radius:4px 12px 12px 4px;border-left:5px solid var(--accent);
+  margin-top:15px;padding:18px 26px;min-height:245px;
+}
+.notebook-byline,.case-note,.empty-notes {display:flex;align-items:center;gap:12px}
+.notebook-byline {font:600 21px var(--dt-font-serif);padding-bottom:14px}
+.notebook-byline small {font:14px var(--dt-font-sans);margin-left:auto;color:var(--mute)}
+.folio-notebook .case-note {text-align:left;justify-content:flex-start;width:100%;min-height:82px;padding:8px 0}
+.case-note>svg {color:var(--accent);flex:none}
+.case-note span {font-size:15px;line-height:1.6}
+.case-note b {display:block;font-weight:600}
+.case-note time {display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--accent);font:13px var(--dt-font-code)}
+.empty-notes {min-height:142px;justify-content:center}
+.empty-notes svg {flex:none}
+.town-references {margin:22px 2%;display:flex;align-items:start;gap:24px;flex-wrap:wrap;font-size:15px}
+@media(max-width:1000px){
+  .meeting-replay,.notebook-layout {padding-inline:0;column-gap:2%}
+  .scenario-compare button,.folio-switch button {font-size:13px}
+  .town-tools {gap:14px}
+  .town-tools .work-play {padding-inline:16px}
+  .meeting-art .venue-tag {font-size:12px;gap:4px;padding-inline:8px;min-height:34px}
+  .meeting-art .cafe-tag {top:28%}
+}
+@media(max-width:810px){
+  .town-land {aspect-ratio:auto;min-height:224px}
+  .town-land > img {width:67%;object-position:62% 100%;clip-path:inset(14% 0 0 0)}
+  .town-land::before {background:linear-gradient(90deg,#102235 33%,transparent 72%),linear-gradient(#102235 14%,transparent 34%)}
+  .town-lead > :is(h1,h2){font-size:clamp(35px,6vw,50px)}
+  .town-lead > span {font-size:12px}
+  .meeting-replay {grid-template-columns:100%;grid-template-areas:'intro' 'map' 'dialogue' 'controls';gap:6px}
+  .meeting-art {max-width:520px}
+  .replay-intro h2,.notebook-layout h2 {font-size:clamp(25px,5vw,32px);margin:6px 0 14px}
+  .exchange {min-height:103px;gap:6px}
+  .exchange-line span {font-size:14px}
+  .exchange-line svg {width:26px}
+  .notebook-layout {grid-template-columns:100%;gap:20px;padding-block:28px}
+  .case-play img {aspect-ratio:3.1}
+  .town-references {gap:5px 18px;margin-inline:0}
+}
+@media(max-width:620px){
+  .town-land {aspect-ratio:1.42;min-height:215px;max-width:100%;align-items:end;border-radius:13px}
+  .town-land > img {height:100%;width:100%;object-position:50% 65%}
+  .town-land::before {background:linear-gradient(180deg,#102235 0% 14%,transparent 41%,transparent 66%,#071524e8 83%)}
+  .town-lead {display:flex;position:absolute;inset:0;flex-direction:column;padding:17px}
+  .town-lead > span {display:none}
+  .town-lead > :is(h1,h2){font-size:clamp(32px,8.5vw,44px);margin:0;text-align:center}
+  .town-tools {justify-content:center;margin-top:auto;gap:16px}
+  .town-tools .work-play {padding-inline:14px;gap:6px;min-height:42px}
+  .town-tools .work-play time {font-size:12px;margin-left:0}
+  .town-tools a,.town-tools .work-play {font-size:14px}
+  .town-tools a {gap:4px}
+  .folio-notebook {padding:16px 14px}
+  .case-note span {font-size:14px}
+  .folio-notebook .case-note {gap:8px}
+}
+@media(max-width:420px) {
+  .meeting-art .cafe-tag {top:19%;left:79%}
+  .meeting-art .square-switch {top:28%;left:45%}
+  .meeting-art .meeting-person {width:36px}
+  .replay-controls {gap:8px}
+  .folio-switch button {font-size:12px}
+  .town-tools {gap:10px}
+  .town-lead {padding:12px}
+  .town-tools .work-play {padding-inline:10px}
+}
+@media(max-width:369px) {
+  .town-tools {gap:12px}
+  .town-tools .work-play {font-size:13px;padding-inline:8px}
+  .town-tools a {font-size:13px}
+  .town-tools .work-play time {font-size:11px}
+  .town-lead {padding:11px 6px}
+}

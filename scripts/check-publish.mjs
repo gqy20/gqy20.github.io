@@ -70,7 +70,8 @@ function checkPage(file, url, post) {
   for (const el of doc.querySelectorAll('video[src]')) {
     checkAsset(el.src)
     checkAsset(el.poster)
-    const captions = [...el.querySelectorAll('track[kind=captions]')]
+    const kind = el.src.endsWith('/truman-meeting.mp4') ? 'subtitles' : 'captions'
+    const captions = [...el.querySelectorAll('track[kind=' + kind + ']')]
     assert.deepEqual(captions.map(t => t.srclang), en ? ['en','zh'] : ['zh','en'])
     for (const track of captions) assert.match(decodeURIComponent(track.src), /WEBVTT[\s\S]+-->/)
   }
@@ -139,10 +140,10 @@ const required = ['/', '/about/', '/projects/', '/blog/', '/journey/', '/courses
 const pages = new Set(urls)
 for (const language of languages) {
   const local = route => localPath(route, language)
-  const posts = blogFor(language).posts.filter(p => p.published !== false)
   const folder = local('/portfolio/').slice(1)
   const portfolioFiles = fs.globSync(folder + '**/index.html', { cwd: 'dist' })
   assert.deepEqual(portfolioFiles.sort(), portfolioPages.map(p => local(p.path).slice(1) + 'index.html').sort())
+  const posts = blogFor(language).posts.filter(p => p.published !== false)
   const projects = JSON.parse(read(local('/projects.json')))
   const publicPosts = JSON.parse(read(local('/blog/index.json')))
   assert.deepEqual(publicPosts.map(p => p.url), posts.map(p => origin + local('/blog/' + encodeURIComponent(p.slug) + '/')))

@@ -2,16 +2,19 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import GameReel from '../../src/components/portfolio/GameReel.jsx'
-import { DecisionLab, Harness } from '../../src/components/portfolio/TownStudy.jsx'
-import { chapterAt, demos, startTime } from '../../src/data/gameEvidence.js'
+import { DecisionLab } from '../../src/components/portfolio/TownStudy.jsx'
+import { chapterAt, demos, startTime, paths, trailerCaptions } from '../../src/data/gameEvidence.js'
 import { findContent } from '../../src/utils/findContent.js'
 import { portfolioPages, fakePage, townPage } from '../../src/data/portfolio.js'
 import { contextFor, pageDirectory } from '../../src/components/study/studio/pageContext.js'
+
+import { framesFor, sceneAt } from '../../src/components/portfolio/meetingReplay.js'
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
+
 const button = (name) => screen.getByRole('button', { name, exact: true })
 function open(search = '') {
   render(
@@ -66,9 +69,9 @@ it('分享链接定格到指定时间，录像后只保留两局完整盲玩结�
 })
 it('详情链接沿用已选供电条件，异常参数回退到持续不可用', () => {
   for (const [power, label] of [
-    ['brief', '短暂不可用'],
-    ['normal', '原址可用'],
-    ['invalid', '持续不可用'],
+    ['brief', '短暂停电'],
+    ['normal', '正常供电'],
+    ['invalid', '持续停电'],
   ]) {
     const { unmount } = render(
       <MemoryRouter initialEntries={[townPage.path + '?power=' + power + '#stages']}>
@@ -83,33 +86,57 @@ it('时间点链接仅接受片长内的秒数', () => {
   for (const invalid of ['-1', 'Infinity', 'NaN', '52', '800']) expect(startTime('?t=' + invalid, 52)).toBe(0)
   expect(startTime('?t=36.2', 52)).toBe(36.2)
 })
-it('切换供电条件保留会面阶段，允许回放共同起点', () => {
-  render(
-    <MemoryRouter>
-      <DecisionLab />
-    </MemoryRouter>,
-  )
-  expect(button('条件变化').getAttribute('aria-pressed')).toBe('true')
-  fireEvent.click(button('会面'))
-  for (const [name, time, place] of [
-    ['持续不可用', '06:25', '咖啡馆'],
-    ['短暂不可用', '06:20', '广场'],
-    ['原址可用', '06:15', '广场'],
+it('用同一条时间轴回放三组记录，只在确认时改道，结局前不显示结果', () => {
+  render(<MemoryRouter><DecisionLab /></MemoryRouter>)
+  const slider = screen.getByRole('slider')
+  const map = document.querySelector('.meeting-art')
+  const scrub = value => fireEvent.change(slider, { target: { value } })
+  expect(document.querySelector('.meeting-end')).toBeNull()
+  scrub(1)
+  expect(map.dataset.offline).toBe('true')
+  expect(map.dataset.venue).toBe('square')
+  expect(screen.getByText('06:05')).toBeTruthy()
+  fireEvent.click(button('查看 Lauren 的约定'))
+  expect(screen.getByText(/还没答应改约/)).toBeTruthy()
+  scrub(2)
+  expect(map.dataset.venue).toBe('cafe')
+  scrub(1)
+  expect(map.dataset.venue).toBe('square')
+  for (const [name, result] of [
+    ['持续停电','06:25 · 咖啡馆'], ['短暂停电','06:20 · 广场'], ['正常供电','06:15 · 广场'],
   ]) {
     fireEvent.click(button(name))
-    expect(screen.getByRole('heading', { name: time + ' · ' + place })).toBeTruthy()
+    scrub(slider.max)
+    expect(screen.getByText(result)).toBeTruthy()
+    fireEvent.click(button('回到前一晚'))
+    expect(slider.value).toBe('0')
+    expect(map.dataset.offline).toBe('false')
   }
-  fireEvent.click(button('从头回放'))
-  expect(button('上一步').disabled).toBe(true)
-  fireEvent.click(button('下一步'))
-  expect(button('条件变化').getAttribute('aria-pressed')).toBe('true')
 })
-it('区分观察记录与未记录的感知过程', () => {
-  render(<Harness />)
-  expect(screen.getByText(/没有记录每位居民/)).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: /04\s*确认/ }))
-  expect(screen.getByText(/第 146 步/)).toBeTruthy()
+
+it('停电提议尚未确认时恢复供电，选择短暂停电分支', () => {
+  render(<MemoryRouter><DecisionLab /></MemoryRouter>)
+  fireEvent.click(button('让广场停电'))
+  expect(screen.getByText(/改去咖啡馆/)).toBeTruthy()
+  fireEvent.click(button('改为短暂停电，恢复供电'))
+  expect(button('短暂停电').getAttribute('aria-pressed')).toBe('true')
+  expect(document.querySelector('.meeting-art').dataset.venue).toBe('square')
+  expect(screen.getByText(/来电了/)).toBeTruthy()
 })
+
+it('所有事件时间与记录吻合，恢复供电的示意帧没有虚构时刻', () => {
+  for (const run of paths) {
+    const frames = framesFor(run)
+    expect(frames.filter(f => f.tick).map(f => [f.tick, f.text])).toEqual(run.events)
+    expect(frames.at(-1).time).toBe(run.time)
+    expect(sceneAt(frames, frames.length - 1).venue).toBe(run.venue)
+    expect(sceneAt(frames, frames.length - 1).travel).toBe(1)
+    if (run.id === 'brief') expect(frames.find(f => f.action === 'restore').time).toBeUndefined()
+  }
+  expect(decodeURIComponent(trailerCaptions('zh-CN'))).toContain('广场')
+  expect(decodeURIComponent(trailerCaptions('en'))).not.toMatch(/undefined|[一-鿿]/)
+})
+
 it('搜索、站内终端和规范路径能到达同一作品', () => {
   expect(findContent('fakeOS')[0].publicPath).toBe(fakePage.path)
   for (const { path, title } of portfolioPages) {

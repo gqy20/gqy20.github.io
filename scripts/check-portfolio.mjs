@@ -45,58 +45,61 @@ try {
       (prev) => getComputedStyle(document.querySelector('.folio-page')).color !== prev,
       before,
     )
-    await button('短暂不可用').click()
-    await button('查看咖啡馆的赴约记录').click()
-    assert.match(await page.locator('.meeting-map figcaption').innerText(), /未获确认/)
-    assert.equal(await page.locator('.town-pin time').innerText(), '06:20')
-    assert.equal(await page.locator('.town-pin b').innerText(), '广场')
-    await button('持续不可用').click()
-    assert.equal(await page.locator('.town-pin b').innerText(), '咖啡馆')
-    await button('播放 Truman World 实机录像').click()
-    await page.waitForFunction(() => document.querySelector('.town-movie video').currentTime > 0)
+    const timeline = page.locator('.replay-controls input')
+    const finish = async () => {
+      await timeline.press('End')
+      await page.locator('.meeting-end').waitFor()
+    }
+    await button('短暂停电').click()
+    await button('咖啡馆').click()
+    assert.match(await page.locator('.exchange').innerText(), /等待确认/)
+    await finish()
+    assert.match(await page.locator('.meeting-end').innerText(), /06:20 · 广场/)
+    await page.locator('.town-tools .work-play').click()
+    await page.waitForFunction(() => document.querySelector('.meeting-film video').currentTime > 0)
+    assert.equal(await page.locator('.meeting-film video').evaluate(v => v.duration), 33)
     await page.keyboard.press('Escape')
-    await page.waitForFunction(() => document.querySelector('.town-movie video').paused)
+    await page.waitForFunction(() => document.querySelector('.meeting-film video').paused)
     await link('fakeOS').click()
     await page.waitForFunction(() => document.querySelector('#fakeos').getBoundingClientRect().top < 80)
     await button('播放 fakeOS 实机录像').click()
     await page.waitForFunction(() => document.querySelector('.folio-trial video').currentTime > 0)
     await link('Truman World').click()
-    await button('短暂不可用').click()
+    await page.waitForFunction(() => Math.abs(document.querySelector('#compare').getBoundingClientRect().top) < 8)
+    const notes = link('切换身份，查看调查笔记')
     if (width === 390) {
-      await link('逐步回放赴约过程').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await notes.evaluate(el => el.scrollIntoView({block:'center'}))
       const y = await page.evaluate(() => scrollY)
-      await link('逐步回放赴约过程').click()
-      await page.locator('.phase-bar').waitFor()
+      await notes.click()
+      await page.locator('.folio-notebook').waitFor()
       await page.goBack()
       await page.locator('.folio-trial').waitFor()
-      assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
-      await page.waitForFunction((top) => Math.abs(scrollY - top) < 10, y)
+      await page.waitForFunction(top => Math.abs(scrollY - top) < 10, y)
     }
-    await link('逐步回放赴约过程').click()
-    await page.locator('.folio-page .phase-bar').waitFor()
-    await page.waitForFunction(() => document.getElementById('stages').getBoundingClientRect().top < 80)
-    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
-    await button('会面').click()
+    await notes.click()
+    await page.locator('.folio-notebook').waitFor()
+    assert.equal(await button('短暂停电').getAttribute('aria-pressed'), 'true')
     for (const [condition, result] of [
-      ['短暂不可用', '06:20 · 广场'],
-      ['原址可用', '06:15 · 广场'],
-      ['持续不可用', '06:25 · 咖啡馆'],
+      ['正常供电', '06:15 · 广场'],
+      ['持续停电', '06:25 · 咖啡馆'],
+      ['短暂停电', '06:20 · 广场'],
     ]) {
       await button(condition).click()
-      assert.equal(await page.locator('.phase-panel h3').innerText(), result)
+      await finish()
+      assert.equal(await page.locator('.meeting-end strong').innerText(), result)
     }
-    await button('从头回放').click()
-    assert.ok(await button('上一步').isDisabled())
-    await page.locator('.layer-stack button').last().click()
-    assert.match(await page.locator('.layer-note').innerText(), /149/)
+    await button('回到前一晚').click()
+    assert.equal(await timeline.inputValue(), '0')
+    await page.locator('.case-note').nth(1).click()
+    await page.waitForFunction(() => document.querySelector('.town-movie video').currentTime >= 29)
+    await page.keyboard.press('Escape')
     await button('Emma').click()
     assert.match(await page.locator('.folio-notebook').innerText(), /1 条/)
     await button('导演').click()
     assert.match(await page.locator('.folio-notebook').innerText(), /0 条/)
-    await button('短暂不可用').click()
     await link('返回作品集').click()
     await page.locator('.folio-trial').waitFor()
-    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
+    assert.equal(await button('短暂停电').getAttribute('aria-pressed'), 'true')
     await button('播放 fakeOS 实机录像').click()
     await page.waitForFunction(() => document.querySelector('.folio-trial video').readyState >= 2)
     await page.locator('.folio-trial video').evaluate((v) => {
@@ -108,12 +111,12 @@ try {
     )
     await link(fakePage.action).click()
     await page.locator('.trial-stats').waitFor()
+    assert.equal(new URL(page.url()).hash, '#feedback')
     await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
     await link('技术作品集').click()
     await page.locator('.town-land').waitFor()
-    assert.equal(new URL(page.url()).hash, '#feedback')
     await page.waitForFunction(() => document.querySelector('.folio-trial video')?.currentTime === 36)
-    assert.equal(await button('短暂不可用').getAttribute('aria-pressed'), 'true')
+    assert.equal(await button('短暂停电').getAttribute('aria-pressed'), 'true')
     assert.ok(Math.abs(await page.locator('#fakeos').evaluate((el) => el.getBoundingClientRect().top)) < 80)
     for (const entry of portfolioPages) {
       await visit(entry.path)
@@ -144,19 +147,20 @@ try {
       assert.deepEqual(rules, [])
       if (entry === indexPage) continue
       const demo = entry === townPage ? demos.town : demos.fakeos
-      const video = page.locator('video')
+      const selector = entry === townPage ? '.town-movie video' : '.folio-trial video'
+      const video = page.locator(selector)
       await button('播放 ' + demo.name + ' 实机录像').click()
-      await page.waitForFunction(() => document.querySelector('video').currentTime > 0.05)
+      await page.waitForFunction(s => document.querySelector(s).currentTime > 0.05, selector)
       assert.ok(Math.abs((await video.evaluate((el) => el.duration)) - demo.duration) < 0.2)
       await video.evaluate((el) => {
         el.textTracks[0].mode = 'hidden'
       })
       await page.waitForFunction(
-        (count) => document.querySelector('video').textTracks[0].cues?.length === count,
-        demo.chapters.length,
+        ([s, count]) => document.querySelector(s).textTracks[0].cues?.length === count,
+        [selector, demo.chapters.length],
       )
       await page.locator('.reel-script button').nth(2).click()
-      await page.waitForFunction((t) => document.querySelector('video').currentTime >= t, demo.chapters[2][0])
+      await page.waitForFunction(([s, t]) => document.querySelector(s).currentTime >= t, [selector, demo.chapters[2][0]])
       await video.evaluate((el) => {
         el.pause()
         el.currentTime = 1
@@ -205,7 +209,10 @@ try {
   const plain = await browser.newPage({ baseURL: base, javaScriptEnabled: false })
   for (const entry of [townPage, fakePage]) {
     await plain.goto(entry.path)
-    assert.equal(await plain.locator('video').count(), 1)
+    assert.equal(await plain.locator('video').count(), entry === townPage ? 2 : 1)
+    if (entry === fakePage) {
+      assert.deepEqual(await plain.locator('#feedback small').allTextContents(), ['回放验证 705 步', '回放验证 604 步'])
+    }
   }
   assert.deepEqual(errors, [])
   console.log('Portfolio checks passed.')

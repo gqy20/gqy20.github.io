@@ -22,9 +22,9 @@
 
 [入口数据](../src/data/portfolio.js)供路由、搜索、站内终端与静态发布共用。每种语言只生成作品集首页和两款作品的详情页。[实录与实验](../src/data/gameEvidence.js)中的章节时间按公开节选的播放位置填写，单位为秒。步骤字幕与时间线共用同一份文字。播放链接的 `?t=36` 表示节选第 36 秒，打开后暂停在该位置。更新时核对片长、首帧、跳转点、字幕、无脚本播放与手机竖屏布局。
 
-- Truman World 的公寓录像是离线实机演示，广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约。回放仅切换已记录分支，不调用在线模型。总览转入逐步回放时通过 `?power=normal|brief|long#stages` 保留地点可用性条件。录像入口 `#reel` 会直接打开公寓调查，`?t=16` 则停在指定秒数。地图标注表示会面结果，未还原实际轨迹。身份数据取自 INT-019，独立后端测量取自 INT-020。2026 年 12 月 28 日的 UE5 首次垃圾回收数据分别来自 20:10 诊断、20:28 和 20:34 复测的第一条 TW_GC 记录。不要用单次回收时长推算整局帧率。
+- Truman World 的赴约短片使用 `truman-meeting.mp4`（33 秒，英文配音）及同名 JPG，独立于公寓调查录像。广场实验来自[联调记录](https://github.com/gqy20/TrumanWorld/blob/main/docs/engineering/INTEGRATION_TESTING.md)中的三组跨日赴约，回放不调用在线模型。路线和气泡为示意，确认和会面顺序按记录呈现。通过 `?power=normal|brief|long#stages` 选择供电条件。身份笔记取自 INT-019，`#reel` 和 `?t=16` 仍打开原来的 44 秒公寓录像。
 - fakeOS 使用获准公开的 52 秒节选，取自 1440p 试玩复看版的第 9–61 秒。保留两倍速、开场谜面和原始解说字幕，播放器中的步骤摘要可手动开启。两局通关用时来自完整实录，不能从节选时长推断。两局结果由 `PlaytestResults.js` 统一渲染到详情页和无脚本页面，入口为 `#feedback`。
-- `public/portfolio/` 仅放可随站点分发的无声 MP4 和封面。不上传未授权素材、私有源码、题库、私人操作日志、个人简历或招聘通信。
+- `public/portfolio/` 仅放可随站点分发的实机录像、已授权的配音短片和封面。不上传未授权素材、私有源码、题库、私人操作日志、个人简历或招聘通信。
 
 ### 替换实机视频
 

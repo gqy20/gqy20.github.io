@@ -10,6 +10,7 @@ import { usePageSound } from '../Soundscape.jsx'
 import GameReel from './GameReel.jsx'
 import TownStudy from './TownStudy.jsx'
 import './Portfolio.css'
+import './TownStudy.css'
 
 // A town movie's t parameter and the trial's t parameter refer to different clips.
 function initialVisit(entry, search) {

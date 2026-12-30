@@ -42,7 +42,7 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
   }, [share])
 
   useImperativeHandle(ref, () => ({
-    play: () => jump(video.current.ended ? 0 : video.current.currentTime),
+    play: (at) => jump(at ?? (video.current.ended ? 0 : video.current.currentTime)),
     pause: () => video.current.pause(),
   }))
 
@@ -80,7 +80,7 @@ export default function GameReel({ entry, overview = false, initialTime, onTime,
   }
   return (
     <>
-      <section className="reel" id={overview && !isTrial ? 'town-reel' : 'reel'} aria-label={demo.name + msg('recordingSuffix')}>
+      <section className="reel" id="reel" aria-label={demo.name + msg('recordingSuffix')}>
         <div className="reel-screen" ref={screen}>
           <div className="reel-film" data-asset={demo.asset}>
             <video

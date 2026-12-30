@@ -198,20 +198,21 @@ try {
   for (const [name, demo] of Object.entries(demosFor('en'))) {
     const time = name === 'town' ? 16 : 36
     const path = '/portfolio/' + (name === 'town' ? 'truman-world' : 'fakeos') + '/?t=' + time
-    await go('/en' + path, '.folio-page video')
-    await page.waitForFunction(time => {
-      const video = document.querySelector('.folio-page video')
+    const player = name === 'town' ? '.town-movie video' : '.folio-trial video'
+    await go('/en' + path, player)
+    await page.waitForFunction(({ time, player }) => {
+      const video = document.querySelector(player)
       return video.readyState >= 2 && !video.seeking && video.currentTime === time
-    }, time)
-    const captions = await page.locator('.folio-page video').evaluate(async video => {
+    }, { time, player })
+    const captions = await page.locator(player).evaluate(async video => {
       const track = video.textTracks[0]
       track.mode = 'hidden'
       if (!track.cues?.length) await new Promise(resolve => video.querySelector('track').addEventListener('load', resolve, { once:true }))
       return [track.language, [...track.cues].map(cue => cue.text)]
     })
     assert.deepEqual(captions, ['en', demo.chapters.map(c => c[2])])
-    await switchTo(path, name === 'town' ? '.movie-head' : '.page-header', '.folio-page video')
-    await page.waitForFunction(time => document.querySelector('.folio-page video').currentTime === time, time)
+    await switchTo(path, name === 'town' ? '.town-movie .movie-head' : '.page-header', player)
+    await page.waitForFunction(({ player, time }) => document.querySelector(player).currentTime === time, { player, time })
   }
   console.log('Passed all English articles and both timed caption tracks')
 
@@ -243,9 +244,15 @@ try {
     ]) {
       await go(route, ready)
       if (route === '/en/portfolio/') {
-        await singleLine('.scenario-compare strong')
+        await singleLine('.scenario-compare button')
         await singleLine('.reel-script strong')
         await page.locator('.town-tools .work-play').click()
+        await page.locator('.meeting-film[open]').waitFor()
+        await page.keyboard.press('Escape')
+      }
+      if (route === '/en/portfolio/truman-world/') {
+        await singleLine('.folio-switch button')
+        await page.locator('.case-play').click()
         await page.locator('.town-movie[open]').waitFor()
         await singleLine('.town-movie .reel-script strong')
         await page.keyboard.press('Escape')

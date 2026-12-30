@@ -1,67 +1,69 @@
+import { memo } from 'react'
+import { LuCoffee, LuZap, LuZapOff } from 'react-icons/lu'
 import { msg } from '../../i18n/portfolio.js'
-import { useState } from 'react'
 import { Block, project, TownGround, ResidentGlyph } from '../lab/TownScenery.jsx'
 
-// Schematic coordinates, never the lab's clock or simulated population.
-const blocks = ['house', 'library', 'house', 'office', 'park', 'house', 'cafe', 'house', 'station']
-const venues = [
-  { id: 'square', name: msg('townSquare'), block: 4 },
-  { id: 'cafe', name: msg('cafe'), block: 6 },
-]
-function position(id) {
-  return project(1 + 2 * Math.floor(id / 3), 1 + 2 * (id % 3))
+// Schematic routes follow the streets in TownGround. Only the destination and
+// event order are recorded, so no intermediate point is presented as telemetry.
+const blocks = ['house', 'house', 'library', 'office', 'park', 'house', 'cafe', 'station', 'house']
+const starts = [[1.15, 3.95], [5.45, 5.4]]
+const routes = {
+  square: [
+    [starts[0], [2, 4], [3, 4], [2.9, 3.62]],
+    [starts[1], [5.5, 4], [4, 4], [3.62, 2.9]],
+  ],
+  cafe: [
+    [starts[0], [2, 4], [4, 4], [4, 2], [5.05, 2], [5.02, 1.72]],
+    [starts[1], [6, 5.5], [6, 3.75], [6, 2], [6, 1.25], [5.75, 1.05]],
+  ],
 }
-function point(id) {
-  const [x, y] = position(id)
-  return { left: x / 10 + '%', top: y / 6.3 + '%' }
+function point([x, y]) {
+  return { transform: 'translate(' + x / 10 + 'cqw, ' + y / 10 + 'cqw) translate(-50%, -80%)' }
 }
-export default function MeetingMap({ run }) {
-  const [inspected, setInspected] = useState(null)
-  const selected = venues.find((place) => place.id === run.venue)
-  const detail =
-    inspected === run.venue
-      ? msg('meetingResult', run)
-      : inspected === 'square'
-        ? msg('confirmedVenueChange')
-        : run.id === 'brief'
-          ? msg('unconfirmedVenue')
-          : msg('originalPlan')
+function along(road, progress) {
+  const t = progress * (road.length - 1)
+  const i = Math.min(Math.floor(t), road.length - 2)
+  return project(...road[i].map((v, j) => v + (road[i + 1][j] - v) * (t - i)))
+}
+
+const Scenery = memo(function Scenery({ venue, offline, evening }) {
   return (
-    <figure className="meeting-map">
-      <div className="meeting-art">
-        <svg
-          viewBox="0 0 1000 630"
-          role="img"
-          aria-label={msg('meetingMap', run)}
-        >
-          <TownGround />
-          {blocks.map((kind, id) => (
-            <g key={id} transform={'translate(' + position(id).join(' ') + ')'}>
-              <Block id={id} kind={kind} showLabel={false} highlight={id === selected.block} />
-            </g>
-          ))}
-        </svg>
-        {venues.map(({ id, name, block }) => (
-          <button
-            key={id}
-            className={'venue-tag ' + (id === run.venue ? 'town-pin' : '')}
-            style={point(block)}
-            aria-label={msg('venueRecord', { name })}
-            aria-pressed={inspected === id}
-            onClick={() => setInspected(id)}
-          >
-            <span>
-              <b>{name}</b>
-              {id === run.venue && <time>{run.time}</time>}
-            </span>
-          </button>
-        ))}
-        <div className="meeting-pair" aria-hidden style={point(selected.block)}>
-          <ResidentGlyph id={0} />
-          <ResidentGlyph id={1} />
-        </div>
-      </div>
-      <figcaption aria-live="polite">{inspected ? detail : msg('mapHint')}</figcaption>
-    </figure>
+    <svg viewBox="0 0 1000 630" aria-hidden="true">
+      <TownGround />
+      {blocks.map((kind, id) => (
+        <g key={id} transform={'translate(' + project(1 + 2 * Math.floor(id / 3), 1 + 2 * (id % 3)) + ')'}
+          className={offline && id === 4 ? 'square-off' : undefined}>
+          <Block id={id === 6 ? 5 : id} kind={kind} showLabel={false} night={evening}
+            highlight={id === (venue === 'square' ? 4 : 6)} />
+        </g>
+      ))}
+      {routes[venue].map((road, i) => (
+        <polyline key={i} className={'walk-route actor-' + i} fill="none" strokeWidth="8"
+          strokeDasharray="6 14" strokeLinecap="round" points={road.map(p => project(...p).join(',')).join(' ')} />
+      ))}
+    </svg>
+  )
+})
+
+export default function MeetingMap({ scene, inspect, inspected, changePower }) {
+  const { venue, offline, action, travel } = scene
+  const powerAction = offline ? msg('restore') : msg('cut')
+  return (
+    <div className="meeting-art" data-venue={venue} data-offline={offline} data-action={action}>
+      <Scenery venue={venue} offline={offline} evening={action === 'plan'} />
+      <button className="venue-tag square-switch" onClick={changePower} aria-label={powerAction} title={powerAction}>
+        {offline ? <LuZapOff /> : <LuZap />}{offline ? msg('squareOn') : msg('squareCut')}
+      </button>
+      <button className="venue-tag cafe-tag" onClick={() => inspect('cafe')} aria-pressed={inspected === 'cafe'}>
+        <LuCoffee />{msg('cafe')}
+      </button>
+      {['Alice', 'Lauren'].map((name, i) => (
+        <button key={name} className={'meeting-person actor-' + i} aria-pressed={inspected === name}
+          aria-label={msg('actorPlan', { name })} title={name} onClick={() => inspect(name)}
+          style={point(along(routes[venue][i], travel))}>
+          <ResidentGlyph id={i} />
+        </button>
+      ))}
+    </div>
   )
 }

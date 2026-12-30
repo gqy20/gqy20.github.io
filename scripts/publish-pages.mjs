@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { accounts, identityFor } from '../src/data/identity.js'
 import { portfolioFor } from '../src/data/portfolio.js'
-import { demosFor, pathsFor, integration, architecture, captions } from '../src/data/gameEvidence.js'
+import { demosFor, pathsFor, captions, trailerCaptions } from '../src/data/gameEvidence.js'
 import { topicsFor } from '../src/data/topics.js'
 import { profilesFor } from '../src/data/projectProfiles.js'
 import { readingNote } from "../src/components/study/readingNotes.js"
@@ -196,7 +196,16 @@ ${style}
     const demo = town ? demos.town : demos.fakeos
     const image = '/portfolio/' + demo.poster
     let body = link(indexPage.path,copy('技术作品集', 'Portfolio')) + '<h1>' + esc(entry.title) + '</h1><p>' + esc(entry.description) +
-      '</p><h2>' + esc(demo.title) + '</h2>' +
+      '</p>'
+    if (town) {
+      body += '<h2 id="compare">' + copy('广场停电了，他们还会见面吗？', 'If the square goes dark, will they still meet?') + '</h2>' +
+        '<video controls playsinline preload="none" style="width:100%" poster="/portfolio/truman-meeting.jpg" src="/portfolio/truman-meeting.mp4">' +
+        [language, other].map(lang => '<track kind="subtitles" srclang="' + (lang === 'en' ? 'en' : 'zh') + '" label="' +
+          (lang === 'en' ? 'English story captions' : '中文剧情字幕') + '" src="' + esc(trailerCaptions(lang)) + '"' +
+          (lang === language ? ' default' : '') + '>').join('') + '</video>' +
+        '<ul id="stages">' + paths.map(p => '<li>' + esc([p.name, p.time, p.place].join(' · ')) + '</li>').join('') + '</ul>'
+    }
+    body += (town ? '<h2 id="notebook">' : '<h2>') + esc(demo.title) + '</h2>' +
       '<video id="reel" controls playsinline preload="none" style="width:100%" poster="' + image +
       '" src="/portfolio/' + demo.asset + '.mp4">' +
       [language, other].map(lang => {
@@ -205,19 +214,7 @@ ${style}
       }).join('') + '</video><p>' + esc(demo.label) + '</p><ol>' +
       demo.chapters.map(([,label,note]) => '<li>' + esc(label + ' · ' + note) + '</li>').join('') + '</ol>'
     if (town) {
-      body += copy(
-          '<h2 id="compare">原定地点不可用，约定还算数吗？</h2><p id="stages">同一存档的三组规则模拟将停电的广场标为不可用，只有双方确认后才更换地点。</p>',
-          '<h2 id="compare">What happens to a plan when the venue closes?</h2><p id="stages">Three simulations start from one save. The blackout closes the square. A proposed change takes effect only when both residents confirm it.</p>') +
-        paths.map(p => '<p>' + esc([p.name,p.result,p.time,p.place].join(' · ')) + '</p>').join('') +
-        link(integration,copy('查看联调记录', 'View integration tests')) + copy(
-          '<h2 id="harness">智能体运行时</h2>',
-          '<h2 id="harness">Agent runtime</h2>') +
-        copy(
-          '<p>居民提出行动，后端校验权限、位置和资源，再将执行结果同步到 UE5。</p>',
-          '<p>Residents propose actions. The backend checks permissions, positions and resources, then sends the results to UE5.</p>')+link(architecture,copy('查看智能体架构', 'Agent architecture')) +
-        copy(
-          '<h2 id="engineering">UE5 长帧排查</h2><p>用 Unreal Insights 定位内嵌 Python 的垃圾回收开销。诊断时首次回收耗时 175 ms，停用插件后两次复测分别为 24 ms 和 82 ms。不同轮次还有加载与追踪配置差异。</p>',
-          '<h2 id="engineering">Investigating long frames in UE5</h2><p>Unreal Insights traced garbage collection costs to embedded Python. The first collection took 175 ms during diagnosis and 24 ms and 82 ms in two retests with the plugin disabled. Loading and tracing settings also differed.</p>')
+      body += link('https://github.com/gqy20/TrumanWorld','GitHub')
     } else {
       body += renderToStaticMarkup(createElement(PlaytestResults, { language }))
     }

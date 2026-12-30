@@ -1,4 +1,4 @@
-import { portfolioFor, harnessPath } from '../data/portfolio.js'
+import { portfolioFor } from '../data/portfolio.js'
 import { timelineFor } from '../data/timeline.js'
 import { showcasePath } from '../data/showcase.js'
 import { profilesFor } from '../data/projectProfiles.js'
@@ -51,14 +51,12 @@ function buildIndex(language) {
     return entry('project', projectPath(name), [name, name], keys, summary, showcasePath(id))
   }
   const library = [
-    entry('nav', harnessPath, ['智能体运行时 · Agent Harness', 'Agent Harness'], ['架构 记忆 上下文 感知 裁决 architecture memory context perception']),
     entry('lab', '/study?project=article-mcp&lab=1&tour=memory', ['记忆从哪里来？', 'Where does memory come from?'], ['记忆 研究 路径 research tour'],
       local(['读论文，核对预算争议，再观察小镇消息传播', 'Follow the papers, review the budget debate and trace news through town.'])),
     entry('lab', '/study?project=trumanworld&lab=1', ['微型小镇实验', 'Town simulation'], ['居民 记忆 干预 平行世界 TrumanWorld memory residents intervention']),
     entry('lab', '/study?project=issuelab&lab=1', ['科研讨论室', 'Research discussion'], ['证据 讨论 复核 数字分身 IssueLab evidence debate review']),
     entry('lab', '/study?project=article-mcp&lab=1', ['文献图谱', 'Citation graph'], ['研究图谱 文献库 论文 记忆 评测 article-mcp arXiv OpenAlex papers memory research']),
   ]
-  for (const item of library) if (item.kind === 'nav') item.publicPath = item.path
   // These collections are localized from one ordered source.
   function pairs(get) {
     const [zh, en] = languages.map(get)
