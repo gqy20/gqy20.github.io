@@ -112,12 +112,6 @@ body:has(.site-search[open]) { overflow: hidden; }
 .search-hits a span { min-width:0; }
 .search-hits a strong { display:block; font-weight:600; }
 .search-hits a small { display:block; margin-top:4px; line-height:1.45; color:var(--dt-muted); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.search-sample { background:var(--dt-surface); overflow:hidden; }
-@media(prefers-reduced-motion:no-preference) {
-  .search-sample { animation:search-sample-in .23s var(--dt-ease-out); }
-  @keyframes search-sample-in { from { opacity:0; transform:translateY(5px); } }
-}
-.site-search:not([data-preview-space]) .search-sample { display:none; }
 .open-search { position:relative }
 html[data-search-resume] .open-search::after {
   content:"";position:absolute;top:7px;right:5px;width:5px;height:5px;

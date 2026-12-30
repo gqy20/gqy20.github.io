@@ -56,5 +56,5 @@ export const getLinkText = (url) => {
     return msg('install')
   }
 
-  return msg('demo')
+  return msg('projectSite')
 }

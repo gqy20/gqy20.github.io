@@ -30,9 +30,6 @@
   "test": "测试",
   "timeout": "超时",
   "access": "权限",
-  "onIt": "交给我吧",
-  "working": "运行中…",
-  "done": "任务完成了",
   "replayDemo": "重播示例",
   "resumeDemo": "继续示例",
   "pauseDemo": "暂停示例",
@@ -91,6 +88,16 @@
   "matchCount_one": "找到 {{count}} 个项目",
   "link": "查看链接",
   "install": "安装使用",
-  "demo": "查看演示",
-  "fallbackName": "这个项目"
+  "fallbackName": "这个项目",
+  "sampleCommand": "命令示例",
+  "projectLanguage": "项目语言",
+  "searchTerm": "检索词",
+  "taskSample": "购买牛奶",
+  "taskText": "待办事项",
+  "voiceSample": "早上好",
+  "speechText": "朗读内容",
+  "commandCopied": "已复制",
+  "copyCommand": "复制命令",
+  "copyByHand": "请选中上方命令复制",
+  "projectSite": "项目主页"
 }

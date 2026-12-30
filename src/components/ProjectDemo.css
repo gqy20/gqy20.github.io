@@ -13,24 +13,16 @@
 .demo-console div:first-child { color:var(--mint); }
 .demo-console div:last-child { color:var(--amber); }
 .demo-console i { display:inline-block; vertical-align:middle; width:.52em; height:1em; background:currentColor; margin-left:.36em; }
-.demo-sketch { display:grid; place-items:center; padding:16px 0; }
-.demo-sketch svg { width:100%; max-height:200px; overflow:visible; }
+
 .demo-stages { justify-content:space-between; gap:4px; }
 .demo-stages button { display:grid; place-items:center; position:relative; }
 .demo-stages button[aria-pressed=true]::before { content:""; position:absolute; bottom:0; width:5px; height:5px; background:currentColor; border-radius:50%; }
-.mini-demo { height:136px; grid-template-columns:1fr auto; grid-template-rows:1fr; gap:10px; align-items:center; border-radius:12px; padding:10px 18px; margin:0 8px 8px; }
-.mini-demo .demo-console { font:500 13px/1.8 var(--dt-font-mono); padding:0; }
-.mini-demo .demo-sketch { padding:0; }
-.mini-demo .demo-sketch svg { max-height:100px; }
-.mini-demo span { color:var(--amber); }
+
 @media(max-width:540px) {
   .demo-controls,.demo-stages { font-size:13px; }
   .demo-console { font-size:13px; }
-  .mini-demo span { display:none; }
-  .mini-demo { grid-template-columns:1fr; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .demo-sketch :is(g,circle,rect) { transition:all .48s ease; }
   .demo-console i { animation:demo-caret .9s steps(2,end) 4; }
   @keyframes demo-caret { 50% { opacity:.15 } }
 }
@@ -43,3 +35,20 @@
   .project-demo .demo-stages button {font-size:12px}
   .project-demo .demo-controls {gap:8px}
 }
+
+.profile-hero .command-example {
+  min-height:0; align-self:center; padding-block:16px 22px;
+  grid-template-rows:auto auto;gap:14px;
+}
+.command-example header,.command-example label,.command-example button {display:flex;align-items:center;gap:12px}
+.command-example header,.command-example label {justify-content:space-between;color:#c3d7e5}
+.command-example button {color:var(--amber);gap:6px}
+.command-example button:disabled {opacity:.5;cursor:default}
+.command-example code {font:500 clamp(14px,1.15vw,18px)/1.8 var(--dt-font-code);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0 16px;user-select:all}
+.command-example code::before {content:'$ ';color:var(--mint);user-select:none}
+.command-example :is(input,select) {
+  border-radius:6px;background:#14283a;color:var(--mint);border:1px solid #aacbda69;
+  min-width:0;flex:1;font:16px var(--dt-font-sans);min-height:44px;padding:6px 12px
+}
+.command-example :is(input,select):focus-visible {outline:2px solid var(--mint)}
+.command-example [role=status]:empty {display:none}

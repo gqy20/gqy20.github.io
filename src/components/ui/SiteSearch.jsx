@@ -4,8 +4,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { LuSearch, LuActivity, LuBookOpen, LuFolder, LuFlaskConical, LuCompass, LuPlay } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { projectLabel } from '../../data/portfolio.js'
-import { profiles } from '../../data/projectProfiles.js'
-import ProjectDemo from '../ProjectDemo.jsx'
 import { useProjectsData } from '../../hooks/useProjectsData.js'
 import { findContent } from '../../utils/findContent.js'
 import { health } from '../../utils/sessionHealth.js'
@@ -97,7 +95,7 @@ export function searchLayout(height, bar, content) {
   return { top: Math.round(top), space: Math.ceil(space) }
 }
 
-function useSearchPosition(dialog, body, reservePreview) {
+function useSearchPosition(dialog, body) {
   useLayoutEffect(() => {
     const el = dialog.current
     const content = body.current
@@ -105,13 +103,9 @@ function useSearchPosition(dialog, body, reservePreview) {
     let previous
     function fit() {
       const height = viewport?.height || window.innerHeight
-      // Reserve preview space before the pointer settles. Changing selection
-      // must not move the list out from underneath the cursor.
-      const reserve = reservePreview && height >= 560
-      el.toggleAttribute('data-preview-space', reserve)
       const { top, space } = searchLayout(
         height,
-        el.querySelector('.search-field').offsetHeight + (reserve ? 144 : 0),
+        el.querySelector('.search-field').offsetHeight,
         content.offsetHeight,
       )
       const y = top + (viewport?.offsetTop || 0)
@@ -137,7 +131,7 @@ function useSearchPosition(dialog, body, reservePreview) {
       viewport?.removeEventListener('resize', fit)
       viewport?.removeEventListener('scroll', fit)
     }
-  }, [dialog, body, reservePreview])
+  }, [dialog, body])
 }
 
 const icons = { project:LuFolder, post:LuBookOpen, lab:LuFlaskConical, course:LuPlay, nav:LuCompass }
@@ -148,7 +142,6 @@ function Lookup({ dismiss, initial, visit }) {
   const body = useRef(null)
   const [query, setQuery] = useState(initial.query || '')
   const [selected, select] = useState(initial.index || 0)
-  const [preview, setPreview] = useState(null)
   const [details, setDetails] = useState(false)
   const [closing, setClosing] = useState(false)
   const { data, loading, error, retry } = useProjectsData()
@@ -156,17 +149,10 @@ function Lookup({ dismiss, initial, visit }) {
   const results = findContent(query, data?.allProjects)
   const index = Math.min(selected, results.length - 1)
   const current = results[index]
-  const profile = current?.kind === 'project' && profiles[current.name]
-  const projectSelected = !!profile && !quick
+  const projectSelected = current?.kind === 'project' && !quick
   useEffect(() => {
     if (projectSelected && !navigator.connection?.saveData) import('../ProjectDetail.jsx').catch(() => {})
   }, [projectSelected])
-  useEffect(() => {
-    setPreview(null)
-    if (!profile?.steps) return
-    const timer = setTimeout(() => setPreview(profile), 500)
-    return () => clearTimeout(timer)
-  }, [profile, query])
 
   useLayoutEffect(() => {
     const el = dialog.current
@@ -174,7 +160,7 @@ function Lookup({ dismiss, initial, visit }) {
     input.current.focus({ preventScroll: true })
     return () => el.close()
   }, [])
-  useSearchPosition(dialog, body, results.some(item => item.kind === 'project' && profiles[item.name]?.steps))
+  useSearchPosition(dialog, body)
   useLayoutEffect(() => {
     body.current.parentElement.scrollTop = query === initial.query ? initial.scroll : 0
   }, [query, details, initial])
@@ -324,9 +310,6 @@ function Lookup({ dismiss, initial, visit }) {
           )}
         </div>
       </div>
-      {preview && preview === profile && <div aria-hidden className="search-sample">
-        <ProjectDemo compact profile={preview} />
-      </div>}
     </dialog>
   )
 }

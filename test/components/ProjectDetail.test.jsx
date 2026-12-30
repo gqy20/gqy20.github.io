@@ -81,3 +81,26 @@ it('修改模拟输出只改变规则分类，同一条 pytest 保留 test 阶�
   expect(input.value).toBe('Permission denied')
   expect(document.querySelector('.demo-console').textContent).toContain('phase  lint    PERMISSION')
 })
+
+it('普通项目保留介绍和真实入口，移除重复的步骤示意', () => {
+  show('/projects/biotools_agent')
+  expect(screen.getByText(profiles.biotools_agent.summary)).toBeTruthy()
+  expect(document.querySelector('.project-demo')).toBeNull()
+  expect(document.querySelector('.profile-actions a').href).toMatch(/github.com\/gqy20\/biotools_agent/)
+})
+
+it('修改语言只更新示例命令，不重复显示操作步骤', () => {
+  show('/projects/quick-template')
+  fireEvent.change(screen.getByLabelText('项目语言'), {target:{value:'go'}})
+  expect(document.querySelector('.command-example code').textContent).toBe('quick-template --language go --output-dir ./demo')
+  expect(document.querySelector('.demo-stages')).toBeNull()
+})
+
+it('命令示例将带引号的输入保留为单个参数，空值不允许复制', () => {
+  show('/projects/zotero_cli')
+  const input = screen.getByLabelText('检索词')
+  fireEvent.change(input,{target:{value:"agent's memory"}})
+  expect(document.querySelector('.command-example code').textContent).toBe("zot find 'agent'\\''s memory' --in fulltext --snippet")
+  fireEvent.change(input,{target:{value:' '}})
+  expect(screen.getByRole('button',{name:'复制命令'}).disabled).toBe(true)
+})

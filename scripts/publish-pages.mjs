@@ -11,6 +11,7 @@ import { accounts, identityFor } from '../src/data/identity.js'
 import { portfolioFor } from '../src/data/portfolio.js'
 import { demosFor, pathsFor, captions, trailerCaptions } from '../src/data/gameEvidence.js'
 import { topicsFor } from '../src/data/topics.js'
+import { exampleFor } from '../src/data/projectCommands.js'
 import { profilesFor } from '../src/data/projectProfiles.js'
 import { readingNote } from "../src/components/study/readingNotes.js"
 import { catalogFor } from '../src/data/project-portfolio.js'
@@ -279,8 +280,7 @@ ${style}
       ${name === 'TrumanWorld' ? link(townPage.path+'#reel',copy('UE5 实机演示', 'UE5 gameplay'))+' · '+link(townPage.path+'#stages',copy('赴约实验与决策回放', 'Meeting experiment and replay')) + ' · ' : ''}${link(url,copy('GitHub 源码', 'Source on GitHub'))}<h2>${esc(profile.title)}</h2>
       ${example ? '<p>'+esc(example)+'</p>' : ''}
       ${story ? '<p>' + esc(story.problem) + '</p><p>' + esc(story.built.join(' · ')) + '</p>' : ''}
-      ${profile.steps ? '<p>' + esc(profile.steps.join(' → ')) + '</p>' : ''}
-      ${profile.command ? '<pre><code>' + esc(profile.command) + '</code></pre>' : ''}
+      ${profile.command ? '<pre><code>' + esc(exampleFor(name, profile.command, language).format()) + '</code></pre>' : ''}
       ${name === 'vid-agent' ? link('/courses/git/',course.title) : ''}
       ${groups.map(t => link(topicPath(t), t.title)).join(' · ')}
       ${related.length ? `<h2>${copy('相关文章', 'Related posts')}</h2>` + postList(related) : ''}`,

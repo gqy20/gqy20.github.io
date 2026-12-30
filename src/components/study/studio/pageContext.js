@@ -1,6 +1,7 @@
 import { msg } from '../../../i18n/terminal.js'
 // Public local index shared by ls, open, related and the offline assistant.
 import { portfolioPages } from '../../../data/portfolio.js'
+import { exampleFor } from '../../../data/projectCommands.js'
 import { profiles } from '../../../data/projectProfiles.js'
 import { projectSearchInfo } from '../../../data/projectSearch.js'
 import blog from '../../../data/blog/index.js'
@@ -59,7 +60,7 @@ for (const [name, p] of Object.entries(profiles)) {
     name,
     join([p.summary, 'https://github.com/gqy20/' + name]),
     links.length ? links : ['/projects'],
-    join([purpose || p.title, p.steps?.join(' → '), example, p.command && '$ ' + p.command]),
+    join([purpose || p.title, p.steps?.join(' → '), example, p.command && '$ ' + exampleFor(name, p.command).format()]),
   )
 }
 add(

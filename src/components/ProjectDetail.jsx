@@ -1,11 +1,10 @@
 import { msg } from '../i18n/projects.js'
 import { localPath } from '../i18n/routes.js'
-import { projectSearchInfo } from "../data/projectSearch.js"
 import { CatTask } from "./BitCatTask.jsx"
 import { showcasePath } from "../data/showcase.js"
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { LuGithub, LuLayers } from 'react-icons/lu'
+import { LuGithub } from 'react-icons/lu'
 import PageHeader from './PageHeader.jsx'
 import { InlineNotice } from './Recovery.jsx'
 import { useProjectsData } from '../hooks/useProjectsData.js'
@@ -19,7 +18,7 @@ import ReadingLinks from './ReadingLinks.jsx'
 import { readStudy, remember } from './study/ambience.js'
 import { usePageSound } from './Soundscape.jsx'
 import FeaturedCover from "./study/FeaturedCover.jsx"
-import ProjectDemo from './ProjectDemo.jsx'
+import { HookDemo, CommandExample } from './ProjectDemo.jsx'
 import './ProjectDetail.css'
 
 
@@ -44,7 +43,7 @@ export default function ProjectDetail() {
 function Profile({ project }) {
   const { name, language, url, homepage, isArchived, license, updatedAt } = project
   const profile = profiles[name]
-  const example = projectSearchInfo[name.toLowerCase()]?.[1]
+  const interactive = name === 'bitcat' || profile?.kind === 'hook' || !!profile?.command
   const { key, pathname } = useLocation()
   const heading = useRef(null)
   const posts = blog.posts.filter(post => post.published !== false && post.projects?.includes(name.toLowerCase()))
@@ -55,7 +54,7 @@ function Profile({ project }) {
     return () => remember('profile:' + key, window.scrollY)
   }, [key])
   const handsOn = { poolhall:'pool', werewolf:'wolf' }[name]
-  return <div className="profile-wrap">
+  return <div className={interactive ? "profile-wrap" : "profile-wrap profile-brief"}>
     <div className="profile-hero">
       <div className="profile-text">
         <div className="profile-meta">
@@ -63,11 +62,11 @@ function Profile({ project }) {
           {language && language !== 'Unknown' && <span>{language}</span>}
           {license && license !== 'Other' && <span>{license}</span>}
           {isArchived && <span>{msg('archived')}</span>}
+          {!profile?.steps && updatedAt && <time dateTime={updatedAt}>{msg('updated')} {updatedAt.slice(0,10)}</time>}
         </div>
         <h1 tabIndex={-1} ref={heading}>{name}</h1>
         {profile?.title && <h2>{profile.title}</h2>}
         {summary && <p>{summary}</p>}
-        {example && <p className="profile-example">{example}</p>}
         <div className="profile-actions">
           {handsOn && <Link to={'/study?studio=' + handsOn}>{msg('tryInTheWorkstation')}</Link>}
           {name === 'vid-agent' && <Link to="/courses/git">{msg('watchTheGitCourse')}</Link>}
@@ -75,9 +74,9 @@ function Profile({ project }) {
           {homepage && homepage !== url && <a href={homepage} target="_blank" rel="noreferrer">{getLinkText(homepage)}</a>}
         </div>
       </div>
-      {name === "bitcat" ? <CatTask /> : profile?.steps ? <ProjectDemo profile={profile} /> :
-        <div className="profile-archive"><LuLayers aria-hidden /><span>{project.fullName || name}</span>
-          {updatedAt && <time dateTime={updatedAt}>{msg('updated')} {updatedAt.slice(0,10)}</time>}</div>}
+      {name === 'bitcat' && <CatTask />}
+      {profile?.kind === 'hook' && <HookDemo steps={profile.steps} />}
+      {profile?.command && <CommandExample name={name} command={profile.command} />}
     </div>
     <ReadingLinks posts={posts} className="profile-notes" heading={msg('relatedPosts')}
       state={{ sourcePanel: 'profile', sourcePath: pathname }} />

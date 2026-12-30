@@ -30,9 +30,6 @@
   "test": "Test",
   "timeout": "Timeout",
   "access": "Access",
-  "onIt": "On it!",
-  "working": "Working…",
-  "done": "Done!",
   "replayDemo": "Replay demo",
   "resumeDemo": "Resume demo",
   "pauseDemo": "Pause demo",
@@ -91,6 +88,16 @@
   "matchCount_one": "{{count}} project",
   "link": "View link",
   "install": "Install",
-  "demo": "View demo",
-  "fallbackName": "This project"
+  "fallbackName": "This project",
+  "sampleCommand": "Example command",
+  "projectLanguage": "Language",
+  "searchTerm": "Search term",
+  "taskSample": "Buy milk",
+  "taskText": "Task",
+  "voiceSample": "Good morning",
+  "speechText": "Text to read",
+  "commandCopied": "Copied",
+  "copyCommand": "Copy command",
+  "copyByHand": "Select the command to copy it.",
+  "projectSite": "Project site"
 }

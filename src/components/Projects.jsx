@@ -107,7 +107,7 @@ export default function Projects() {
               {msg('featured')}
             </button>
             <button aria-label={msg('allProjects')} aria-pressed={directory} onClick={() => changeView(true)}>
-              {msg('all')} <small>{total ?? '…'}</small>
+              {msg('all')}{!directory && <small>{total ?? '…'}</small>}
             </button>
           </div>
           <a className="catalog-games" href={localPath(indexPage.path)} aria-label={indexPage.title}>{msg('gameAi')}</a></div>
