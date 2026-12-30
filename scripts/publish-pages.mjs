@@ -7,7 +7,7 @@ import { origin as site, revision } from './search-revisions.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { accounts, identityFor } from '../src/data/identity.js'
-import { portfolioFor, oldPortfolioPaths } from '../src/data/portfolio.js'
+import { portfolioFor } from '../src/data/portfolio.js'
 import { demosFor, pathsFor, integration, architecture, captions } from '../src/data/gameEvidence.js'
 import { topicsFor } from '../src/data/topics.js'
 import { profilesFor } from '../src/data/projectProfiles.js'
@@ -231,9 +231,6 @@ ${style}
     page(entry.path,entry.title+' · '+entry.role,entry.description,body, {
       type:'WebPage', parent:[indexPage.path,copy('技术作品集', 'Portfolio')], image, alt:demo.name+' · '+demo.title,
     })
-  }
-  for (const route of Object.keys(oldPortfolioPaths)) {
-    page(route,copy('游戏作品', 'Game projects'),copy('进入两款游戏的实机复盘。', 'Watch two recorded playthroughs and review the results.'),`<h1>${copy('游戏作品', 'Game projects')}</h1>`+portfolioLinks,{inSitemap:false})
   }
 
   page('/about/', copy('关于葛庆宇 Qingyu Ge（gqy20）', 'About Qingyu Ge (gqy20)'), tagline + (en ? ' ' : '') + interests,

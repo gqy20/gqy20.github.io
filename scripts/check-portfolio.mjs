@@ -191,15 +191,6 @@ try {
     })
     console.log(width, 'OK: both videos, captions, branching, playtest results and share')
   }
-  for (const [url, path] of [
-    ['/portfolio/ai-games/?demo=fakeos', fakePage.path],
-    ['/portfolio/ai-games/', townPage.path],
-    ['/portfolio/agent-engineering/', townPage.path + '#harness'],
-    ['/portfolio/developer-tools/', fakePage.path + '#permissions'],
-  ]) {
-    await visit(url)
-    assert.equal(page.url(), base + path)
-  }
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/projects/')
   await link('UE5 实机演示').click()

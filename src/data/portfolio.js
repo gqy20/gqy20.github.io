@@ -44,14 +44,3 @@ export const projectLabel = name => name === 'TrumanWorld' ? townPage.title : na
 
 export const harnessPath = townPage.path + '#harness'
 export const toolsPath = fakePage.path + '#permissions'
-
-// Keep URLs from the original preview working without adding duplicate navigation.
-export const oldPortfolioPaths = {
-  '/portfolio/ai-games/': townPage.path,
-  '/portfolio/agent-engineering/': harnessPath,
-  '/portfolio/developer-tools/': toolsPath,
-}
-export function oldDestination(path, search) {
-  if (path === '/portfolio/ai-games/' && new URLSearchParams(search).get('demo') === 'fakeos') return fakePage.path
-  return oldPortfolioPaths[path]
-}

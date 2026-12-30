@@ -5,7 +5,7 @@ import GameReel from '../../src/components/portfolio/GameReel.jsx'
 import { DecisionLab, Harness } from '../../src/components/portfolio/TownStudy.jsx'
 import { chapterAt, demos, startTime } from '../../src/data/gameEvidence.js'
 import { findContent } from '../../src/utils/findContent.js'
-import { portfolioPages, fakePage, townPage, oldDestination, harnessPath } from '../../src/data/portfolio.js'
+import { portfolioPages, fakePage, townPage } from '../../src/data/portfolio.js'
 import { contextFor, pageDirectory } from '../../src/components/study/studio/pageContext.js'
 
 afterEach(() => {
@@ -77,12 +77,9 @@ it('详情链接沿用已选供电条件，异常参数回退到持续不可用'
     unmount()
   }
 })
-it('时间点链接仅接受片长内的秒数，兼容旧链接', () => {
+it('时间点链接仅接受片长内的秒数', () => {
   for (const invalid of ['-1', 'Infinity', 'NaN', '52', '800']) expect(startTime('?t=' + invalid, 52)).toBe(0)
   expect(startTime('?t=36.2', 52)).toBe(36.2)
-  expect(oldDestination('/portfolio/ai-games/', '?demo=fakeos')).toBe(fakePage.path)
-  expect(oldDestination('/portfolio/ai-games/', '')).toBe(townPage.path)
-  expect(oldDestination('/portfolio/agent-engineering/', '')).toBe(harnessPath)
 })
 it('切换供电条件保留会面阶段，允许回放共同起点', () => {
   render(

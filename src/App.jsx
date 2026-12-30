@@ -2,7 +2,7 @@ import { msg } from './i18n/common.js'
 import { isEnglish, localPath, routePath } from './i18n/routes.js'
 import { TerminalProvider, TerminalLayer } from "./components/QuickTerminal.jsx"
 import './components/TopicPage.css'
-import { portfolioPages, oldPortfolioPaths, oldDestination } from './data/portfolio.js'
+import { portfolioPages } from './data/portfolio.js'
 import { topics } from './data/topics.js'
 import { projectSearchTitle } from "./data/projectSearch.js"
 import { CatTaskProvider } from "./components/BitCatTask.jsx"
@@ -46,12 +46,6 @@ const pageTitles = {
 }
 const homepageTitle = document.title
 const entryPath = routePath(window.location.pathname)
-
-function PortfolioRedirect({path}) {
-  const {search} = useLocation()
-  useLayoutEffect(() => window.location.replace(localPath(oldDestination(path, search))), [path, search])
-  return <Pending label={msg('openingPortfolio')} />
-}
 
 function PageTitle() {
   const { pathname, search } = useLocation()
@@ -103,7 +97,6 @@ function Site() {
                     <Route path="/about" element={<Home page="about" />} />
                     <Route path="/archive" element={<Home key="archive" page="archive" />} />
                     <Route path="/projects" element={<Projects />} />
-                    {Object.keys(oldPortfolioPaths).map(path => <Route key={path} path={path} element={<PortfolioRedirect path={path} />} />)}
                     {portfolioPages.map(entry => <Route key={entry.path} path={entry.path} element={<Portfolio entry={entry} />} />)}
                   <Route path="/projects/:name" element={<ProjectDetail />} />
                     <Route path="/blog" element={<Blog />} />
